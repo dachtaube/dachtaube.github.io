@@ -6,8 +6,10 @@ Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`
 - **Klassen:** mehrere Klassen anlegen, umbenennen, löschen. Gespeichert im Browser (localStorage). Export/Import als JSON-Datei zur Sicherung oder für einen anderen Computer.
 - **Räume:** Anordnungen unter einem Namen speichern (z. B. «Zimmer 12») und für jede Klasse wieder wählen. Export/Import als JSON-Datei.
 - **Raum:** Zweiertische waagrecht oder senkrecht setzen (auch gemischt), dazu Einzelplätze. Raster mit Reihen und Spalten (Standard 7 × 9, je bis 15). Vorlagen: Zweiertische, Einzeltische, alle, leer. Mit «Tische setzen» und den Werkzeugen über dem Plan Tische setzen oder entfernen.
-- **Regeln:** «Nicht nebeneinander» (Gruppen pro Zeile, Komma getrennt; gilt für links, rechts, vorne, hinten) und «Sitzen vorne» (erste zwei Tischreihen) bzw. «Sitzen nahe beim Pult» (nächste Plätze zum Lehrerpult; Position links/Mitte/rechts per Klick auf die Wandtafel, gespeichert mit dem Raum). Feste Plätze mit 📌.
+- **Regeln:** «Nicht nebeneinander» (Gruppen pro Zeile, Komma getrennt; gilt für links, rechts, vorne, hinten) und «Sitzen vorne» (erste zwei Tischreihen) bzw. «Sitzen nahe beim LP-Pult» (nächste Plätze zum LP-Pult; Position links/Mitte/rechts per Klick auf die Wandtafel, gespeichert mit dem Raum). Feste Plätze mit 📌.
 - **Mischen:** zufällige Verteilung unter Einhaltung der Regeln. Freie Plätze bleiben eher hinten. Lassen sich Regeln nicht einhalten, werden die Plätze rot gestreift markiert.
 - **Anpassen:** zwei Plätze nacheinander antippen oder per Maus ziehen, um zu tauschen. Personen ohne Platz erscheinen unter dem Plan.
 - **Auslosen:** einzelne Person ziehen (ohne Wiederholung, mit Zurücksetzen) und Zufallsgruppen mit wählbarer Gruppengrösse. Beides lässt sich mit «Auf Beamer» gross zeigen.
+- **Timer:** Voreinstellungen (30 s bis 20 min) oder eigene Dauer, Pause, +1 Min. Am Ende ein sanfter Dreiklang und blinkende Anzeige. Auch auf dem Beamer.
+- **Klingel:** Knopf oder Taste K: heller Glockenton und ein bildschirmfüllender Hinweis (Text anpassbar).
 - **Ansicht:** «Sicht Klasse» (Wandtafel oben) oder «Sicht Lehrperson» (Wandtafel unten), Beamer-Vollbild (passt sich automatisch ein; mit − und + in der Beamer-Leiste kleiner/grösser, die Grösse wird pro Raum gespeichert), Drucken (A4 quer, schwarz-weiss).
