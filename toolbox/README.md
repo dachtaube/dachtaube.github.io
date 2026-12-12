@@ -10,6 +10,6 @@ Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`
 - **Mischen:** zufällige Verteilung unter Einhaltung der Regeln. Freie Plätze bleiben eher hinten. Lassen sich Regeln nicht einhalten, werden die Plätze rot gestreift markiert.
 - **Anpassen:** zwei Plätze nacheinander antippen oder per Maus ziehen, um zu tauschen. Personen ohne Platz erscheinen unter dem Plan.
 - **Auslosen:** einzelne Person ziehen (ohne Wiederholung, mit Zurücksetzen) und Zufallsgruppen mit wählbarer Gruppengrösse. Beides lässt sich mit «Auf Beamer» gross zeigen.
-- **Timer:** Voreinstellungen (30 s bis 20 min) oder eigene Dauer, Pause, +1 Min. Am Ende ein sanfter Dreiklang und blinkende Anzeige. Auch auf dem Beamer.
-- **Klingel:** Knopf oder Taste K: heller Glockenton und ein bildschirmfüllender Hinweis (Text anpassbar).
+- **Timer:** Voreinstellungen (30 s, 1, 2, 5, 10 min) oder eigene Dauer, Pause, +1 Min. Am Ende ein Signal und blinkende Anzeige. Auch auf dem Beamer.
+- **Klingel:** Knopf oder Taste K: Glockenton und ein bildschirmfüllender Hinweis (Text anpassbar, Standard «Dingdong!»).
 - **Ansicht:** «Sicht Klasse» (Wandtafel oben) oder «Sicht Lehrperson» (Wandtafel unten), Beamer-Vollbild (passt sich automatisch ein; mit − und + in der Beamer-Leiste kleiner/grösser, die Grösse wird pro Raum gespeichert), Drucken (A4 quer, schwarz-weiss).

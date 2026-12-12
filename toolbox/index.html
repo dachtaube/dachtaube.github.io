@@ -210,25 +210,26 @@
   .auf-beamer{margin-left:auto}
 
   /* Timer */
-  .timer-anzeige{margin-top:1rem;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;
-    font-size:clamp(3.2rem,8vw,6rem);line-height:1;border:.14em solid var(--fg);border-radius:.45em;padding:.25em .2em;background:var(--soft)}
-  .timer-balken{height:.55rem;border-radius:99px;background:var(--soft);border:.12em solid var(--fg);margin-top:.7rem;overflow:hidden}
+  .timer-anzeige{display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;min-width:6.2rem;padding:0 .7em;
+    font-weight:800;font-variant-numeric:tabular-nums;font-size:1.25rem;line-height:1;border:.14em solid var(--fg);border-radius:.45em;background:var(--soft)}
+  .timer-balken{height:.45rem;border-radius:99px;background:var(--soft);border:.12em solid var(--fg);margin-top:.8rem;overflow:hidden}
   .timer-balken div{height:100%;width:100%;background:var(--fg);transition:width .25s linear}
   .timer-anzeige.fertig{animation:blinken 1s ease-in-out 4;background:var(--fg);color:var(--bg)}
   @keyframes blinken{50%{background:var(--soft);color:var(--fg)}}
   .zeit-feld{width:4.6rem!important}
   body.beamer #timer-box .zeile{justify-content:center;margin-right:0}
   body.beamer #timer-box .presets{justify-content:center}
-  body.beamer .timer-anzeige{font-size:clamp(6rem,24vw,30rem);margin-top:1rem;border-width:.2rem}
-  body.beamer .timer-balken{height:1.2rem;margin:1rem 0}
+  body.beamer #timer-box .timer-zeile{flex-direction:column;gap:1.2rem}
+  body.beamer .timer-anzeige{display:flex;width:100%;font-size:clamp(3rem,12vw,15rem);padding:.15em .2em;margin-top:1rem;border-width:.2rem}
+  body.beamer .timer-balken{height:.9rem;margin:1rem 0}
 
   /* Klingel */
-  .klingel-knopf{width:100%;display:flex;align-items:center;justify-content:center;gap:.6em;cursor:pointer;
-    font:800 clamp(1.2rem,2.4vw,1.8rem) var(--sans);text-transform:uppercase;letter-spacing:.1em;
-    min-height:6rem;border:.18em solid var(--fg);border-radius:.6em;background:var(--fg);color:var(--bg);transition:transform .12s}
+  .klingel-knopf{width:100%;display:flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;
+    font:800 clamp(.8rem,1.1vw,.92rem) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:3.4rem;border:.18em solid var(--fg);border-radius:.6em;background:var(--fg);color:var(--bg);transition:transform .12s}
   .klingel-knopf:active{transform:scale(.98)}
-  .klingel-knopf .ic{width:1.4em;height:1.4em}
-  body.beamer .klingel-knopf{min-height:calc(100vh - 6rem);font-size:clamp(2rem,6vw,5rem);margin-top:3.6rem}
+  .klingel-knopf .ic{width:1.3em;height:1.3em}
+  body.beamer .klingel-knopf{min-height:40vh;font-size:clamp(1.6rem,4vw,3.4rem);margin-top:calc(30vh - 4rem)}
   #klingel-overlay{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:.4em;
     background:var(--fg);color:var(--bg);font-weight:800;text-align:center;font-size:clamp(2rem,7vw,7rem);padding:1rem;cursor:pointer}
   #klingel-overlay.an{display:flex;animation:einblenden .25s ease-out}
@@ -428,15 +429,17 @@
         <input type="text" inputmode="numeric" id="timer-sek" class="zahl-feld zeit-feld" value="0" aria-label="Sekunden">
         <span class="einheit">Sek</span>
       </div>
-      <div class="timer-anzeige" id="timer-anzeige">05:00</div>
       <div class="timer-balken"><div id="timer-fuell"></div></div>
-      <div class="zeile">
+      <div class="zeile timer-zeile" style="margin-top:.8rem">
+        <div class="timer-anzeige" id="timer-anzeige">05:00</div>
+        <div class="zeile" style="margin:0">
         <button class="btn btn-voll" id="timer-start"><span data-ic="play"></span>Start</button>
         <button class="btn btn-sec" id="timer-reset"><span data-ic="zurueck"></span>Zurücksetzen</button>
         <button class="btn btn-sec" id="timer-plus">+1 Min</button>
+        </div>
         <button class="btn btn-sec auf-beamer" data-ansicht="timer"><span data-ic="beamer"></span>Auf Beamer</button>
       </div>
-      <div class="hint">Am Ende ertönt ein sanfter Dreiklang und die Anzeige blinkt. Leertaste startet und pausiert in der Beamer-Ansicht.</div>
+      <div class="hint">Am Ende ertönt ein Signal und die Anzeige blinkt. Leertaste startet und pausiert in der Beamer-Ansicht.</div>
     </div>
 
     <div class="glass beamer-teil" id="klingel-box" data-teil="klingel">
@@ -1492,20 +1495,84 @@ function anschlag(ctx, zeit, freq, obertoene, dauer, lautstaerke) {
     o.start(zeit); o.stop(zeit + dauer + 0.05);
   });
 }
-function dreiklang() {   // Timer-Ende: C-E-G, sanft
+// Klangfarben (Faktor, Anteil der Obertöne)
+const KLANG = {
+  rein: [[1, 1], [2, .25], [3, .08]],
+  glocke: [[1, 1], [2.76, .35], [5.4, .12], [8.93, .05]],
+  gong: [[1, 1], [1.48, .5], [2.03, .35], [2.74, .2], [3.9, .1]],
+  schale: [[1, 1], [1.004, .9], [2.71, .35], [2.715, .3], [5.1, .12]],
+  holz: [[1, 1], [3.93, .25], [9.2, .05]],
+  metall: [[1, 1], [2.4, .5], [4.1, .3], [6.6, .2], [9.1, .1]]
+};
+const nn = n => 440 * Math.pow(2, (n - 69) / 12);   // MIDI-Notennummer → Hz
+function folge(noten, abstand, klang, dauer, laut) {
   const ctx = ton(); if (!ctx) return;
   const t = ctx.currentTime + 0.05;
-  [523.25, 659.25, 783.99].forEach((f, i) => anschlag(ctx, t + i * 0.32, f, [[1, 1], [2, .25], [3, .08]], 2.2, .35));
-  anschlag(ctx, t + 1.1, 1046.5, [[1, .8], [2, .2]], 2.6, .25);
+  noten.forEach((n, i) => { if (n) anschlag(ctx, t + i * abstand, nn(n), klang, dauer, laut); });
 }
-function glocke() {      // Klingel: zweimal eine helle Tischglocke
+function schulglocke() {   // elektrische Klingel: schnell schlagender Klöppel
   const ctx = ton(); if (!ctx) return;
   const t = ctx.currentTime + 0.05;
-  [0, 0.45].forEach(v => anschlag(ctx, t + v, 1320, [[1, 1], [2.76, .35], [5.4, .12], [8.93, .05]], 1.6, .4));
+  for (let i = 0; i < 26; i++) anschlag(ctx, t + i * 0.045, 1180, KLANG.metall, 0.18, .16);
 }
+function fahrrad() {
+  const ctx = ton(); if (!ctx) return;
+  const t = ctx.currentTime + 0.05;
+  [0, 0.5].forEach(v => { for (let i = 0; i < 7; i++) anschlag(ctx, t + v + i * 0.035, 2350, KLANG.glocke, i === 6 ? 1.2 : 0.12, .18); });
+}
+function piepen() {
+  const ctx = ton(); if (!ctx) return;
+  const t = ctx.currentTime + 0.05;
+  [0, .25, .5, 1.1, 1.35, 1.6].forEach(v => anschlag(ctx, t + v, 988, [[1, 1]], 0.16, .22));
+}
+function windspiel() {
+  const ctx = ton(); if (!ctx) return;
+  const t = ctx.currentTime + 0.05;
+  const noten = [84, 86, 88, 91, 93, 96, 98];
+  for (let i = 0; i < 11; i++) anschlag(ctx, t + i * 0.13 + Math.random() * 0.06, nn(noten[Math.floor(Math.random() * noten.length)]), KLANG.glocke, 2.4, .12);
+}
+function welle() {
+  const ctx = ton(); if (!ctx) return;
+  const t = ctx.currentTime + 0.05;
+  [0, 1.1, 2.2].forEach(v => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = nn(69);
+    g.gain.setValueAtTime(0.0001, t + v);
+    g.gain.exponentialRampToValueAtTime(.3, t + v + .45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + v + 1.05);
+    o.connect(g); g.connect(ctx.destination); o.start(t + v); o.stop(t + v + 1.1);
+  });
+}
+const TIMER_TOENE = {
+  dreiklang:   ['Dreiklang', () => { folge([72, 76, 79], .32, KLANG.rein, 2.2, .35); folge([0, 0, 0, 84], .37, KLANG.rein, 2.6, .25); }],
+  gong:        ['Gong', () => folge([43], 1, KLANG.gong, 6, .5)],
+  schale:      ['Klangschale', () => folge([69, 0, 0, 0, 69], .9, KLANG.schale, 5, .35)],
+  marimba:     ['Marimba', () => folge([67, 72, 76, 79, 84], .16, KLANG.holz, .9, .4)],
+  glockenspiel:['Glockenspiel', () => folge([84, 88, 91, 96], .22, KLANG.glocke, 1.8, .25)],
+  harfe:       ['Harfe', () => folge([60, 64, 67, 72, 76, 79, 84, 88], .07, KLANG.rein, 2, .22)],
+  kuckuck:     ['Kuckuck', () => folge([79, 76, 0, 79, 76], .35, KLANG.rein, .5, .35)],
+  viertel:     ['Turmuhr', () => folge([76, 72, 74, 67, 0, 67, 74, 76, 72], .55, KLANG.glocke, 2.2, .22)],
+  piepen:      ['Piepen', piepen],
+  fanfare:     ['Fanfare', () => folge([67, 72, 76, 0, 72, 79], .18, [[1, 1], [2, .5], [3, .3], [4, .15]], .6, .25)],
+  windspiel:   ['Windspiel', windspiel],
+  tonleiter:   ['Tonleiter', () => folge([72, 74, 76, 77, 79, 81, 83, 84], .11, KLANG.holz, .7, .35)],
+  welle:       ['Sanfte Welle', welle]
+};
+const KLINGEL_TOENE = {
+  tischglocke: ['Tischglocke', () => folge([88, 0, 88], .22, KLANG.glocke, 1.6, .4)],
+  dingdong:    ['Ding-Dong', () => folge([76, 72], .55, KLANG.glocke, 2, .35)],
+  dreiton:     ['Durchsage-Gong', () => folge([67, 72, 76], .42, KLANG.rein, 1.6, .35)],
+  schulglocke: ['Schulglocke', schulglocke],
+  fahrrad:     ['Fahrradklingel', fahrrad],
+  triangel:    ['Triangel', () => folge([96, 0, 96], .15, KLANG.metall, 2.5, .2)],
+  gongkurz:    ['Gong kurz', () => folge([48], 1, KLANG.gong, 3, .45)]
+};
+const TIMER_TON = 'dreiklang', KLINGEL_TON = 'tischglocke';   // gewählte Klänge
+function dreiklang() { TIMER_TOENE[TIMER_TON][1](); }
+function glocke() { KLINGEL_TOENE[KLINGEL_TON][1](); }
 
 /* ── Timer ──────────────────────────────────────────────── */
-const TIMER_VORGABEN = [30, 60, 120, 180, 300, 600, 900, 1200];
+const TIMER_VORGABEN = [30, 60, 120, 300, 600];
 let tDauer = 300, tRest = 300, tEnde = 0, tTakt = null;
 TIMER_VORGABEN.forEach(sek => {
   const b = document.createElement('button');
@@ -1523,11 +1590,13 @@ function zeigeTimer() {
   $('timer-presets').querySelectorAll('.preset').forEach(b => b.classList.toggle('aktiv', +b.dataset.sek === tDauer));
 }
 function stoppeTakt() { clearInterval(tTakt); tTakt = null; }
-function setzeTimer(sek) {
+function setzeTimer(sek, felderLassen) {
   stoppeTakt();
   tDauer = tRest = Math.max(1, Math.min(5999, sek));
-  $('timer-min').value = Math.floor(tDauer / 60);
-  $('timer-sek').value = tDauer % 60;
+  if (!felderLassen) {
+    $('timer-min').value = Math.floor(tDauer / 60);
+    $('timer-sek').value = tDauer % 60;
+  }
   $('timer-anzeige').classList.remove('fertig');
   try { localStorage.setItem(SPEICHER + '-timer', tDauer); } catch (e) {}
   zeigeTimer();
@@ -1560,11 +1629,11 @@ $('timer-plus').addEventListener('click', () => {
   zeigeTimer();
 });
 ['timer-min', 'timer-sek'].forEach(id => $(id).addEventListener('change', () => {
-  setzeTimer(zahl($('timer-min').value, 0, 99, 0) * 60 + zahl($('timer-sek').value, 0, 59, 0));
+  setzeTimer(zahl($('timer-min').value, 0, 99, 0) * 60 + zahl($('timer-sek').value, 0, 59, 0), true);
 }));
 
 /* ── Klingel ────────────────────────────────────────────── */
-const KLINGEL_STD = 'Bitte nach vorne schauen';
+const KLINGEL_STD = 'Dingdong!';
 let overlayTimer = null;
 function overlayZu() { $('klingel-overlay').classList.remove('an'); clearTimeout(overlayTimer); }
 function klingeln() {
@@ -1579,7 +1648,7 @@ function klingeln() {
 $('klingel-btn').addEventListener('click', klingeln);
 $('klingel-overlay').addEventListener('click', overlayZu);
 $('klingel-text').addEventListener('input', () => { try { localStorage.setItem(SPEICHER + '-klingel', $('klingel-text').value); } catch (e) {} });
-try { $('klingel-text').value = localStorage.getItem(SPEICHER + '-klingel') || KLINGEL_STD; } catch (e) { $('klingel-text').value = KLINGEL_STD; }
+try { const g = localStorage.getItem(SPEICHER + '-klingel'); $('klingel-text').value = (!g || g === 'Bitte nach vorne schauen') ? KLINGEL_STD : g; } catch (e) { $('klingel-text').value = KLINGEL_STD; }
 try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300); } catch (e) { setzeTimer(300); }
 
 /* ── Start ───────────────────────────────────────────────── */
