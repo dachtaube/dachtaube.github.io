@@ -104,6 +104,7 @@
   /* ── Sitzplan ─────────────────────────────── */
   .plan-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
   .plan-titel{font-weight:800;font-size:var(--fs-gross);line-height:1.1}
+  .plan-raum{font-weight:400}
   .plan-datum{font-family:var(--serif);font-style:italic;opacity:.85;font-size:var(--fs-text)}
   .tafel{
     display:grid;grid-template-columns:1fr 2fr 1fr;text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.3em;font-size:var(--fs-klein);
@@ -862,7 +863,14 @@ function zeichne(vorschauPlan) {
     $('pool-liste').appendChild(b);
   });
 
+  const raumName = k.raum && daten.raeume[k.raum] ? daten.raeume[k.raum].name : '';
   $('plan-titel').textContent = k.name;
+  if (raumName) {
+    const r = document.createElement('span');
+    r.className = 'plan-raum';
+    r.textContent = ' · ' + raumName;
+    $('plan-titel').appendChild(r);
+  }
   $('plan-datum').textContent = k.datum ? 'Gemischt am ' + new Date(k.datum).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const nN = namenListe().length, nP = k.plaetze.length;
   $('zaehler').textContent = '· ' + nN + (nN === 1 ? ' Person' : ' Personen') + ' · ' + nP + (nP === 1 ? ' Platz' : ' Plätze');
@@ -1374,7 +1382,7 @@ $('raum').addEventListener('change', () => {
   kl().raum = id;
   zeigeGroesse();
   if (id && daten.raeume[id]) { wendeRaumAn(daten.raeume[id]); toast('Raum «' + daten.raeume[id].name + '» übernommen.'); }
-  else speichere();
+  else { speichere(); zeichne(); }
 });
 $('raum-speichern-btn').addEventListener('click', () => {
   const k = kl();
@@ -1387,7 +1395,7 @@ $('raum-speichern-btn').addEventListener('click', () => {
   const ohneRaum = 'klasse:' + daten.aktiv;   // Beamer-Grösse an den neuen Raum übergeben
   if (daten.zoom[ohneRaum] && !daten.zoom[id]) { daten.zoom[id] = daten.zoom[ohneRaum]; delete daten.zoom[ohneRaum]; }
   k.raum = id;
-  speichere(); fuelleRaeume(); zeigeGroesse();
+  speichere(); fuelleRaeume(); zeigeGroesse(); zeichne();
   toast('Raum «' + name + '» gespeichert.');
 });
 $('raum-loeschen-btn').addEventListener('click', () => {
@@ -1396,7 +1404,7 @@ $('raum-loeschen-btn').addEventListener('click', () => {
   if (!confirm('Raum «' + daten.raeume[id].name + '» aus der Liste löschen? Die aktuelle Anordnung im Plan bleibt.')) return;
   delete daten.raeume[id];
   Object.values(daten.klassen).forEach(k => { if (k.raum === id) k.raum = ''; });
-  speichere(); fuelleRaeume();
+  speichere(); fuelleRaeume(); zeichne();
 });
 $('raum-export-btn').addEventListener('click', () => {
   const k = kl();
