@@ -146,9 +146,11 @@
     position:absolute;top:.1em;right:.15em;border:0;background:transparent;cursor:pointer;color:inherit;
     font-size:.9em;line-height:0;opacity:0;transition:opacity .15s;padding:.15em;
   }
-  .zelle.besetzt:hover .pin{opacity:.45}
+  .zelle.besetzt:hover .pin,.zelle.frei:hover .pin{opacity:.45}
   .zelle .pin.an{opacity:1!important}
-  @media (hover:none){.zelle.besetzt .pin{opacity:.35}}
+  @media (hover:none){.zelle.besetzt .pin,.zelle.frei .pin{opacity:.35}}
+  .zelle.frei.fix{box-shadow:none;background:repeating-linear-gradient(135deg,var(--soft) 0 .45em,var(--mid) .45em .9em)}
+  .zelle.platz.frei.fix::after{opacity:.75}
   .zelle.fix{box-shadow:inset 0 0 0 .2em var(--bg)}
   .zelle.platz.konflikt{background:repeating-linear-gradient(135deg,#ed6a69 0 .5em,#f39695 .5em 1em);color:#1c1c1c}
 
@@ -246,7 +248,12 @@
   @media print{
     @page{size:A4 landscape;margin:12mm}
     :root{--bg:#ffffff;--fg:#000000}
+    html,body{min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
     body{background:#fff;color:#000;display:block}
+    #plan-box{break-inside:avoid;page-break-inside:avoid;margin:0!important}
+    #plan-box>*:last-child{margin-bottom:0}
+    /* Raster so schmal, dass alle Reihen auf eine A4-Seite quer passen */
+    #raster-huelle{width:min(100%,calc(135mm * var(--cols) * 1.5 / var(--rows)));margin:0 auto}
     .kopf,#einstellungen,#los-box,#timer-box,#klingel-box,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
     main{display:block;padding:0;max-width:none}
     #plan-box{border:0;padding:0}
@@ -340,7 +347,7 @@
       </div>
       <textarea id="vorne" class="klein" placeholder="Chiara&#10;Jonas"></textarea>
       <div class="hint" id="vorne-hinweis"></div>
-      <div class="hint">Feste Plätze setzt du im Plan mit der Stecknadel <span data-ic="pin"></span>.</div>
+      <div class="hint">Feste und frei gehaltene Plätze setzt du im Plan mit der Stecknadel <span data-ic="pin"></span>.</div>
       <div class="meldung" id="regel-meldung" hidden></div>
     </div>
 
@@ -387,7 +394,7 @@
         </div>
       </div>
       <div class="meldung nur-editor" id="misch-meldung" hidden></div>
-      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. Die Stecknadel <span data-ic="pin"></span> hält eine Person beim nächsten Mischen an ihrem Platz.</div>
+      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. Die Stecknadel <span data-ic="pin"></span> hält eine Person beim nächsten Mischen an ihrem Platz oder hält einen freien Platz frei.</div>
     </div>
 
     <div class="glass beamer-teil" id="los-box" data-teil="ziehen gruppen">
@@ -692,13 +699,14 @@ function berechne() {
   const namen = [...new Set(namenListe())];
   const r = regeln();
 
-  // fixierte Personen bleiben, sofern es sie noch gibt
+  // fixierte Personen bleiben, sofern es sie noch gibt; fixierte freie Plätze bleiben frei
   const fixPlan = {};
-  k.fix = k.fix.filter(f => plaetzeSet.has(f) && k.plan[f] && namen.includes(k.plan[f]));
-  k.fix.forEach(f => { fixPlan[f] = k.plan[f]; });
+  k.fix = k.fix.filter(f => plaetzeSet.has(f) && (!k.plan[f] || namen.includes(k.plan[f])));
+  k.fix.forEach(f => { if (k.plan[f]) fixPlan[f] = k.plan[f]; });
+  const gesperrt = new Set(k.fix.filter(f => !k.plan[f]));
   const fixNamen = new Set(Object.values(fixPlan));
   const offen = namen.filter(n => !fixNamen.has(n));
-  const freiePlaetze = plaetze.filter(p => !fixPlan[p]);
+  const freiePlaetze = plaetze.filter(p => !fixPlan[p] && !gesperrt.has(p));
 
   const vorneSet = zielPlaetze(k, plaetze, r);
   let bestes = null, bestesN = Infinity;
@@ -727,7 +735,7 @@ function berechne() {
       bestesN = verstoesse(plan, plaetzeSet, r).anzahl;
     }
   }
-  return { plan: bestes || Object.assign({}, fixPlan), verstossen: bestesN, zuViele: Math.max(0, namen.length - plaetze.length) };
+  return { plan: bestes || Object.assign({}, fixPlan), verstossen: bestesN, zuViele: Math.max(0, namen.length - plaetze.length + gesperrt.size) };
 }
 
 function mischeJetzt() {
@@ -760,9 +768,12 @@ function mischeJetzt() {
   let schritt = 0;
   $('raster').classList.add('mischt');
   const t = setInterval(() => {
-    const zufall = {};
-    mische(namen.slice()).forEach((n, i) => { if (k.plaetze[i]) zufall[k.plaetze[i]] = n; });
-    zeichne(mische(Object.values(zufall)).reduce((o, n, i) => (o[k.plaetze[i]] = n, o), {}));
+    const fest = new Set(k.fix), vorschau = {};
+    k.fix.forEach(f => { if (k.plan[f]) vorschau[f] = k.plan[f]; });
+    const festNamen = new Set(Object.values(vorschau));
+    const offenP = mische(k.plaetze.filter(p => !fest.has(p)));
+    mische(namen.filter(n => !festNamen.has(n))).forEach((n, i) => { if (offenP[i]) vorschau[offenP[i]] = n; });
+    zeichne(vorschau);
     if (++schritt >= 7) { clearInterval(t); $('raster').classList.remove('mischt'); fertig(); }
   }, 80);
 }
@@ -786,6 +797,8 @@ function zeichne(vorschauPlan) {
 
   const raster = $('raster');
   raster.style.setProperty('--cols', k.spalten);
+  $('raster-huelle').style.setProperty('--cols', k.spalten);
+  $('raster-huelle').style.setProperty('--rows', k.reihen);
   raster.innerHTML = '';
   for (let i = 0; i < k.reihen; i++) {
     for (let j = 0; j < k.spalten; j++) {
@@ -814,17 +827,17 @@ function zeichne(vorschauPlan) {
           s.className = 'name';
           s.textContent = name;
           z.appendChild(s);
-          const pin = document.createElement('button');
-          pin.className = 'pin' + (fixSet.has(kk) ? ' an' : '');
-          pin.innerHTML = ic('pin');
-          pin.title = fixSet.has(kk) ? 'Fester Platz – lösen' : 'Platz fixieren';
-          pin.setAttribute('aria-label', pin.title);
-          z.appendChild(pin);
-          if (fixSet.has(kk)) z.classList.add('fix');
           if (konflikte.has(kk)) z.classList.add('konflikt');
         } else {
           z.classList.add('frei');
         }
+        const pin = document.createElement('button');
+        pin.className = 'pin' + (fixSet.has(kk) ? ' an' : '');
+        pin.innerHTML = ic('pin');
+        pin.title = fixSet.has(kk) ? (name ? 'Fester Platz – lösen' : 'Bleibt frei – lösen') : (name ? 'Platz fixieren' : 'Freien Platz fixieren');
+        pin.setAttribute('aria-label', pin.title);
+        z.appendChild(pin);
+        if (fixSet.has(kk)) z.classList.add('fix');
         if (auswahl && auswahl.art === 'platz' && auswahl.key === kk) z.classList.add('gewaehlt');
       } else {
         z.classList.add('leer');
@@ -888,9 +901,9 @@ function merkeEingaben() {
   k.getrennt = $('getrennt').value;
   k.vorne = $('vorne').value;
   // Plan von Namen bereinigen, die nicht mehr in der Liste stehen
-  const da = new Set(k.namen);
-  Object.keys(k.plan).forEach(p => { if (!da.has(k.plan[p])) delete k.plan[p]; });
-  k.fix = k.fix.filter(f => k.plan[f]);
+  const da = new Set(k.namen), weg = new Set();
+  Object.keys(k.plan).forEach(p => { if (!da.has(k.plan[p])) { delete k.plan[p]; weg.add(p); } });
+  k.fix = k.fix.filter(f => !weg.has(f));
   speichere();
 }
 
@@ -1288,7 +1301,7 @@ $('import-datei').addEventListener('change', ev => {
       k.paare = Array.isArray(x.paare) ? x.paare.map(String) : autoPaare(k.plaetze);
       bereinigeRaum(k);
       k.plan = (x.plan && typeof x.plan === 'object') ? Object.fromEntries(Object.entries(x.plan).filter(([p, n]) => k.plaetze.includes(p) && typeof n === 'string')) : {};
-      k.fix = Array.isArray(x.fix) ? x.fix.filter(f => k.plan[f]) : [];
+      k.fix = Array.isArray(x.fix) ? x.fix.filter(f => k.plaetze.includes(f)) : [];
       k.getrennt = String(x.getrennt || '');
       k.vorne = String(x.vorne || '');
       k.vorneArt = x.vorneArt === 'pult' ? 'pult' : 'vorne';
