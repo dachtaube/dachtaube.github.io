@@ -449,7 +449,7 @@
         <label for="klingel-ton">Klang</label>
         <select id="klingel-ton"></select>
       </div>
-      <div class="hint">Die Taste K klingelt jederzeit, auch in der Beamer-Ansicht, ausser beim Schreiben in einem Feld.</div>
+      <div class="hint">Die Taste Ctrl (Control) allein drücken und loslassen klingelt jederzeit, auch in der Beamer-Ansicht. Tastenkürzel wie Ctrl+C lösen nichts aus.</div>
     </div>
   </div>
 </main>
@@ -1200,6 +1200,15 @@ $('zoom-fit').addEventListener('click', () => {
 });
 window.addEventListener('resize', () => { if (imBeamer() && document.body.dataset.beamer === 'plan') wendeZoomAn(); });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) beamerZu(); });
+/* Klingel: Control-Taste allein drücken und loslassen (nicht bei Ctrl+C usw.) */
+let nurCtrl = false;
+document.addEventListener('keydown', e => { nurCtrl = e.key === 'Control' && !e.repeat ? true : (e.key === 'Control' ? nurCtrl : false); }, true);
+document.addEventListener('mousedown', () => { nurCtrl = false; }, true);
+document.addEventListener('keyup', e => {
+  if (e.key === 'Control' && nurCtrl) klingeln();
+  nurCtrl = false;
+});
+window.addEventListener('blur', () => { nurCtrl = false; });
 document.addEventListener('keydown', e => {
   if (imBeamer() && document.body.dataset.beamer === 'plan' && !e.target.closest('input,textarea,select')) {
     if (e.key === '+' || e.key === '=') return zoome(5);
@@ -1207,7 +1216,6 @@ document.addEventListener('keydown', e => {
     if (e.key === '0') return $('zoom-fit').click();
   }
   if (!e.target.closest('input,textarea,select') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    if (e.key === 'k' || e.key === 'K') return klingeln();
     if (e.key === ' ' && imBeamer() && document.body.dataset.beamer === 'timer') { e.preventDefault(); return timerStartPause(); }
   }
   if (e.key !== 'Escape') return;
