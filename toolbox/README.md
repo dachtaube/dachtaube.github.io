@@ -11,5 +11,5 @@ Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`
 - **Anpassen:** zwei Plätze nacheinander antippen oder per Maus ziehen, um zu tauschen. Personen ohne Platz erscheinen unter dem Plan.
 - **Auslosen:** einzelne Person ziehen (ohne Wiederholung, mit Zurücksetzen) und Zufallsgruppen mit wählbarer Gruppengrösse. Beides lässt sich mit «Auf Beamer» gross zeigen.
 - **Timer:** Voreinstellungen (30 s, 1, 2, 5, 10 min) oder eigene Dauer, Pause, +1 Min. Am Ende ein Signal (Gong, Glockenspiel oder Harfe) und blinkende Anzeige. Auch auf dem Beamer.
-- **Klingel:** Knopf oder Ctrl-Taste allein (auch in der Beamer-Ansicht): Tischglocke oder Ding-Dong.
+- **Klingel:** Knopf oder Taste § (auch in der Beamer-Ansicht): Tischglocke oder Ding-Dong.
 - **Ansicht:** «Sicht Klasse» (Wandtafel oben) oder «Sicht Lehrperson» (Wandtafel unten), Beamer-Vollbild (passt sich automatisch ein; mit − und + in der Beamer-Leiste kleiner/grösser, die Grösse wird pro Raum gespeichert), Drucken (A4 quer, schwarz-weiss).
