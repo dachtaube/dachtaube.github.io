@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#c7d200">
+<meta name="theme-color" content="#844c82">
 <title>Partnerinterview vorbereiten</title>
 <style>
   :root{
-    --bg:#c7d200;--fg:#2b2b2b;
+    --bg:#844c82;--fg:#ffffff;
     --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
     --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
     --line:color-mix(in srgb,var(--fg) 28%,transparent);
@@ -19,7 +19,7 @@
   body{
     font-family:var(--sans);background:var(--bg);color:var(--fg);
     display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
-    counter-reset:karte;padding-bottom:max(8px,1.4vh);
+    counter-reset:karte;
   }
   button,select,input,textarea{font-family:inherit;color:inherit}
   button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
@@ -122,8 +122,6 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  .band{position:fixed;left:0;right:0;bottom:0;height:max(8px,1.4vh);display:flex;z-index:5}
-  .band i{flex:1}
 
   @media (max-width:860px){main{grid-template-columns:1fr}}
 </style>
@@ -215,7 +213,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<div class="band" aria-hidden="true"><i style="background:#23b2c6"></i><i style="background:#6169af"></i><i style="background:#fbb900"></i><i style="background:#ed6a69"></i></div>
 
 <script>
 'use strict';
