@@ -99,7 +99,7 @@
   .tafel.oben{margin-bottom:1rem}
   .tafel.unten{margin-top:1rem}
   #raster-huelle{container-type:inline-size}
-  #raster{--gap:clamp(.25rem,.7vw,.55rem);--cols:8;display:grid;gap:var(--gap);
+  #raster{--gap:clamp(.25rem,.7vw,.55rem);--cols:9;display:grid;gap:var(--gap);
     grid-template-columns:repeat(var(--cols),minmax(0,1fr));
     grid-auto-rows:calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 2 / 3)}
   /* Zweiertisch: zwei Plätze als ein Tisch mit Trennlinie */
@@ -114,7 +114,7 @@
   .zelle{
     position:relative;min-width:0;min-height:0;border-radius:.45em;
     display:flex;align-items:center;justify-content:center;text-align:center;
-    font-weight:800;font-size:clamp(.6rem,1.15vw,.95rem);line-height:1.15;padding:.2em;
+    font-weight:800;font-size:clamp(.55rem,calc(100cqw / var(--cols) * .13),2.4rem);line-height:1.15;padding:.2em;
     overflow:hidden;overflow-wrap:anywhere;hyphens:auto;user-select:none;-webkit-user-select:none;
   }
   .zelle.leer{background:transparent}
@@ -172,10 +172,13 @@
   /* Beamer-Ansicht: nur der Plan, so gross wie möglich */
   body.beamer .kopf,body.beamer #einstellungen,body.beamer #los-box,body.beamer .nur-editor,body.beamer #plan-box::before{display:none!important}
   body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
-  body.beamer #plan-box{border-top:0;padding-top:0}
-  body.beamer .zelle{font-size:clamp(.8rem,1.9vw,1.6rem)}
-  body.beamer .plan-titel{font-size:clamp(1.6rem,3.4vw,3rem)}
-  #beamer-zu{position:fixed;top:.8rem;right:.8rem;z-index:80}
+  body.beamer #plan-box{border-top:0;padding-top:0;width:var(--beamer-breite,100%);margin:0 auto}
+  body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
+  #beamer-leiste{position:fixed;top:.6rem;right:.6rem;z-index:80;display:flex;gap:.4rem;align-items:center;
+    background:var(--bg);border:.14em solid var(--fg);border-radius:.6em;padding:.3rem;opacity:.35;transition:opacity .2s}
+  #beamer-leiste:hover,#beamer-leiste:focus-within{opacity:1}
+  #beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
+  #zoom-wert{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;font-size:.9rem}
 
   @media (max-width:960px){main{grid-template-columns:1fr}}
 
@@ -183,7 +186,7 @@
     @page{size:A4 landscape;margin:12mm}
     :root{--bg:#ffffff;--fg:#000000}
     body{background:#fff;color:#000;display:block}
-    .kopf,#einstellungen,#los-box,.nur-editor,.toast,#beamer-zu,.pin{display:none!important}
+    .kopf,#einstellungen,#los-box,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
     main{display:block;padding:0;max-width:none}
     #plan-box{border:0;padding:0}
     #plan-box::before{display:none}
@@ -244,9 +247,9 @@
       <div class="hint">Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit «Export» sicherst du einen Raum als Datei.</div>
       <label class="mit-abstand">Raster</label>
       <div class="zeile">
-        <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="5">
+        <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="7">
         <span class="einheit">Reihen</span>
-        <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="8">
+        <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="9">
         <span class="einheit">Spalten</span>
       </div>
       <label class="mit-abstand">Vorlage</label>
@@ -345,7 +348,13 @@
   </div>
 </main>
 
-<button class="btn btn-voll" id="beamer-zu" hidden>✕ Schliessen</button>
+<div id="beamer-leiste" hidden>
+  <button class="btn" id="zoom-minus" title="Kleiner (Taste −)">−</button>
+  <span id="zoom-wert">100 %</span>
+  <button class="btn" id="zoom-plus" title="Grösser (Taste +)">+</button>
+  <button class="btn" id="zoom-fit" title="So gross wie möglich, ganz sichtbar (Taste 0)">⤢ Einpassen</button>
+  <button class="btn btn-voll" id="beamer-zu" title="Beamer-Ansicht schliessen (Esc)">✕</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -362,7 +371,7 @@ let toastTimer = null;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 5, spalten: 8, plaetze: [], plan: {}, fix: [], getrennt: '', vorne: '', datum: '' };
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], plan: {}, fix: [], getrennt: '', vorne: '', datum: '' };
   Object.assign(k, vorlage('zweier', k.reihen, k.spalten));
   return k;
 }
@@ -372,12 +381,13 @@ function lade() {
     if (d && d.klassen && Object.keys(d.klassen).length) {
       if (!d.klassen[d.aktiv]) d.aktiv = Object.keys(d.klassen)[0];
       if (!d.raeume) d.raeume = {};
+      if (!d.zoom) d.zoom = {};
       [...Object.values(d.klassen), ...Object.values(d.raeume)].forEach(x => { if (!Array.isArray(x.paare)) x.paare = autoPaare(x.plaetze || []); });
       return d;
     }
   } catch (e) { /* neu beginnen */ }
   const id = neueId();
-  return { aktiv: id, klassen: { [id]: neueKlasse('Meine Klasse') }, raeume: {} };
+  return { aktiv: id, klassen: { [id]: neueKlasse('Meine Klasse') }, raeume: {}, zoom: {} };
 }
 function speichere() {
   try { localStorage.setItem(SPEICHER, JSON.stringify(daten)); } catch (e) { /* privat-Modus */ }
@@ -922,22 +932,73 @@ $('sicht-klasse').addEventListener('click', () => setzeSicht(false));
 $('sicht-lp').addEventListener('click', () => setzeSicht(true));
 
 $('drucken-btn').addEventListener('click', () => { if (bearbeiten) schalteBearbeiten(false); window.print(); });
+/* Beamer: Grösse pro gespeichertem Raum merken. Ohne gespeicherten Wert wird eingepasst. */
+const imBeamer = () => document.body.classList.contains('beamer');
+const zoomSchluessel = () => kl().raum || ('klasse:' + daten.aktiv);
+function setzeBreite(prozent) {
+  prozent = Math.max(20, Math.min(100, Math.round(prozent)));
+  document.body.style.setProperty('--beamer-breite', prozent + '%');
+  $('zoom-wert').textContent = prozent + ' %';
+  return prozent;
+}
+function passtGanz() {
+  const b = $('plan-box').getBoundingClientRect();
+  return b.bottom <= window.innerHeight - 8 && document.documentElement.scrollWidth <= window.innerWidth;
+}
+function einpassen() {
+  let lo = 20, hi = 100;
+  setzeBreite(hi);
+  if (passtGanz()) return 100;
+  for (let i = 0; i < 9; i++) {
+    const mitte = (lo + hi) / 2;
+    setzeBreite(mitte);
+    if (passtGanz()) lo = mitte; else hi = mitte;
+  }
+  return setzeBreite(Math.floor(lo));
+}
+function aktuelleBreite() { return parseInt($('zoom-wert').textContent, 10) || 100; }
+function zoome(delta) {
+  const w = setzeBreite(aktuelleBreite() + delta);
+  daten.zoom[zoomSchluessel()] = w;
+  speichere();
+  if (!passtGanz() && delta > 0) toast('Der Plan ist jetzt grösser als der Bildschirm.');
+}
+function wendeZoomAn() {
+  const gemerkt = daten.zoom[zoomSchluessel()];
+  if (gemerkt) setzeBreite(gemerkt); else einpassen();
+}
 $('beamer-btn').addEventListener('click', () => {
   if (bearbeiten) schalteBearbeiten(false);
   document.body.classList.add('beamer');
-  $('beamer-zu').hidden = false;
+  $('beamer-leiste').hidden = false;
+  window.scrollTo(0, 0);
+  wendeZoomAn();
   if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 });
 function beamerZu() {
   document.body.classList.remove('beamer');
-  $('beamer-zu').hidden = true;
+  $('beamer-leiste').hidden = true;
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
 }
 $('beamer-zu').addEventListener('click', beamerZu);
+$('zoom-minus').addEventListener('click', () => zoome(-5));
+$('zoom-plus').addEventListener('click', () => zoome(5));
+$('zoom-fit').addEventListener('click', () => {
+  delete daten.zoom[zoomSchluessel()];   // wieder automatisch
+  speichere();
+  einpassen();
+  toast('Eingepasst. Diese Grösse passt sich jedem Bildschirm an.');
+});
+window.addEventListener('resize', () => { if (imBeamer()) wendeZoomAn(); });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) beamerZu(); });
 document.addEventListener('keydown', e => {
+  if (imBeamer() && !e.target.closest('input,textarea,select')) {
+    if (e.key === '+' || e.key === '=') return zoome(5);
+    if (e.key === '-') return zoome(-5);
+    if (e.key === '0') return $('zoom-fit').click();
+  }
   if (e.key !== 'Escape') return;
-  if (document.body.classList.contains('beamer')) beamerZu();
+  if (imBeamer()) beamerZu();
   else if (auswahl) { auswahl = null; zeichne(); }
 });
 
@@ -1002,8 +1063,8 @@ $('import-datei').addEventListener('change', ev => {
       if (!Array.isArray(x.namen) || !Array.isArray(x.plaetze)) throw new Error('kein Sitzplan');
       const k = neueKlasse(String(x.name || datei.name.replace(/\.json$/i, '')));
       k.namen = x.namen.map(String);
-      k.reihen = zahl(x.reihen, 1, 15, 5);
-      k.spalten = zahl(x.spalten, 1, 15, 8);
+      k.reihen = zahl(x.reihen, 1, 15, 7);
+      k.spalten = zahl(x.spalten, 1, 15, 9);
       k.plaetze = x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p));
       k.paare = Array.isArray(x.paare) ? x.paare.map(String) : autoPaare(k.plaetze);
       bereinigeRaum(k);
@@ -1044,8 +1105,8 @@ function fuelleRaeume() {
 }
 function wendeRaumAn(r) {
   const k = kl();
-  k.reihen = zahl(r.reihen, 1, 15, 5);
-  k.spalten = zahl(r.spalten, 1, 15, 8);
+  k.reihen = zahl(r.reihen, 1, 15, 7);
+  k.spalten = zahl(r.spalten, 1, 15, 9);
   k.plaetze = r.plaetze.slice();
   k.paare = (r.paare || []).slice();
   raumGeaendert(k);
@@ -1058,8 +1119,8 @@ function pruefeRaum(x) {
   if (!x || !Array.isArray(x.plaetze)) throw new Error('kein Raum');
   return {
     name: String(x.name || 'Raum'),
-    reihen: zahl(x.reihen, 1, 15, 5),
-    spalten: zahl(x.spalten, 1, 15, 8),
+    reihen: zahl(x.reihen, 1, 15, 7),
+    spalten: zahl(x.spalten, 1, 15, 9),
     plaetze: x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p)),
     paare: Array.isArray(x.paare) ? x.paare.map(String) : null
   };
