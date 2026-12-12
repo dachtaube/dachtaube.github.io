@@ -191,9 +191,9 @@
   body.beamer .kopf,body.beamer #einstellungen,body.beamer .nur-editor,body.beamer #plan-box::before{display:none!important}
   body.beamer .beamer-teil{display:none!important}
   body.beamer[data-beamer=plan] [data-teil~=plan],body.beamer[data-beamer=ziehen] [data-teil~=ziehen],body.beamer[data-beamer=gruppen] [data-teil~=gruppen],
-  body.beamer[data-beamer=timer] [data-teil~=timer],body.beamer[data-beamer=klingel] [data-teil~=klingel]{display:block!important}
-  body.beamer #timer-box,body.beamer #klingel-box{border-top:0;padding-top:0;counter-increment:none}
-  body.beamer #timer-box .karten-titel,body.beamer #timer-box .hint,body.beamer .auf-beamer,body.beamer #klingel-box .karten-titel,body.beamer #klingel-box .hint,body.beamer #klingel-box .zeile,body.beamer .ton-wahl{display:none}
+  body.beamer[data-beamer=timer] [data-teil~=timer]{display:block!important}
+  body.beamer #timer-box{border-top:0;padding-top:0;counter-increment:none;max-width:min(52rem,66vw);margin:0 auto}
+  body.beamer #timer-box .karten-titel,body.beamer #timer-box .hint,body.beamer .auf-beamer,body.beamer .ton-wahl{display:none}
   body.beamer:not([data-beamer=plan]) .nur-plan{display:none!important}
   body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
   body.beamer #los-box .karten-titel,body.beamer #los-box .hint,body.beamer #los-box .auf-beamer,body.beamer #los-box label{display:none}
@@ -232,14 +232,7 @@
     min-height:3.4rem;border:.18em solid var(--fg);border-radius:.6em;background:var(--fg);color:var(--bg);transition:transform .12s}
   .klingel-knopf:active{transform:scale(.98)}
   .klingel-knopf .ic{width:1.3em;height:1.3em}
-  body.beamer .klingel-knopf{min-height:40vh;font-size:clamp(1.6rem,4vw,3.4rem);margin-top:calc(30vh - 4rem)}
-  #klingel-overlay{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:.4em;
-    background:var(--fg);color:var(--bg);font-weight:800;text-align:center;font-size:clamp(2rem,7vw,7rem);padding:1rem;cursor:pointer}
-  #klingel-overlay.an{display:flex;animation:einblenden .25s ease-out}
-  #klingel-overlay .ic{width:1.4em;height:1.4em;animation:schwingen .5s ease-in-out 4}
-  @keyframes einblenden{from{opacity:0}}
-  @keyframes schwingen{25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
-  @media (prefers-reduced-motion:reduce){#klingel-overlay .ic,.timer-anzeige.fertig{animation:none}}
+  @media (prefers-reduced-motion:reduce){.timer-anzeige.fertig{animation:none}}
   body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
   body.beamer #plan-box{border-top:0;padding-top:0;width:var(--beamer-breite,100%);margin:0 auto}
   body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
@@ -254,7 +247,7 @@
     @page{size:A4 landscape;margin:12mm}
     :root{--bg:#ffffff;--fg:#000000}
     body{background:#fff;color:#000;display:block}
-    .kopf,#einstellungen,#los-box,#timer-box,#klingel-box,#klingel-overlay,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
+    .kopf,#einstellungen,#los-box,#timer-box,#klingel-box,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
     main{display:block;padding:0;max-width:none}
     #plan-box{border:0;padding:0}
     #plan-box::before{display:none}
@@ -449,23 +442,19 @@
       <div class="hint">Am Ende ertönt das Signal und die Anzeige blinkt. Bei einer neuen Auswahl hörst du es kurz. Leertaste startet und pausiert in der Beamer-Ansicht.</div>
     </div>
 
-    <div class="glass beamer-teil" id="klingel-box" data-teil="klingel">
+    <div class="glass beamer-teil" id="klingel-box">
       <div class="karten-titel">Klingel</div>
       <button class="klingel-knopf" id="klingel-btn"><span data-ic="glocke"></span>Klingeln</button>
-      <div class="zeile" style="margin-top:.9rem">
-        <input type="text" id="klingel-text" maxlength="60" style="flex:1" aria-label="Text bei der Klingel">
-        <button class="btn btn-sec auf-beamer" data-ansicht="klingel"><span data-ic="beamer"></span>Auf Beamer</button>
-      </div>
       <div class="ton-wahl">
         <label for="klingel-ton">Klang</label>
         <select id="klingel-ton"></select>
       </div>
-      <div class="hint">Der Text erscheint beim Klingeln bildschirmfüllend. Die Taste K klingelt jederzeit, ausser beim Schreiben in einem Feld.</div>
+      <div class="hint">Die Taste K klingelt jederzeit, auch in der Beamer-Ansicht, ausser beim Schreiben in einem Feld.</div>
     </div>
   </div>
 </main>
 
-<div id="klingel-overlay" role="alert"><span data-ic="glocke"></span><span id="klingel-overlay-text"></span></div>
+
 
 <div id="beamer-leiste" hidden>
   <div class="umschalter" role="group" aria-label="Was der Beamer zeigt">
@@ -473,7 +462,6 @@
     <button data-ansicht="ziehen">Ziehen</button>
     <button data-ansicht="gruppen">Gruppen</button>
     <button data-ansicht="timer">Timer</button>
-    <button data-ansicht="klingel">Klingel</button>
   </div>
   <button class="btn nur-plan" id="zoom-minus" title="Kleiner (Taste −)">−</button>
   <span id="zoom-wert" class="nur-plan">100 %</span>
@@ -1223,7 +1211,6 @@ document.addEventListener('keydown', e => {
     if (e.key === ' ' && imBeamer() && document.body.dataset.beamer === 'timer') { e.preventDefault(); return timerStartPause(); }
   }
   if (e.key !== 'Escape') return;
-  if ($('klingel-overlay').classList.contains('an')) return overlayZu();
   if (imBeamer()) beamerZu();
   else if (auswahl) { auswahl = null; zeichne(); }
 });
@@ -1605,22 +1592,8 @@ $('timer-plus').addEventListener('click', () => {
 }));
 
 /* ── Klingel ────────────────────────────────────────────── */
-const KLINGEL_STD = 'Dingdong!';
-let overlayTimer = null;
-function overlayZu() { $('klingel-overlay').classList.remove('an'); clearTimeout(overlayTimer); }
-function klingeln() {
-  glocke();
-  $('klingel-overlay-text').textContent = $('klingel-text').value.trim() || KLINGEL_STD;
-  $('klingel-overlay').classList.remove('an');
-  void $('klingel-overlay').offsetWidth;   // Animation neu starten
-  $('klingel-overlay').classList.add('an');
-  clearTimeout(overlayTimer);
-  overlayTimer = setTimeout(overlayZu, 3500);
-}
-$('klingel-btn').addEventListener('click', klingeln);
-$('klingel-overlay').addEventListener('click', overlayZu);
-$('klingel-text').addEventListener('input', () => { try { localStorage.setItem(SPEICHER + '-klingel', $('klingel-text').value); } catch (e) {} });
-try { const g = localStorage.getItem(SPEICHER + '-klingel'); $('klingel-text').value = (!g || g === 'Bitte nach vorne schauen') ? KLINGEL_STD : g; } catch (e) { $('klingel-text').value = KLINGEL_STD; }
+$('klingel-btn').addEventListener('click', () => glocke());
+const klingeln = () => glocke();
 try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300); } catch (e) { setzeTimer(300); }
 
 /* ── Start ───────────────────────────────────────────────── */
