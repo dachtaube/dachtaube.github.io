@@ -5,7 +5,7 @@ Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`
 ## Funktionen
 - **Klassen:** mehrere Klassen anlegen, umbenennen, löschen. Gespeichert im Browser (localStorage). Export/Import als JSON-Datei zur Sicherung oder für einen anderen Computer.
 - **Räume:** Anordnungen unter einem Namen speichern (z. B. «Zimmer 12») und für jede Klasse wieder wählen. Export/Import als JSON-Datei.
-- **Raum:** Zweiertische waagrecht oder senkrecht setzen (auch gemischt), dazu Einzelplätze. Raster mit Reihen und Spalten (je bis 15). Vorlagen: Zweiertische, Einzeltische, Vierergruppen, U-Form, alle, leer. Mit «Tische setzen» und den Werkzeugen über dem Plan Tische setzen oder entfernen.
+- **Raum:** Zweiertische waagrecht oder senkrecht setzen (auch gemischt), dazu Einzelplätze. Raster mit Reihen und Spalten (je bis 15). Vorlagen: Zweiertische, Einzeltische, alle, leer. Mit «Tische setzen» und den Werkzeugen über dem Plan Tische setzen oder entfernen.
 - **Regeln:** «Nicht nebeneinander» (Gruppen pro Zeile, Komma getrennt; gilt für links, rechts, vorne, hinten) und «Vorne sitzen» (erste zwei Tischreihen). Feste Plätze mit 📌.
 - **Mischen:** zufällige Verteilung unter Einhaltung der Regeln. Freie Plätze bleiben eher hinten. Lassen sich Regeln nicht einhalten, werden die Plätze rot gestreift markiert.
 - **Anpassen:** zwei Plätze nacheinander antippen oder per Maus ziehen, um zu tauschen. Personen ohne Platz erscheinen unter dem Plan.
