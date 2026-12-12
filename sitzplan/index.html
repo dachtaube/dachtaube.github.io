@@ -81,6 +81,11 @@
     min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
     background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease,background .2s,color .2s;
   }
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+  .ic{width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ic .voll{fill:currentColor;stroke:none}
+  .umschalter button{display:inline-flex;align-items:center;gap:.45em}
+  .hint .ic{width:1em;height:1em}
   .btn:hover{transform:translateY(-2px)}
   .btn:active{transform:translateY(1px)}
   .btn-voll{background:var(--fg);color:var(--bg)}
@@ -131,8 +136,8 @@
   .zelle.platz.ziel{outline:.2em dashed var(--fg);outline-offset:.12em}
   .zelle.platz.besetzt.gewaehlt{background:#ffd84d;color:#2b1a2a;border-color:#ffd84d}
   .zelle .pin{
-    position:absolute;top:.1em;right:.15em;border:0;background:transparent;cursor:pointer;
-    font-size:.9em;line-height:1;opacity:0;transition:opacity .15s;padding:.15em;
+    position:absolute;top:.1em;right:.15em;border:0;background:transparent;cursor:pointer;color:inherit;
+    font-size:.9em;line-height:0;opacity:0;transition:opacity .15s;padding:.15em;
   }
   .zelle.besetzt:hover .pin{opacity:.45}
   .zelle .pin.an{opacity:1!important}
@@ -239,18 +244,18 @@
       <div class="karten-titel">Klasse</div>
       <div class="zeile">
         <select id="klasse" style="flex:1"></select>
-        <button class="btn btn-sec" id="neu-btn" title="Neue Klasse anlegen">＋ Neu</button>
+        <button class="btn btn-sec" id="neu-btn" title="Neue Klasse anlegen"><span data-ic="plus"></span>Neu</button>
       </div>
       <div class="zeile">
-        <button class="btn btn-sec" id="umbenennen-btn">✎ Umbenennen</button>
-        <button class="btn btn-sec" id="loeschen-btn">✕ Löschen</button>
+        <button class="btn btn-sec" id="umbenennen-btn"><span data-ic="stift"></span>Umbenennen</button>
+        <button class="btn btn-sec" id="loeschen-btn"><span data-ic="papierkorb"></span>Löschen</button>
       </div>
       <label class="mit-abstand" for="namen">Schüler:innen · <span id="anzahl">0</span></label>
       <textarea id="namen" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
       <div class="hint">Ein Name pro Zeile. Die Klassen werden nur in diesem Browser gespeichert. Mit «Export» sicherst du eine Klasse als Datei.</div>
       <div class="zeile" style="margin-top:.8rem">
-        <button class="btn btn-sec" id="export-btn">⭳ Export</button>
-        <button class="btn btn-sec" id="import-btn">📂 Import …</button>
+        <button class="btn btn-sec" id="export-btn"><span data-ic="export"></span>Export</button>
+        <button class="btn btn-sec" id="import-btn"><span data-ic="import"></span>Import …</button>
         <input type="file" id="import-datei" accept=".json,application/json" hidden>
       </div>
     </div>
@@ -259,12 +264,12 @@
       <div class="karten-titel">Raum</div>
       <div class="zeile">
         <select id="raum" style="flex:1"></select>
-        <button class="btn btn-sec" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern">💾 Speichern</button>
+        <button class="btn btn-sec" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern"><span data-ic="speichern"></span>Speichern</button>
       </div>
       <div class="zeile">
-        <button class="btn btn-sec" id="raum-loeschen-btn">✕ Löschen</button>
-        <button class="btn btn-sec" id="raum-export-btn">⭳ Export</button>
-        <button class="btn btn-sec" id="raum-import-btn">📂 Import …</button>
+        <button class="btn btn-sec" id="raum-loeschen-btn"><span data-ic="papierkorb"></span>Löschen</button>
+        <button class="btn btn-sec" id="raum-export-btn"><span data-ic="export"></span>Export</button>
+        <button class="btn btn-sec" id="raum-import-btn"><span data-ic="import"></span>Import …</button>
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
       <div class="hint">Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit «Export» sicherst du einen Raum als Datei.</div>
@@ -283,7 +288,7 @@
         <button class="preset" data-vorlage="keine">Leeren</button>
       </div>
       <div class="zeile" style="margin-top:1rem">
-        <button class="btn" id="bearbeiten-btn">✎ Tische setzen</button>
+        <button class="btn" id="bearbeiten-btn"><span data-ic="stift"></span>Tische setzen</button>
       </div>
       <div class="hint">Mit «Tische setzen» wählst du über dem Plan ein Werkzeug: Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen. Dann klickst du ins Raster. Ein Klick auf einen bestehenden Tisch mit demselben Werkzeug entfernt ihn wieder. Die Wandtafel ist vorne.</div>
     </div>
@@ -295,7 +300,7 @@
       <div class="hint">Pro Zeile eine Gruppe, Namen mit Komma getrennt. Niemand aus einer Gruppe sitzt direkt neben, vor oder hinter einem anderen Mitglied.</div>
       <label class="mit-abstand" for="vorne">Vorne sitzen</label>
       <textarea id="vorne" class="klein" placeholder="Chiara&#10;Jonas"></textarea>
-      <div class="hint">Diese Personen kommen in die ersten zwei Tischreihen. Feste Plätze setzt du im Plan mit 📌.</div>
+      <div class="hint">Diese Personen kommen in die ersten zwei Tischreihen. Feste Plätze setzt du im Plan mit der Stecknadel <span data-ic="pin"></span>.</div>
       <div class="meldung" id="regel-meldung" hidden></div>
     </div>
 
@@ -318,12 +323,12 @@
       <div class="tafel oben" id="tafel-oben">Wandtafel</div>
       <div class="werkzeuge" id="werkzeuge">
         <div class="umschalter" role="group" aria-label="Werkzeug">
-          <button data-wz="h" class="aktiv" title="Zweiertisch nebeneinander: angeklicktes Feld und das rechts davon">▭ Zweier waagrecht</button>
-          <button data-wz="v" title="Zweiertisch hintereinander: angeklicktes Feld und das darunter">▯ Zweier senkrecht</button>
-          <button data-wz="e" title="Einzelplatz setzen oder entfernen">□ Einzelplatz</button>
-          <button data-wz="x" title="Tisch entfernen">✕ Entfernen</button>
+          <button data-wz="h" class="aktiv" title="Zweiertisch nebeneinander: angeklicktes Feld und das rechts davon"><span data-ic="tisch-h"></span>Zweier waagrecht</button>
+          <button data-wz="v" title="Zweiertisch hintereinander: angeklicktes Feld und das darunter"><span data-ic="tisch-v"></span>Zweier senkrecht</button>
+          <button data-wz="e" title="Einzelplatz setzen oder entfernen"><span data-ic="einzel"></span>Einzelplatz</button>
+          <button data-wz="x" title="Tisch entfernen"><span data-ic="papierkorb"></span>Entfernen</button>
         </div>
-        <button class="btn btn-voll" id="fertig-btn">✓ Fertig</button>
+        <button class="btn btn-voll" id="fertig-btn"><span data-ic="haken"></span>Fertig</button>
       </div>
       <div id="raster-huelle"><div id="raster"></div></div>
       <div class="tafel unten" id="tafel-unten" hidden>Wandtafel</div>
@@ -334,7 +339,7 @@
       </div>
 
       <div class="aktionen nur-editor">
-        <button class="btn btn-voll btn-gross" id="mischen-btn">🎲 Mischen</button>
+        <button class="btn btn-voll" id="mischen-btn"><span data-ic="wuerfel"></span>Mischen</button>
         <button class="btn btn-sec" id="leeren-btn" title="Alle nicht fixierten Plätze freigeben">Plan leeren</button>
         <div class="rechts">
           <div class="groesse" title="Grösse des Plans in der Beamer-Ansicht, gespeichert pro Raum">
@@ -342,12 +347,12 @@
             <span id="gr-wert">Auto</span>
             <button id="gr-plus" aria-label="Beamer-Plan grösser">+</button>
           </div>
-          <button class="btn btn-sec" id="beamer-btn">⛶ Beamer</button>
-          <button class="btn btn-sec" id="drucken-btn">🖶 Drucken</button>
+          <button class="btn btn-sec" id="beamer-btn"><span data-ic="beamer"></span>Beamer</button>
+          <button class="btn btn-sec" id="drucken-btn"><span data-ic="drucker"></span>Drucken</button>
         </div>
       </div>
       <div class="meldung nur-editor" id="misch-meldung" hidden></div>
-      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. 📌 hält eine Person beim nächsten Mischen an ihrem Platz.</div>
+      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. Die Stecknadel <span data-ic="pin"></span> hält eine Person beim nächsten Mischen an ihrem Platz.</div>
     </div>
 
     <div class="glass" id="los-box">
@@ -355,10 +360,10 @@
       <div class="unterteil" id="teil-ziehen">
         <label>Einzelne Person ziehen</label>
         <div class="zeile">
-          <button class="btn btn-voll" id="ziehen-btn">🎲 Ziehen</button>
-          <button class="btn btn-sec" id="ziehen-reset">↺ Zurücksetzen</button>
+          <button class="btn btn-voll" id="ziehen-btn"><span data-ic="wuerfel"></span>Ziehen</button>
+          <button class="btn btn-sec" id="ziehen-reset"><span data-ic="zurueck"></span>Zurücksetzen</button>
           <span class="zaehler" id="ziehen-rest"></span>
-          <button class="btn btn-sec auf-beamer" data-ansicht="ziehen">⛶ Auf Beamer</button>
+          <button class="btn btn-sec auf-beamer" data-ansicht="ziehen"><span data-ic="beamer"></span>Auf Beamer</button>
         </div>
         <div class="gezogen leer" id="gezogen">Noch niemand gezogen.</div>
         <div class="hint">Jede Person kommt einmal dran, bis du zurücksetzt.</div>
@@ -368,8 +373,8 @@
         <div class="zeile">
           <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld" value="3">
           <span class="einheit">pro Gruppe</span>
-          <button class="btn btn-voll" id="gruppen-btn">Gruppen bilden</button>
-          <button class="btn btn-sec auf-beamer" data-ansicht="gruppen">⛶ Auf Beamer</button>
+          <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
+          <button class="btn btn-sec auf-beamer" data-ansicht="gruppen"><span data-ic="beamer"></span>Auf Beamer</button>
         </div>
         <div class="gruppen" id="gruppen"></div>
         <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Abwesende vorher aus der Namensliste nehmen.</div>
@@ -387,8 +392,8 @@
   <button class="btn nur-plan" id="zoom-minus" title="Kleiner (Taste −)">−</button>
   <span id="zoom-wert" class="nur-plan">100 %</span>
   <button class="btn nur-plan" id="zoom-plus" title="Grösser (Taste +)">+</button>
-  <button class="btn nur-plan" id="zoom-fit" title="So gross wie möglich, ganz sichtbar (Taste 0)">⤢ Einpassen</button>
-  <button class="btn btn-voll" id="beamer-zu" title="Beamer-Ansicht schliessen (Esc)">✕</button>
+  <button class="btn nur-plan" id="zoom-fit" title="So gross wie möglich, ganz sichtbar (Taste 0)"><span data-ic="einpassen"></span>Einpassen</button>
+  <button class="btn btn-voll" id="beamer-zu" title="Beamer-Ansicht schliessen (Esc)" aria-label="Schliessen"><span data-ic="x"></span></button>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -396,6 +401,30 @@
 'use strict';
 
 const SPEICHER = 'sitzplan-v1';
+
+/* Einfarbige Strichsymbole (SVG), übernehmen die Textfarbe. */
+const SYMBOLE = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  haken: '<path d="M20 6 9 17l-5-5"/>',
+  stift: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  papierkorb: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  export: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  import: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  speichern: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/>',
+  drucker: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  beamer: '<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>',
+  zurueck: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  einpassen: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  pin: '<path d="M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2v.8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  wuerfel: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle class="voll" cx="8" cy="8" r="1.4"/><circle class="voll" cx="16" cy="8" r="1.4"/><circle class="voll" cx="12" cy="12" r="1.4"/><circle class="voll" cx="8" cy="16" r="1.4"/><circle class="voll" cx="16" cy="16" r="1.4"/>',
+  gruppe: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  'tisch-h': '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M12 7v10"/>',
+  'tisch-v': '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M7 12h10"/>',
+  einzel: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+};
+const ic = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + SYMBOLE[n] + '</svg>';
+document.querySelectorAll('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic); });
 const VERSUCHE = 4000;
 const $ = id => document.getElementById(id);
 
@@ -696,7 +725,7 @@ function zeichne(vorschauPlan) {
           z.appendChild(s);
           const pin = document.createElement('button');
           pin.className = 'pin' + (fixSet.has(kk) ? ' an' : '');
-          pin.textContent = '📌';
+          pin.innerHTML = ic('pin');
           pin.title = fixSet.has(kk) ? 'Fester Platz – lösen' : 'Platz fixieren';
           pin.setAttribute('aria-label', pin.title);
           z.appendChild(pin);
@@ -788,7 +817,7 @@ function schalteBearbeiten(an) {
   auswahl = null;
   document.body.classList.toggle('bearbeiten', an);
   $('bearbeiten-btn').classList.toggle('btn-voll', an);
-  $('bearbeiten-btn').textContent = an ? '✓ Fertig' : '✎ Tische setzen';
+  $('bearbeiten-btn').innerHTML = an ? ic('haken') + 'Fertig' : ic('stift') + 'Tische setzen';
   zeichne();
 }
 
@@ -865,7 +894,7 @@ $('raster').addEventListener('click', e => {
   }
   if (!z.classList.contains('platz')) return;
 
-  if (e.target.classList.contains('pin')) {
+  if (e.target.closest('.pin')) {
     k.fix = k.fix.includes(p) ? k.fix.filter(f => f !== p) : k.fix.concat(p);
     speichere(); zeichne();
     return;
