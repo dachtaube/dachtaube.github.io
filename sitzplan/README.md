@@ -1,0 +1,11 @@
+# Sitzplan
+
+Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`), keine Abhängigkeiten, kein Server.
+
+## Funktionen
+- **Klassen:** mehrere Klassen anlegen, umbenennen, löschen. Gespeichert im Browser (localStorage). Export/Import als JSON-Datei zur Sicherung oder für einen anderen Computer.
+- **Raum:** Raster mit Reihen und Spalten (je bis 15). Vorlagen: Zweiertische, Einzeltische, Vierergruppen, U-Form, alle, leer. Mit «Tische setzen» einzelne Plätze an- und abwählen.
+- **Regeln:** «Nicht nebeneinander» (Gruppen pro Zeile, Komma getrennt; gilt für links, rechts, vorne, hinten) und «Vorne sitzen» (erste zwei Tischreihen). Feste Plätze mit 📌.
+- **Mischen:** zufällige Verteilung unter Einhaltung der Regeln. Freie Plätze bleiben eher hinten. Lassen sich Regeln nicht einhalten, werden die Plätze rot gestreift markiert.
+- **Anpassen:** zwei Plätze nacheinander antippen oder per Maus ziehen, um zu tauschen. Personen ohne Platz erscheinen unter dem Plan.
+- **Ansicht:** «Sicht Klasse» (Wandtafel oben) oder «Sicht Lehrperson» (Wandtafel unten), Beamer-Vollbild, Drucken (A4 quer, schwarz-weiss).
