@@ -98,13 +98,21 @@
   }
   .tafel.oben{margin-bottom:1rem}
   .tafel.unten{margin-top:1rem}
-  #raster{--gap:clamp(.25rem,.7vw,.55rem);display:grid;gap:var(--gap)}
+  #raster-huelle{container-type:inline-size}
+  #raster{--gap:clamp(.25rem,.7vw,.55rem);--cols:8;display:grid;gap:var(--gap);
+    grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+    grid-auto-rows:calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 2 / 3)}
   /* Zweiertisch: zwei Plätze als ein Tisch mit Trennlinie */
-  .zelle.platz.links{margin-right:calc(-1 * var(--gap));padding-right:calc(var(--gap) + .2em);aspect-ratio:auto;border-right:0;border-radius:.45em 0 0 .45em}
+  .zelle.platz.links{margin-right:calc(-1 * var(--gap));padding-right:calc(var(--gap) + .2em);border-right:0;border-radius:.45em 0 0 .45em}
   .zelle.platz.rechts{border-left:.1em dashed currentColor;border-radius:0 .45em .45em 0}
+  .zelle.platz.oben{margin-bottom:calc(-1 * var(--gap));padding-bottom:calc(var(--gap) + .2em);border-bottom:0;border-radius:.45em .45em 0 0}
+  .zelle.platz.unten{border-top:.1em dashed currentColor;border-radius:0 0 .45em .45em}
   body.bearbeiten .zelle.platz.rechts{border-left-color:var(--line)}
+  body.bearbeiten .zelle.platz.unten{border-top-color:var(--line)}
+  .werkzeuge{margin-bottom:1rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+  body:not(.bearbeiten) .werkzeuge{display:none}
   .zelle{
-    position:relative;aspect-ratio:3/2;min-width:0;border-radius:.45em;
+    position:relative;min-width:0;min-height:0;border-radius:.45em;
     display:flex;align-items:center;justify-content:center;text-align:center;
     font-weight:800;font-size:clamp(.6rem,1.15vw,.95rem);line-height:1.15;padding:.2em;
     overflow:hidden;overflow-wrap:anywhere;hyphens:auto;user-select:none;-webkit-user-select:none;
@@ -183,6 +191,8 @@
     .zelle.platz.frei::after{opacity:.35}
     .zelle.platz.links.besetzt,.zelle.platz.links{border-right:0}
     .zelle.platz.rechts.besetzt,.zelle.platz.rechts{border-left:.1em dashed #000}
+    .zelle.platz.oben.besetzt,.zelle.platz.oben{border-bottom:0}
+    .zelle.platz.unten.besetzt,.zelle.platz.unten{border-top:.1em dashed #000}
     .zelle{font-size:11pt}
     .tafel{background:#eee;color:#000;border-color:#000}
   }
@@ -251,7 +261,7 @@
       <div class="zeile" style="margin-top:1rem">
         <button class="btn" id="bearbeiten-btn">✎ Tische setzen</button>
       </div>
-      <div class="hint">Mit «Tische setzen» klickst du im Plan einzelne Felder an, um Plätze hinzuzufügen oder zu entfernen. Die Wandtafel ist vorne.</div>
+      <div class="hint">Mit «Tische setzen» wählst du über dem Plan ein Werkzeug: Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen. Dann klickst du ins Raster. Ein Klick auf einen bestehenden Tisch mit demselben Werkzeug entfernt ihn wieder. Die Wandtafel ist vorne.</div>
     </div>
 
     <div class="glass">
@@ -282,7 +292,16 @@
       </div>
 
       <div class="tafel oben" id="tafel-oben">Wandtafel</div>
-      <div id="raster"></div>
+      <div class="werkzeuge" id="werkzeuge">
+        <div class="umschalter" role="group" aria-label="Werkzeug">
+          <button data-wz="h" class="aktiv" title="Zweiertisch nebeneinander: angeklicktes Feld und das rechts davon">▭ Zweier waagrecht</button>
+          <button data-wz="v" title="Zweiertisch hintereinander: angeklicktes Feld und das darunter">▯ Zweier senkrecht</button>
+          <button data-wz="e" title="Einzelplatz setzen oder entfernen">□ Einzelplatz</button>
+          <button data-wz="x" title="Tisch entfernen">✕ Entfernen</button>
+        </div>
+        <button class="btn btn-voll" id="fertig-btn">✓ Fertig</button>
+      </div>
+      <div id="raster-huelle"><div id="raster"></div></div>
       <div class="tafel unten" id="tafel-unten" hidden>Wandtafel</div>
 
       <div class="pool nur-editor" id="pool" hidden>
@@ -346,7 +365,7 @@ let toastTimer = null;
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
   const k = { name, namen: [], reihen: 5, spalten: 8, plaetze: [], plan: {}, fix: [], getrennt: '', vorne: '', datum: '' };
-  k.plaetze = vorlage('zweier', k.reihen, k.spalten);
+  Object.assign(k, vorlage('zweier', k.reihen, k.spalten));
   return k;
 }
 function lade() {
@@ -355,6 +374,7 @@ function lade() {
     if (d && d.klassen && Object.keys(d.klassen).length) {
       if (!d.klassen[d.aktiv]) d.aktiv = Object.keys(d.klassen)[0];
       if (!d.raeume) d.raeume = {};
+      [...Object.values(d.klassen), ...Object.values(d.raeume)].forEach(x => { if (!Array.isArray(x.paare)) x.paare = autoPaare(x.plaetze || []); });
       return d;
     }
   } catch (e) { /* neu beginnen */ }
@@ -403,7 +423,46 @@ function vorlage(art, R, C) {
     else if (art === 'u') ja = c === 0 || c === C - 1 || r === R - 1;
     if (ja) p.push(key(r, c));
   }
-  return p;
+  let paare;
+  if (art === 'einzel') paare = [];
+  else if (art === 'u') {
+    paare = [];
+    [0, C - 1].forEach(c => { for (let r = 0; r + 1 < R - 1; r += 2) paare.push(key(r, c) + '|' + key(r + 1, c)); });
+    for (let c = 0; c + 1 < C; c += 2) paare.push(key(R - 1, c) + '|' + key(R - 1, c + 1));
+  } else paare = autoPaare(p);
+  return bereinigeRaum({ reihen: R, spalten: C, plaetze: p, paare });
+}
+/* Nebeneinanderliegende Plätze einer Reihe von links her paarweise verbinden (Vorlagen und alte Daten). */
+function autoPaare(plaetze) {
+  const set = new Set(plaetze), belegt = new Set(), paare = [];
+  plaetze.slice().sort((a, b) => teile(a)[0] - teile(b)[0] || teile(a)[1] - teile(b)[1]).forEach(p => {
+    const [r, c] = teile(p), q = key(r, c + 1);
+    if (belegt.has(p) || !set.has(q) || belegt.has(q)) return;
+    paare.push(p + '|' + q); belegt.add(p); belegt.add(q);
+  });
+  return paare;
+}
+/* Raum aufräumen: Plätze im Raster, Paare nur aus zwei benachbarten Plätzen, jeder Platz höchstens einmal. */
+function bereinigeRaum(r) {
+  const drin = p => { const [a, b] = teile(p); return a < r.reihen && b < r.spalten; };
+  r.plaetze = [...new Set(r.plaetze)].filter(drin);
+  const set = new Set(r.plaetze), belegt = new Set();
+  r.paare = (r.paare || []).filter(x => {
+    const [a, b] = String(x).split('|');
+    if (!set.has(a) || !set.has(b) || belegt.has(a) || belegt.has(b)) return false;
+    const [r1, c1] = teile(a), [r2, c2] = teile(b);
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return false;
+    belegt.add(a); belegt.add(b);
+    return true;
+  });
+  return r;
+}
+/* Nach jeder Raumänderung: Plan und feste Plätze an die Plätze anpassen. */
+function raumGeaendert(k) {
+  bereinigeRaum(k);
+  const set = new Set(k.plaetze);
+  Object.keys(k.plan).forEach(p => { if (!set.has(p)) delete k.plan[p]; });
+  k.fix = k.fix.filter(f => set.has(f));
 }
 
 /* ── Nachbarschaft und vordere Reihen ────────────────────── */
@@ -546,18 +605,9 @@ function mischeJetzt() {
 }
 
 /* ── Zeichnen ────────────────────────────────────────────── */
-/* Zweiertische: nebeneinanderliegende Plätze einer Reihe werden von links her paarweise verbunden. */
-function partnerVon(plaetze) {
-  const set = new Set(plaetze), partner = new Map();
-  const reihen = [...new Set(plaetze.map(p => teile(p)[0]))];
-  reihen.forEach(r => {
-    const spalten = plaetze.filter(p => teile(p)[0] === r).map(p => teile(p)[1]).sort((a, b) => a - b);
-    for (let i = 0; i < spalten.length; i++) {
-      const c = spalten[i];
-      if (partner.has(key(r, c))) continue;
-      if (set.has(key(r, c + 1))) { partner.set(key(r, c), key(r, c + 1)); partner.set(key(r, c + 1), key(r, c)); }
-    }
-  });
+function partnerVon(k) {
+  const partner = new Map();
+  (k.paare || []).forEach(x => { const [a, b] = x.split('|'); partner.set(a, b); partner.set(b, a); });
   return partner;
 }
 
@@ -569,10 +619,10 @@ function zeichne(vorschauPlan) {
   const r = regeln();
   const konflikte = vorschauPlan ? new Set() : verstoesse(plan, plaetzeSet, r).plaetze;
   const fixSet = new Set(k.fix);
-  const partner = partnerVon(k.plaetze);
+  const partner = partnerVon(k);
 
   const raster = $('raster');
-  raster.style.gridTemplateColumns = 'repeat(' + k.spalten + ', minmax(0,1fr))';
+  raster.style.setProperty('--cols', k.spalten);
   raster.innerHTML = '';
   for (let i = 0; i < k.reihen; i++) {
     for (let j = 0; j < k.spalten; j++) {
@@ -586,9 +636,12 @@ function zeichne(vorschauPlan) {
         z.classList.add('platz');
         const pk = partner.get(kk);
         if (pk) {
-          // auf dem Bildschirm rechts davon? (in Sicht Lehrperson gespiegelt)
-          const rechtsDavon = key(rr, lp ? cc - 1 : cc + 1);
-          z.classList.add(pk === rechtsDavon ? 'links' : 'rechts');
+          // Lage des Partners auf dem Bildschirm (in Sicht Lehrperson gespiegelt)
+          const d = lp ? -1 : 1;
+          if (pk === key(rr, cc + d)) z.classList.add('links');
+          else if (pk === key(rr, cc - d)) z.classList.add('rechts');
+          else if (pk === key(rr + d, cc)) z.classList.add('oben');
+          else z.classList.add('unten');
         }
         const name = plan[kk];
         if (name) {
@@ -681,10 +734,7 @@ function aendereGroesse() {
   const C = zahl($('spalten').value, 1, 15, k.spalten);
   if (R === k.reihen && C === k.spalten) return;
   k.reihen = R; k.spalten = C;
-  const drin = p => { const [r, c] = teile(p); return r < R && c < C; };
-  k.plaetze = k.plaetze.filter(drin);
-  Object.keys(k.plan).forEach(p => { if (!drin(p)) delete k.plan[p]; });
-  k.fix = k.fix.filter(drin);
+  raumGeaendert(k);
   speichere();
   zeichne();
 }
@@ -719,6 +769,44 @@ function setzeAusPool(name, p) {
   if (alt) toast('«' + alt + '» ist jetzt ohne Platz.');
 }
 
+let werkzeug = 'h';
+$('werkzeuge').addEventListener('click', e => {
+  const b = e.target.closest('[data-wz]');
+  if (!b) return;
+  werkzeug = b.dataset.wz;
+  $('werkzeuge').querySelectorAll('[data-wz]').forEach(x => x.classList.toggle('aktiv', x === b));
+});
+$('fertig-btn').addEventListener('click', () => schalteBearbeiten(false));
+
+function setzeTisch(k, p) {
+  const partner = partnerVon(k);
+  const loese = q => { k.paare = k.paare.filter(x => !x.split('|').includes(q)); };
+  const entferne = q => { const pk = partner.get(q); [q, pk].filter(Boolean).forEach(x => { k.plaetze = k.plaetze.filter(y => y !== x); loese(x); }); };
+  const [r, c] = teile(p);
+  if (werkzeug === 'x') { entferne(p); return raumGeaendert(k); }
+  if (werkzeug === 'e') {
+    if (k.plaetze.includes(p) && !partner.has(p)) k.plaetze = k.plaetze.filter(y => y !== p);
+    else { entferne(p); k.plaetze.push(p); }
+    return raumGeaendert(k);
+  }
+  // Zweiertisch: angeklicktes Feld + rechts (waagrecht) bzw. darunter (senkrecht), in Sicht Lehrperson gespiegelt
+  const lp = document.body.classList.contains('sicht-lp');
+  const d = lp ? -1 : 1;
+  const imRaster = (a, b) => a >= 0 && b >= 0 && a < k.reihen && b < k.spalten;
+  let [qr, qc] = werkzeug === 'h' ? [r, c + d] : [r + d, c];
+  if (!imRaster(qr, qc)) {
+    // am Rand: stattdessen mit dem Feld links bzw. darüber verbinden
+    [qr, qc] = werkzeug === 'h' ? [r, c - d] : [r - d, c];
+    if (!imRaster(qr, qc)) return toast('Dafür ist das Raster zu klein.');
+  }
+  const q = key(qr, qc);
+  if (partner.get(p) === q) { entferne(p); return raumGeaendert(k); }   // gleicher Tisch: wieder weg
+  entferne(p); entferne(q);
+  k.plaetze.push(p, q);
+  k.paare.push(p + '|' + q);
+  raumGeaendert(k);
+}
+
 $('raster').addEventListener('click', e => {
   const z = e.target.closest('.zelle');
   if (!z) return;
@@ -726,14 +814,7 @@ $('raster').addEventListener('click', e => {
   const p = z.dataset.key;
 
   if (bearbeiten) {
-    const i = k.plaetze.indexOf(p);
-    if (i >= 0) {
-      k.plaetze.splice(i, 1);
-      delete k.plan[p];
-      k.fix = k.fix.filter(f => f !== p);
-    } else {
-      k.plaetze.push(p);
-    }
+    setzeTisch(k, p);
     $('vorlagen').querySelectorAll('.preset').forEach(b => b.classList.remove('aktiv'));
     speichere(); zeichne();
     return;
@@ -812,10 +893,9 @@ $('vorlagen').addEventListener('click', e => {
   const b = e.target.closest('.preset');
   if (!b) return;
   const k = kl();
-  k.plaetze = vorlage(b.dataset.vorlage, k.reihen, k.spalten);
-  const set = new Set(k.plaetze);
-  Object.keys(k.plan).forEach(p => { if (!set.has(p)) delete k.plan[p]; });
-  k.fix = k.fix.filter(f => set.has(f));
+  const v = vorlage(b.dataset.vorlage, k.reihen, k.spalten);
+  k.plaetze = v.plaetze; k.paare = v.paare;
+  raumGeaendert(k);
   $('vorlagen').querySelectorAll('.preset').forEach(x => x.classList.toggle('aktiv', x === b));
   speichere(); zeichne();
 });
@@ -876,7 +956,7 @@ $('neu-btn').addEventListener('click', () => {
   merkeEingaben();
   const k = neueKlasse(name);
   const alt = kl();   // Raum der aktuellen Klasse übernehmen
-  k.reihen = alt.reihen; k.spalten = alt.spalten; k.plaetze = alt.plaetze.slice(); k.raum = alt.raum || "";
+  k.reihen = alt.reihen; k.spalten = alt.spalten; k.plaetze = alt.plaetze.slice(); k.paare = (alt.paare || []).slice(); k.raum = alt.raum || "";
   const id = neueId();
   daten.klassen[id] = k;
   daten.aktiv = id;
@@ -927,6 +1007,8 @@ $('import-datei').addEventListener('change', ev => {
       k.reihen = zahl(x.reihen, 1, 15, 5);
       k.spalten = zahl(x.spalten, 1, 15, 8);
       k.plaetze = x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p));
+      k.paare = Array.isArray(x.paare) ? x.paare.map(String) : autoPaare(k.plaetze);
+      bereinigeRaum(k);
       k.plan = (x.plan && typeof x.plan === 'object') ? Object.fromEntries(Object.entries(x.plan).filter(([p, n]) => k.plaetze.includes(p) && typeof n === 'string')) : {};
       k.fix = Array.isArray(x.fix) ? x.fix.filter(f => k.plan[f]) : [];
       k.getrennt = String(x.getrennt || '');
@@ -966,10 +1048,9 @@ function wendeRaumAn(r) {
   const k = kl();
   k.reihen = zahl(r.reihen, 1, 15, 5);
   k.spalten = zahl(r.spalten, 1, 15, 8);
-  k.plaetze = r.plaetze.filter(p => { const [a, b] = teile(p); return a < k.reihen && b < k.spalten; });
-  const set = new Set(k.plaetze);
-  Object.keys(k.plan).forEach(p => { if (!set.has(p)) delete k.plan[p]; });
-  k.fix = k.fix.filter(f => set.has(f));
+  k.plaetze = r.plaetze.slice();
+  k.paare = (r.paare || []).slice();
+  raumGeaendert(k);
   $('reihen').value = k.reihen;
   $('spalten').value = k.spalten;
   $('vorlagen').querySelectorAll('.preset').forEach(b => b.classList.remove('aktiv'));
@@ -981,8 +1062,14 @@ function pruefeRaum(x) {
     name: String(x.name || 'Raum'),
     reihen: zahl(x.reihen, 1, 15, 5),
     spalten: zahl(x.spalten, 1, 15, 8),
-    plaetze: x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p))
+    plaetze: x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p)),
+    paare: Array.isArray(x.paare) ? x.paare.map(String) : null
   };
+}
+function pruefeRaumVoll(x) {
+  const r = pruefeRaum(x);
+  if (!r.paare) r.paare = autoPaare(r.plaetze);
+  return bereinigeRaum(r);
 }
 $('raum').addEventListener('change', () => {
   const id = $('raum').value;
@@ -997,7 +1084,7 @@ $('raum-speichern-btn').addEventListener('click', () => {
   if (!name) return;
   let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(name));
   if (!id) id = neueId();
-  daten.raeume[id] = { name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.slice() };
+  daten.raeume[id] = { name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.slice(), paare: k.paare.slice() };
   k.raum = id;
   speichere(); fuelleRaeume();
   toast('Raum «' + name + '» gespeichert.');
@@ -1014,7 +1101,7 @@ $('raum-export-btn').addEventListener('click', () => {
   const k = kl();
   const r = daten.raeume[k.raum];
   const name = r ? r.name : 'Raum';
-  ladeHerunter({ format: 'sitzplan-raum-v1', name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze },
+  ladeHerunter({ format: 'sitzplan-raum-v1', name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze, paare: k.paare },
     'raum-' + dateiname(name) + '.json');
 });
 $('raum-import-btn').addEventListener('click', () => $('raum-import-datei').click());
@@ -1025,7 +1112,7 @@ $('raum-import-datei').addEventListener('change', ev => {
   leser.onload = () => {
     try {
       const x = JSON.parse(leser.result);
-      const r = pruefeRaum(Object.assign({ name: datei.name.replace(/\.json$/i, '').replace(/^raum-/, '') }, x));
+      const r = pruefeRaumVoll(Object.assign({ name: datei.name.replace(/\.json$/i, '').replace(/^raum-/, '') }, x));
       let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(r.name));
       if (!id) id = neueId();
       daten.raeume[id] = r;
