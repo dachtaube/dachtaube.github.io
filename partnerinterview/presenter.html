@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c7d200">
+<title>Partnerinterview vorbereiten</title>
+<style>
+  :root{
+    --bg:#c7d200;--fg:#2b2b2b;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --line:color-mix(in srgb,var(--fg) 28%,transparent);
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+    counter-reset:karte;padding-bottom:max(8px,1.4vh);
+  }
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+
+  .kopf{width:100%;max-width:72rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;opacity:.85}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:clamp(1.02rem,3.8vw,1.35rem);line-height:1.28;max-width:44rem;text-wrap:balance}
+
+  main{
+    flex:1 0 auto;width:100%;max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+    display:grid;grid-template-columns:1.35fr 1fr;gap:1.6rem 2.2rem;align-items:start;
+  }
+  .spalte{display:flex;flex-direction:column;gap:1.4rem;min-width:0}
+
+  /* Abschnitte: dünne Linie oben, Nummernkästchen vor dem Titel */
+  .glass{padding-top:1.1rem;border-top:2px solid var(--line);counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;margin-bottom:.8rem}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);border:.14em solid var(--fg);border-radius:.4em;padding:.12em .5em;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:.95rem;line-height:1.35;opacity:.9;margin-top:.7rem}
+  .hint code,.tipp code{font-family:var(--sans);font-style:normal;font-size:.85em;background:var(--soft);padding:.05em .35em;border-radius:.3em}
+
+  label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;opacity:.8;margin-bottom:.5rem}
+  input[type=text],textarea,select{
+    width:100%;font-size:1rem;color:var(--fg);background:var(--soft);
+    border:.14em solid var(--fg);border-radius:.45em;padding:.75em .85em;outline:none;
+  }
+  input[type=text]:focus,textarea:focus,select:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5}
+  textarea{min-height:17rem;line-height:1.55;resize:vertical}
+  select{appearance:none;-webkit-appearance:none;font-weight:700;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
+    background-position:calc(100% - 1.2em) 55%,calc(100% - .85em) 55%;background-size:.38em .38em;background-repeat:no-repeat;padding-right:2.4em}
+
+  .zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .zeile + .zeile{margin-top:.8rem}
+  .presets{display:flex;gap:.5rem;flex-wrap:wrap}
+  .preset{
+    min-height:2.8rem;padding:.45em 1.05em;border:.14em solid var(--fg);border-radius:99px;background:transparent;
+    font-weight:800;font-size:.95rem;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s,color .2s;
+  }
+  .preset.aktiv{background:var(--fg);color:var(--bg)}
+  .dauer-feld{width:5.2rem!important;text-align:center;font-weight:800;font-size:1.2rem!important;font-variant-numeric:tabular-nums}
+  .einheit{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;opacity:.8}
+
+  .btn{
+    font:800 clamp(.82rem,1.1vw,.95rem) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.9rem;padding:.65em 1.1em;border:.14em solid var(--fg);border-radius:.45em;
+    background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn-link{background:var(--fg);color:var(--bg)}
+  .btn-sec{opacity:.85}
+
+  #qr-box{text-align:center}
+  #qr-box .karten-titel{justify-content:flex-start}
+  #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
+  #qr-bild img{display:block;width:100%;height:auto;max-width:340px}
+  #qr-gross{margin-top:.9rem}
+  .link-feld{margin-top:.9rem;font-weight:700;font-size:.8rem;line-height:1.45;word-break:break-all;text-align:left;
+    background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em;max-height:6rem;overflow:auto}
+  .warnung{margin-top:.8rem;font-size:.9rem;line-height:1.45;text-align:left;border:.14em solid var(--fg);border-radius:.45em;padding:.7em .85em}
+
+  /* QR-Code gross: ganzflächig */
+  #overlay{
+    position:fixed;inset:0;z-index:90;display:none;background:var(--bg);color:var(--fg);
+    align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center;
+  }
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
+  #overlay .karte img{display:block;width:min(70vh,84vw);height:auto;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;letter-spacing:-.012em;text-wrap:balance;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;opacity:.7}
+
+  /* Vorschau im Telefonrahmen */
+  #vorschau{
+    position:fixed;inset:0;z-index:92;display:none;background:#3a3a3a;color:#fff;
+    align-items:center;justify-content:center;flex-direction:column;gap:.9rem;padding:1.2rem;
+  }
+  #vorschau.offen{display:flex}
+  #vorschau .rahmen{background:#1c1c1c;padding:.7rem;border-radius:1.8rem;line-height:0}
+  #vorschau iframe{display:block;width:min(390px,88vw);height:min(720px,72vh);border:0;border-radius:1.1rem;background:#23b2c6}
+  #vorschau .leiste{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:center}
+  #vorschau .info{font-family:var(--serif);font-style:italic;font-size:.95rem;opacity:.8}
+  .btn-hell{border-color:#fff;color:#fff}
+
+  .status{margin-top:.9rem;font-size:.9rem;line-height:1.45;text-align:left;border-radius:.45em;padding:.7em .85em;border:.14em solid var(--fg)}
+  .status.kurz{background:var(--fg);color:var(--bg)}
+  .status.lang{background:transparent}
+  .tipp{margin-top:.7rem;font-size:.9rem;line-height:1.45;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.7em .85em}
+
+  .toast{
+    position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:.9rem;padding:.75em 1.2em;border-radius:99px;
+    z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .band{position:fixed;left:0;right:0;bottom:0;height:max(8px,1.4vh);display:flex;z-index:5}
+  .band i{flex:1}
+
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <span class="kicker">Vorbereitung</span>
+  <h1 class="title">Partnerinterview</h1>
+  <p class="lead">Zu zweit, mit wechselnden Rollen: Die Teilnehmenden wählen auf dem Handy die Fragen aus, die sie gestellt bekommen möchten, und starten ihren eigenen Timer.</p>
+</div>
+
+<main>
+  <div class="spalte">
+
+    <div class="glass">
+      <div class="karten-titel">Fragensatz</div>
+      <div class="zeile">
+        <select id="vorlage" style="flex:1"><option value="">– leer beginnen –</option></select>
+        <button class="btn btn-sec" id="laden-btn" title="Eigene Änderungen verwerfen und den Fragensatz neu aus dem Repo holen">↺ Zurücksetzen</button>
+        <button class="btn btn-sec" id="datei-btn">📂 Datei …</button>
+        <input type="file" id="datei" accept=".json,application/json" hidden>
+      </div>
+      <div class="hint">
+        Die Auswahlliste zeigt die Fragensätze aus <code>saetze/</code> (eingetragen in <code>saetze/index.json</code>).
+        Mit «Datei …» lädst du eine JSON direkt von der Festplatte, zum Ausprobieren ohne Ablegen.
+      </div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Titel</div>
+      <input type="text" id="titel" placeholder="z. B. Ressourcen in einer Kultur der Digitalität" maxlength="120">
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Fragen · <span id="anzahl">0 Fragen</span></div>
+      <label for="fragen">Eine Frage pro Zeile</label>
+      <textarea id="fragen" placeholder="Welches digitale Werkzeug setzt du bereits sicher ein?&#10;Welche analoge Stärke hilft dir auch im Digitalen weiter?&#10;…"></textarea>
+      <div class="hint">Leerzeilen werden ignoriert. Die Teilnehmenden sehen zuerst alle Fragen und streichen weg, was sie nicht gefragt werden möchten – eigene Fragen können sie dort ebenfalls ergänzen.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Dauer einer Interviewrunde</div>
+      <div class="zeile"><div class="presets" id="presets"></div></div>
+      <div class="zeile">
+        <input type="text" inputmode="numeric" id="dauer" class="dauer-feld" value="5">
+        <span class="einheit">Minuten</span>
+      </div>
+      <div class="hint">Der Timer läuft auf dem Gerät der Teilnehmenden – sie starten ihn selbst, eine Zeiteingabe haben sie dort nicht.</div>
+      <div class="tipp" id="meldeplan"></div>
+    </div>
+
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="qr-box">
+      <div class="karten-titel">QR-Code für die Teilnehmenden</div>
+      <div id="qr-bild"></div>
+      <div id="qr-gross"><button class="btn btn-link" id="gross-btn">⛶ Gross zeigen</button></div>
+      <div class="link-feld" id="link-feld"></div>
+      <div class="zeile" style="margin-top:12px; justify-content:center">
+        <button class="btn btn-sec" id="kopieren-btn">🔗 Link kopieren</button>
+        <button class="btn btn-sec" id="vorschau-btn">👁 Vorschau</button>
+        <button class="btn btn-sec" id="json-btn">⭳ JSON</button>
+      </div>
+      <div class="status" id="status" hidden></div>
+      <div class="tipp" id="tipp" hidden></div>
+      <div class="tipp" id="lokal" hidden></div>
+      <div class="hint">
+        Kein Server, keine Sitzung – die Teilnehmenden brauchen nur diesen Link.
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+
+<div id="vorschau">
+  <div class="leiste">
+    <button class="btn btn-hell" id="vorschau-zu">← Zurück zur Vorbereitung</button>
+    <button class="btn btn-hell" id="vorschau-neu">↻ Neu laden</button>
+  </div>
+  <div class="rahmen"><iframe id="vorschau-rahmen" title="Ansicht der Teilnehmenden"></iframe></div>
+  <div class="info">So sehen es die Teilnehmenden. Deine Eingaben bleiben erhalten.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="band" aria-hidden="true"><i style="background:#23b2c6"></i><i style="background:#6169af"></i><i style="background:#fbb900"></i><i style="background:#ed6a69"></i></div>
+
+<script>
+'use strict';
+
+const QR_API   = 'https://api.qrserver.com/v1/create-qr-code/';
+const PRESETS  = [3, 5, 7, 10, 15];
+const SPEICHER = 'partnerinterview-vorbereitung';
+
+/* ── Konfiguration ─────────────────────────────────────────
+   PUBLIC_BASE: öffentliche Adresse dieses Ordners, z. B.
+   'https://deinname.github.io/partnerinterview/'. Wird nur gebraucht, wenn
+   die Seite lokal von der Festplatte läuft (file://-Links öffnet kein Telefon).
+   GITHUB_REPO: optional 'besitzer/repo'. Ist es gesetzt, liest die
+   Auswahlliste den Ordner saetze/ direkt über die GitHub-API – eine neue JSON
+   genügt dann. Leer: es gilt saetze/index.json. */
+const PUBLIC_BASE = '';
+const GITHUB_REPO = '';
+const REPO_API = GITHUB_REPO ? 'https://api.github.com/repos/' + GITHUB_REPO + '/contents/saetze' : '';
+const LOKAL = location.protocol === 'file:';
+
+/* Eingebaute Vorlage: greift, wenn saetze/ nicht lesbar ist (z. B. lokal per Doppelklick). */
+const EINGEBAUT = {"slug": "demo-zum-ausprobieren", "titel": "Demo zum Ausprobieren", "timer_sekunden": 240, "fragen": ["Womit hast du dich heute Morgen als Erstes beschäftigt?", "Was gelingt dir gerade richtig gut?", "Worauf freust du dich in den nächsten Wochen?", "Was hast du zuletzt sein lassen – und war es eine Erleichterung?", "Welche Frage würdest du gern einmal gestellt bekommen?", "Wenn du eine Stunde geschenkt bekämst: wofür?", "Wobei vergisst du die Zeit?", "Diese Fragen sind nur ein Beispiel: In der Vorbereitung trägst du deine eigenen ein und legst sie als neuen Fragensatz ab."]};
+
+const $ = id => document.getElementById(id);
+let aktuellerLink = '';
+let kurzerLink    = false;   // zeigt der Link auf einen Satz aus saetze/?
+let vorlagen      = {};      // slug → Fragensatz, für den Abgleich
+let neuZeichnen   = null;
+let toastTimer    = null;
+let vorschauZaehler = 0;
+
+PRESETS.forEach(m => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.min = m;
+  b.textContent = m + ' min';
+  b.addEventListener('click', () => { $('dauer').value = m; aktualisiere(); });
+  $('presets').appendChild(b);
+});
+
+['titel', 'fragen', 'dauer'].forEach(id => $(id).addEventListener('input', aktualisiere));
+$('vorlage').addEventListener('change', ladeVorlage);
+$('laden-btn').addEventListener('click', () => {
+  if (!$('vorlage').value) return toast('Wähl zuerst einen Fragensatz aus der Liste.');
+  delete vorlagen[$('vorlage').value];   // frisch holen, nicht aus dem Zwischenspeicher
+  ladeVorlage().then(() => toast('Fragensatz neu geladen.'));
+});
+$('datei-btn').addEventListener('click', () => $('datei').click());
+$('datei').addEventListener('change', ladeDatei);
+$('gross-btn').addEventListener('click', zeigeGross);
+$('kopieren-btn').addEventListener('click', kopiere);
+$('json-btn').addEventListener('click', ladeJsonHerunter);
+
+$('vorschau-btn').addEventListener('click', oeffneVorschau);
+$('vorschau-zu').addEventListener('click', () => $('vorschau').classList.remove('offen'));
+$('vorschau-neu').addEventListener('click', oeffneVorschau);
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  $('overlay').classList.remove('offen');
+  $('vorschau').classList.remove('offen');
+});
+
+starte();
+
+/* ── Start: gespeicherten Zustand oder erste Vorlage ─────── */
+async function starte() {
+  await ladeVorlagenliste();
+  if (stelleWiederHer()) {
+    /* Vorlage im Hintergrund nachladen, damit der Abgleich für den
+       kurzen Link greift, ohne die wiederhergestellten Eingaben zu überschreiben. */
+    await hinterlegeVorlage($('vorlage').value);
+  } else {
+    const erste = $('vorlage').options[1];
+    if (erste) { $('vorlage').value = erste.value; await ladeVorlage(); }
+  }
+  aktualisiere();
+}
+
+async function hinterlegeVorlage(slug) {
+  if (!slug || vorlagen[slug]) return;
+  if (slug === EINGEBAUT.slug && LOKAL) { vorlagen[slug] = EINGEBAUT; return; }
+  try {
+    const res = await fetch('saetze/' + encodeURIComponent(slug) + '.json', { cache: 'no-store' });
+    if (res.ok) vorlagen[slug] = await res.json();
+  } catch (e) { /* dann eben ohne Abgleich */ }
+}
+
+/* ── Vorlagen aus saetze/ ────────────────────────────────── */
+async function ladeVorlagenliste() {
+  let gefunden = (await ausRepo()) || (await ausIndexDatei());
+  if (!gefunden || !gefunden.length) {
+    vorlagen[EINGEBAUT.slug] = EINGEBAUT;
+    gefunden = [{ slug: EINGEBAUT.slug, titel: EINGEBAUT.titel }];
+  }
+  gefunden.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.slug;
+    o.textContent = s.titel || s.slug;
+    $('vorlage').appendChild(o);
+  });
+  /* Titel und Inhalte im Hintergrund nachziehen – der Inhalt wird ohnehin
+     für den Abgleich «passt das noch zum Satz im Repo?» gebraucht. */
+  gefunden.forEach(s => hinterlegeVorlage(s.slug).then(() => {
+    const satz = vorlagen[s.slug];
+    if (!satz || !satz.titel) return;
+    const o = [].find.call($('vorlage').options, x => x.value === s.slug);
+    if (o) o.textContent = satz.titel;
+  }));
+}
+
+async function ausRepo() {
+  if (!REPO_API) return null;
+  try {
+    const res = await fetch(REPO_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!res.ok) throw new Error(res.status);
+    const dateien = await res.json();
+    if (!Array.isArray(dateien)) throw new Error('unerwartete Antwort');
+    return dateien
+      .filter(f => f.type === 'file' && /\.json$/i.test(f.name) && f.name !== 'index.json')
+      .map(f => ({ slug: f.name.replace(/\.json$/i, '') }))
+      .sort((a, b) => a.slug.localeCompare(b.slug, 'de'));
+  } catch (e) { return null; }
+}
+
+async function ausIndexDatei() {
+  try {
+    const res = await fetch('saetze/index.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    return (await res.json()).saetze || [];
+  } catch (e) { return null; }
+}
+
+async function ladeVorlage() {
+  const slug = $('vorlage').value;
+  if (!slug) { $('titel').value = ''; $('fragen').value = ''; return aktualisiere(); }
+  try {
+    const res = await fetch('saetze/' + encodeURIComponent(slug) + '.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const satz = await res.json();
+    vorlagen[slug] = satz;
+    uebernimm(satz);
+  } catch (e) {
+    if (slug === EINGEBAUT.slug) { vorlagen[slug] = EINGEBAUT; return uebernimm(EINGEBAUT); }
+    toast('«' + slug + '» konnte nicht geladen werden – liegt die Datei in saetze/?');
+  }
+}
+
+function ladeDatei(ev) {
+  const datei = ev.target.files && ev.target.files[0];
+  if (!datei) return;
+  const leser = new FileReader();
+  leser.onload = () => {
+    try {
+      const satz = JSON.parse(leser.result);
+      if (!Array.isArray(satz.fragen)) throw new Error('kein Feld "fragen"');
+      $('vorlage').value = '';
+      uebernimm(satz);
+      toast('«' + datei.name + '» geladen.');
+    } catch (e) {
+      toast('Diese Datei ist kein gültiger Fragensatz (' + e.message + ').');
+    }
+  };
+  leser.readAsText(datei);
+  ev.target.value = '';   // dieselbe Datei soll erneut wählbar bleiben
+}
+
+function uebernimm(satz) {
+  $('titel').value  = satz.titel || '';
+  $('fragen').value = (satz.fragen || []).join('\n');
+  $('dauer').value  = Math.max(1, Math.round((satz.timer_sekunden || 300) / 60));
+  aktualisiere();
+}
+
+/* ── Zustand ─────────────────────────────────────────────── */
+function lesen() {
+  return {
+    titel:  $('titel').value.trim(),
+    fragen: $('fragen').value.split('\n').map(z => z.trim()).filter(Boolean),
+    sekunden: Math.max(30, Math.min(3600, (parseInt($('dauer').value, 10) || 5) * 60))
+  };
+}
+
+function merke() {
+  try {
+    localStorage.setItem(SPEICHER, JSON.stringify({
+      titel: $('titel').value, fragen: $('fragen').value,
+      dauer: $('dauer').value, vorlage: $('vorlage').value
+    }));
+  } catch (e) { /* privater Modus: dann eben ohne Gedächtnis */ }
+}
+
+function stelleWiederHer() {
+  try {
+    const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
+    if (!g || !String(g.fragen || '').trim()) return false;
+    $('titel').value = g.titel || '';
+    $('fragen').value = g.fragen;
+    $('dauer').value = g.dauer || 5;
+    if (g.vorlage && [...$('vorlage').options].some(o => o.value === g.vorlage)) {
+      $('vorlage').value = g.vorlage;
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+/* Muss mit setzeMeilensteine() in join.html übereinstimmen. */
+function meldeplan(sekunden) {
+  const halb = Math.floor(sekunden / 2), plan = [];
+  if (halb >= 120)     plan.push(['Halbzeit', halb]);
+  if (sekunden >= 120) plan.push(['Noch eine Minute', 60]);
+  return plan;
+}
+
+function mmss(sek) { return Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0'); }
+
+function aktualisiere() {
+  const s = lesen();
+  $('anzahl').textContent = s.fragen.length + (s.fragen.length === 1 ? ' Frage' : ' Fragen');
+
+  const plan = meldeplan(s.sekunden);
+  $('meldeplan').innerHTML = plan.length
+    ? 'Bildschirmfüllende Meldungen bei dieser Dauer: '
+      + plan.map(([w, t]) => '<b>' + w + '</b> bei ' + mmss(t) + ' Restzeit').join(' und ')
+      + '. Die Teilnehmenden tippen sie weg.'
+    : 'Zu kurz für Zwischenmeldungen – erst ab 2 Minuten kommt «Noch eine Minute», '
+      + 'ab 4 Minuten zusätzlich die Halbzeit.';
+  const min = Math.round(s.sekunden / 60);
+  [].forEach.call(document.querySelectorAll('.preset'), b =>
+    b.classList.toggle('aktiv', Number(b.dataset.min) === min));
+  merke();
+
+  /* Der QR-Dienst wird erst nach kurzer Ruhe angefragt, nicht bei jedem Tastendruck. */
+  clearTimeout(neuZeichnen);
+  neuZeichnen = setTimeout(function () { zeichneQR(s); }, 350);
+}
+
+/* ── Link und QR-Code ────────────────────────────────────── */
+function basis() {
+  return (LOKAL && PUBLIC_BASE) ? PUBLIC_BASE : new URL('./', location.href).href;
+}
+
+/* Nur die Fragen entscheiden, ob der kurze Link genügt – sie machen den
+   Löwenanteil der Nutzlast aus. Abweichende Dauer oder ein anderer Titel
+   reisen als kurze Parameter mit, statt den ganzen Satz in den Link zu zwingen. */
+function passenderSlug(s) {
+  const slug = $('vorlage').value;
+  const v = slug && vorlagen[slug];
+  if (!v || !Array.isArray(v.fragen)) return null;
+  const gleich = v.fragen.length === s.fragen.length
+    && v.fragen.every((f, i) => String(f).trim() === s.fragen[i]);
+  return gleich ? slug : null;
+}
+
+async function baueLink(s) {
+  const slug = passenderSlug(s);
+  if (slug) {
+    kurzerLink = true;
+    const v = vorlagen[slug];
+    let link = basis() + 'join.html?set=' + encodeURIComponent(slug);
+    if (s.sekunden !== Number(v.timer_sekunden || 300)) link += '&t=' + s.sekunden;
+    if (s.titel !== (v.titel || '')) link += '&titel=' + encodeURIComponent(s.titel);
+    return link;
+  }
+  kurzerLink = false;
+  return basis() + 'join.html#d=' + await einpacken(s);
+}
+
+async function zeichneQR(s) {
+  const st = $('status');
+  if (!s.fragen.length) {
+    aktuellerLink = '';
+    $('qr-bild').innerHTML = '';
+    $('link-feld').textContent = 'Trag mindestens eine Frage ein, dann entsteht hier der Link.';
+    st.hidden = true;
+    return;
+  }
+  aktuellerLink = await baueLink(s);
+  $('qr-bild').innerHTML =
+    '<img src="' + QR_API + '?size=800x800&qzone=4&data=' + encodeURIComponent(aktuellerLink) +
+    '" alt="QR-Code zum Fragensatz">';
+  $('link-feld').textContent = aktuellerLink;
+
+  st.hidden = false;
+  const tipp = $('tipp');
+  if (kurzerLink) {
+    st.className = 'status kurz';
+    st.textContent = 'Grob gerasterter QR-Code – der lässt sich auch vom Beamer aus mühelos scannen.';
+    tipp.hidden = true;
+  } else {
+    st.className = 'status lang';
+    st.textContent = 'Dieser Fragensatz steckt komplett im QR-Code, deshalb ist er fein gerastert. '
+      + 'Zeig ihn mit «Gross zeigen» im Vollbild, dann scannt er zuverlässig.';
+    tipp.hidden = false;
+    tipp.innerHTML = 'Brauchst du ihn öfter? Mit «⭳ JSON» herunterladen, die Datei unter '
+      + '<code>saetze/</code> ablegen und in <code>saetze/index.json</code> eintragen. Danach steht sie in der Auswahlliste – '
+      + 'und der QR-Code wird grob.';
+  }
+  $('lokal').hidden = !LOKAL;
+  if (LOKAL) $('lokal').className = 'status lang';
+  if (LOKAL) {
+    $('lokal').innerHTML = PUBLIC_BASE
+      ? 'Diese Seite läuft lokal von der Festplatte. Telefone können solche Links nicht '
+        + 'öffnen, deshalb zeigt der QR-Code auf <code>' + PUBLIC_BASE + '</code> – der Fragensatz muss dort '
+        + 'also veröffentlicht sein.'
+      : 'Diese Seite läuft lokal von der Festplatte – Telefone können diesen Link nicht öffnen. '
+        + 'Lade den Ordner auf einen Webserver (z. B. GitHub Pages) oder trag in presenter.html '
+        + 'unter <code>PUBLIC_BASE</code> die öffentliche Adresse ein.';
+  }
+}
+
+/* ── Nutzlast packen (Gegenstück zu join.html) ─────────── */
+async function einpacken(s) {
+  const roh = new TextEncoder().encode(JSON.stringify({ t: s.titel, s: s.sekunden, f: s.fragen }));
+  if (typeof CompressionStream === 'function') {
+    try {
+      const cs = new CompressionStream('deflate-raw');
+      const wr = cs.writable.getWriter(); wr.write(roh); wr.close();
+      return '1' + b64u(new Uint8Array(await new Response(cs.readable).arrayBuffer()));
+    } catch (e) { /* fällt unten auf unkomprimiert zurück */ }
+  }
+  return '0' + b64u(roh);
+}
+
+function b64u(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/* ── Aktionen ────────────────────────────────────────────── */
+function zeigeGross() {
+  if (!aktuellerLink) return toast('Es gibt noch keinen Link.');
+  $('overlay-titel').textContent = lesen().titel || 'Partnerinterview';
+  $('overlay-bild').innerHTML =
+    '<img src="' + QR_API + '?size=1000x1000&qzone=4&data=' + encodeURIComponent(aktuellerLink) +
+    '" alt="QR-Code zum Fragensatz">';
+  $('overlay').classList.add('offen');
+}
+
+/* Vorschau läuft im Rahmen auf dieser Seite – kein Verlassen, keine
+   verlorenen Eingaben. Sie zeigt immer den lokalen Stand. */
+function oeffneVorschau() {
+  const s = lesen();
+  if (!s.fragen.length) return toast('Trag zuerst ein paar Fragen ein.');
+  einpacken(s).then(code => {
+    /* Nur der Hash zu ändern lädt ein iframe nicht neu – der Zähler erzwingt es. */
+    $('vorschau-rahmen').src =
+      new URL('join.html', location.href).href + '?v=' + (++vorschauZaehler) + '#d=' + code;
+    $('vorschau').classList.add('offen');
+  });
+}
+
+async function kopiere() {
+  if (!aktuellerLink) return toast('Es gibt noch keinen Link.');
+  try {
+    await navigator.clipboard.writeText(aktuellerLink);
+    toast('Link kopiert.');
+  } catch (e) {
+    toast('Kopieren hat nicht geklappt – markier den Link im Feld von Hand.');
+  }
+}
+
+function ladeJsonHerunter() {
+  const s = lesen();
+  if (!s.fragen.length) return toast('Trag zuerst ein paar Fragen ein.');
+  const slug = machSlug($('vorlage').value || s.titel || 'fragensatz');
+  const inhalt = JSON.stringify(
+    { slug: slug, titel: s.titel, timer_sekunden: s.sekunden, fragen: s.fragen }, null, 2);
+  const url = URL.createObjectURL(new Blob([inhalt], { type: 'application/json;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = slug + '.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Datei unter saetze/ ablegen und in index.json eintragen – dann steht sie in der Auswahlliste.');
+}
+
+function machSlug(text) {
+  return String(text).toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 60).replace(/^-+|-+$/g, '') || 'fragensatz';   // erst kuerzen, dann Striche trimmen
+}
+
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4200);
+}
+</script>
+</body>
+</html>
