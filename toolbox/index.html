@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#23b2c6">
+<title>Toolbox</title>
+<style>
+  :root{
+    --bg:#23b2c6;--fg:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --line:color-mix(in srgb,var(--fg) 28%,transparent);
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+    --mid:color-mix(in srgb,var(--fg) 16%,transparent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  /* Scrollbalken in den Seitenfarben */
+  html{scrollbar-color:color-mix(in srgb,var(--fg) 50%,transparent) transparent}
+  ::-webkit-scrollbar{width:.75rem;height:.75rem}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 45%,transparent);border-radius:99px;border:.2rem solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-corner{background:transparent}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+    counter-reset:karte;
+  }
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+
+  .kopf{width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;opacity:.85}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:clamp(1.02rem,3.8vw,1.35rem);line-height:1.28;max-width:46rem;text-wrap:balance}
+
+  main{
+    flex:1 0 auto;width:100%;max-width:84rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:1.6rem 2.2rem;align-items:start;
+  }
+  .spalte{display:flex;flex-direction:column;gap:1.4rem;min-width:0}
+
+  .glass{padding-top:1.1rem;border-top:2px solid var(--line);counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;margin-bottom:.8rem;flex-wrap:wrap}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);border:.14em solid var(--fg);border-radius:.4em;padding:.12em .5em;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:.95rem;line-height:1.35;opacity:.9;margin-top:.7rem}
+
+  label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;opacity:.8;margin-bottom:.5rem}
+  label.mit-abstand{margin-top:1rem}
+  input[type=text],textarea,select{
+    width:100%;font-size:1rem;color:var(--fg);background:var(--soft);
+    border:.14em solid var(--fg);border-radius:.45em;padding:.75em .85em;outline:none;
+  }
+  input[type=text]:focus,textarea:focus,select:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5}
+  textarea{min-height:13rem;line-height:1.55;resize:vertical}
+  textarea.klein{min-height:5.5rem}
+  select{appearance:none;-webkit-appearance:none;font-weight:700;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
+    background-position:calc(100% - 1.2em) 55%,calc(100% - .85em) 55%;background-size:.38em .38em;background-repeat:no-repeat;padding-right:2.4em}
+  select option{color:#000}
+
+  .zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .zeile + .zeile{margin-top:.8rem}
+  .presets{display:flex;gap:.5rem;flex-wrap:wrap}
+  .preset{
+    min-height:2.6rem;padding:.4em 1em;border:.14em solid var(--fg);border-radius:99px;background:transparent;
+    font-weight:800;font-size:.9rem;cursor:pointer;transition:background .2s,color .2s;
+  }
+  .preset.aktiv,.preset:hover{background:var(--fg);color:var(--bg)}
+  .zahl-feld{width:4.4rem!important;text-align:center;font-weight:800;font-size:1.1rem!important;font-variant-numeric:tabular-nums;padding:.55em .4em!important}
+  .einheit{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;opacity:.8}
+
+  .btn{
+    font:800 clamp(.8rem,1.1vw,.92rem) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
+    background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease,background .2s,color .2s;
+  }
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+  .ic{width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ic .voll{fill:currentColor;stroke:none}
+  .umschalter button{display:inline-flex;align-items:center;gap:.45em}
+  .hint .ic{width:1em;height:1em}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn-voll{background:var(--fg);color:var(--bg)}
+  .btn-gross{font-size:clamp(1rem,1.6vw,1.2rem);min-height:3.4rem;padding:.6em 1.4em}
+  .btn-sec{opacity:.85}
+  .umschalter{display:inline-flex;border:.14em solid var(--fg);border-radius:.45em;overflow:hidden}
+  .umschalter button{border:0;background:transparent;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;padding:.7em .9em;cursor:pointer}
+  .umschalter button.aktiv{background:var(--fg);color:var(--bg)}
+
+  .zaehler{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;opacity:.85}
+  .meldung{margin-top:.9rem;font-size:.92rem;line-height:1.45;border:.14em solid var(--fg);border-radius:.45em;padding:.65em .85em}
+  .meldung.ok{background:var(--fg);color:var(--bg)}
+
+  /* ── Sitzplan ─────────────────────────────── */
+  .plan-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
+  .plan-titel{font-weight:800;font-size:clamp(1.2rem,2.4vw,1.8rem);line-height:1.1}
+  .plan-datum{font-family:var(--serif);font-style:italic;opacity:.85;font-size:.95rem}
+  .tafel{
+    text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.3em;font-size:.78rem;
+    border:.14em solid var(--fg);border-radius:.45em;padding:.55em;background:var(--mid);
+  }
+  .tafel.oben{margin-bottom:1rem}
+  .tafel.unten{margin-top:1rem}
+  #raster-huelle{container-type:inline-size}
+  #raster{--gap:clamp(.25rem,.7vw,.55rem);--cols:9;display:grid;gap:var(--gap);
+    grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+    grid-auto-rows:calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 2 / 3)}
+  /* Zweiertisch: zwei Plätze als ein Tisch mit Trennlinie */
+  .zelle.platz.links{margin-right:calc(-1 * var(--gap));padding-right:calc(var(--gap) + .2em);border-right:0;border-radius:.45em 0 0 .45em}
+  .zelle.platz.rechts{border-left:.1em dashed currentColor;border-radius:0 .45em .45em 0}
+  .zelle.platz.oben{margin-bottom:calc(-1 * var(--gap));padding-bottom:calc(var(--gap) + .2em);border-bottom:0;border-radius:.45em .45em 0 0}
+  .zelle.platz.unten{border-top:.1em dashed currentColor;border-radius:0 0 .45em .45em}
+  body.bearbeiten .zelle.platz.rechts{border-left-color:var(--line)}
+  body.bearbeiten .zelle.platz.unten{border-top-color:var(--line)}
+  .werkzeuge{margin-bottom:1rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+  body:not(.bearbeiten) .werkzeuge{display:none}
+  .zelle{
+    position:relative;min-width:0;min-height:0;border-radius:.45em;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-weight:800;font-size:clamp(.55rem,calc(100cqw / var(--cols) * .13),2.4rem);line-height:1.15;padding:.2em;
+    overflow:hidden;overflow-wrap:anywhere;hyphens:auto;user-select:none;-webkit-user-select:none;
+  }
+  .zelle.leer{background:transparent}
+  .zelle.platz{border:.14em solid var(--fg);background:var(--soft);cursor:pointer}
+  .zelle.platz.besetzt{background:var(--fg);color:var(--bg)}
+  .zelle.platz.frei::after{content:'frei';font-weight:700;font-size:.85em;opacity:.45;text-transform:uppercase;letter-spacing:.1em}
+  .zelle.platz.gewaehlt{outline:.25em solid #ffd84d;outline-offset:.12em}
+  .zelle.platz.ziel{outline:.2em dashed var(--fg);outline-offset:.12em}
+  .zelle.platz.besetzt.gewaehlt{background:#ffd84d;color:#2b1a2a;border-color:#ffd84d}
+  .zelle .pin{
+    position:absolute;top:.1em;right:.15em;border:0;background:transparent;cursor:pointer;color:inherit;
+    font-size:.9em;line-height:0;opacity:0;transition:opacity .15s;padding:.15em;
+  }
+  .zelle.besetzt:hover .pin{opacity:.45}
+  .zelle .pin.an{opacity:1!important}
+  @media (hover:none){.zelle.besetzt .pin{opacity:.35}}
+  .zelle.fix{box-shadow:inset 0 0 0 .2em var(--bg)}
+  .zelle.platz.konflikt{background:repeating-linear-gradient(135deg,#ed6a69 0 .5em,#f39695 .5em 1em);color:#1c1c1c}
+
+  body.bearbeiten .zelle{cursor:pointer}
+  body.bearbeiten .zelle.leer{border:.12em dashed var(--line)}
+  body.bearbeiten .zelle.leer:hover{background:var(--soft)}
+  body.bearbeiten .zelle.platz{background:var(--mid);color:var(--fg)}
+  body.bearbeiten .zelle.platz::after{content:'Platz';font-weight:700;font-size:.85em;opacity:.7;text-transform:uppercase;letter-spacing:.1em}
+  body.bearbeiten .zelle .name,body.bearbeiten .zelle .pin{display:none}
+  .mischt .zelle.besetzt{animation:zittern .12s linear infinite alternate}
+  @keyframes zittern{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+  @media (prefers-reduced-motion:reduce){.mischt .zelle.besetzt{animation:none}}
+
+  .pool{margin-top:1.1rem}
+  .pool-liste{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+  .pool-name{border:.14em dashed var(--fg);border-radius:99px;padding:.35em .85em;font-weight:800;font-size:.85rem;background:transparent;cursor:pointer}
+  .pool-name.gewaehlt{background:#ffd84d;color:#2b1a2a;border-style:solid;border-color:#ffd84d}
+
+  .aktionen{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
+  .aktionen .rechts{margin-left:auto;display:flex;gap:.6rem;flex-wrap:wrap}
+
+  .toast{
+    position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:.9rem;padding:.75em 1.2em;border-radius:99px;
+    z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Auslosen */
+  .gezogen{margin-top:.9rem;min-height:4.4rem;display:flex;align-items:center;justify-content:center;text-align:center;
+    border:.14em solid var(--fg);border-radius:.45em;font-weight:800;font-size:clamp(1.5rem,3.4vw,2.6rem);padding:.3em .6em;background:var(--soft)}
+  .gezogen.leer{font-size:1rem;font-family:var(--serif);font-style:italic;font-weight:400;opacity:.8}
+  .gruppen{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.7rem;margin-top:.9rem}
+  .gruppe{border:.14em solid var(--fg);border-radius:.45em;padding:.6em .8em;background:var(--soft)}
+  .gruppe b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;margin-bottom:.35em;opacity:.85}
+  .gruppe span{display:block;font-weight:700;line-height:1.4}
+  .unterteil + .unterteil{margin-top:1.4rem}
+
+  /* Beamer-Ansicht: nur der Plan, so gross wie möglich */
+  body.beamer .kopf,body.beamer #einstellungen,body.beamer .nur-editor,body.beamer #plan-box::before{display:none!important}
+  body.beamer[data-beamer=plan] #los-box,body.beamer:not([data-beamer=plan]) #plan-box{display:none!important}
+  body.beamer:not([data-beamer=plan]) .nur-plan{display:none!important}
+  body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
+  body.beamer #los-box .karten-titel,body.beamer #los-box .hint,body.beamer #los-box .auf-beamer,body.beamer #los-box label{display:none}
+  body.beamer[data-beamer=ziehen] #teil-gruppen,body.beamer[data-beamer=gruppen] #teil-ziehen{display:none}
+  body.beamer #los-box .zeile{margin-right:22rem;min-height:3.2rem}
+  body.beamer .gezogen{font-size:clamp(3rem,11vw,12rem);min-height:calc(100vh - 8rem);margin-top:1.2rem;border-width:.2rem}
+  body.beamer .gezogen.leer{font-size:clamp(1.4rem,3vw,2.6rem)}
+  body.beamer .gruppen{grid-template-columns:repeat(auto-fill,minmax(clamp(12rem,22vw,24rem),1fr));gap:1rem;margin-top:1.4rem}
+  body.beamer .gruppe{padding:.8em 1em}
+  body.beamer .gruppe b{font-size:clamp(.8rem,1.2vw,1.2rem)}
+  body.beamer .gruppe span{font-size:clamp(1.1rem,2.2vw,2.2rem);line-height:1.3}
+  .gezogen.rollt{opacity:.55}
+  .auf-beamer{margin-left:auto}
+  body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
+  body.beamer #plan-box{border-top:0;padding-top:0;width:var(--beamer-breite,100%);margin:0 auto}
+  body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
+  #beamer-leiste{position:fixed;top:.6rem;right:.6rem;z-index:80;display:flex;gap:.4rem;align-items:center;
+    background:var(--bg);border:.14em solid var(--fg);border-radius:.6em;padding:.3rem;box-shadow:0 .3rem 1rem rgba(0,0,0,.2)}
+  #beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
+  #zoom-wert{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;font-size:.9rem}
+
+  @media (max-width:960px){main{grid-template-columns:1fr}}
+
+  @media print{
+    @page{size:A4 landscape;margin:12mm}
+    :root{--bg:#ffffff;--fg:#000000}
+    body{background:#fff;color:#000;display:block}
+    .kopf,#einstellungen,#los-box,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
+    main{display:block;padding:0;max-width:none}
+    #plan-box{border:0;padding:0}
+    #plan-box::before{display:none}
+    .zelle.platz,.zelle.platz.besetzt{background:#fff!important;color:#000!important;border:.14em solid #000;box-shadow:none}
+    .zelle.platz.frei::after{opacity:.35}
+    .zelle.platz.links.besetzt,.zelle.platz.links{border-right:0}
+    .zelle.platz.rechts.besetzt,.zelle.platz.rechts{border-left:.1em dashed #000}
+    .zelle.platz.oben.besetzt,.zelle.platz.oben{border-bottom:0}
+    .zelle.platz.unten.besetzt,.zelle.platz.unten{border-top:.1em dashed #000}
+    .zelle{font-size:11pt}
+    .tafel{background:#eee;color:#000;border-color:#000}
+  }
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <span class="kicker">Klassenzimmer</span>
+  <h1 class="title">Toolbox</h1>
+  <p class="lead">Zufällig fair: Plätze, Personen und Gruppen.</p>
+</div>
+
+<main>
+  <div class="spalte" id="einstellungen">
+
+    <div class="glass">
+      <div class="karten-titel">Klasse</div>
+      <div class="zeile">
+        <select id="klasse" style="flex:1"></select>
+        <button class="btn btn-sec" id="neu-btn" title="Neue Klasse anlegen"><span data-ic="plus"></span>Neu</button>
+      </div>
+      <div class="zeile">
+        <button class="btn btn-sec" id="umbenennen-btn"><span data-ic="stift"></span>Umbenennen</button>
+        <button class="btn btn-sec" id="loeschen-btn"><span data-ic="papierkorb"></span>Löschen</button>
+      </div>
+      <label class="mit-abstand" for="namen">Schüler:innen · <span id="anzahl">0</span></label>
+      <textarea id="namen" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
+      <div class="hint">Ein Name pro Zeile. Die Klassen werden nur in diesem Browser gespeichert. Mit «Export» sicherst du eine Klasse als Datei.</div>
+      <div class="zeile" style="margin-top:.8rem">
+        <button class="btn btn-sec" id="export-btn"><span data-ic="export"></span>Export</button>
+        <button class="btn btn-sec" id="import-btn"><span data-ic="import"></span>Import …</button>
+        <input type="file" id="import-datei" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Raum</div>
+      <div class="zeile">
+        <select id="raum" style="flex:1"></select>
+        <button class="btn btn-sec" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern"><span data-ic="speichern"></span>Speichern</button>
+      </div>
+      <div class="zeile">
+        <button class="btn btn-sec" id="raum-loeschen-btn"><span data-ic="papierkorb"></span>Löschen</button>
+        <button class="btn btn-sec" id="raum-export-btn"><span data-ic="export"></span>Export</button>
+        <button class="btn btn-sec" id="raum-import-btn"><span data-ic="import"></span>Import …</button>
+        <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
+      </div>
+      <div class="hint">Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit «Export» sicherst du einen Raum als Datei.</div>
+      <label class="mit-abstand">Raster</label>
+      <div class="zeile">
+        <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="7">
+        <span class="einheit">Reihen</span>
+        <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="9">
+        <span class="einheit">Spalten</span>
+      </div>
+      <label class="mit-abstand">Vorlage</label>
+      <div class="presets" id="vorlagen">
+        <button class="preset" data-vorlage="zweier">Zweiertische</button>
+        <button class="preset" data-vorlage="einzel">Einzeltische</button>
+        <button class="preset" data-vorlage="alle">Alle</button>
+        <button class="preset" data-vorlage="keine">Leeren</button>
+      </div>
+      <div class="zeile" style="margin-top:1rem">
+        <button class="btn" id="bearbeiten-btn"><span data-ic="stift"></span>Tische setzen</button>
+      </div>
+      <div class="hint">Mit «Tische setzen» wählst du über dem Plan ein Werkzeug: Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen. Dann klickst du ins Raster. Ein Klick auf einen bestehenden Tisch mit demselben Werkzeug entfernt ihn wieder. Die Wandtafel ist vorne.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Regeln</div>
+      <label for="getrennt">Nicht nebeneinander</label>
+      <textarea id="getrennt" class="klein" placeholder="Ben, Luca&#10;Mia, Noah, Elif"></textarea>
+      <div class="hint">Pro Zeile eine Gruppe, Namen mit Komma getrennt. Niemand aus einer Gruppe sitzt direkt neben, vor oder hinter einem anderen Mitglied.</div>
+      <label class="mit-abstand" for="vorne">Vorne sitzen</label>
+      <textarea id="vorne" class="klein" placeholder="Chiara&#10;Jonas"></textarea>
+      <div class="hint">Diese Personen kommen in die ersten zwei Tischreihen. Feste Plätze setzt du im Plan mit der Stecknadel <span data-ic="pin"></span>.</div>
+      <div class="meldung" id="regel-meldung" hidden></div>
+    </div>
+
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="plan-box">
+      <div class="karten-titel nur-editor">Sitzplan <span class="zaehler" id="zaehler"></span></div>
+      <div class="plan-kopf">
+        <div>
+          <div class="plan-titel" id="plan-titel"></div>
+          <div class="plan-datum" id="plan-datum"></div>
+        </div>
+        <div class="umschalter nur-editor" role="group" aria-label="Blickrichtung">
+          <button id="sicht-klasse" class="aktiv" title="Wandtafel oben: so sieht es die Klasse">Sicht Klasse</button>
+          <button id="sicht-lp" title="Wandtafel unten: so sieht es die Lehrperson vom Pult aus">Sicht Lehrperson</button>
+        </div>
+      </div>
+
+      <div class="tafel oben" id="tafel-oben">Wandtafel</div>
+      <div class="werkzeuge" id="werkzeuge">
+        <div class="umschalter" role="group" aria-label="Werkzeug">
+          <button data-wz="h" class="aktiv" title="Zweiertisch nebeneinander: angeklicktes Feld und das rechts davon"><span data-ic="tisch-h"></span>Zweier waagrecht</button>
+          <button data-wz="v" title="Zweiertisch hintereinander: angeklicktes Feld und das darunter"><span data-ic="tisch-v"></span>Zweier senkrecht</button>
+          <button data-wz="e" title="Einzelplatz setzen oder entfernen"><span data-ic="einzel"></span>Einzelplatz</button>
+          <button data-wz="x" title="Tisch entfernen"><span data-ic="papierkorb"></span>Entfernen</button>
+        </div>
+        <button class="btn btn-voll" id="fertig-btn"><span data-ic="haken"></span>Fertig</button>
+      </div>
+      <div id="raster-huelle"><div id="raster"></div></div>
+      <div class="tafel unten" id="tafel-unten" hidden>Wandtafel</div>
+
+      <div class="pool nur-editor" id="pool" hidden>
+        <label>Ohne Platz</label>
+        <div class="pool-liste" id="pool-liste"></div>
+      </div>
+
+      <div class="aktionen nur-editor">
+        <button class="btn btn-voll" id="mischen-btn"><span data-ic="wuerfel"></span>Mischen</button>
+        <button class="btn btn-sec" id="leeren-btn" title="Alle nicht fixierten Plätze freigeben">Plan leeren</button>
+        <div class="rechts">
+          <button class="btn btn-sec" id="beamer-btn"><span data-ic="beamer"></span>Beamer</button>
+          <button class="btn btn-sec" id="drucken-btn"><span data-ic="drucker"></span>Drucken</button>
+        </div>
+      </div>
+      <div class="meldung nur-editor" id="misch-meldung" hidden></div>
+      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. Die Stecknadel <span data-ic="pin"></span> hält eine Person beim nächsten Mischen an ihrem Platz.</div>
+    </div>
+
+    <div class="glass" id="los-box">
+      <div class="karten-titel">Auslosen</div>
+      <div class="unterteil" id="teil-ziehen">
+        <label>Einzelne Person ziehen</label>
+        <div class="zeile">
+          <button class="btn btn-voll" id="ziehen-btn"><span data-ic="wuerfel"></span>Ziehen</button>
+          <button class="btn btn-sec" id="ziehen-reset"><span data-ic="zurueck"></span>Zurücksetzen</button>
+          <span class="zaehler" id="ziehen-rest"></span>
+          <button class="btn btn-sec auf-beamer" data-ansicht="ziehen"><span data-ic="beamer"></span>Auf Beamer</button>
+        </div>
+        <div class="gezogen leer" id="gezogen">Noch niemand gezogen.</div>
+        <div class="hint">Jede Person kommt einmal dran, bis du zurücksetzt.</div>
+      </div>
+      <div class="unterteil" id="teil-gruppen">
+        <label for="gruppengroesse">Gruppen bilden</label>
+        <div class="zeile">
+          <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld" value="3">
+          <span class="einheit">pro Gruppe</span>
+          <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
+          <button class="btn btn-sec auf-beamer" data-ansicht="gruppen"><span data-ic="beamer"></span>Auf Beamer</button>
+        </div>
+        <div class="gruppen" id="gruppen"></div>
+        <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Abwesende vorher aus der Namensliste nehmen.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="beamer-leiste" hidden>
+  <div class="umschalter" role="group" aria-label="Was der Beamer zeigt">
+    <button data-ansicht="plan">Sitzplan</button>
+    <button data-ansicht="ziehen">Ziehen</button>
+    <button data-ansicht="gruppen">Gruppen</button>
+  </div>
+  <button class="btn nur-plan" id="zoom-minus" title="Kleiner (Taste −)">−</button>
+  <span id="zoom-wert" class="nur-plan">100 %</span>
+  <button class="btn nur-plan" id="zoom-plus" title="Grösser (Taste +)">+</button>
+  <button class="btn nur-plan" id="zoom-fit" title="So gross wie möglich, ganz sichtbar (Taste 0)"><span data-ic="einpassen"></span>Einpassen</button>
+  <button class="btn btn-voll" id="beamer-zu" title="Beamer-Ansicht schliessen (Esc)" aria-label="Schliessen"><span data-ic="x"></span></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+const SPEICHER = 'sitzplan-v1';
+
+/* Einfarbige Strichsymbole (SVG), übernehmen die Textfarbe. */
+const SYMBOLE = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  haken: '<path d="M20 6 9 17l-5-5"/>',
+  stift: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  papierkorb: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  export: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  import: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  speichern: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/>',
+  drucker: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  beamer: '<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>',
+  zurueck: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  einpassen: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  pin: '<path d="M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2v.8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  wuerfel: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle class="voll" cx="8" cy="8" r="1.4"/><circle class="voll" cx="16" cy="8" r="1.4"/><circle class="voll" cx="12" cy="12" r="1.4"/><circle class="voll" cx="8" cy="16" r="1.4"/><circle class="voll" cx="16" cy="16" r="1.4"/>',
+  gruppe: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  'tisch-h': '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M12 7v10"/>',
+  'tisch-v': '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M7 12h10"/>',
+  einzel: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+};
+const ic = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + SYMBOLE[n] + '</svg>';
+document.querySelectorAll('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic); });
+const VERSUCHE = 4000;
+const $ = id => document.getElementById(id);
+
+let daten;                   // { aktiv, klassen: { id: Klasse } }
+let auswahl = null;          // { art:'platz', key } | { art:'pool', name }
+let bearbeiten = false;
+let toastTimer = null;
+
+/* ── Speicher ────────────────────────────────────────────── */
+function neueKlasse(name) {
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], plan: {}, fix: [], getrennt: '', vorne: '', datum: '' };
+  Object.assign(k, vorlage('zweier', k.reihen, k.spalten));
+  return k;
+}
+function lade() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SPEICHER));
+    if (d && d.klassen && Object.keys(d.klassen).length) {
+      if (!d.klassen[d.aktiv]) d.aktiv = Object.keys(d.klassen)[0];
+      if (!d.raeume) d.raeume = {};
+      if (!d.zoom) d.zoom = {};
+      [...Object.values(d.klassen), ...Object.values(d.raeume)].forEach(x => { if (!Array.isArray(x.paare)) x.paare = autoPaare(x.plaetze || []); });
+      return d;
+    }
+  } catch (e) { /* neu beginnen */ }
+  const id = neueId();
+  return { aktiv: id, klassen: { [id]: neueKlasse('Meine Klasse') }, raeume: {}, zoom: {} };
+}
+function speichere() {
+  try { localStorage.setItem(SPEICHER, JSON.stringify(daten)); } catch (e) { /* privat-Modus */ }
+}
+function neueId() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+const kl = () => daten.klassen[daten.aktiv];
+
+/* ── Hilfen ──────────────────────────────────────────────── */
+const key = (r, c) => r + '-' + c;
+const teile = k => k.split('-').map(Number);
+function mische(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function zahl(v, min, max, std) {
+  const n = parseInt(v, 10);
+  return isNaN(n) ? std : Math.max(min, Math.min(max, n));
+}
+function namenListe() {
+  return $('namen').value.split('\n').map(z => z.trim()).filter(Boolean);
+}
+const norm = s => s.trim().toLocaleLowerCase('de');
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+
+function vorlage(art, R, C) {
+  const p = [];
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    let ja = false;
+    if (art === 'alle') ja = true;
+    else if (art === 'zweier') ja = c % 3 !== 2;
+    else if (art === 'einzel') ja = c % 2 === 0;
+    else if (art === 'gruppen') ja = r % 3 !== 2 && c % 3 !== 2;
+    else if (art === 'u') ja = c === 0 || c === C - 1 || r === R - 1;
+    if (ja) p.push(key(r, c));
+  }
+  let paare;
+  if (art === 'einzel') paare = [];
+  else if (art === 'u') {
+    paare = [];
+    [0, C - 1].forEach(c => { for (let r = 0; r + 1 < R - 1; r += 2) paare.push(key(r, c) + '|' + key(r + 1, c)); });
+    for (let c = 0; c + 1 < C; c += 2) paare.push(key(R - 1, c) + '|' + key(R - 1, c + 1));
+  } else paare = autoPaare(p);
+  return bereinigeRaum({ reihen: R, spalten: C, plaetze: p, paare });
+}
+/* Nebeneinanderliegende Plätze einer Reihe von links her paarweise verbinden (Vorlagen und alte Daten). */
+function autoPaare(plaetze) {
+  const set = new Set(plaetze), belegt = new Set(), paare = [];
+  plaetze.slice().sort((a, b) => teile(a)[0] - teile(b)[0] || teile(a)[1] - teile(b)[1]).forEach(p => {
+    const [r, c] = teile(p), q = key(r, c + 1);
+    if (belegt.has(p) || !set.has(q) || belegt.has(q)) return;
+    paare.push(p + '|' + q); belegt.add(p); belegt.add(q);
+  });
+  return paare;
+}
+/* Raum aufräumen: Plätze im Raster, Paare nur aus zwei benachbarten Plätzen, jeder Platz höchstens einmal. */
+function bereinigeRaum(r) {
+  const drin = p => { const [a, b] = teile(p); return a < r.reihen && b < r.spalten; };
+  r.plaetze = [...new Set(r.plaetze)].filter(drin);
+  const set = new Set(r.plaetze), belegt = new Set();
+  r.paare = (r.paare || []).filter(x => {
+    const [a, b] = String(x).split('|');
+    if (!set.has(a) || !set.has(b) || belegt.has(a) || belegt.has(b)) return false;
+    const [r1, c1] = teile(a), [r2, c2] = teile(b);
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return false;
+    belegt.add(a); belegt.add(b);
+    return true;
+  });
+  return r;
+}
+/* Nach jeder Raumänderung: Plan und feste Plätze an die Plätze anpassen. */
+function raumGeaendert(k) {
+  bereinigeRaum(k);
+  const set = new Set(k.plaetze);
+  Object.keys(k.plan).forEach(p => { if (!set.has(p)) delete k.plan[p]; });
+  k.fix = k.fix.filter(f => set.has(f));
+}
+
+/* ── Nachbarschaft und vordere Reihen ────────────────────── */
+function nachbarn(k, plaetzeSet) {
+  const [r, c] = teile(k);
+  return [key(r, c - 1), key(r, c + 1), key(r - 1, c), key(r + 1, c)].filter(x => plaetzeSet.has(x));
+}
+function vordereReihen(plaetze) {
+  const reihen = [...new Set(plaetze.map(k => teile(k)[0]))].sort((a, b) => a - b).slice(0, 2);
+  return new Set(plaetze.filter(k => reihen.includes(teile(k)[0])));
+}
+
+/* ── Regeln lesen ────────────────────────────────────────── */
+function regeln() {
+  const namen = namenListe();
+  const bekannt = new Map(namen.map(n => [norm(n), n]));
+  const unbekannt = new Set();
+  const finde = s => { const n = bekannt.get(norm(s)); if (!n) unbekannt.add(s.trim()); return n; };
+
+  const konflikt = new Map();   // name → Set(namen)
+  $('getrennt').value.split('\n').forEach(z => {
+    const g = z.split(/[,;]/).map(s => s.trim()).filter(Boolean).map(finde).filter(Boolean);
+    g.forEach(a => g.forEach(b => {
+      if (a === b) return;
+      if (!konflikt.has(a)) konflikt.set(a, new Set());
+      konflikt.get(a).add(b);
+    }));
+  });
+  const vorne = new Set($('vorne').value.split(/[\n,;]/).map(s => s.trim()).filter(Boolean).map(finde).filter(Boolean));
+  return { konflikt, vorne, unbekannt: [...unbekannt] };
+}
+
+function zeigeRegelMeldung() {
+  const { unbekannt } = regeln();
+  const doppelt = namenListe().filter((n, i, a) => a.findIndex(x => norm(x) === norm(n)) !== i);
+  const teileM = [];
+  if (unbekannt.length) teileM.push('Nicht in der Namensliste: ' + unbekannt.map(n => '«' + n + '»').join(', ') + '.');
+  if (doppelt.length) teileM.push('Doppelt in der Liste: ' + [...new Set(doppelt)].map(n => '«' + n + '»').join(', ') + '. Ergänze z. B. den Anfangsbuchstaben des Nachnamens.');
+  $('regel-meldung').hidden = !teileM.length;
+  $('regel-meldung').textContent = teileM.join(' ');
+}
+
+/* ── Zählung von Regelverstössen ─────────────────────────── */
+function verstoesse(plan, plaetzeSet, r) {
+  const vorneSet = vordereReihen([...plaetzeSet]);
+  let n = 0;
+  const konfliktPlaetze = new Set();
+  for (const [k, name] of Object.entries(plan)) {
+    if (r.vorne.has(name) && !vorneSet.has(k)) { n++; konfliktPlaetze.add(k); }
+    const feinde = r.konflikt.get(name);
+    if (!feinde) continue;
+    nachbarn(k, plaetzeSet).forEach(nk => {
+      if (plan[nk] && feinde.has(plan[nk])) { n += .5; konfliktPlaetze.add(k); }
+    });
+  }
+  return { anzahl: Math.round(n), plaetze: konfliktPlaetze };
+}
+
+/* ── Mischen ─────────────────────────────────────────────── */
+function berechne() {
+  const k = kl();
+  const plaetze = k.plaetze.slice();
+  const plaetzeSet = new Set(plaetze);
+  const namen = [...new Set(namenListe())];
+  const r = regeln();
+
+  // fixierte Personen bleiben, sofern es sie noch gibt
+  const fixPlan = {};
+  k.fix = k.fix.filter(f => plaetzeSet.has(f) && k.plan[f] && namen.includes(k.plan[f]));
+  k.fix.forEach(f => { fixPlan[f] = k.plan[f]; });
+  const fixNamen = new Set(Object.values(fixPlan));
+  const offen = namen.filter(n => !fixNamen.has(n));
+  const freiePlaetze = plaetze.filter(p => !fixPlan[p]);
+
+  const vorneSet = vordereReihen(plaetze);
+  let bestes = null, bestesN = Infinity;
+
+  for (let v = 0; v < VERSUCHE && bestesN > 0; v++) {
+    const plan = Object.assign({}, fixPlan);
+    const frei = new Set(freiePlaetze);
+    // eingeschränkte Personen zuerst, sonst zufällig
+    const gewicht = n => (r.vorne.has(n) ? 2 : 0) + (r.konflikt.has(n) ? 1 : 0);
+    const reihenfolge = mische(offen.slice()).sort((a, b) => gewicht(b) - gewicht(a));
+    let fehler = 0;
+    for (const name of reihenfolge) {
+      if (!frei.size) break;
+      const feinde = r.konflikt.get(name);
+      const passt = p => (!r.vorne.has(name) || vorneSet.has(p)) &&
+        (!feinde || !nachbarn(p, plaetzeSet).some(nk => plan[nk] && feinde.has(plan[nk])));
+      // leere Plätze bleiben eher hinten: vordere Reihen zuerst, innerhalb der Reihe zufällig
+      const kandidaten = mische([...frei]).sort((a, b) => teile(a)[0] - teile(b)[0]);
+      let wahl = kandidaten.find(passt);
+      if (!wahl) { wahl = kandidaten[0]; fehler++; }
+      plan[wahl] = name;
+      frei.delete(wahl);
+    }
+    if (fehler < bestesN) {
+      bestes = plan;
+      bestesN = verstoesse(plan, plaetzeSet, r).anzahl;
+    }
+  }
+  return { plan: bestes || Object.assign({}, fixPlan), verstossen: bestesN, zuViele: Math.max(0, namen.length - plaetze.length) };
+}
+
+function mischeJetzt() {
+  if (bearbeiten) schalteBearbeiten(false);
+  merkeEingaben();
+  const k = kl();
+  if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!k.plaetze.length) return toast('Setz zuerst Tische im Raum.');
+  const ergebnis = berechne();
+  auswahl = null;
+
+  const fertig = () => {
+    k.plan = ergebnis.plan;
+    k.datum = new Date().toISOString();
+    speichere();
+    zeichne();
+    const m = $('misch-meldung');
+    const teileM = [];
+    if (ergebnis.zuViele) teileM.push('Es fehlen ' + ergebnis.zuViele + ' Plätze: ' + ergebnis.zuViele + (ergebnis.zuViele === 1 ? ' Person hat' : ' Personen haben') + ' keinen Platz bekommen.');
+    if (ergebnis.verstossen > 0) teileM.push('Nicht alle Regeln liessen sich einhalten (' + ergebnis.verstossen + ' Verstoss' + (ergebnis.verstossen === 1 ? '' : 'e') + ', gestreift markiert). Mehr Plätze oder weniger Regeln helfen.');
+    m.hidden = !teileM.length;
+    m.classList.remove('ok');
+    m.textContent = teileM.join(' ');
+  };
+
+  // kurze Misch-Animation
+  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (ruhig) return fertig();
+  const namen = namenListe();
+  let schritt = 0;
+  $('raster').classList.add('mischt');
+  const t = setInterval(() => {
+    const zufall = {};
+    mische(namen.slice()).forEach((n, i) => { if (k.plaetze[i]) zufall[k.plaetze[i]] = n; });
+    zeichne(mische(Object.values(zufall)).reduce((o, n, i) => (o[k.plaetze[i]] = n, o), {}));
+    if (++schritt >= 7) { clearInterval(t); $('raster').classList.remove('mischt'); fertig(); }
+  }, 80);
+}
+
+/* ── Zeichnen ────────────────────────────────────────────── */
+function partnerVon(k) {
+  const partner = new Map();
+  (k.paare || []).forEach(x => { const [a, b] = x.split('|'); partner.set(a, b); partner.set(b, a); });
+  return partner;
+}
+
+function zeichne(vorschauPlan) {
+  const k = kl();
+  const plan = vorschauPlan || k.plan;
+  const plaetzeSet = new Set(k.plaetze);
+  const lp = document.body.classList.contains('sicht-lp');
+  const r = regeln();
+  const konflikte = vorschauPlan ? new Set() : verstoesse(plan, plaetzeSet, r).plaetze;
+  const fixSet = new Set(k.fix);
+  const partner = partnerVon(k);
+
+  const raster = $('raster');
+  raster.style.setProperty('--cols', k.spalten);
+  raster.innerHTML = '';
+  for (let i = 0; i < k.reihen; i++) {
+    for (let j = 0; j < k.spalten; j++) {
+      const rr = lp ? k.reihen - 1 - i : i;
+      const cc = lp ? k.spalten - 1 - j : j;
+      const kk = key(rr, cc);
+      const z = document.createElement('div');
+      z.className = 'zelle';
+      z.dataset.key = kk;
+      if (plaetzeSet.has(kk)) {
+        z.classList.add('platz');
+        const pk = partner.get(kk);
+        if (pk) {
+          // Lage des Partners auf dem Bildschirm (in Sicht Lehrperson gespiegelt)
+          const d = lp ? -1 : 1;
+          if (pk === key(rr, cc + d)) z.classList.add('links');
+          else if (pk === key(rr, cc - d)) z.classList.add('rechts');
+          else if (pk === key(rr + d, cc)) z.classList.add('oben');
+          else z.classList.add('unten');
+        }
+        const name = plan[kk];
+        if (name) {
+          z.classList.add('besetzt');
+          z.draggable = !bearbeiten;
+          const s = document.createElement('span');
+          s.className = 'name';
+          s.textContent = name;
+          z.appendChild(s);
+          const pin = document.createElement('button');
+          pin.className = 'pin' + (fixSet.has(kk) ? ' an' : '');
+          pin.innerHTML = ic('pin');
+          pin.title = fixSet.has(kk) ? 'Fester Platz – lösen' : 'Platz fixieren';
+          pin.setAttribute('aria-label', pin.title);
+          z.appendChild(pin);
+          if (fixSet.has(kk)) z.classList.add('fix');
+          if (konflikte.has(kk)) z.classList.add('konflikt');
+        } else {
+          z.classList.add('frei');
+        }
+        if (auswahl && auswahl.art === 'platz' && auswahl.key === kk) z.classList.add('gewaehlt');
+      } else {
+        z.classList.add('leer');
+      }
+      raster.appendChild(z);
+    }
+  }
+
+  // Personen ohne Platz
+  const gesetzt = new Set(Object.values(k.plan));
+  const ohne = [...new Set(namenListe())].filter(n => !gesetzt.has(n));
+  $('pool').hidden = !ohne.length || !Object.keys(k.plan).length;
+  $('pool-liste').innerHTML = '';
+  ohne.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'pool-name' + (auswahl && auswahl.art === 'pool' && auswahl.name === n ? ' gewaehlt' : '');
+    b.textContent = n;
+    b.dataset.name = n;
+    b.draggable = true;
+    $('pool-liste').appendChild(b);
+  });
+
+  $('plan-titel').textContent = k.name;
+  $('plan-datum').textContent = k.datum ? 'Gemischt am ' + new Date(k.datum).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const nN = namenListe().length, nP = k.plaetze.length;
+  $('zaehler').textContent = '· ' + nN + (nN === 1 ? ' Person' : ' Personen') + ' · ' + nP + (nP === 1 ? ' Platz' : ' Plätze');
+  $('anzahl').textContent = nN;
+}
+
+/* ── Eingaben ⇄ Klasse ───────────────────────────────────── */
+function fuelleFormular() {
+  const k = kl();
+  $('namen').value = k.namen.join('\n');
+  $('reihen').value = k.reihen;
+  $('spalten').value = k.spalten;
+  $('getrennt').value = k.getrennt;
+  $('vorne').value = k.vorne;
+  $('misch-meldung').hidden = true;
+  $('gruppen').innerHTML = '';
+  if (typeof gezogene !== 'undefined') { gezogene = []; $('gezogen').classList.add('leer'); $('gezogen').textContent = 'Noch niemand gezogen.'; zeigeRest(); }
+  const sel = $('klasse');
+  sel.innerHTML = '';
+  Object.entries(daten.klassen)
+    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'))
+    .forEach(([id, x]) => {
+      const o = document.createElement('option');
+      o.value = id; o.textContent = x.name;
+      sel.appendChild(o);
+    });
+  sel.value = daten.aktiv;
+  if (typeof fuelleRaeume === 'function') fuelleRaeume();
+  if (typeof zeigeGroesse === 'function' && daten.zoom) zeigeGroesse();
+  zeigeRegelMeldung();
+  zeichne();
+}
+function merkeEingaben() {
+  const k = kl();
+  k.namen = namenListe();
+  k.getrennt = $('getrennt').value;
+  k.vorne = $('vorne').value;
+  // Plan von Namen bereinigen, die nicht mehr in der Liste stehen
+  const da = new Set(k.namen);
+  Object.keys(k.plan).forEach(p => { if (!da.has(k.plan[p])) delete k.plan[p]; });
+  k.fix = k.fix.filter(f => k.plan[f]);
+  speichere();
+}
+
+function aendereGroesse() {
+  const k = kl();
+  const R = zahl($('reihen').value, 1, 15, k.reihen);
+  const C = zahl($('spalten').value, 1, 15, k.spalten);
+  if (R === k.reihen && C === k.spalten) return;
+  k.reihen = R; k.spalten = C;
+  raumGeaendert(k);
+  speichere();
+  zeichne();
+}
+
+function schalteBearbeiten(an) {
+  bearbeiten = an;
+  auswahl = null;
+  document.body.classList.toggle('bearbeiten', an);
+  $('bearbeiten-btn').classList.toggle('btn-voll', an);
+  $('bearbeiten-btn').innerHTML = an ? ic('haken') + 'Fertig' : ic('stift') + 'Tische setzen';
+  zeichne();
+}
+
+/* ── Tauschen, Setzen, Fixieren ──────────────────────────── */
+function tausche(a, b) {
+  const k = kl();
+  if (a === b) return;
+  const na = k.plan[a], nb = k.plan[b];
+  if (nb) k.plan[a] = nb; else delete k.plan[a];
+  if (na) k.plan[b] = na; else delete k.plan[b];
+  // Fixierung wandert mit der Person
+  const fa = k.fix.includes(a), fb = k.fix.includes(b);
+  k.fix = k.fix.filter(f => f !== a && f !== b);
+  if (fa && k.plan[b]) k.fix.push(b);
+  if (fb && k.plan[a]) k.fix.push(a);
+}
+function setzeAusPool(name, p) {
+  const k = kl();
+  const alt = k.plan[p];
+  k.plan[p] = name;
+  k.fix = k.fix.filter(f => f !== p);
+  if (alt) toast('«' + alt + '» ist jetzt ohne Platz.');
+}
+
+let werkzeug = 'h';
+$('werkzeuge').addEventListener('click', e => {
+  const b = e.target.closest('[data-wz]');
+  if (!b) return;
+  werkzeug = b.dataset.wz;
+  $('werkzeuge').querySelectorAll('[data-wz]').forEach(x => x.classList.toggle('aktiv', x === b));
+});
+$('fertig-btn').addEventListener('click', () => schalteBearbeiten(false));
+
+function setzeTisch(k, p) {
+  const partner = partnerVon(k);
+  const loese = q => { k.paare = k.paare.filter(x => !x.split('|').includes(q)); };
+  const entferne = q => { const pk = partner.get(q); [q, pk].filter(Boolean).forEach(x => { k.plaetze = k.plaetze.filter(y => y !== x); loese(x); }); };
+  const [r, c] = teile(p);
+  if (werkzeug === 'x') { entferne(p); return raumGeaendert(k); }
+  if (werkzeug === 'e') {
+    if (k.plaetze.includes(p) && !partner.has(p)) k.plaetze = k.plaetze.filter(y => y !== p);
+    else { entferne(p); k.plaetze.push(p); }
+    return raumGeaendert(k);
+  }
+  // Zweiertisch: angeklicktes Feld + rechts (waagrecht) bzw. darunter (senkrecht), in Sicht Lehrperson gespiegelt
+  const lp = document.body.classList.contains('sicht-lp');
+  const d = lp ? -1 : 1;
+  const imRaster = (a, b) => a >= 0 && b >= 0 && a < k.reihen && b < k.spalten;
+  let [qr, qc] = werkzeug === 'h' ? [r, c + d] : [r + d, c];
+  if (!imRaster(qr, qc)) {
+    // am Rand: stattdessen mit dem Feld links bzw. darüber verbinden
+    [qr, qc] = werkzeug === 'h' ? [r, c - d] : [r - d, c];
+    if (!imRaster(qr, qc)) return toast('Dafür ist das Raster zu klein.');
+  }
+  const q = key(qr, qc);
+  if (partner.get(p) === q) { entferne(p); return raumGeaendert(k); }   // gleicher Tisch: wieder weg
+  entferne(p); entferne(q);
+  k.plaetze.push(p, q);
+  k.paare.push(p + '|' + q);
+  raumGeaendert(k);
+}
+
+$('raster').addEventListener('click', e => {
+  const z = e.target.closest('.zelle');
+  if (!z) return;
+  const k = kl();
+  const p = z.dataset.key;
+
+  if (bearbeiten) {
+    setzeTisch(k, p);
+    $('vorlagen').querySelectorAll('.preset').forEach(b => b.classList.remove('aktiv'));
+    speichere(); zeichne();
+    return;
+  }
+  if (!z.classList.contains('platz')) return;
+
+  if (e.target.closest('.pin')) {
+    k.fix = k.fix.includes(p) ? k.fix.filter(f => f !== p) : k.fix.concat(p);
+    speichere(); zeichne();
+    return;
+  }
+
+  if (!auswahl) {
+    if (k.plan[p]) auswahl = { art: 'platz', key: p };
+  } else if (auswahl.art === 'pool') {
+    setzeAusPool(auswahl.name, p);
+    auswahl = null;
+  } else if (auswahl.key === p) {
+    auswahl = null;
+  } else {
+    tausche(auswahl.key, p);
+    auswahl = null;
+  }
+  speichere(); zeichne();
+});
+
+$('pool-liste').addEventListener('click', e => {
+  const b = e.target.closest('.pool-name');
+  if (!b) return;
+  const n = b.dataset.name;
+  auswahl = auswahl && auswahl.art === 'pool' && auswahl.name === n ? null : { art: 'pool', name: n };
+  zeichne();
+});
+
+// Ziehen und Ablegen (Maus)
+let gezogen = null;
+document.addEventListener('dragstart', e => {
+  const z = e.target.closest && e.target.closest('.zelle.besetzt, .pool-name');
+  if (!z || bearbeiten) return;
+  gezogen = z.classList.contains('pool-name') ? { art: 'pool', name: z.dataset.name } : { art: 'platz', key: z.dataset.key };
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', z.textContent);
+});
+$('raster').addEventListener('dragover', e => {
+  const z = e.target.closest('.zelle.platz');
+  if (!z || !gezogen) return;
+  e.preventDefault();
+  $('raster').querySelectorAll('.ziel').forEach(x => x.classList.remove('ziel'));
+  z.classList.add('ziel');
+});
+$('raster').addEventListener('dragleave', e => {
+  const z = e.target.closest('.zelle');
+  if (z) z.classList.remove('ziel');
+});
+$('raster').addEventListener('drop', e => {
+  const z = e.target.closest('.zelle.platz');
+  if (!z || !gezogen) return;
+  e.preventDefault();
+  if (gezogen.art === 'pool') setzeAusPool(gezogen.name, z.dataset.key);
+  else tausche(gezogen.key, z.dataset.key);
+  gezogen = null; auswahl = null;
+  speichere(); zeichne();
+});
+document.addEventListener('dragend', () => {
+  gezogen = null;
+  $('raster').querySelectorAll('.ziel').forEach(x => x.classList.remove('ziel'));
+});
+
+/* ── Bedienelemente ──────────────────────────────────────── */
+$('namen').addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); });
+['getrennt', 'vorne'].forEach(id => $(id).addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); }));
+['reihen', 'spalten'].forEach(id => $(id).addEventListener('change', aendereGroesse));
+['reihen', 'spalten'].forEach(id => $(id).addEventListener('input', () => { if ($(id).value !== '') aendereGroesse(); }));
+
+$('vorlagen').addEventListener('click', e => {
+  const b = e.target.closest('.preset');
+  if (!b) return;
+  const k = kl();
+  const v = vorlage(b.dataset.vorlage, k.reihen, k.spalten);
+  k.plaetze = v.plaetze; k.paare = v.paare;
+  raumGeaendert(k);
+  $('vorlagen').querySelectorAll('.preset').forEach(x => x.classList.toggle('aktiv', x === b));
+  speichere(); zeichne();
+});
+
+$('bearbeiten-btn').addEventListener('click', () => schalteBearbeiten(!bearbeiten));
+$('mischen-btn').addEventListener('click', mischeJetzt);
+$('leeren-btn').addEventListener('click', () => {
+  const k = kl();
+  const behalten = {};
+  k.fix.forEach(f => { if (k.plan[f]) behalten[f] = k.plan[f]; });
+  k.plan = behalten;
+  $('misch-meldung').hidden = true;
+  speichere(); zeichne();
+});
+
+function setzeSicht(lp) {
+  document.body.classList.toggle('sicht-lp', lp);
+  $('sicht-lp').classList.toggle('aktiv', lp);
+  $('sicht-klasse').classList.toggle('aktiv', !lp);
+  $('tafel-oben').hidden = lp;
+  $('tafel-unten').hidden = !lp;
+  try { localStorage.setItem(SPEICHER + '-sicht', lp ? 'lp' : 'klasse'); } catch (e) {}
+  zeichne();
+}
+$('sicht-klasse').addEventListener('click', () => setzeSicht(false));
+$('sicht-lp').addEventListener('click', () => setzeSicht(true));
+
+$('drucken-btn').addEventListener('click', () => { if (bearbeiten) schalteBearbeiten(false); window.print(); });
+/* Beamer: Grösse pro gespeichertem Raum merken. Ohne gespeicherten Wert wird eingepasst. */
+const imBeamer = () => document.body.classList.contains('beamer');
+const zoomSchluessel = () => kl().raum || ('klasse:' + daten.aktiv);
+function setzeBreite(prozent) {
+  prozent = Math.max(20, Math.min(100, Math.round(prozent)));
+  document.body.style.setProperty('--beamer-breite', prozent + '%');
+  $('zoom-wert').textContent = prozent + ' %';
+  return prozent;
+}
+function passtGanz() {
+  const b = $('plan-box').getBoundingClientRect();
+  return b.bottom <= window.innerHeight - 8 && document.documentElement.scrollWidth <= window.innerWidth;
+}
+function einpassen() {
+  let lo = 20, hi = 100;
+  setzeBreite(hi);
+  if (passtGanz()) return 100;
+  for (let i = 0; i < 9; i++) {
+    const mitte = (lo + hi) / 2;
+    setzeBreite(mitte);
+    if (passtGanz()) lo = mitte; else hi = mitte;
+  }
+  return setzeBreite(Math.floor(lo));
+}
+function aktuelleBreite() { return parseInt($('zoom-wert').textContent, 10) || 100; }
+function zoome(delta) {
+  const basis = daten.zoom[zoomSchluessel()] || (imBeamer() ? aktuelleBreite() : 100);
+  const w = Math.max(20, Math.min(100, basis + delta));
+  daten.zoom[zoomSchluessel()] = w;
+  speichere();
+  zeigeGroesse();
+  if (imBeamer() && document.body.dataset.beamer === 'plan') {
+    setzeBreite(w);
+    if (!passtGanz() && delta > 0) toast('Der Plan ist jetzt grösser als der Bildschirm.');
+  }
+}
+function zeigeGroesse() { /* keine Anzeige mehr auf der Seite; Grösse nur in der Beamer-Leiste */ }
+function wendeZoomAn() {
+  const gemerkt = daten.zoom[zoomSchluessel()];
+  if (gemerkt) setzeBreite(gemerkt); else einpassen();
+}
+function zeigeBeamer(ansicht) {
+  document.body.dataset.beamer = ansicht;
+  $('beamer-leiste').querySelectorAll('[data-ansicht]').forEach(b => b.classList.toggle('aktiv', b.dataset.ansicht === ansicht));
+  window.scrollTo(0, 0);
+  if (ansicht === 'plan') wendeZoomAn();
+}
+function oeffneBeamer(ansicht) {
+  if (bearbeiten) schalteBearbeiten(false);
+  document.body.classList.add('beamer');
+  $('beamer-leiste').hidden = false;
+  zeigeBeamer(ansicht);
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+$('beamer-btn').addEventListener('click', () => oeffneBeamer('plan'));
+document.querySelectorAll('.auf-beamer').forEach(b => b.addEventListener('click', () => oeffneBeamer(b.dataset.ansicht)));
+$('beamer-leiste').querySelectorAll('[data-ansicht]').forEach(b => b.addEventListener('click', () => zeigeBeamer(b.dataset.ansicht)));
+
+function beamerZu() {
+  document.body.classList.remove('beamer');
+  $('beamer-leiste').hidden = true;
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+$('beamer-zu').addEventListener('click', beamerZu);
+$('zoom-minus').addEventListener('click', () => zoome(-5));
+$('zoom-plus').addEventListener('click', () => zoome(5));
+$('zoom-fit').addEventListener('click', () => {
+  delete daten.zoom[zoomSchluessel()];   // wieder automatisch
+  speichere();
+  zeigeGroesse();
+  einpassen();
+  toast('Eingepasst. Diese Grösse passt sich jedem Bildschirm an.');
+});
+window.addEventListener('resize', () => { if (imBeamer() && document.body.dataset.beamer === 'plan') wendeZoomAn(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) beamerZu(); });
+document.addEventListener('keydown', e => {
+  if (imBeamer() && document.body.dataset.beamer === 'plan' && !e.target.closest('input,textarea,select')) {
+    if (e.key === '+' || e.key === '=') return zoome(5);
+    if (e.key === '-') return zoome(-5);
+    if (e.key === '0') return $('zoom-fit').click();
+  }
+  if (e.key !== 'Escape') return;
+  if (imBeamer()) beamerZu();
+  else if (auswahl) { auswahl = null; zeichne(); }
+});
+
+// Klassen verwalten
+$('klasse').addEventListener('change', () => {
+  merkeEingaben();
+  daten.aktiv = $('klasse').value;
+  auswahl = null;
+  speichere(); fuelleFormular();
+});
+$('neu-btn').addEventListener('click', () => {
+  const name = (prompt('Name der neuen Klasse:', '') || '').trim();
+  if (!name) return;
+  merkeEingaben();
+  const k = neueKlasse(name);
+  const alt = kl();   // Raum der aktuellen Klasse übernehmen
+  k.reihen = alt.reihen; k.spalten = alt.spalten; k.plaetze = alt.plaetze.slice(); k.paare = (alt.paare || []).slice(); k.raum = alt.raum || "";
+  const id = neueId();
+  daten.klassen[id] = k;
+  daten.aktiv = id;
+  speichere(); fuelleFormular();
+  $('namen').focus();
+});
+$('umbenennen-btn').addEventListener('click', () => {
+  const name = (prompt('Neuer Name der Klasse:', kl().name) || '').trim();
+  if (!name) return;
+  kl().name = name;
+  speichere(); fuelleFormular();
+});
+$('loeschen-btn').addEventListener('click', () => {
+  if (!confirm('Klasse «' + kl().name + '» mit Namen, Raum und Sitzplan löschen?')) return;
+  delete daten.klassen[daten.aktiv];
+  const ids = Object.keys(daten.klassen);
+  if (ids.length) daten.aktiv = ids[0];
+  else { const id = neueId(); daten.klassen[id] = neueKlasse('Meine Klasse'); daten.aktiv = id; }
+  speichere(); fuelleFormular();
+});
+
+// Export und Import
+$('export-btn').addEventListener('click', () => {
+  merkeEingaben();
+  const k = kl();
+  ladeHerunter(Object.assign({ format: 'sitzplan-v1' }, k), 'sitzplan-' + dateiname(k.name) + '.json');
+});
+function dateiname(n) { return n.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export'; }
+function ladeHerunter(obj, name) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('import-btn').addEventListener('click', () => $('import-datei').click());
+$('import-datei').addEventListener('change', ev => {
+  const datei = ev.target.files && ev.target.files[0];
+  if (!datei) return;
+  const leser = new FileReader();
+  leser.onload = () => {
+    try {
+      const x = JSON.parse(leser.result);
+      if (!Array.isArray(x.namen) || !Array.isArray(x.plaetze)) throw new Error('kein Sitzplan');
+      const k = neueKlasse(String(x.name || datei.name.replace(/\.json$/i, '')));
+      k.namen = x.namen.map(String);
+      k.reihen = zahl(x.reihen, 1, 15, 7);
+      k.spalten = zahl(x.spalten, 1, 15, 9);
+      k.plaetze = x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p));
+      k.paare = Array.isArray(x.paare) ? x.paare.map(String) : autoPaare(k.plaetze);
+      bereinigeRaum(k);
+      k.plan = (x.plan && typeof x.plan === 'object') ? Object.fromEntries(Object.entries(x.plan).filter(([p, n]) => k.plaetze.includes(p) && typeof n === 'string')) : {};
+      k.fix = Array.isArray(x.fix) ? x.fix.filter(f => k.plan[f]) : [];
+      k.getrennt = String(x.getrennt || '');
+      k.vorne = String(x.vorne || '');
+      k.datum = String(x.datum || '');
+      merkeEingaben();
+      const id = neueId();
+      daten.klassen[id] = k;
+      daten.aktiv = id;
+      speichere(); fuelleFormular();
+      toast('«' + k.name + '» importiert.');
+    } catch (e) {
+      toast('Diese Datei ist kein gültiger Sitzplan.');
+    }
+  };
+  leser.readAsText(datei);
+  ev.target.value = '';
+});
+
+/* ── Räume ───────────────────────────────────────────────── */
+function fuelleRaeume() {
+  const sel = $('raum');
+  sel.innerHTML = '';
+  const leer = document.createElement('option');
+  leer.value = ''; leer.textContent = '– Raum wählen –';
+  sel.appendChild(leer);
+  Object.entries(daten.raeume)
+    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'))
+    .forEach(([id, r]) => {
+      const o = document.createElement('option');
+      o.value = id; o.textContent = r.name;
+      sel.appendChild(o);
+    });
+  sel.value = daten.raeume[kl().raum] ? kl().raum : '';
+}
+function wendeRaumAn(r) {
+  const k = kl();
+  k.reihen = zahl(r.reihen, 1, 15, 7);
+  k.spalten = zahl(r.spalten, 1, 15, 9);
+  k.plaetze = r.plaetze.slice();
+  k.paare = (r.paare || []).slice();
+  raumGeaendert(k);
+  $('reihen').value = k.reihen;
+  $('spalten').value = k.spalten;
+  $('vorlagen').querySelectorAll('.preset').forEach(b => b.classList.remove('aktiv'));
+  speichere(); zeichne();
+}
+function pruefeRaum(x) {
+  if (!x || !Array.isArray(x.plaetze)) throw new Error('kein Raum');
+  return {
+    name: String(x.name || 'Raum'),
+    reihen: zahl(x.reihen, 1, 15, 7),
+    spalten: zahl(x.spalten, 1, 15, 9),
+    plaetze: x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p)),
+    paare: Array.isArray(x.paare) ? x.paare.map(String) : null
+  };
+}
+function pruefeRaumVoll(x) {
+  const r = pruefeRaum(x);
+  if (!r.paare) r.paare = autoPaare(r.plaetze);
+  return bereinigeRaum(r);
+}
+$('raum').addEventListener('change', () => {
+  const id = $('raum').value;
+  kl().raum = id;
+  zeigeGroesse();
+  if (id && daten.raeume[id]) { wendeRaumAn(daten.raeume[id]); toast('Raum «' + daten.raeume[id].name + '» übernommen.'); }
+  else speichere();
+});
+$('raum-speichern-btn').addEventListener('click', () => {
+  const k = kl();
+  const alt = daten.raeume[k.raum];
+  const name = (prompt('Name des Raums (gleicher Name überschreibt):', alt ? alt.name : '') || '').trim();
+  if (!name) return;
+  let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(name));
+  if (!id) id = neueId();
+  daten.raeume[id] = { name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.slice(), paare: k.paare.slice() };
+  const ohneRaum = 'klasse:' + daten.aktiv;   // Beamer-Grösse an den neuen Raum übergeben
+  if (daten.zoom[ohneRaum] && !daten.zoom[id]) { daten.zoom[id] = daten.zoom[ohneRaum]; delete daten.zoom[ohneRaum]; }
+  k.raum = id;
+  speichere(); fuelleRaeume(); zeigeGroesse();
+  toast('Raum «' + name + '» gespeichert.');
+});
+$('raum-loeschen-btn').addEventListener('click', () => {
+  const id = $('raum').value;
+  if (!id) return toast('Wähl zuerst einen gespeicherten Raum.');
+  if (!confirm('Raum «' + daten.raeume[id].name + '» aus der Liste löschen? Die aktuelle Anordnung im Plan bleibt.')) return;
+  delete daten.raeume[id];
+  Object.values(daten.klassen).forEach(k => { if (k.raum === id) k.raum = ''; });
+  speichere(); fuelleRaeume();
+});
+$('raum-export-btn').addEventListener('click', () => {
+  const k = kl();
+  const r = daten.raeume[k.raum];
+  const name = r ? r.name : 'Raum';
+  ladeHerunter({ format: 'sitzplan-raum-v1', name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze, paare: k.paare },
+    'raum-' + dateiname(name) + '.json');
+});
+$('raum-import-btn').addEventListener('click', () => $('raum-import-datei').click());
+$('raum-import-datei').addEventListener('change', ev => {
+  const datei = ev.target.files && ev.target.files[0];
+  if (!datei) return;
+  const leser = new FileReader();
+  leser.onload = () => {
+    try {
+      const x = JSON.parse(leser.result);
+      const r = pruefeRaumVoll(Object.assign({ name: datei.name.replace(/\.json$/i, '').replace(/^raum-/, '') }, x));
+      let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(r.name));
+      if (!id) id = neueId();
+      daten.raeume[id] = r;
+      kl().raum = id;
+      fuelleRaeume();
+      wendeRaumAn(r);
+      toast('Raum «' + r.name + '» importiert.');
+    } catch (e) {
+      toast('Diese Datei ist kein gültiger Raum.');
+    }
+  };
+  leser.readAsText(datei);
+  ev.target.value = '';
+});
+
+/* ── Auslosen ────────────────────────────────────────────── */
+let gezogene = [];
+function zeigeRest() {
+  const alle = [...new Set(namenListe())];
+  gezogene = gezogene.filter(n => alle.includes(n));
+  $('ziehen-rest').textContent = 'Noch ' + (alle.length - gezogene.length) + ' von ' + alle.length;
+}
+$('ziehen-btn').addEventListener('click', () => {
+  const offen = [...new Set(namenListe())].filter(n => !gezogene.includes(n));
+  if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!offen.length) return toast('Alle sind drangekommen. «Zurücksetzen» beginnt von vorn.');
+  const n = offen[Math.floor(Math.random() * offen.length)];
+  gezogene.push(n);
+  zeigeRest();
+  const feld = $('gezogen');
+  feld.classList.remove('leer');
+  const alle = [...new Set(namenListe())];
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || alle.length < 2) { feld.textContent = n; return; }
+  // kurz durchrollen, dann langsamer werden
+  $('ziehen-btn').disabled = true;
+  feld.classList.add('rollt');
+  let schritt = 0, pause = 40;
+  const roll = () => {
+    if (schritt++ < 14) {
+      feld.textContent = alle[Math.floor(Math.random() * alle.length)];
+      pause *= 1.12;
+      setTimeout(roll, pause);
+    } else {
+      feld.textContent = n;
+      feld.classList.remove('rollt');
+      $('ziehen-btn').disabled = false;
+    }
+  };
+  roll();
+});
+$('ziehen-reset').addEventListener('click', () => {
+  gezogene = [];
+  $('gezogen').classList.add('leer');
+  $('gezogen').textContent = 'Noch niemand gezogen.';
+  zeigeRest();
+});
+$('gruppen-btn').addEventListener('click', () => {
+  const namen = mische([...new Set(namenListe())]);
+  if (!namen.length) return toast('Trag zuerst die Namen der Klasse ein.');
+  const g = zahl($('gruppengroesse').value, 2, 20, 3);
+  $('gruppengroesse').value = g;
+  const anzahl = Math.max(1, Math.floor(namen.length / g));
+  const gruppen = Array.from({ length: anzahl }, () => []);
+  namen.forEach((n, i) => gruppen[i % anzahl].push(n));
+  $('gruppen').innerHTML = '';
+  gruppen.forEach((gr, i) => {
+    const d = document.createElement('div');
+    d.className = 'gruppe';
+    const b = document.createElement('b');
+    b.textContent = 'Gruppe ' + (i + 1);
+    d.appendChild(b);
+    gr.forEach(n => { const s = document.createElement('span'); s.textContent = n; d.appendChild(s); });
+    $('gruppen').appendChild(d);
+  });
+});
+$('namen').addEventListener('input', zeigeRest);
+
+/* ── Start ───────────────────────────────────────────────── */
+daten = lade();
+fuelleFormular();
+fuelleRaeume();
+zeigeRest();
+try { if (localStorage.getItem(SPEICHER + '-sicht') === 'lp') setzeSicht(true); } catch (e) {}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# Sitzplan
+# Toolbox
 
 Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`), keine Abhängigkeiten, kein Server.
 
