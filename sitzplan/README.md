@@ -8,4 +8,5 @@ Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`
 - **Regeln:** «Nicht nebeneinander» (Gruppen pro Zeile, Komma getrennt; gilt für links, rechts, vorne, hinten) und «Vorne sitzen» (erste zwei Tischreihen). Feste Plätze mit 📌.
 - **Mischen:** zufällige Verteilung unter Einhaltung der Regeln. Freie Plätze bleiben eher hinten. Lassen sich Regeln nicht einhalten, werden die Plätze rot gestreift markiert.
 - **Anpassen:** zwei Plätze nacheinander antippen oder per Maus ziehen, um zu tauschen. Personen ohne Platz erscheinen unter dem Plan.
+- **Auslosen:** einzelne Person ziehen (ohne Wiederholung, mit Zurücksetzen) und Zufallsgruppen mit wählbarer Gruppengrösse.
 - **Ansicht:** «Sicht Klasse» (Wandtafel oben) oder «Sicht Lehrperson» (Wandtafel unten), Beamer-Vollbild, Drucken (A4 quer, schwarz-weiss).

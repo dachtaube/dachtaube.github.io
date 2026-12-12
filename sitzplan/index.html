@@ -147,8 +147,18 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  /* Auslosen */
+  .gezogen{margin-top:.9rem;min-height:4.4rem;display:flex;align-items:center;justify-content:center;text-align:center;
+    border:.14em solid var(--fg);border-radius:.45em;font-weight:800;font-size:clamp(1.5rem,3.4vw,2.6rem);padding:.3em .6em;background:var(--soft)}
+  .gezogen.leer{font-size:1rem;font-family:var(--serif);font-style:italic;font-weight:400;opacity:.8}
+  .gruppen{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.7rem;margin-top:.9rem}
+  .gruppe{border:.14em solid var(--fg);border-radius:.45em;padding:.6em .8em;background:var(--soft)}
+  .gruppe b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;margin-bottom:.35em;opacity:.85}
+  .gruppe span{display:block;font-weight:700;line-height:1.4}
+  .unterteil + .unterteil{margin-top:1.4rem}
+
   /* Beamer-Ansicht: nur der Plan, so gross wie möglich */
-  body.beamer .kopf,body.beamer #einstellungen,body.beamer .nur-editor,body.beamer #plan-box::before{display:none!important}
+  body.beamer .kopf,body.beamer #einstellungen,body.beamer #los-box,body.beamer .nur-editor,body.beamer #plan-box::before{display:none!important}
   body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
   body.beamer #plan-box{border-top:0;padding-top:0}
   body.beamer .zelle{font-size:clamp(.8rem,1.9vw,1.6rem)}
@@ -161,7 +171,7 @@
     @page{size:A4 landscape;margin:12mm}
     :root{--bg:#ffffff;--fg:#000000}
     body{background:#fff;color:#000;display:block}
-    .kopf,#einstellungen,.nur-editor,.toast,#beamer-zu,.pin{display:none!important}
+    .kopf,#einstellungen,#los-box,.nur-editor,.toast,#beamer-zu,.pin{display:none!important}
     main{display:block;padding:0;max-width:none}
     #plan-box{border:0;padding:0}
     #plan-box::before{display:none}
@@ -272,6 +282,30 @@
       </div>
       <div class="meldung nur-editor" id="misch-meldung" hidden></div>
       <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. 📌 hält eine Person beim nächsten Mischen an ihrem Platz.</div>
+    </div>
+
+    <div class="glass" id="los-box">
+      <div class="karten-titel">Auslosen</div>
+      <div class="unterteil">
+        <label>Einzelne Person ziehen</label>
+        <div class="zeile">
+          <button class="btn btn-voll" id="ziehen-btn">🎲 Ziehen</button>
+          <button class="btn btn-sec" id="ziehen-reset">↺ Zurücksetzen</button>
+          <span class="zaehler" id="ziehen-rest"></span>
+        </div>
+        <div class="gezogen leer" id="gezogen">Noch niemand gezogen.</div>
+        <div class="hint">Jede Person kommt einmal dran, bis du zurücksetzt.</div>
+      </div>
+      <div class="unterteil">
+        <label for="gruppengroesse">Gruppen bilden</label>
+        <div class="zeile">
+          <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld" value="3">
+          <span class="einheit">pro Gruppe</span>
+          <button class="btn btn-voll" id="gruppen-btn">Gruppen bilden</button>
+        </div>
+        <div class="gruppen" id="gruppen"></div>
+        <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Abwesende vorher aus der Namensliste nehmen.</div>
+      </div>
     </div>
   </div>
 </main>
@@ -572,6 +606,8 @@ function fuelleFormular() {
   $('getrennt').value = k.getrennt;
   $('vorne').value = k.vorne;
   $('misch-meldung').hidden = true;
+  $('gruppen').innerHTML = '';
+  if (typeof gezogene !== 'undefined') { gezogene = []; $('gezogen').classList.add('leer'); $('gezogen').textContent = 'Noch niemand gezogen.'; zeigeRest(); }
   const sel = $('klasse');
   sel.innerHTML = '';
   Object.entries(daten.klassen)
@@ -864,9 +900,54 @@ $('import-datei').addEventListener('change', ev => {
   ev.target.value = '';
 });
 
+/* ── Auslosen ────────────────────────────────────────────── */
+let gezogene = [];
+function zeigeRest() {
+  const alle = [...new Set(namenListe())];
+  gezogene = gezogene.filter(n => alle.includes(n));
+  $('ziehen-rest').textContent = 'Noch ' + (alle.length - gezogene.length) + ' von ' + alle.length;
+}
+$('ziehen-btn').addEventListener('click', () => {
+  const offen = [...new Set(namenListe())].filter(n => !gezogene.includes(n));
+  if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!offen.length) return toast('Alle sind drangekommen. «Zurücksetzen» beginnt von vorn.');
+  const n = offen[Math.floor(Math.random() * offen.length)];
+  gezogene.push(n);
+  $('gezogen').classList.remove('leer');
+  $('gezogen').textContent = n;
+  zeigeRest();
+});
+$('ziehen-reset').addEventListener('click', () => {
+  gezogene = [];
+  $('gezogen').classList.add('leer');
+  $('gezogen').textContent = 'Noch niemand gezogen.';
+  zeigeRest();
+});
+$('gruppen-btn').addEventListener('click', () => {
+  const namen = mische([...new Set(namenListe())]);
+  if (!namen.length) return toast('Trag zuerst die Namen der Klasse ein.');
+  const g = zahl($('gruppengroesse').value, 2, 20, 3);
+  $('gruppengroesse').value = g;
+  const anzahl = Math.max(1, Math.floor(namen.length / g));
+  const gruppen = Array.from({ length: anzahl }, () => []);
+  namen.forEach((n, i) => gruppen[i % anzahl].push(n));
+  $('gruppen').innerHTML = '';
+  gruppen.forEach((gr, i) => {
+    const d = document.createElement('div');
+    d.className = 'gruppe';
+    const b = document.createElement('b');
+    b.textContent = 'Gruppe ' + (i + 1);
+    d.appendChild(b);
+    gr.forEach(n => { const s = document.createElement('span'); s.textContent = n; d.appendChild(s); });
+    $('gruppen').appendChild(d);
+  });
+});
+$('namen').addEventListener('input', zeigeRest);
+
 /* ── Start ───────────────────────────────────────────────── */
 daten = lade();
 fuelleFormular();
+zeigeRest();
 try { if (localStorage.getItem(SPEICHER + '-sicht') === 'lp') setzeSicht(true); } catch (e) {}
 </script>
 </body>
