@@ -193,7 +193,7 @@
   body.beamer[data-beamer=plan] [data-teil~=plan],body.beamer[data-beamer=ziehen] [data-teil~=ziehen],body.beamer[data-beamer=gruppen] [data-teil~=gruppen],
   body.beamer[data-beamer=timer] [data-teil~=timer],body.beamer[data-beamer=klingel] [data-teil~=klingel]{display:block!important}
   body.beamer #timer-box,body.beamer #klingel-box{border-top:0;padding-top:0;counter-increment:none}
-  body.beamer #timer-box .karten-titel,body.beamer #timer-box .hint,body.beamer .auf-beamer,body.beamer #klingel-box .karten-titel,body.beamer #klingel-box .hint,body.beamer #klingel-box .zeile{display:none}
+  body.beamer #timer-box .karten-titel,body.beamer #timer-box .hint,body.beamer .auf-beamer,body.beamer #klingel-box .karten-titel,body.beamer #klingel-box .hint,body.beamer #klingel-box .zeile,body.beamer .ton-wahl{display:none}
   body.beamer:not([data-beamer=plan]) .nur-plan{display:none!important}
   body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
   body.beamer #los-box .karten-titel,body.beamer #los-box .hint,body.beamer #los-box .auf-beamer,body.beamer #los-box label{display:none}
@@ -217,6 +217,9 @@
   .timer-anzeige.fertig{animation:blinken 1s ease-in-out 4;background:var(--fg);color:var(--bg)}
   @keyframes blinken{50%{background:var(--soft);color:var(--fg)}}
   .zeit-feld{width:4.6rem!important}
+  .ton-wahl{display:flex;gap:.7rem;align-items:center;margin-top:.8rem}
+  .ton-wahl label{margin:0;min-width:3.6rem}
+  .ton-wahl select{width:auto;min-width:13rem;padding:.55em 2.4em .55em .85em}
   body.beamer #timer-box .zeile{justify-content:center;margin-right:0}
   body.beamer #timer-box .presets{justify-content:center}
   body.beamer #timer-box .timer-zeile{flex-direction:column;gap:1.2rem}
@@ -439,7 +442,11 @@
         </div>
         <button class="btn btn-sec auf-beamer" data-ansicht="timer"><span data-ic="beamer"></span>Auf Beamer</button>
       </div>
-      <div class="hint">Am Ende ertönt ein Signal und die Anzeige blinkt. Leertaste startet und pausiert in der Beamer-Ansicht.</div>
+      <div class="ton-wahl">
+        <label for="timer-ton">Signal</label>
+        <select id="timer-ton"></select>
+      </div>
+      <div class="hint">Am Ende ertönt das Signal und die Anzeige blinkt. Bei einer neuen Auswahl hörst du es kurz. Leertaste startet und pausiert in der Beamer-Ansicht.</div>
     </div>
 
     <div class="glass beamer-teil" id="klingel-box" data-teil="klingel">
@@ -448,6 +455,10 @@
       <div class="zeile" style="margin-top:.9rem">
         <input type="text" id="klingel-text" maxlength="60" style="flex:1" aria-label="Text bei der Klingel">
         <button class="btn btn-sec auf-beamer" data-ansicht="klingel"><span data-ic="beamer"></span>Auf Beamer</button>
+      </div>
+      <div class="ton-wahl">
+        <label for="klingel-ton">Klang</label>
+        <select id="klingel-ton"></select>
       </div>
       <div class="hint">Der Text erscheint beim Klingeln bildschirmfüllend. Die Taste K klingelt jederzeit, ausser beim Schreiben in einem Feld.</div>
     </div>
@@ -1510,69 +1521,30 @@ function folge(noten, abstand, klang, dauer, laut) {
   const t = ctx.currentTime + 0.05;
   noten.forEach((n, i) => { if (n) anschlag(ctx, t + i * abstand, nn(n), klang, dauer, laut); });
 }
-function schulglocke() {   // elektrische Klingel: schnell schlagender Klöppel
-  const ctx = ton(); if (!ctx) return;
-  const t = ctx.currentTime + 0.05;
-  for (let i = 0; i < 26; i++) anschlag(ctx, t + i * 0.045, 1180, KLANG.metall, 0.18, .16);
-}
-function fahrrad() {
-  const ctx = ton(); if (!ctx) return;
-  const t = ctx.currentTime + 0.05;
-  [0, 0.5].forEach(v => { for (let i = 0; i < 7; i++) anschlag(ctx, t + v + i * 0.035, 2350, KLANG.glocke, i === 6 ? 1.2 : 0.12, .18); });
-}
-function piepen() {
-  const ctx = ton(); if (!ctx) return;
-  const t = ctx.currentTime + 0.05;
-  [0, .25, .5, 1.1, 1.35, 1.6].forEach(v => anschlag(ctx, t + v, 988, [[1, 1]], 0.16, .22));
-}
-function windspiel() {
-  const ctx = ton(); if (!ctx) return;
-  const t = ctx.currentTime + 0.05;
-  const noten = [84, 86, 88, 91, 93, 96, 98];
-  for (let i = 0; i < 11; i++) anschlag(ctx, t + i * 0.13 + Math.random() * 0.06, nn(noten[Math.floor(Math.random() * noten.length)]), KLANG.glocke, 2.4, .12);
-}
-function welle() {
-  const ctx = ton(); if (!ctx) return;
-  const t = ctx.currentTime + 0.05;
-  [0, 1.1, 2.2].forEach(v => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = nn(69);
-    g.gain.setValueAtTime(0.0001, t + v);
-    g.gain.exponentialRampToValueAtTime(.3, t + v + .45);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + v + 1.05);
-    o.connect(g); g.connect(ctx.destination); o.start(t + v); o.stop(t + v + 1.1);
-  });
-}
 const TIMER_TOENE = {
-  dreiklang:   ['Dreiklang', () => { folge([72, 76, 79], .32, KLANG.rein, 2.2, .35); folge([0, 0, 0, 84], .37, KLANG.rein, 2.6, .25); }],
-  gong:        ['Gong', () => folge([43], 1, KLANG.gong, 6, .5)],
-  schale:      ['Klangschale', () => folge([69, 0, 0, 0, 69], .9, KLANG.schale, 5, .35)],
-  marimba:     ['Marimba', () => folge([67, 72, 76, 79, 84], .16, KLANG.holz, .9, .4)],
-  glockenspiel:['Glockenspiel', () => folge([84, 88, 91, 96], .22, KLANG.glocke, 1.8, .25)],
-  harfe:       ['Harfe', () => folge([60, 64, 67, 72, 76, 79, 84, 88], .07, KLANG.rein, 2, .22)],
-  kuckuck:     ['Kuckuck', () => folge([79, 76, 0, 79, 76], .35, KLANG.rein, .5, .35)],
-  viertel:     ['Turmuhr', () => folge([76, 72, 74, 67, 0, 67, 74, 76, 72], .55, KLANG.glocke, 2.2, .22)],
-  piepen:      ['Piepen', piepen],
-  fanfare:     ['Fanfare', () => folge([67, 72, 76, 0, 72, 79], .18, [[1, 1], [2, .5], [3, .3], [4, .15]], .6, .25)],
-  windspiel:   ['Windspiel', windspiel],
-  tonleiter:   ['Tonleiter', () => folge([72, 74, 76, 77, 79, 81, 83, 84], .11, KLANG.holz, .7, .35)],
-  welle:       ['Sanfte Welle', welle]
+  gong:         ['Gong', () => folge([43], 1, KLANG.gong, 6, .5)],
+  glockenspiel: ['Glockenspiel', () => folge([84, 88, 91, 96], .22, KLANG.glocke, 1.8, .25)],
+  harfe:        ['Harfe', () => folge([60, 64, 67, 72, 76, 79, 84, 88], .07, KLANG.rein, 2, .22)]
 };
 const KLINGEL_TOENE = {
-  tischglocke: ['Tischglocke', () => folge([88, 0, 88], .22, KLANG.glocke, 1.6, .4)],
-  dingdong:    ['Ding-Dong', () => folge([76, 72], .55, KLANG.glocke, 2, .35)],
-  dreiton:     ['Durchsage-Gong', () => folge([67, 72, 76], .42, KLANG.rein, 1.6, .35)],
-  schulglocke: ['Schulglocke', schulglocke],
-  fahrrad:     ['Fahrradklingel', fahrrad],
-  triangel:    ['Triangel', () => folge([96, 0, 96], .15, KLANG.metall, 2.5, .2)],
-  gongkurz:    ['Gong kurz', () => folge([48], 1, KLANG.gong, 3, .45)]
+  tischglocke: ['Tischglocke', () => folge([88], 1, KLANG.glocke, 1.6, .4)],
+  dingdong:    ['Ding-Dong', () => folge([76, 72], .3, KLANG.glocke, 1.6, .35)]
 };
-const TIMER_TON = 'dreiklang', KLINGEL_TON = 'tischglocke';   // gewählte Klänge
-function dreiklang() { TIMER_TOENE[TIMER_TON][1](); }
-function glocke() { KLINGEL_TOENE[KLINGEL_TON][1](); }
+function waehleTon(selectId, toene, schluessel, std) {
+  const sel = $(selectId);
+  Object.entries(toene).forEach(([id, [name]]) => { const o = document.createElement('option'); o.value = id; o.textContent = name; sel.appendChild(o); });
+  let gemerkt = std;
+  try { gemerkt = localStorage.getItem(SPEICHER + schluessel) || std; } catch (e) {}
+  sel.value = toene[gemerkt] ? gemerkt : std;
+  sel.addEventListener('change', () => { try { localStorage.setItem(SPEICHER + schluessel, sel.value); } catch (e) {} toene[sel.value][1](); });
+}
+function dreiklang() { (TIMER_TOENE[$('timer-ton').value] || TIMER_TOENE.gong)[1](); }
+function glocke() { (KLINGEL_TOENE[$('klingel-ton').value] || KLINGEL_TOENE.tischglocke)[1](); }
 
 /* ── Timer ──────────────────────────────────────────────── */
 const TIMER_VORGABEN = [30, 60, 120, 300, 600];
+waehleTon('timer-ton', TIMER_TOENE, '-timer-ton', 'gong');
+waehleTon('klingel-ton', KLINGEL_TOENE, '-klingel-ton', 'tischglocke');
 let tDauer = 300, tRest = 300, tEnde = 0, tTakt = null;
 TIMER_VORGABEN.forEach(sek => {
   const b = document.createElement('button');
