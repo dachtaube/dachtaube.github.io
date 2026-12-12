@@ -195,10 +195,6 @@
   body.beamer .gruppe b{font-size:clamp(.8rem,1.2vw,1.2rem)}
   body.beamer .gruppe span{font-size:clamp(1.1rem,2.2vw,2.2rem);line-height:1.3}
   .gezogen.rollt{opacity:.55}
-  .groesse{display:inline-flex;align-items:center;border:.14em solid var(--fg);border-radius:.45em;overflow:hidden}
-  .groesse button{border:0;background:transparent;font-weight:800;font-size:1.1rem;width:2.6rem;min-height:2.6rem;cursor:pointer}
-  .groesse button:hover{background:var(--fg);color:var(--bg)}
-  .groesse span{font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
   .auf-beamer{margin-left:auto}
   body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
   body.beamer #plan-box{border-top:0;padding-top:0;width:var(--beamer-breite,100%);margin:0 auto}
@@ -342,11 +338,6 @@
         <button class="btn btn-voll" id="mischen-btn"><span data-ic="wuerfel"></span>Mischen</button>
         <button class="btn btn-sec" id="leeren-btn" title="Alle nicht fixierten Plätze freigeben">Plan leeren</button>
         <div class="rechts">
-          <div class="groesse" title="Grösse des Plans in der Beamer-Ansicht, gespeichert pro Raum">
-            <button id="gr-minus" aria-label="Beamer-Plan kleiner">−</button>
-            <span id="gr-wert">Auto</span>
-            <button id="gr-plus" aria-label="Beamer-Plan grösser">+</button>
-          </div>
           <button class="btn btn-sec" id="beamer-btn"><span data-ic="beamer"></span>Beamer</button>
           <button class="btn btn-sec" id="drucken-btn"><span data-ic="drucker"></span>Drucken</button>
         </div>
@@ -1033,10 +1024,7 @@ function zoome(delta) {
     if (!passtGanz() && delta > 0) toast('Der Plan ist jetzt grösser als der Bildschirm.');
   }
 }
-function zeigeGroesse() {
-  const w = daten.zoom[zoomSchluessel()];
-  $('gr-wert').textContent = w ? w + ' %' : 'Auto';
-}
+function zeigeGroesse() { /* keine Anzeige mehr auf der Seite; Grösse nur in der Beamer-Leiste */ }
 function wendeZoomAn() {
   const gemerkt = daten.zoom[zoomSchluessel()];
   if (gemerkt) setzeBreite(gemerkt); else einpassen();
@@ -1057,8 +1045,7 @@ function oeffneBeamer(ansicht) {
 $('beamer-btn').addEventListener('click', () => oeffneBeamer('plan'));
 document.querySelectorAll('.auf-beamer').forEach(b => b.addEventListener('click', () => oeffneBeamer(b.dataset.ansicht)));
 $('beamer-leiste').querySelectorAll('[data-ansicht]').forEach(b => b.addEventListener('click', () => zeigeBeamer(b.dataset.ansicht)));
-$('gr-minus').addEventListener('click', () => zoome(-5));
-$('gr-plus').addEventListener('click', () => zoome(5));
+
 function beamerZu() {
   document.body.classList.remove('beamer');
   $('beamer-leiste').hidden = true;

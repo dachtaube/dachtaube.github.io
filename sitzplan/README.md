@@ -10,4 +10,4 @@ Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`
 - **Mischen:** zufällige Verteilung unter Einhaltung der Regeln. Freie Plätze bleiben eher hinten. Lassen sich Regeln nicht einhalten, werden die Plätze rot gestreift markiert.
 - **Anpassen:** zwei Plätze nacheinander antippen oder per Maus ziehen, um zu tauschen. Personen ohne Platz erscheinen unter dem Plan.
 - **Auslosen:** einzelne Person ziehen (ohne Wiederholung, mit Zurücksetzen) und Zufallsgruppen mit wählbarer Gruppengrösse. Beides lässt sich mit «Auf Beamer» gross zeigen.
-- **Ansicht:** «Sicht Klasse» (Wandtafel oben) oder «Sicht Lehrperson» (Wandtafel unten), Beamer-Vollbild (passt sich automatisch ein; mit − und + neben dem Beamer-Knopf oder in der Beamer-Leiste kleiner/grösser, die Grösse wird pro Raum gespeichert), Drucken (A4 quer, schwarz-weiss).
+- **Ansicht:** «Sicht Klasse» (Wandtafel oben) oder «Sicht Lehrperson» (Wandtafel unten), Beamer-Vollbild (passt sich automatisch ein; mit − und + in der Beamer-Leiste kleiner/grösser, die Grösse wird pro Raum gespeichert), Drucken (A4 quer, schwarz-weiss).
