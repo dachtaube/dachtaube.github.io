@@ -230,13 +230,6 @@
   /* Flyover-Fenster */
   body.flyover{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
   body.flyover #fly-inhalt{display:flex;align-items:center;justify-content:center}
-  .fly-timer{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .fly-timer svg{position:absolute;inset:0;fill:none;overflow:visible}
-  .fly-timer .spur{stroke:var(--fg);opacity:.15}
-  .fly-timer .rest{stroke:var(--fg);transition:stroke-dasharray .95s linear}
-  .fly-zeit{font-weight:800;font-variant-numeric:tabular-nums;font-size:min(21vw,42vh);line-height:1}
-  .fly-timer.fertig .fly-zeit{animation:blinkenText 1s ease-in-out 4}
-  @keyframes blinkenText{50%{opacity:.15}}
   .fly-klingel{display:flex;flex-direction:column;align-items:center;gap:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:5vw;opacity:.7}
   .fly-klingel .ic{width:22vw;height:22vw}
   #fly-dingdong{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--fg);color:var(--bg);font-weight:800;font-size:13vw;white-space:nowrap;text-align:center}
@@ -257,7 +250,18 @@
   body.beamer #timer-box .presets{justify-content:center}
   body.beamer #timer-box .timer-zeile{flex-direction:column;gap:1.2rem}
   body.beamer .timer-anzeige{display:flex;width:100%;font-size:clamp(3rem,12vw,15rem);padding:.15em .2em;margin-top:1rem;border-width:.2rem}
-  body.beamer .timer-balken{height:.9rem;margin:1rem 0}
+  body.beamer .timer-balken{display:none}
+  /* Zeit mit Rahmen, der mit der ablaufenden Zeit verschwindet (Beamer und Flyover) */
+  .timer-rahmen{position:relative;display:inline-flex}
+  .timer-ring{display:none}
+  body.beamer .timer-rahmen,body.flyover .timer-rahmen{display:flex;width:100%}
+  body.beamer .timer-rahmen{margin-top:1rem}
+  body.beamer .timer-anzeige,body.flyover .timer-anzeige{border-color:transparent;margin:0}
+  body.beamer .timer-ring,body.flyover .timer-ring{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none;overflow:visible;z-index:1}
+  .timer-ring .spur{stroke:var(--fg);opacity:.18}
+  .timer-ring .rest{stroke:var(--fg)}
+  body.flyover #fly-inhalt{width:100%;padding:6vh 6vw}
+  body.flyover .timer-anzeige{display:flex;width:100%;font-size:min(20vw,40vh);padding:.15em .2em;cursor:pointer}
 
   /* Klingel */
   .klingel-knopf{width:100%;display:flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;
@@ -273,6 +277,9 @@
     background:var(--bg);border:.14em solid var(--fg);border-radius:.6em;padding:.3rem;box-shadow:0 .3rem 1rem rgba(0,0,0,.2)}
   #beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
   body:not(.beamer-fenster) .nur-fenster{display:none}
+  /* Im Beamer-Fenster wird nur angezeigt, bedient wird im Hauptfenster */
+  body.beamer-fenster #timer-box .presets,body.beamer-fenster #timer-box > .zeile:not(.timer-zeile),body.beamer-fenster .timer-zeile > .zeile:not(:has(.timer-anzeige)),body.beamer-fenster #los-box .zeile{display:none!important}
+  body.beamer-fenster .timer-rahmen{margin-top:3rem}
   #zoom-wert{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;font-size:var(--fs-mittel)}
 
   @media (max-width:960px){main{grid-template-columns:1fr}}
@@ -474,7 +481,7 @@
       </div>
       <div class="timer-balken"><div id="timer-fuell"></div></div>
       <div class="zeile timer-zeile" style="margin-top:.8rem">
-        <div class="timer-anzeige" id="timer-anzeige">05:00</div>
+        <div class="timer-rahmen"><svg class="timer-ring" aria-hidden="true"><path class="spur"/><path class="rest" pathLength="100"/></svg><div class="timer-anzeige" id="timer-anzeige">05:00</div></div>
         <div class="zeile" style="margin:0">
         <button class="btn btn-voll" id="timer-start"><span data-ic="play"></span>Start</button>
         <button class="btn btn-sec btn-icon" id="timer-reset" title="Zurücksetzen" aria-label="Zurücksetzen"><span data-ic="zurueck"></span></button>
@@ -1342,7 +1349,7 @@ function beamerZustand() {
     typ: 'zustand',
     gezogen: { html: $('gezogen').innerHTML, cls: $('gezogen').className },
     gruppen: $('gruppen').innerHTML,
-    timer: { text: $('timer-anzeige').textContent, cls: $('timer-anzeige').className, fuell: $('timer-fuell').style.width }
+    timer: { text: $('timer-anzeige').textContent, cls: $('timer-anzeige').className, fuell: $('timer-fuell').style.width, laeuft: !!tTakt, ende: tEnde, rest: tRest, dauer: tDauer }
   };
 }
 let beamerGeplant = false;
@@ -1929,29 +1936,45 @@ $('klingel-btn').addEventListener('click', () => glocke());
 // Andere Browser: normales kleines Pop-up-Fenster.
 let flyFenster = null, flyAnsicht = null, flyGeplant = false, flyDingTimer = null;
 const FLY_QUELLE = {
-  timer:   () => '<div class="fly-timer"><svg><path class="spur"/><path class="rest" pathLength="100"/></svg><div class="fly-zeit"></div></div>',
+  timer:   () => '<div class="timer-rahmen"><svg class="timer-ring" aria-hidden="true"><path class="spur"/><path class="rest" pathLength="100"/></svg><div class="timer-anzeige"></div></div>',
   klingel: () => '<div class="fly-klingel">' + ic('glocke') + 'Klingel</div>'
 };
-// Rahmen um die Zeit, der mit der ablaufenden Zeit Stück für Stück verschwindet
 function flyTimerAktualisieren(d) {
-  const box = d.querySelector('.fly-timer');
-  if (!box) return;
-  const W = flyFenster.innerWidth, H = flyFenster.innerHeight;
-  const rand = Math.round(Math.min(W, H) * .06), s = Math.max(4, Math.round(Math.min(W, H) * .035));
-  const w = Math.max(50, W - 2 * rand), h = Math.max(50, H - 2 * rand), o = s / 2, r = Math.min(h, w) * .16;
-  if (box.dataset.groesse !== w + 'x' + h) {
-    box.dataset.groesse = w + 'x' + h;
-    box.style.width = w + 'px'; box.style.height = h + 'px';
-    const svg = box.querySelector('svg');
-    svg.setAttribute('width', w); svg.setAttribute('height', h);
-    const pfad = `M${w / 2},${o} H${w - o - r} A${r},${r} 0 0 1 ${w - o},${o + r} V${h - o - r} A${r},${r} 0 0 1 ${w - o - r},${h - o} H${o + r} A${r},${r} 0 0 1 ${o},${h - o - r} V${o + r} A${r},${r} 0 0 1 ${o + r},${o} Z`;
-    box.querySelectorAll('path').forEach(p => { p.setAttribute('d', pfad); p.setAttribute('stroke-width', s); });
-  }
-  const anteil = tDauer ? Math.max(0, Math.min(1, tRest / tDauer)) : 0;
-  box.querySelector('.rest').setAttribute('stroke-dasharray', (anteil * 100).toFixed(2) + ' 100');
-  box.querySelector('.fly-zeit').textContent = $('timer-anzeige').textContent;
-  box.classList.toggle('fertig', $('timer-anzeige').classList.contains('fertig'));
+  const a = d.querySelector('.timer-anzeige');
+  if (!a) return;
+  a.textContent = $('timer-anzeige').textContent;
+  a.className = $('timer-anzeige').className;
+  zeichneRing(d.querySelector('.timer-ring'), timerAnteil());
 }
+// Rahmen um die Zeit, der mit der ablaufenden Zeit Stück für Stück verschwindet
+function zeichneRing(svg, anteil) {
+  if (!svg) return;
+  const box = svg.parentNode.querySelector('.timer-anzeige');
+  const W = box.offsetWidth, H = box.offsetHeight;
+  if (!W || !H) return;
+  const s = Math.max(4, Math.round(Math.min(W, H) * .05));
+  const r0 = parseFloat(svg.ownerDocument.defaultView.getComputedStyle(box).borderTopLeftRadius) || 0;
+  const k = [W, H, s, r0].join('x');
+  if (svg.dataset.k !== k) {
+    svg.dataset.k = k;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const o = s / 2, r = Math.max(0, Math.min(r0, W / 2 - o, H / 2 - o));
+    const d = `M${W / 2},${o} H${W - o - r} A${r},${r} 0 0 1 ${W - o},${o + r} V${H - o - r} A${r},${r} 0 0 1 ${W - o - r},${H - o} H${o + r} A${r},${r} 0 0 1 ${o},${H - o - r} V${o + r} A${r},${r} 0 0 1 ${o + r},${o} Z`;
+    svg.querySelectorAll('path').forEach(p => { p.setAttribute('d', d); p.setAttribute('stroke-width', s); });
+  }
+  svg.querySelector('.rest').setAttribute('stroke-dasharray', (anteil * 100).toFixed(3) + ' 100');
+}
+// Anteil der verbleibenden Zeit, laufend aus der Endzeit berechnet (nicht nur jede Sekunde)
+function timerAnteil() {
+  const t = BEAMER_FENSTER ? (letzterZustand && letzterZustand.timer) : { laeuft: !!tTakt, ende: tEnde, rest: tRest, dauer: tDauer };
+  if (!t || !t.dauer) return 0;
+  const rest = t.laeuft ? (t.ende - Date.now()) / 1000 : t.rest;
+  return Math.max(0, Math.min(1, rest / t.dauer));
+}
+setInterval(() => {
+  if (imBeamer() && document.body.dataset.beamer === 'timer') zeichneRing(document.querySelector('#timer-box .timer-ring'), timerAnteil());
+  if (flyFenster && !flyFenster.closed && flyAnsicht === 'timer') zeichneRing(flyFenster.document.querySelector('.timer-ring'), timerAnteil());
+}, 100);
 function flyZeichne() {
   flyGeplant = false;
   if (!flyFenster || flyFenster.closed) return;
@@ -1982,19 +2005,24 @@ function vpZeichne() {
   }
   g.fillStyle = BG; g.fillRect(0, 0, W, H);
   if (flyAnsicht === 'timer') {
-    const rand = Math.round(Math.min(W, H) * .06), s = Math.round(Math.min(W, H) * .035);
-    const w = W - 2 * rand, h = H - 2 * rand, o = s / 2, r = Math.min(w, h) * .16;
-    const pfad = new Path2D(`M${rand + w / 2},${rand + o} H${rand + w - o - r} A${r},${r} 0 0 1 ${rand + w - o},${rand + o + r} V${rand + h - o - r} A${r},${r} 0 0 1 ${rand + w - o - r},${rand + h - o} H${rand + o + r} A${r},${r} 0 0 1 ${rand + o},${rand + h - o - r} V${rand + o + r} A${r},${r} 0 0 1 ${rand + o + r},${rand + o} Z`);
-    const umfang = 2 * (w - 2 * o - 2 * r) + 2 * (h - 2 * o - 2 * r) + 2 * Math.PI * r;
-    const anteil = tDauer ? Math.max(0, Math.min(1, (tTakt ? (tEnde - Date.now()) / 1000 : tRest) / tDauer)) : 0;
-    g.lineWidth = s; g.strokeStyle = FG;
-    g.globalAlpha = .15; g.setLineDash([]); g.stroke(pfad);
-    g.globalAlpha = 1; g.setLineDash([anteil * umfang, umfang + 1]); g.stroke(pfad); g.setLineDash([]);
+    // wie im Beamer: Zeit in einem Feld, dessen Rahmen mit der Zeit verschwindet; am Ende invertiert und blinkend
+    const rand = Math.round(Math.min(W, H) * .07), s = Math.round(Math.min(W, H) * .045);
+    const w = W - 2 * rand, h = H - 2 * rand, o = s / 2, r = Math.min(w, h) * .22;
+    const kasten = new Path2D(`M${rand + r},${rand} H${rand + w - r} A${r},${r} 0 0 1 ${rand + w},${rand + r} V${rand + h - r} A${r},${r} 0 0 1 ${rand + w - r},${rand + h} H${rand + r} A${r},${r} 0 0 1 ${rand},${rand + h - r} V${rand + r} A${r},${r} 0 0 1 ${rand + r},${rand} Z`);
+    const ri = r - o;
+    const ring = new Path2D(`M${rand + w / 2},${rand + o} H${rand + w - o - ri} A${ri},${ri} 0 0 1 ${rand + w - o},${rand + o + ri} V${rand + h - o - ri} A${ri},${ri} 0 0 1 ${rand + w - o - ri},${rand + h - o} H${rand + o + ri} A${ri},${ri} 0 0 1 ${rand + o},${rand + h - o - ri} V${rand + o + ri} A${ri},${ri} 0 0 1 ${rand + o + ri},${rand + o} Z`);
+    const umfang = 2 * (w - 2 * o - 2 * ri) + 2 * (h - 2 * o - 2 * ri) + 2 * Math.PI * ri;
     const fertig = $('timer-anzeige').classList.contains('fertig');
-    g.globalAlpha = fertig && Math.floor(Date.now() / 500) % 2 ? .15 : 1;
-    g.fillStyle = FG; g.font = '800 ' + Math.round(Math.min(W * .21, H * .42)) + 'px ' + schrift;
+    if (fertig && !vp.fertigSeit) vp.fertigSeit = Date.now();
+    if (!fertig) vp.fertigSeit = 0;
+    const blinkHell = fertig && Date.now() - vp.fertigSeit < 4000 && (Date.now() - vp.fertigSeit) % 1000 > 250 && (Date.now() - vp.fertigSeit) % 1000 < 750;
+    const invertiert = fertig && !blinkHell;
+    g.fillStyle = invertiert ? FG : 'rgba(28,28,28,.07)'; g.fill(kasten);
+    g.lineWidth = s; g.strokeStyle = FG;
+    g.globalAlpha = .18; g.setLineDash([]); g.stroke(ring);
+    g.globalAlpha = 1; g.setLineDash([timerAnteil() * umfang, umfang + 1]); g.stroke(ring); g.setLineDash([]);
+    g.fillStyle = invertiert ? BG : FG; g.font = '800 ' + Math.round(Math.min(W * .2, H * .38)) + 'px ' + schrift;
     g.fillText($('timer-anzeige').textContent, W / 2, H / 2 + H * .02);
-    g.globalAlpha = 1;
   } else {
     const f = H * .4 / 24;
     g.save(); g.translate(W / 2 - 12 * f, H * .14); g.scale(f, f);
@@ -2065,7 +2093,7 @@ async function oeffneFlyover(ansicht) {
     if (e.key === '§' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) klingeln(); }
     if (e.key === ' ' && flyAnsicht === 'timer') { e.preventDefault(); if (!e.repeat) $('timer-start').click(); }
   });
-  d.addEventListener('click', e => { if (flyAnsicht === 'timer' && e.target.closest('.fly-timer')) $('timer-start').click(); });
+  d.addEventListener('click', e => { if (flyAnsicht === 'timer' && e.target.closest('.timer-rahmen')) $('timer-start').click(); });
   w.addEventListener('resize', () => flyZeichne());
   w.addEventListener('pagehide', () => { if (flyFenster === w) flyFenster = null; });
   flyFenster = w;
