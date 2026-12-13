@@ -349,7 +349,7 @@
       <div class="karten-titel">Regeln</div>
       <label for="getrennt">Nicht nebeneinander</label>
       <textarea id="getrennt" class="klein" placeholder="Ben, Luca, Elif&#10;Nina: Fritz, Sofie"></textarea>
-      <div class="hint">«Ben, Luca, Elif»: Niemand aus dieser Gruppe sitzt neben einem anderen. «Nina: Fritz, Sofie»: Nina sitzt weder neben Fritz noch neben Sofie, Fritz und Sofie dürfen aber nebeneinander. «Neben» heisst am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Beim Gruppenbilden gilt die Regel auch.</div>
+      <div class="hint">«Ben, Luca, Elif»: Niemand aus dieser Gruppe sitzt neben einem anderen. «Nina: Fritz, Sofie»: Nina sitzt weder neben Fritz noch neben Sofie, Fritz und Sofie dürfen aber nebeneinander. «Neben» heisst am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Wenn möglich kommen sie zudem in verschiedene Raumhälften (links und rechts). Beim Gruppenbilden gilt die Regel auch.</div>
       <label class="mit-abstand" for="zusammen">Am selben Tisch</label>
       <textarea id="zusammen" class="klein" placeholder="Mia, Noah&#10;Lina: Nina, Peter"></textarea>
       <div class="hint">«Mia, Noah»: Die beiden sitzen am selben Zweiertisch. «Lina: Nina, Peter»: Lina sitzt mit Nina oder mit Peter zusammen. Eine Zeile pro Wunsch.</div>
@@ -765,6 +765,10 @@ function berechne() {
   const vorneSet = zielPlaetze(k, plaetze, r);
   const partner = partnerVon(k);
   const da = new Set(namen);
+  // Raumhälften (links/rechts) für «Nicht nebeneinander»: möglichst in die andere Hälfte
+  const spaltenListe = plaetze.map(p => teile(p)[1]);
+  const mitte = (Math.min(...spaltenListe) + Math.max(...spaltenListe)) / 2;
+  const haelfte = p => { const c = teile(p)[1]; return c < mitte ? -1 : c > mitte ? 1 : 0; };
   let bestes = null, bestesN = Infinity;
 
   for (let v = 0; v < VERSUCHE && bestesN > 0; v++) {
@@ -814,7 +818,17 @@ function berechne() {
     const reihenfolge = mische(offen.filter(n => !platzVon.has(n))).sort((a, b) => gewicht(b) - gewicht(a));
     for (const name of reihenfolge) {
       if (!frei.size) break;
-      const kandidaten = kandidatenListe();
+      let kandidaten = kandidatenListe();
+      const feinde = r.konflikt.get(name);
+      if (feinde) {
+        // Plätze bevorzugen, die in der anderen Hälfte liegen als die schon gesetzten «Gegner»
+        const gegner = [...feinde].map(f => platzVon.get(f)).filter(Boolean).map(haelfte);
+        if (gegner.length) {
+          const wert = p => { const h = haelfte(p); return gegner.filter(g => h !== 0 && g !== 0 && g !== h).length; };
+          const w = new Map(kandidaten.map(p => [p, wert(p)]));
+          kandidaten = kandidaten.map((p, i) => [p, i]).sort((x, y) => w.get(y[0]) - w.get(x[0]) || x[1] - y[1]).map(x => x[0]);
+        }
+      }
       let wahl = kandidaten.find(p => passt(name, p));
       if (!wahl) { wahl = kandidaten[0]; fehler++; }
       setze(name, wahl);
