@@ -63,7 +63,7 @@
   select,input[type=text]{height:2.8rem;padding-top:0;padding-bottom:0}
   textarea{min-height:7.6rem;line-height:1.55;resize:vertical}
   textarea.klein{min-height:5.5rem}
-  select{appearance:none;-webkit-appearance:none;font-weight:700;cursor:pointer;
+  select{-webkit-appearance:none;appearance:none;-webkit-appearance:none;font-weight:700;cursor:pointer;
     background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
     background-position:calc(100% - 1.2em) 55%,calc(100% - .85em) 55%;background-size:.38em .38em;background-repeat:no-repeat;padding-right:2.4em}
   select option{color:#000}
@@ -141,7 +141,7 @@
     position:relative;min-width:0;min-height:0;border-radius:.45em;
     display:flex;align-items:center;justify-content:center;text-align:center;
     font-weight:800;font-size:clamp(.55rem,calc(100cqw / var(--cols) * .13),2.4rem);line-height:1.15;padding:.2em;
-    overflow:hidden;overflow-wrap:anywhere;hyphens:auto;user-select:none;-webkit-user-select:none;
+    overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;user-select:none;-webkit-user-select:none;
   }
   .zelle.leer{background:transparent}
   .zelle.platz{border:.14em solid var(--fg);background:var(--soft);cursor:pointer}
@@ -242,9 +242,9 @@
   .timer-anzeige.fertig{animation:blinken 1s ease-in-out 4;background:var(--fg);color:var(--bg)}
   @keyframes blinken{50%{background:var(--soft);color:var(--fg)}}
   .zeit-feld{width:4.6rem!important}
-  .ton-wahl{display:flex;gap:.7rem;align-items:center;margin-top:.8rem}
+  .ton-wahl{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:.8rem}
   .ton-wahl label{margin:0;min-width:3.6rem}
-  .ton-wahl select{width:auto;min-width:13rem;padding:.55em 2.4em .55em .85em}
+  .ton-wahl select{width:auto;min-width:min(13rem,100%);padding:.55em 2.4em .55em .85em}
   body.beamer #timer-box .zeile{justify-content:center;margin-right:0}
   body.beamer #timer-box .presets{justify-content:center}
   body.beamer #timer-box .timer-zeile{flex-direction:column;gap:1.2rem}
@@ -577,7 +577,18 @@ let toastTimer = null;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '' };
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [] };
+  return k;
+}
+// Ältere oder unvollständige Daten auf das aktuelle Format bringen
+function normiereKlasse(x) {
+  const k = Object.assign(neueKlasse(''), x && typeof x === 'object' ? x : {});
+  k.name = String(k.name || 'Klasse');
+  ['namen', 'plaetze', 'fix', 'abwesend', 'ziehAuswahl'].forEach(f => { if (!Array.isArray(k[f])) k[f] = []; });
+  if (!Array.isArray(k.paare)) k.paare = autoPaare(k.plaetze);
+  if (!k.plan || typeof k.plan !== 'object' || Array.isArray(k.plan)) k.plan = {};
+  ['getrennt', 'zusammen', 'vorne', 'datum'].forEach(f => { k[f] = String(k[f] || ''); });
+  k.reihen = zahl(k.reihen, 1, 15, 7); k.spalten = zahl(k.spalten, 1, 15, 9);
   return k;
 }
 function lade() {
@@ -587,7 +598,8 @@ function lade() {
       if (!d.klassen[d.aktiv]) d.aktiv = Object.keys(d.klassen)[0];
       if (!d.raeume) d.raeume = {};
       if (!d.zoom) d.zoom = {};
-      [...Object.values(d.klassen), ...Object.values(d.raeume)].forEach(x => { if (!Array.isArray(x.paare)) x.paare = autoPaare(x.plaetze || []); });
+      Object.keys(d.klassen).forEach(id => { d.klassen[id] = normiereKlasse(d.klassen[id]); });
+      Object.values(d.raeume).forEach(x => { if (!Array.isArray(x.plaetze)) x.plaetze = []; if (!Array.isArray(x.paare)) x.paare = autoPaare(x.plaetze); });
       return d;
     }
   } catch (e) { /* neu beginnen */ }
@@ -1021,6 +1033,16 @@ function zeichne(vorschauPlan) {
 /* ── Eingaben ⇄ Klasse ───────────────────────────────────── */
 function fuelleFormular() {
   const k = kl();
+  // Wurde der Raum unterdessen mit einer anderen Klasse geändert, die Tische hier übernehmen
+  const raum = daten.raeume[k.raum];
+  if (raum && !bearbeiten) {
+    const sig = x => JSON.stringify([x.reihen, x.spalten, x.plaetze, x.paare, x.pult || 'mitte']);
+    if (sig(raum) !== sig(k)) {
+      Object.assign(k, { reihen: raum.reihen, spalten: raum.spalten, plaetze: raum.plaetze.slice(), paare: (raum.paare || []).slice(), pult: raum.pult || 'mitte' });
+      raumGeaendert(k);
+      if (!BEAMER_FENSTER) speichere();
+    }
+  }
   $('namen').value = k.namen.join('\n');
   $('reihen').value = k.reihen;
   $('spalten').value = k.spalten;
@@ -1410,23 +1432,48 @@ window.addEventListener('storage', e => {
     wendeZustandAn(letzterZustand);
     if (document.body.dataset.beamer === 'plan') wendeZoomAn();
   } else {
-    try { daten.zoom = JSON.parse(e.newValue).zoom || daten.zoom; } catch (x) {}
+    // Hauptfenster: Aus dem Beamer-Fenster kommt nur die Grösse. Ändert ein zweiter Tab
+    // mehr, alles übernehmen, damit nichts überschrieben wird.
+    try {
+      const neu = JSON.parse(e.newValue);
+      const ohneZoom = d => JSON.stringify(Object.assign({}, d, { zoom: null }), (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(i => [i, x[i]])) : x));
+      if (ohneZoom(neu) === ohneZoom(daten)) { daten.zoom = neu.zoom || daten.zoom; return; }
+      const fokus = document.activeElement;
+      daten = lade();
+      fuelleFormular();
+      if (fokus && fokus.id && $(fokus.id)) $(fokus.id).focus();
+      toast('In einem anderen Tab geändert, hier übernommen.');
+    } catch (x) {}
   }
 });
+// Vollbild, mit Rückfall auf die Safari-Variante mit Präfix
+const istVollbild = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function vollbildAn() {
+  const el = document.documentElement;
+  try {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } catch (e) {}
+}
+function vollbildAus() {
+  try {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  } catch (e) {}
+}
 function oeffneBeamer(ansicht) {
   if (bearbeiten) schalteBearbeiten(false);
   document.body.classList.add('beamer');
   $('beamer-leiste').hidden = false;
   zeigeBeamer(ansicht);
-  if (!BEAMER_FENSTER && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  if (!BEAMER_FENSTER) vollbildAn();
 }
 // Klick: eigenes Beamer-Fenster. Mit Umschalttaste: Vollbild in diesem Fenster.
 const beamerKlick = ansicht => e => (e.shiftKey ? oeffneBeamer(ansicht) : oeffneBeamerFenster(ansicht));
 $('beamer-btn').addEventListener('click', beamerKlick('plan'));
 document.querySelectorAll('.auf-beamer').forEach(b => b.addEventListener('click', beamerKlick(b.dataset.ansicht)));
 $('beamer-vollbild').addEventListener('click', () => {
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  if (istVollbild()) vollbildAus(); else vollbildAn();
 });
 $('beamer-leiste').querySelectorAll('[data-ansicht]').forEach(b => b.addEventListener('click', () => zeigeBeamer(b.dataset.ansicht)));
 
@@ -1434,7 +1481,7 @@ function beamerZu() {
   if (BEAMER_FENSTER) return window.close();
   document.body.classList.remove('beamer');
   $('beamer-leiste').hidden = true;
-  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  if (istVollbild()) vollbildAus();
 }
 $('beamer-zu').addEventListener('click', beamerZu);
 $('zoom-minus').addEventListener('click', () => zoome(-5));
@@ -1447,7 +1494,7 @@ $('zoom-fit').addEventListener('click', () => {
   toast('Eingepasst. Diese Grösse passt sich jedem Bildschirm an.');
 });
 window.addEventListener('resize', () => { if (imBeamer() && document.body.dataset.beamer === 'plan') wendeZoomAn(); });
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !BEAMER_FENSTER) beamerZu(); });
+['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, () => { if (!istVollbild() && !BEAMER_FENSTER) beamerZu(); }));
 /* Klingel: Taste § (nicht in Eingabefeldern, kein Dauerklingeln beim Gedrückthalten) */
 document.addEventListener('keydown', e => {
   if (e.key !== '§' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1514,7 +1561,8 @@ $('loeschen-btn').addEventListener('click', () => {
 $('export-btn').addEventListener('click', () => {
   merkeEingaben();
   const k = kl();
-  ladeHerunter(Object.assign({ format: 'sitzplan-v1' }, k), 'sitzplan-' + dateiname(k.name) + '.json');
+  const raum = daten.raeume[k.raum];
+  ladeHerunter(Object.assign({ format: 'sitzplan-v1' }, k, { raum: undefined, raumDaten: raum ? Object.assign({}, raum) : undefined }), 'sitzplan-' + dateiname(k.name) + '.json');
 });
 function dateiname(n) { return n.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export'; }
 function ladeHerunter(obj, name) {
@@ -1549,6 +1597,16 @@ $('import-datei').addEventListener('change', ev => {
       k.vorneArt = x.vorneArt === 'pult' ? 'pult' : 'vorne';
       k.pult = ['links', 'mitte', 'rechts'].includes(x.pult) ? x.pult : 'mitte';
       k.datum = String(x.datum || '');
+      k.ziehAuswahl = Array.isArray(x.ziehAuswahl) ? x.ziehAuswahl.map(String) : [];
+      // Raum mitimportieren: gleichnamigen Raum verwenden oder neu anlegen
+      if (x.raumDaten) {
+        try {
+          const rm = pruefeRaumVoll(x.raumDaten);
+          let rid = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(rm.name));
+          if (!rid) { rid = neueId(); daten.raeume[rid] = rm; }
+          k.raum = rid;
+        } catch (e) { /* ohne Raum */ }
+      }
       merkeEingaben();
       const id = neueId();
       daten.klassen[id] = k;
@@ -1838,6 +1896,7 @@ function anschlag(ctx, zeit, freq, obertoene, dauer, lautstaerke) {
     o.connect(g); g.connect(summe);
     o.start(zeit); o.stop(zeit + dauer + 0.05);
   });
+  return summe;
 }
 // Klangfarben (Faktor, Anteil der Obertöne)
 const KLANG = {
@@ -1849,15 +1908,16 @@ const KLANG = {
   metall: [[1, 1], [2.4, .5], [4.1, .3], [6.6, .2], [9.1, .1]]
 };
 const nn = n => 440 * Math.pow(2, (n - 69) / 12);   // MIDI-Notennummer → Hz
-function folge(noten, abstand, klang, dauer, laut) {
-  const ctx = ton(); if (!ctx) return;
-  const t = ctx.currentTime + 0.05;
-  noten.forEach((n, i) => { if (n) anschlag(ctx, t + i * abstand, nn(n), klang, dauer, laut); });
+// ab: Startzeit auf der Audio-Uhr (für einen im Voraus geplanten Ton), sonst sofort
+function folge(noten, abstand, klang, dauer, laut, ab) {
+  const ctx = ton(); if (!ctx) return [];
+  const t = (ab === undefined ? ctx.currentTime : ab) + 0.05;
+  return noten.map((n, i) => n && anschlag(ctx, t + i * abstand, nn(n), klang, dauer, laut)).filter(Boolean);
 }
 const TIMER_TOENE = {
-  gong:         ['Gong', () => folge([43], 1, KLANG.gong, 6, .5)],
-  glockenspiel: ['Glockenspiel', () => folge([84, 88, 91, 96], .22, KLANG.glocke, 1.8, .25)],
-  harfe:        ['Harfe', () => folge([60, 64, 67, 72, 76, 79, 84, 88], .07, KLANG.rein, 2, .22)]
+  gong:         ['Gong', ab => folge([43], 1, KLANG.gong, 6, .5, ab)],
+  glockenspiel: ['Glockenspiel', ab => folge([84, 88, 91, 96], .22, KLANG.glocke, 1.8, .25, ab)],
+  harfe:        ['Harfe', ab => folge([60, 64, 67, 72, 76, 79, 84, 88], .07, KLANG.rein, 2, .22, ab)]
 };
 const KLINGEL_TOENE = {
   tischglocke: ['Tischglocke', () => folge([88], 1, KLANG.glocke, 1.6, .4)],
@@ -1871,7 +1931,31 @@ function waehleTon(selectId, toene, schluessel, std) {
   sel.value = toene[gemerkt] ? gemerkt : std;
   sel.addEventListener('change', () => { try { localStorage.setItem(SPEICHER + schluessel, sel.value); } catch (e) {} toene[sel.value][1](); });
 }
-function dreiklang() { (TIMER_TOENE[$('timer-ton').value] || TIMER_TOENE.gong)[1](); }
+function dreiklang(ab) { return (TIMER_TOENE[$('timer-ton').value] || TIMER_TOENE.gong)[1](ab); }
+// Safari und Chrome geben Ton erst nach einer Bedienung frei: bei jedem Klick und jeder Taste
+// freischalten, damit auch Timer und Klingel aus dem Beamer-Fenster klingen.
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { if (!BEAMER_FENSTER && (!audio || audio.state !== 'running')) ton(); }, true));
+// Das Signal wird beim Start auf der Audio-Uhr vorausgeplant. So kommt es pünktlich, auch wenn
+// der Browser die Seite im Hintergrund bremst (anderer Tab, PowerPoint im Vordergrund).
+let geplanterTon = null;   // { zeit, knoten }
+function brichTonAb() {
+  if (!geplanterTon) return;
+  geplanterTon.knoten.forEach(n => { try { n.disconnect(); } catch (e) {} });
+  geplanterTon = null;
+}
+function tonVorplanen() {
+  brichTonAb();
+  const ctx = ton();
+  if (!ctx || !tTakt) return;
+  const zeit = ctx.currentTime + Math.max(0, (tEnde - Date.now()) / 1000);
+  geplanterTon = { zeit, knoten: dreiklang(zeit - 0.05) };
+}
+function endTon() {
+  // vorausgeplanter Ton läuft schon (Audio-Uhr ist mitgelaufen): nichts tun, sonst jetzt spielen
+  if (geplanterTon && audio && audio.state === 'running' && audio.currentTime >= geplanterTon.zeit - 0.5) { geplanterTon = null; return; }
+  brichTonAb();
+  dreiklang();
+}
 function glocke() { (KLINGEL_TOENE[$('klingel-ton').value] || KLINGEL_TOENE.tischglocke)[1](); flyDingDong(); }
 
 /* ── Timer ──────────────────────────────────────────────── */
@@ -1897,6 +1981,7 @@ function zeigeTimer() {
 function stoppeTakt() { clearInterval(tTakt); tTakt = null; }
 function setzeTimer(sek, felderLassen) {
   stoppeTakt();
+  brichTonAb();
   tDauer = tRest = Math.max(1, Math.min(5999, sek));
   if (!felderLassen) {
     $('timer-min').value = Math.floor(tDauer / 60);
@@ -1908,7 +1993,7 @@ function setzeTimer(sek, felderLassen) {
 }
 function timerStartPause() {
   ton();   // Ton freischalten, solange ein Klick vorliegt
-  if (tTakt) { tRest = (tEnde - Date.now()) / 1000; stoppeTakt(); return zeigeTimer(); }
+  if (tTakt) { tRest = (tEnde - Date.now()) / 1000; stoppeTakt(); brichTonAb(); return zeigeTimer(); }
   if (tRest <= 0) tRest = tDauer;
   $('timer-anzeige').classList.remove('fertig');
   tEnde = Date.now() + tRest * 1000;
@@ -1917,18 +2002,19 @@ function timerStartPause() {
     if (tRest <= 0) {
       tRest = 0; stoppeTakt(); zeigeTimer();
       $('timer-anzeige').classList.add('fertig');
-      dreiklang();
+      endTon();
       return;
     }
     zeigeTimer();
   }, 200);
+  tonVorplanen();
   zeigeTimer();
 }
 $('timer-start').addEventListener('click', timerStartPause);
 $('timer-reset').addEventListener('click', () => setzeTimer(tDauer));
 $('timer-plus').addEventListener('click', () => {
   tRest = Math.max(0, tRest) + 60;
-  if (tTakt) tEnde += 60000;
+  if (tTakt) { tEnde += 60000; tonVorplanen(); }
   tDauer = Math.max(tDauer, tRest);
   $('timer-anzeige').classList.remove('fertig');
   zeigeTimer();
@@ -1939,6 +2025,7 @@ $('timer-plus').addEventListener('click', () => {
 
 /* ── Klingel ────────────────────────────────────────────── */
 $('klingel-btn').addEventListener('click', () => glocke());
+$('timer-ton').addEventListener('change', () => { if (tTakt) tonVorplanen(); });
 
 /* ── Flyover: kleines schwebendes Fenster ─────────────────── */
 // Chrome/Edge: Document Picture-in-Picture (bleibt immer im Vordergrund).
