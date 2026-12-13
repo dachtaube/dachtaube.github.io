@@ -268,7 +268,17 @@
     min-height:3.4rem;border:.18em solid var(--fg);border-radius:.6em;background:var(--fg);color:var(--bg);transition:transform .12s}
   .klingel-knopf:active{transform:scale(.98)}
   .klingel-knopf .ic{width:1.3em;height:1.3em}
-  @media (prefers-reduced-motion:reduce){.timer-anzeige.fertig{animation:none}}
+  /* Endspurt: in den letzten 10 Sekunden pulsiert das Feld mit jeder Sekunde */
+  .timer-rahmen:has(> .timer-anzeige.endspurt){transform-origin:center}
+  .timer-rahmen:has(> .takt0){animation:puls0 1s ease-out}
+  .timer-rahmen:has(> .takt1){animation:puls1 1s ease-out}
+  .timer-anzeige.takt0{animation:blitz0 1s ease-out}
+  .timer-anzeige.takt1{animation:blitz1 1s ease-out}
+  @keyframes puls0{0%{transform:scale(1.1)}35%,100%{transform:scale(1)}}
+  @keyframes puls1{0%{transform:scale(1.1)}35%,100%{transform:scale(1)}}
+  @keyframes blitz0{0%{background:var(--fg);color:var(--bg)}55%,100%{background:var(--soft);color:var(--fg)}}
+  @keyframes blitz1{0%{background:var(--fg);color:var(--bg)}55%,100%{background:var(--soft);color:var(--fg)}}
+  @media (prefers-reduced-motion:reduce){.timer-anzeige.fertig,.timer-anzeige.endspurt,.timer-rahmen{animation:none!important}}
   body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
   body.beamer #plan-box{border-top:0;padding-top:0;width:var(--beamer-breite,100%);margin:0 auto}
   body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
@@ -1973,7 +1983,13 @@ TIMER_VORGABEN.forEach(sek => {
 });
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 function zeigeTimer() {
-  $('timer-anzeige').textContent = mmss(tRest);
+  const a = $('timer-anzeige');
+  // Endspurt: Klasse wechselt jede Sekunde zwischen takt0 und takt1, damit der Puls neu startet
+  const sek = Math.ceil(tRest), end = !!tTakt && tRest > 0 && sek <= 10;
+  a.classList.toggle('endspurt', end);
+  a.classList.toggle('takt0', end && sek % 2 === 0);
+  a.classList.toggle('takt1', end && sek % 2 === 1);
+  a.textContent = mmss(tRest);
   $('timer-fuell').style.width = (tDauer ? Math.max(0, Math.min(1, tRest / tDauer)) * 100 : 0) + '%';
   $('timer-start').innerHTML = tTakt ? ic('pause') + 'Pause' : ic('play') + (tRest < tDauer && tRest > 0 ? 'Weiter' : 'Start');
   $('timer-presets').querySelectorAll('.preset').forEach(b => b.classList.toggle('aktiv', +b.dataset.sek === tDauer));
@@ -2006,7 +2022,7 @@ function timerStartPause() {
       return;
     }
     zeigeTimer();
-  }, 200);
+  }, 100);
   tonVorplanen();
   zeigeTimer();
 }
@@ -2113,12 +2129,20 @@ function vpZeichne() {
     if (!fertig) vp.fertigSeit = 0;
     const blinkHell = fertig && Date.now() - vp.fertigSeit < 4000 && (Date.now() - vp.fertigSeit) % 1000 > 250 && (Date.now() - vp.fertigSeit) % 1000 < 750;
     const invertiert = fertig && !blinkHell;
+    // Endspurt: kurzer Puls mit dunklem Aufblitzen zu Beginn jeder der letzten 10 Sekunden
+    const restS = tTakt ? (tEnde - Date.now()) / 1000 : 0;
+    const phase = Math.ceil(restS) - restS;
+    const puls = tTakt && restS > 0 && restS <= 10 ? 1 : 0;
+    const gross = 1 + .1 * puls * Math.max(0, 1 - phase / .35), dunkel = puls * Math.max(0, 1 - phase / .55);
+    g.save(); g.translate(W / 2, H / 2); g.scale(gross, gross); g.translate(-W / 2, -H / 2);
     g.fillStyle = invertiert ? FG : 'rgba(28,28,28,.07)'; g.fill(kasten);
+    if (dunkel) { g.globalAlpha = dunkel; g.fillStyle = FG; g.fill(kasten); g.globalAlpha = 1; }
     g.lineWidth = s; g.strokeStyle = FG;
     g.globalAlpha = .18; g.setLineDash([]); g.stroke(ring);
     g.globalAlpha = 1; g.setLineDash([timerAnteil() * umfang, umfang + 1]); g.stroke(ring); g.setLineDash([]);
-    g.fillStyle = invertiert ? BG : FG; g.font = '800 ' + Math.round(Math.min(W * .2, H * .38)) + 'px ' + schrift;
-    g.fillText($('timer-anzeige').textContent, W / 2, H / 2 + H * .02);
+    g.fillStyle = invertiert || dunkel > .5 ? BG : FG; g.font = '800 ' + Math.round(Math.min(W * .2, H * .38)) + 'px ' + schrift;
+    g.fillText(tTakt ? mmss(restS) : $('timer-anzeige').textContent, W / 2, H / 2 + H * .02);
+    g.restore();
   } else {
     const f = H * .4 / 24;
     g.save(); g.translate(W / 2 - 12 * f, H * .14); g.scale(f, f);
@@ -2141,9 +2165,9 @@ function vpVorbereiten() {
   document.body.appendChild(video);
   vp = { canvas, ctx: canvas.getContext('2d'), video, dingBis: 0 };
   vpZeichne();
-  video.srcObject = canvas.captureStream(10);
+  video.srcObject = canvas.captureStream(25);
   video.play().catch(() => {});
-  vp.takt = setInterval(vpZeichne, 200);
+  vp.takt = setInterval(vpZeichne, 40);
   const abbau = () => { if (!vp) return; clearInterval(vp.takt); clearTimeout(vp.warte); video.pause(); video.remove(); vp = null; };
   vp.warte = setTimeout(() => { if (document.pictureInPictureElement !== video) abbau(); }, 30000);   // nur vorbereitet, nie geöffnet
   video.addEventListener('enterpictureinpicture', () => clearTimeout(vp && vp.warte));
