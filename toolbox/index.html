@@ -228,9 +228,15 @@
   .auf-beamer{margin-left:auto}
   body.beamer .flyover-btn{display:none}
   /* Flyover-Fenster */
-  body.flyover{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:5vw;overflow:hidden}
-  body.flyover #fly-inhalt{width:100%}
-  body.flyover .timer-anzeige{display:flex;width:100%;font-size:24vw;min-height:0;padding:.1em .2em;border-width:.18rem;cursor:pointer}
+  body.flyover{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+  body.flyover #fly-inhalt{display:flex;align-items:center;justify-content:center}
+  .fly-timer{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .fly-timer svg{position:absolute;inset:0;fill:none;overflow:visible}
+  .fly-timer .spur{stroke:var(--fg);opacity:.15}
+  .fly-timer .rest{stroke:var(--fg);transition:stroke-dasharray .95s linear}
+  .fly-zeit{font-weight:800;font-variant-numeric:tabular-nums;font-size:min(21vw,42vh);line-height:1}
+  .fly-timer.fertig .fly-zeit{animation:blinkenText 1s ease-in-out 4}
+  @keyframes blinkenText{50%{opacity:.15}}
   .fly-klingel{display:flex;flex-direction:column;align-items:center;gap:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:5vw;opacity:.7}
   .fly-klingel .ic{width:22vw;height:22vw}
   #fly-dingdong{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--fg);color:var(--bg);font-weight:800;font-size:13vw;white-space:nowrap;text-align:center}
@@ -473,8 +479,10 @@
         <button class="btn btn-sec btn-icon" id="timer-reset" title="Zurücksetzen" aria-label="Zurücksetzen"><span data-ic="zurueck"></span></button>
         <button class="btn btn-sec" id="timer-plus">+1 Min</button>
         </div>
-        <button class="btn btn-sec auf-beamer" data-ansicht="timer"><span data-ic="beamer"></span>Beamer</button>
+        <div class="zeile" style="margin:0 0 0 auto">
+          <button class="btn btn-sec auf-beamer" data-ansicht="timer"><span data-ic="beamer"></span>Beamer</button>
           <button class="btn btn-sec flyover-btn" data-fly="timer" title="Kleines schwebendes Fenster öffnen, bleibt beim Wechsel zu anderen Tabs und Programmen sichtbar"><span data-ic="pip"></span>Flyover</button>
+        </div>
       </div>
       <div class="ton-wahl">
         <label for="timer-ton">Signal</label>
@@ -1837,17 +1845,38 @@ $('klingel-btn').addEventListener('click', () => glocke());
 // Andere Browser: normales kleines Pop-up-Fenster.
 let flyFenster = null, flyAnsicht = null, flyGeplant = false, flyDingTimer = null;
 const FLY_QUELLE = {
-  timer:   () => $('timer-anzeige').outerHTML,
-  klingel: () => '<div class="fly-klingel">' + ic('glocke') + 'Klingel · Taste §</div>'
+  timer:   () => '<div class="fly-timer"><svg><path class="spur"/><path class="rest" pathLength="100"/></svg><div class="fly-zeit"></div></div>',
+  klingel: () => '<div class="fly-klingel">' + ic('glocke') + 'Klingel</div>'
 };
+// Rahmen um die Zeit, der mit der ablaufenden Zeit Stück für Stück verschwindet
+function flyTimerAktualisieren(d) {
+  const box = d.querySelector('.fly-timer');
+  if (!box) return;
+  const W = flyFenster.innerWidth, H = flyFenster.innerHeight;
+  const rand = Math.round(Math.min(W, H) * .06), s = Math.max(4, Math.round(Math.min(W, H) * .035));
+  const w = Math.max(50, W - 2 * rand), h = Math.max(50, H - 2 * rand), o = s / 2, r = Math.min(h, w) * .16;
+  if (box.dataset.groesse !== w + 'x' + h) {
+    box.dataset.groesse = w + 'x' + h;
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    const svg = box.querySelector('svg');
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const pfad = `M${w / 2},${o} H${w - o - r} A${r},${r} 0 0 1 ${w - o},${o + r} V${h - o - r} A${r},${r} 0 0 1 ${w - o - r},${h - o} H${o + r} A${r},${r} 0 0 1 ${o},${h - o - r} V${o + r} A${r},${r} 0 0 1 ${o + r},${o} Z`;
+    box.querySelectorAll('path').forEach(p => { p.setAttribute('d', pfad); p.setAttribute('stroke-width', s); });
+  }
+  const anteil = tDauer ? Math.max(0, Math.min(1, tRest / tDauer)) : 0;
+  box.querySelector('.rest').setAttribute('stroke-dasharray', (anteil * 100).toFixed(2) + ' 100');
+  box.querySelector('.fly-zeit').textContent = $('timer-anzeige').textContent;
+  box.classList.toggle('fertig', $('timer-anzeige').classList.contains('fertig'));
+}
 function flyZeichne() {
   flyGeplant = false;
   if (!flyFenster || flyFenster.closed) return;
   const d = flyFenster.document;
   d.body.classList.toggle('sicht-lp', document.body.classList.contains('sicht-lp'));
-  const html = FLY_QUELLE[flyAnsicht]();
   const ziel = d.getElementById('fly-inhalt');
-  if (ziel && ziel.innerHTML !== html) ziel.innerHTML = html;
+  if (!ziel) return;
+  if (ziel.dataset.ansicht !== flyAnsicht) { ziel.dataset.ansicht = flyAnsicht; ziel.innerHTML = FLY_QUELLE[flyAnsicht](); }
+  if (flyAnsicht === 'timer') flyTimerAktualisieren(d);
 }
 function flyPlane() { if (flyFenster && !flyGeplant) { flyGeplant = true; setTimeout(flyZeichne, 0); } }   // kein rAF: läuft im Hintergrund-Tab nicht
 new MutationObserver(flyPlane).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
@@ -1882,7 +1911,8 @@ async function oeffneFlyover(ansicht) {
     if (e.key === '§' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) klingeln(); }
     if (e.key === ' ' && flyAnsicht === 'timer') { e.preventDefault(); if (!e.repeat) $('timer-start').click(); }
   });
-  d.addEventListener('click', e => { if (flyAnsicht === 'timer' && e.target.closest('.timer-anzeige')) $('timer-start').click(); });
+  d.addEventListener('click', e => { if (flyAnsicht === 'timer' && e.target.closest('.fly-timer')) $('timer-start').click(); });
+  w.addEventListener('resize', () => flyZeichne());
   w.addEventListener('pagehide', () => { if (flyFenster === w) flyFenster = null; });
   flyFenster = w;
   flyZeichne();
