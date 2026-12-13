@@ -168,6 +168,14 @@
   @media (prefers-reduced-motion:reduce){.mischt .zelle.besetzt{animation:none}}
 
   .pool{margin-top:1.1rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+  .chip{border:.14em solid var(--fg);border-radius:99px;padding:.3em .8em;font-weight:800;font-size:var(--fs-mittel);background:var(--fg);color:var(--bg);cursor:pointer}
+  .chip.aus{background:transparent;color:var(--fg);border-style:dashed;opacity:.6;text-decoration:line-through}
+  .chip-leiste{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:1rem}
+  .chip-leiste label{margin:0}
+  .text-btn{border:0;background:transparent;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);text-decoration:underline;text-underline-offset:.25em;cursor:pointer;padding:.3em 0}
+  .zelle.platz.besetzt.abwesend{opacity:.45;text-decoration:line-through}
+  body.beamer .zieh-wahl{display:none!important}
   .pool-liste{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
   .pool-name{border:.14em dashed var(--fg);border-radius:99px;padding:.35em .85em;font-weight:800;font-size:var(--fs-mittel);background:transparent;cursor:pointer}
   .pool-name.gewaehlt{background:#ffd84d;color:#2b1a2a;border-style:solid;border-color:#ffd84d}
@@ -296,6 +304,14 @@
       <label class="mit-abstand" for="namen">Schüler:innen · <span id="anzahl">0</span></label>
       <textarea id="namen" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
       <div class="hint">Ein Name pro Zeile. Die Klassen werden nur in diesem Browser gespeichert. Mit «Export» sicherst du eine Klasse als Datei.</div>
+      <div id="anwesenheit" hidden>
+        <div class="chip-leiste">
+          <label>Anwesend · <span id="anw-zahl"></span></label>
+          <button class="text-btn" id="alle-da">Alle anwesend</button>
+        </div>
+        <div class="chips" id="anw-liste"></div>
+        <div class="hint">Antippen, wer fehlt. Abwesende werden beim Mischen, Ziehen und Gruppenbilden ausgelassen, die Namensliste bleibt unverändert.</div>
+      </div>
       <div class="zeile" style="margin-top:.8rem">
         <button class="btn btn-sec" id="export-btn"><span data-ic="export"></span>Export</button>
         <button class="btn btn-sec" id="import-btn"><span data-ic="import"></span>Import …</button>
@@ -340,7 +356,7 @@
       <div class="karten-titel">Regeln</div>
       <label for="getrennt">Nicht nebeneinander</label>
       <textarea id="getrennt" class="klein" placeholder="Ben, Luca&#10;Mia, Noah, Elif"></textarea>
-      <div class="hint">Pro Zeile eine Gruppe, Namen mit Komma getrennt. Niemand aus einer Gruppe sitzt direkt neben, vor oder hinter einem anderen Mitglied.</div>
+      <div class="hint">Pro Zeile eine Gruppe, Namen mit Komma getrennt. Niemand aus einer Gruppe sitzt am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Beim Gruppenbilden kommen sie nicht in dieselbe Gruppe.</div>
       <div class="zeile mit-abstand" style="margin-top:1rem;margin-bottom:.5rem;justify-content:space-between">
         <label for="vorne" style="margin:0">Sitzen <span id="vorne-titel">vorne</span></label>
         <div class="umschalter" role="group" aria-label="Wo sitzen diese Personen?">
@@ -403,7 +419,17 @@
     <div class="glass beamer-teil" id="los-box" data-teil="ziehen gruppen">
       <div class="karten-titel">Auslosen</div>
       <div class="unterteil" id="teil-ziehen">
-        <label>Einzelne Person ziehen</label>
+        <div class="zeile zieh-wahl" style="justify-content:space-between;margin-bottom:.5rem">
+          <label style="margin:0">Einzelne Person ziehen</label>
+          <div class="umschalter" role="group" aria-label="Aus wem ziehen?">
+            <button data-zieh="alle" class="aktiv">Aus allen</button>
+            <button data-zieh="auswahl">Aus Auswahl</button>
+          </div>
+        </div>
+        <div class="zieh-wahl" id="zieh-auswahl-box" hidden>
+          <div class="chips" id="zieh-auswahl"></div>
+          <div class="hint" style="margin-bottom:.9rem">Antippen, wer in die Auswahl kommt.</div>
+        </div>
         <div class="zeile">
           <button class="btn btn-voll" id="ziehen-btn"><span data-ic="wuerfel"></span>Ziehen</button>
           <button class="btn btn-sec" id="ziehen-reset"><span data-ic="zurueck"></span>Zurücksetzen</button>
@@ -422,7 +448,7 @@
           <button class="btn btn-sec auf-beamer" data-ansicht="gruppen"><span data-ic="beamer"></span>Auf Beamer</button>
         </div>
         <div class="gruppen" id="gruppen"></div>
-        <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Abwesende vorher aus der Namensliste nehmen.</div>
+        <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Wer unter «Nicht nebeneinander» steht, landet nicht in derselben Gruppe.</div>
       </div>
     </div>
 
@@ -564,6 +590,8 @@ function zahl(v, min, max, std) {
 function namenListe() {
   return $('namen').value.split('\n').map(z => z.trim()).filter(Boolean);
 }
+function abwesendSet() { return new Set(kl().abwesend || []); }
+function anwesend() { const a = abwesendSet(); return [...new Set(namenListe())].filter(n => !a.has(n)); }
 const norm = s => s.trim().toLocaleLowerCase('de');
 function toast(text) {
   $('toast').textContent = text;
@@ -626,9 +654,25 @@ function raumGeaendert(k) {
 }
 
 /* ── Nachbarschaft und vordere Reihen ────────────────────── */
+// Nachbarn: nächster Platz links und rechts in derselben Reihe (über einen Gang von bis zu
+// zwei leeren Feldern hinweg, also auch der Nachbartisch), dazu direkt davor und dahinter
+// (über höchstens ein leeres Feld).
+const nachbarCache = new WeakMap();
 function nachbarn(k, plaetzeSet) {
+  let cache = nachbarCache.get(plaetzeSet);
+  if (!cache) { cache = new Map(); nachbarCache.set(plaetzeSet, cache); }
+  if (cache.has(k)) return cache.get(k);
   const [r, c] = teile(k);
-  return [key(r, c - 1), key(r, c + 1), key(r - 1, c), key(r + 1, c)].filter(x => plaetzeSet.has(x));
+  const liste = [];
+  const suche = (dr, dc, max) => {
+    for (let i = 1; i <= max; i++) {
+      const x = key(r + dr * i, c + dc * i);
+      if (plaetzeSet.has(x)) { liste.push(x); return; }
+    }
+  };
+  suche(0, -1, 3); suche(0, 1, 3); suche(-1, 0, 2); suche(1, 0, 2);
+  cache.set(k, liste);
+  return liste;
 }
 function vordereReihen(plaetze) {
   const reihen = [...new Set(plaetze.map(k => teile(k)[0]))].sort((a, b) => a - b).slice(0, 2);
@@ -699,12 +743,13 @@ function berechne() {
   const k = kl();
   const plaetze = k.plaetze.slice();
   const plaetzeSet = new Set(plaetze);
-  const namen = [...new Set(namenListe())];
+  const alleNamen = [...new Set(namenListe())];
+  const namen = anwesend();
   const r = regeln();
 
   // fixierte Personen bleiben, sofern es sie noch gibt; fixierte freie Plätze bleiben frei
   const fixPlan = {};
-  k.fix = k.fix.filter(f => plaetzeSet.has(f) && (!k.plan[f] || namen.includes(k.plan[f])));
+  k.fix = k.fix.filter(f => plaetzeSet.has(f) && (!k.plan[f] || alleNamen.includes(k.plan[f])));
   k.fix.forEach(f => { if (k.plan[f]) fixPlan[f] = k.plan[f]; });
   const gesperrt = new Set(k.fix.filter(f => !k.plan[f]));
   const fixNamen = new Set(Object.values(fixPlan));
@@ -746,6 +791,7 @@ function mischeJetzt() {
   merkeEingaben();
   const k = kl();
   if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!anwesend().length) return toast('Alle sind als abwesend markiert.');
   if (!k.plaetze.length) return toast('Setz zuerst Tische im Raum.');
   const ergebnis = berechne();
   auswahl = null;
@@ -767,7 +813,7 @@ function mischeJetzt() {
   // kurze Misch-Animation
   const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (ruhig) return fertig();
-  const namen = namenListe();
+  const namen = anwesend();
   let schritt = 0;
   $('raster').classList.add('mischt');
   const t = setInterval(() => {
@@ -796,6 +842,7 @@ function zeichne(vorschauPlan) {
   const r = regeln();
   const konflikte = vorschauPlan ? new Set() : verstoesse(plan, plaetzeSet, r).plaetze;
   const fixSet = new Set(k.fix);
+  const abw = abwesendSet();
   const partner = partnerVon(k);
 
   const raster = $('raster');
@@ -825,6 +872,7 @@ function zeichne(vorschauPlan) {
         const name = plan[kk];
         if (name) {
           z.classList.add('besetzt');
+          if (abw.has(name)) { z.classList.add('abwesend'); z.title = name + ' ist abwesend'; }
           z.draggable = !bearbeiten;
           const s = document.createElement('span');
           s.className = 'name';
@@ -851,7 +899,7 @@ function zeichne(vorschauPlan) {
 
   // Personen ohne Platz
   const gesetzt = new Set(Object.values(k.plan));
-  const ohne = [...new Set(namenListe())].filter(n => !gesetzt.has(n));
+  const ohne = anwesend().filter(n => !gesetzt.has(n));
   $('pool').hidden = !ohne.length || !Object.keys(k.plan).length;
   $('pool-liste').innerHTML = '';
   ohne.forEach(n => {
@@ -872,9 +920,10 @@ function zeichne(vorschauPlan) {
     $('plan-titel').appendChild(r);
   }
   $('plan-datum').textContent = k.datum ? 'Gemischt am ' + new Date(k.datum).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  const nN = namenListe().length, nP = k.plaetze.length;
-  $('zaehler').textContent = '· ' + nN + (nN === 1 ? ' Person' : ' Personen') + ' · ' + nP + (nP === 1 ? ' Platz' : ' Plätze');
+  const nN = namenListe().length, nA = anwesend().length, nP = k.plaetze.length;
+  $('zaehler').textContent = '· ' + (nA < new Set(namenListe()).size ? nA + ' anwesend' : nN + (nN === 1 ? ' Person' : ' Personen')) + ' · ' + nP + (nP === 1 ? ' Platz' : ' Plätze');
   $('anzahl').textContent = nN;
+  zeigeAnwesenheit();
 }
 
 /* ── Eingaben ⇄ Klasse ───────────────────────────────────── */
@@ -914,6 +963,8 @@ function merkeEingaben() {
   const da = new Set(k.namen), weg = new Set();
   Object.keys(k.plan).forEach(p => { if (!da.has(k.plan[p])) { delete k.plan[p]; weg.add(p); } });
   k.fix = k.fix.filter(f => !weg.has(f));
+  k.abwesend = (k.abwesend || []).filter(n => da.has(n));
+  k.ziehAuswahl = (k.ziehAuswahl || []).filter(n => da.has(n));
   speichere();
 }
 
@@ -1437,23 +1488,73 @@ $('raum-import-datei').addEventListener('change', ev => {
   ev.target.value = '';
 });
 
+/* ── Anwesenheit ─────────────────────────────────────────── */
+function chipListe(ziel, namen, istAn, umschalten) {
+  ziel.innerHTML = '';
+  namen.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (istAn(n) ? '' : ' aus');
+    b.textContent = n;
+    b.setAttribute('aria-pressed', istAn(n));
+    b.addEventListener('click', () => umschalten(n));
+    ziel.appendChild(b);
+  });
+}
+function zeigeAnwesenheit() {
+  const alle = [...new Set(namenListe())];
+  const abw = abwesendSet();
+  $('anwesenheit').hidden = !alle.length;
+  $('anw-zahl').textContent = alle.filter(n => !abw.has(n)).length + ' von ' + alle.length;
+  $('alle-da').hidden = !abw.size;
+  chipListe($('anw-liste'), alle, n => !abw.has(n), n => {
+    const k = kl();
+    const a = new Set(k.abwesend || []);
+    a.has(n) ? a.delete(n) : a.add(n);
+    k.abwesend = [...a];
+    speichere(); zeichne(); zeigeRest();
+  });
+}
+$('alle-da').addEventListener('click', () => { kl().abwesend = []; speichere(); zeichne(); zeigeRest(); });
+
 /* ── Auslosen ────────────────────────────────────────────── */
 let gezogene = [];
-function zeigeRest() {
-  const alle = [...new Set(namenListe())];
-  gezogene = gezogene.filter(n => alle.includes(n));
-  $('ziehen-rest').textContent = 'Noch ' + (alle.length - gezogene.length) + ' von ' + alle.length;
+let ziehModus = 'alle';
+function ziehPool() {
+  const da = anwesend();
+  if (ziehModus !== 'auswahl') return da;
+  const w = new Set(kl().ziehAuswahl || []);
+  return da.filter(n => w.has(n));
 }
+function zeigeRest() {
+  const pool = ziehPool();
+  const offen = pool.filter(n => !gezogene.includes(n));
+  $('ziehen-rest').textContent = 'Noch ' + offen.length + ' von ' + pool.length;
+  $('zieh-auswahl-box').hidden = ziehModus !== 'auswahl';
+  document.querySelectorAll('[data-zieh]').forEach(b => b.classList.toggle('aktiv', b.dataset.zieh === ziehModus));
+  if (ziehModus === 'auswahl') {
+    const w = new Set(kl().ziehAuswahl || []);
+    chipListe($('zieh-auswahl'), anwesend(), n => w.has(n), n => {
+      const k = kl();
+      const a = new Set(k.ziehAuswahl || []);
+      a.has(n) ? a.delete(n) : a.add(n);
+      k.ziehAuswahl = [...a];
+      speichere(); zeigeRest();
+    });
+  }
+}
+document.querySelectorAll('[data-zieh]').forEach(b => b.addEventListener('click', () => { ziehModus = b.dataset.zieh; zeigeRest(); }));
 $('ziehen-btn').addEventListener('click', () => {
-  const offen = [...new Set(namenListe())].filter(n => !gezogene.includes(n));
+  const pool = ziehPool();
+  const offen = pool.filter(n => !gezogene.includes(n));
   if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!pool.length) return toast(ziehModus === 'auswahl' ? 'Wähl zuerst aus, aus wem gezogen wird.' : 'Niemand ist anwesend.');
   if (!offen.length) return toast('Alle sind drangekommen. «Zurücksetzen» beginnt von vorn.');
   const n = offen[Math.floor(Math.random() * offen.length)];
   gezogene.push(n);
   zeigeRest();
   const feld = $('gezogen');
   feld.classList.remove('leer');
-  const alle = [...new Set(namenListe())];
+  const alle = pool;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || alle.length < 2) { feld.textContent = n; return; }
   // kurz durchrollen, dann langsamer werden
   $('ziehen-btn').disabled = true;
@@ -1478,14 +1579,35 @@ $('ziehen-reset').addEventListener('click', () => {
   $('gezogen').textContent = 'Noch niemand gezogen.';
   zeigeRest();
 });
+// Gruppen gleichmässig füllen; Personen mit «Nicht nebeneinander» kommen nicht zusammen
+function bildeGruppen(namen, g, konflikt) {
+  const anzahl = Math.max(1, Math.floor(namen.length / g));
+  const kap = Array.from({ length: anzahl }, (_, i) => Math.floor(namen.length / anzahl) + (i < namen.length % anzahl ? 1 : 0));
+  const zaehle = gr => gr.reduce((s, grp) => s + grp.reduce((t, a, i) => t + grp.slice(i + 1).filter(b => konflikt.get(a)?.has(b)).length, 0), 0);
+  let beste = null, besteN = Infinity;
+  for (let v = 0; v < 2000 && besteN > 0; v++) {
+    const gruppen = Array.from({ length: anzahl }, () => []);
+    const reihenfolge = mische(namen.slice()).sort((a, b) => (konflikt.get(b)?.size || 0) - (konflikt.get(a)?.size || 0));
+    for (const n of reihenfolge) {
+      const feinde = konflikt.get(n);
+      const offen = mische(gruppen.map((_, i) => i).filter(i => gruppen[i].length < kap[i]));
+      offen.sort((a, b) => gruppen[a].length / kap[a] - gruppen[b].length / kap[b]);
+      const i = offen.find(i => !feinde || !gruppen[i].some(m => feinde.has(m))) ?? offen[0];
+      gruppen[i].push(n);
+    }
+    const n = zaehle(gruppen);
+    if (n < besteN) { beste = gruppen; besteN = n; }
+  }
+  return { gruppen: beste.map(gr => mische(gr)), fehler: besteN };
+}
 $('gruppen-btn').addEventListener('click', () => {
-  const namen = mische([...new Set(namenListe())]);
-  if (!namen.length) return toast('Trag zuerst die Namen der Klasse ein.');
+  const namen = anwesend();
+  if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!namen.length) return toast('Niemand ist anwesend.');
   const g = zahl($('gruppengroesse').value, 2, 20, 3);
   $('gruppengroesse').value = g;
-  const anzahl = Math.max(1, Math.floor(namen.length / g));
-  const gruppen = Array.from({ length: anzahl }, () => []);
-  namen.forEach((n, i) => gruppen[i % anzahl].push(n));
+  const { gruppen, fehler } = bildeGruppen(namen, g, regeln().konflikt);
+  if (fehler) toast('«Nicht nebeneinander» liess sich nicht ganz einhalten (' + fehler + ' Paar' + (fehler === 1 ? '' : 'e') + ' in derselben Gruppe).');
   $('gruppen').innerHTML = '';
   gruppen.forEach((gr, i) => {
     const d = document.createElement('div');
