@@ -60,7 +60,8 @@
   }
   input[type=text]:focus,textarea:focus,select:focus{outline:.2em solid var(--fg);outline-offset:.1em}
   input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5}
-  textarea{min-height:13rem;line-height:1.55;resize:vertical}
+  select,input[type=text]{height:2.8rem;padding-top:0;padding-bottom:0}
+  textarea{min-height:7.6rem;line-height:1.55;resize:vertical}
   textarea.klein{min-height:5.5rem}
   select{appearance:none;-webkit-appearance:none;font-weight:700;cursor:pointer;
     background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
@@ -75,7 +76,7 @@
     font-weight:800;font-size:var(--fs-mittel);cursor:pointer;transition:background .2s,color .2s;
   }
   .preset.aktiv,.preset:hover{background:var(--fg);color:var(--bg)}
-  .zahl-feld{width:4.4rem!important;text-align:center;font-weight:800;font-size:var(--fs-text)!important;font-variant-numeric:tabular-nums;padding:.55em .4em!important}
+  .zahl-feld{width:4.4rem!important;text-align:center;font-weight:800;font-size:var(--fs-text)!important;font-variant-numeric:tabular-nums;padding:0 .4em!important}
   .einheit{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8}
 
   .btn{
@@ -93,6 +94,8 @@
   .btn-voll{background:var(--fg);color:var(--bg)}
   .btn-gross{min-height:3.4rem;padding:.6em 1.4em}
   .btn-sec{opacity:.85}
+  .btn-icon{width:2.8rem;padding:0;flex:none}
+  .btn-icon .ic{width:1.25em;height:1.25em}
   .umschalter{display:inline-flex;border:.14em solid var(--fg);border-radius:.45em;overflow:hidden}
   .umschalter button{border:0;background:transparent;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-klein);padding:.7em .9em;cursor:pointer}
   .umschalter button.aktiv{background:var(--fg);color:var(--bg)}
@@ -294,16 +297,17 @@
     <div class="glass">
       <div class="karten-titel">Klasse</div>
       <div class="zeile">
-        <select id="klasse" style="flex:1"></select>
-        <button class="btn btn-sec" id="neu-btn" title="Neue Klasse anlegen"><span data-ic="plus"></span>Neu</button>
-      </div>
-      <div class="zeile">
-        <button class="btn btn-sec" id="umbenennen-btn"><span data-ic="stift"></span>Umbenennen</button>
-        <button class="btn btn-sec" id="loeschen-btn"><span data-ic="papierkorb"></span>Löschen</button>
+        <select id="klasse" style="flex:1;min-width:9rem" aria-label="Klasse"></select>
+        <button class="btn btn-sec btn-icon" id="neu-btn" title="Neue Klasse" aria-label="Neue Klasse"><span data-ic="plus"></span></button>
+        <button class="btn btn-sec btn-icon" id="umbenennen-btn" title="Klasse umbenennen" aria-label="Klasse umbenennen"><span data-ic="stift"></span></button>
+        <button class="btn btn-sec btn-icon" id="loeschen-btn" title="Klasse löschen" aria-label="Klasse löschen"><span data-ic="papierkorb"></span></button>
+        <button class="btn btn-sec btn-icon" id="export-btn" title="Klasse exportieren" aria-label="Klasse exportieren"><span data-ic="export"></span></button>
+        <button class="btn btn-sec btn-icon" id="import-btn" title="Klasse importieren" aria-label="Klasse importieren"><span data-ic="import"></span></button>
+        <input type="file" id="import-datei" accept=".json,application/json" hidden>
       </div>
       <label class="mit-abstand" for="namen">Schüler:innen · <span id="anzahl">0</span></label>
       <textarea id="namen" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
-      <div class="hint">Ein Name pro Zeile. Die Klassen werden nur in diesem Browser gespeichert. Mit «Export» sicherst du eine Klasse als Datei.</div>
+      <div class="hint">Ein Name pro Zeile. Die Klassen werden nur in diesem Browser gespeichert. Mit <span data-ic="export"></span> sicherst du eine Klasse als Datei, mit <span data-ic="import"></span> lädst du sie wieder.</div>
       <div id="anwesenheit" hidden>
         <div class="chip-leiste">
           <label>Anwesend · <span id="anw-zahl"></span></label>
@@ -312,26 +316,19 @@
         <div class="chips" id="anw-liste"></div>
         <div class="hint">Antippen, wer fehlt. Abwesende werden beim Mischen, Ziehen und Gruppenbilden ausgelassen, die Namensliste bleibt unverändert.</div>
       </div>
-      <div class="zeile" style="margin-top:.8rem">
-        <button class="btn btn-sec" id="export-btn"><span data-ic="export"></span>Export</button>
-        <button class="btn btn-sec" id="import-btn"><span data-ic="import"></span>Import …</button>
-        <input type="file" id="import-datei" accept=".json,application/json" hidden>
-      </div>
     </div>
 
     <div class="glass">
       <div class="karten-titel">Raum</div>
       <div class="zeile">
-        <select id="raum" style="flex:1"></select>
-        <button class="btn btn-sec" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern"><span data-ic="speichern"></span>Speichern</button>
-      </div>
-      <div class="zeile">
-        <button class="btn btn-sec" id="raum-loeschen-btn"><span data-ic="papierkorb"></span>Löschen</button>
-        <button class="btn btn-sec" id="raum-export-btn"><span data-ic="export"></span>Export</button>
-        <button class="btn btn-sec" id="raum-import-btn"><span data-ic="import"></span>Import …</button>
+        <select id="raum" style="flex:1;min-width:9rem" aria-label="Raum"></select>
+        <button class="btn btn-sec btn-icon" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern" aria-label="Raum speichern"><span data-ic="speichern"></span></button>
+        <button class="btn btn-sec btn-icon" id="raum-loeschen-btn" title="Raum aus der Liste löschen" aria-label="Raum löschen"><span data-ic="papierkorb"></span></button>
+        <button class="btn btn-sec btn-icon" id="raum-export-btn" title="Raum exportieren" aria-label="Raum exportieren"><span data-ic="export"></span></button>
+        <button class="btn btn-sec btn-icon" id="raum-import-btn" title="Raum importieren" aria-label="Raum importieren"><span data-ic="import"></span></button>
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
-      <div class="hint">Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit «Export» sicherst du einen Raum als Datei.</div>
+      <div class="hint">Mit <span data-ic="speichern"></span> speicherst du die Anordnung als Raum. Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
       <label class="mit-abstand">Raster</label>
       <div class="zeile">
         <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="7">
@@ -430,7 +427,7 @@
           <button class="btn btn-voll" id="ziehen-btn"><span data-ic="wuerfel"></span>Ziehen</button>
           <button class="btn btn-sec" id="ziehen-reset"><span data-ic="zurueck"></span>Zurücksetzen</button>
           <span class="zaehler" id="ziehen-rest"></span>
-          <button class="btn btn-sec auf-beamer" data-ansicht="ziehen"><span data-ic="beamer"></span>Auf Beamer</button>
+          <button class="btn btn-sec auf-beamer" data-ansicht="ziehen"><span data-ic="beamer"></span>Beamer</button>
         </div>
         <div class="gezogen leer" id="gezogen">Noch niemand gezogen.</div>
         <div class="hint">Jede Person kommt einmal dran, bis du zurücksetzt.</div>
@@ -441,7 +438,7 @@
           <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld" value="3">
           <span class="einheit">pro Gruppe</span>
           <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
-          <button class="btn btn-sec auf-beamer" data-ansicht="gruppen"><span data-ic="beamer"></span>Auf Beamer</button>
+          <button class="btn btn-sec auf-beamer" data-ansicht="gruppen"><span data-ic="beamer"></span>Beamer</button>
         </div>
         <div class="gruppen" id="gruppen"></div>
         <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Wer unter «Nicht nebeneinander» steht, landet nicht in derselben Gruppe.</div>
@@ -465,7 +462,7 @@
         <button class="btn btn-sec" id="timer-reset"><span data-ic="zurueck"></span>Zurücksetzen</button>
         <button class="btn btn-sec" id="timer-plus">+1 Min</button>
         </div>
-        <button class="btn btn-sec auf-beamer" data-ansicht="timer"><span data-ic="beamer"></span>Auf Beamer</button>
+        <button class="btn btn-sec auf-beamer" data-ansicht="timer"><span data-ic="beamer"></span>Beamer</button>
       </div>
       <div class="ton-wahl">
         <label for="timer-ton">Signal</label>
