@@ -226,6 +226,15 @@
   body.beamer .gruppe span{font-size:clamp(1.1rem,2.2vw,2.2rem);line-height:1.3}
   .gezogen.rollt{opacity:.55}
   .auf-beamer{margin-left:auto}
+  body.beamer .flyover-btn{display:none}
+  /* Flyover-Fenster */
+  body.flyover{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:5vw;overflow:hidden}
+  body.flyover #fly-inhalt{width:100%}
+  body.flyover .timer-anzeige{display:flex;width:100%;font-size:24vw;min-height:0;padding:.1em .2em;border-width:.18rem;cursor:pointer}
+  .fly-klingel{display:flex;flex-direction:column;align-items:center;gap:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:5vw;opacity:.7}
+  .fly-klingel .ic{width:22vw;height:22vw}
+  #fly-dingdong{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--fg);color:var(--bg);font-weight:800;font-size:13vw;white-space:nowrap;text-align:center}
+  #fly-dingdong[hidden]{display:none}
 
   /* Timer */
   .timer-anzeige{display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;min-width:6.2rem;padding:0 .7em;
@@ -465,6 +474,7 @@
         <button class="btn btn-sec" id="timer-plus">+1 Min</button>
         </div>
         <button class="btn btn-sec auf-beamer" data-ansicht="timer"><span data-ic="beamer"></span>Beamer</button>
+          <button class="btn btn-sec flyover-btn" data-fly="timer" title="Kleines schwebendes Fenster öffnen, bleibt beim Wechsel zu anderen Tabs und Programmen sichtbar"><span data-ic="pip"></span>Flyover</button>
       </div>
       <div class="ton-wahl">
         <label for="timer-ton">Signal</label>
@@ -478,9 +488,10 @@
       <button class="klingel-knopf" id="klingel-btn"><span data-ic="glocke"></span>Klingeln</button>
       <div class="ton-wahl">
         <label for="klingel-ton">Klang</label>
-        <select id="klingel-ton"></select>
+        <select id="klingel-ton" style="width:auto;flex:1;max-width:14rem"></select>
+        <button class="btn btn-sec flyover-btn" style="margin-left:auto" data-fly="klingel" title="Kleines schwebendes Fenster öffnen, bleibt beim Wechsel zu anderen Tabs und Programmen sichtbar"><span data-ic="pip"></span>Flyover</button>
       </div>
-      <div class="hint">Die Taste § klingelt jederzeit, auch in der Beamer-Ansicht, ausser beim Schreiben in einem Feld.</div>
+      <div class="hint">Die Taste § klingelt jederzeit, auch in der Beamer-Ansicht und im Flyover, ausser beim Schreiben in einem Feld. Ein offenes Flyover-Fenster zeigt beim Klingeln kurz «Ding-Dong!».</div>
     </div>
   </div>
 </main>
@@ -510,6 +521,7 @@ const SPEICHER = 'sitzplan-v1';
 /* Einfarbige Strichsymbole (SVG), übernehmen die Textfarbe. */
 const SYMBOLE = {
   plus: '<path d="M12 5v14M5 12h14"/>',
+  pip: '<path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/>',
   kopie: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   haken: '<path d="M20 6 9 17l-5-5"/>',
@@ -1752,7 +1764,7 @@ function waehleTon(selectId, toene, schluessel, std) {
   sel.addEventListener('change', () => { try { localStorage.setItem(SPEICHER + schluessel, sel.value); } catch (e) {} toene[sel.value][1](); });
 }
 function dreiklang() { (TIMER_TOENE[$('timer-ton').value] || TIMER_TOENE.gong)[1](); }
-function glocke() { (KLINGEL_TOENE[$('klingel-ton').value] || KLINGEL_TOENE.tischglocke)[1](); }
+function glocke() { (KLINGEL_TOENE[$('klingel-ton').value] || KLINGEL_TOENE.tischglocke)[1](); flyDingDong(); }
 
 /* ── Timer ──────────────────────────────────────────────── */
 const TIMER_VORGABEN = [30, 60, 120, 300, 600];
@@ -1819,6 +1831,63 @@ $('timer-plus').addEventListener('click', () => {
 
 /* ── Klingel ────────────────────────────────────────────── */
 $('klingel-btn').addEventListener('click', () => glocke());
+
+/* ── Flyover: kleines schwebendes Fenster ─────────────────── */
+// Chrome/Edge: Document Picture-in-Picture (bleibt immer im Vordergrund).
+// Andere Browser: normales kleines Pop-up-Fenster.
+let flyFenster = null, flyAnsicht = null, flyGeplant = false, flyDingTimer = null;
+const FLY_QUELLE = {
+  timer:   () => $('timer-anzeige').outerHTML,
+  klingel: () => '<div class="fly-klingel">' + ic('glocke') + 'Klingel · Taste §</div>'
+};
+function flyZeichne() {
+  flyGeplant = false;
+  if (!flyFenster || flyFenster.closed) return;
+  const d = flyFenster.document;
+  d.body.classList.toggle('sicht-lp', document.body.classList.contains('sicht-lp'));
+  const html = FLY_QUELLE[flyAnsicht]();
+  const ziel = d.getElementById('fly-inhalt');
+  if (ziel && ziel.innerHTML !== html) ziel.innerHTML = html;
+}
+function flyPlane() { if (flyFenster && !flyGeplant) { flyGeplant = true; setTimeout(flyZeichne, 0); } }   // kein rAF: läuft im Hintergrund-Tab nicht
+new MutationObserver(flyPlane).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+function flyDingDong() {
+  if (!flyFenster || flyFenster.closed) return;
+  const el = flyFenster.document.getElementById('fly-dingdong');
+  if (!el) return;
+  el.hidden = false;
+  clearTimeout(flyDingTimer);
+  flyDingTimer = setTimeout(() => { el.hidden = true; }, 2500);
+}
+async function oeffneFlyover(ansicht) {
+  flyAnsicht = ansicht;
+  if (flyFenster && !flyFenster.closed) { flyZeichne(); try { flyFenster.focus(); } catch (e) {} return; }
+  let w = null;
+  if (window.documentPictureInPicture) {
+    try { w = await documentPictureInPicture.requestWindow({ width: 440, height: 260 }); } catch (e) { w = null; }
+  }
+  if (!w) {
+    w = window.open('', 'toolbox-flyover', 'popup,width=440,height=260');
+    if (!w) return toast('Das Fenster wurde blockiert. Erlaube Pop-ups für diese Seite.');
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Toolbox</title></head><body></body></html>');
+    w.document.close();
+  }
+  const d = w.document;
+  d.title = 'Toolbox';
+  document.querySelectorAll('style').forEach(st => d.head.appendChild(d.importNode(st, true)));
+  d.body.className = 'flyover';
+  d.body.innerHTML = '<div id="fly-inhalt"></div><div id="fly-dingdong" hidden>Ding-Dong!</div>';
+  d.addEventListener('keydown', e => {
+    if (e.key === '§' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) klingeln(); }
+    if (e.key === ' ' && flyAnsicht === 'timer') { e.preventDefault(); if (!e.repeat) $('timer-start').click(); }
+  });
+  d.addEventListener('click', e => { if (flyAnsicht === 'timer' && e.target.closest('.timer-anzeige')) $('timer-start').click(); });
+  w.addEventListener('pagehide', () => { if (flyFenster === w) flyFenster = null; });
+  flyFenster = w;
+  flyZeichne();
+}
+document.querySelectorAll('.flyover-btn').forEach(b => b.addEventListener('click', () => oeffneFlyover(b.dataset.fly)));
 const klingeln = () => glocke();
 try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300); } catch (e) { setzeTimer(300); }
 
