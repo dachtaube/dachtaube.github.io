@@ -322,13 +322,14 @@
       <div class="karten-titel">Raum</div>
       <div class="zeile">
         <select id="raum" style="flex:1;min-width:9rem" aria-label="Raum"></select>
+        <button class="btn btn-sec btn-icon" id="raum-neu-btn" title="Neuer, leerer Raum" aria-label="Neuer Raum"><span data-ic="plus"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern" aria-label="Raum speichern"><span data-ic="speichern"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-loeschen-btn" title="Raum aus der Liste löschen" aria-label="Raum löschen"><span data-ic="papierkorb"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-export-btn" title="Raum exportieren" aria-label="Raum exportieren"><span data-ic="export"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-import-btn" title="Raum importieren" aria-label="Raum importieren"><span data-ic="import"></span></button>
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
-      <div class="hint">Mit <span data-ic="speichern"></span> speicherst du die Anordnung als Raum. Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
+      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an, mit <span data-ic="speichern"></span> speicherst du die aktuelle Anordnung unter einem Namen. Änderungen an Tischen, Raster und LP-Pult gelten für den gewählten Raum. Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
       <label class="mit-abstand">Raster</label>
       <div class="zeile">
         <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="7">
@@ -1029,11 +1030,21 @@ function aendereGroesse() {
   if (R === k.reihen && C === k.spalten) return;
   k.reihen = R; k.spalten = C;
   raumGeaendert(k);
+  raumNachfuehren();
   speichere();
   zeichne();
 }
 
+// Änderungen an Tischen, Raster und LP-Pult in den gewählten Raum übernehmen
+function raumNachfuehren() {
+  const k = kl();
+  const r = daten.raeume[k.raum];
+  if (!r) return;
+  Object.assign(r, { reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.slice(), paare: k.paare.slice(), pult: k.pult || 'mitte' });
+  speichere();
+}
 function schalteBearbeiten(an) {
+  if (bearbeiten && !an) raumNachfuehren();
   bearbeiten = an;
   auswahl = null;
   document.body.classList.toggle('bearbeiten', an);
@@ -1223,6 +1234,7 @@ function zeichneTafel() {
   if (!b || imBeamer()) return;
   const k = kl();
   k.pult = b.dataset.pult;
+  raumNachfuehren();
   speichere(); zeichneTafel(); zeichne();
 }));
 function zeigeVorneArt() {
@@ -1476,6 +1488,20 @@ $('raum').addEventListener('change', () => {
   zeigeGroesse();
   if (id && daten.raeume[id]) { wendeRaumAn(daten.raeume[id]); toast('Raum «' + daten.raeume[id].name + '» übernommen.'); }
   else { speichere(); zeichne(); }
+});
+$('raum-neu-btn').addEventListener('click', () => {
+  const name = (prompt('Name des neuen Raums:') || '').trim();
+  if (!name) return;
+  if (Object.values(daten.raeume).some(r => norm(r.name) === norm(name))) return toast('Einen Raum «' + name + '» gibt es schon.');
+  const k = kl();
+  if (bearbeiten) schalteBearbeiten(false);
+  const id = neueId();
+  daten.raeume[id] = { name, reihen: 7, spalten: 9, plaetze: [], paare: [], pult: 'mitte' };
+  k.raum = id;
+  fuelleRaeume();
+  wendeRaumAn(daten.raeume[id]);
+  schalteBearbeiten(true);
+  toast('Raum «' + name + '» angelegt. Setz jetzt die Tische.');
 });
 $('raum-speichern-btn').addEventListener('click', () => {
   const k = kl();
