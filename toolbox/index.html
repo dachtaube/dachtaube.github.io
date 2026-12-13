@@ -95,6 +95,7 @@
   .btn-gross{min-height:3.4rem;padding:.6em 1.4em}
   .btn-sec{opacity:.85}
   .btn-icon{width:2.8rem;padding:0;flex:none}
+  .zeile:has(> .btn-icon){gap:.4rem}
   .btn-icon .ic{width:1.25em;height:1.25em}
   .umschalter{display:inline-flex;border:.14em solid var(--fg);border-radius:.45em;overflow:hidden}
   .umschalter button{border:0;background:transparent;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-klein);padding:.7em .9em;cursor:pointer}
@@ -297,7 +298,7 @@
     <div class="glass">
       <div class="karten-titel">Klasse</div>
       <div class="zeile">
-        <select id="klasse" style="flex:1;min-width:9rem" aria-label="Klasse"></select>
+        <select id="klasse" style="flex:1;min-width:7rem;padding-left:.7em;padding-right:2em" aria-label="Klasse"></select>
         <button class="btn btn-sec btn-icon" id="neu-btn" title="Neue Klasse" aria-label="Neue Klasse"><span data-ic="plus"></span></button>
         <button class="btn btn-sec btn-icon" id="umbenennen-btn" title="Klasse umbenennen" aria-label="Klasse umbenennen"><span data-ic="stift"></span></button>
         <button class="btn btn-sec btn-icon" id="loeschen-btn" title="Klasse löschen" aria-label="Klasse löschen"><span data-ic="papierkorb"></span></button>
@@ -321,15 +322,15 @@
     <div class="glass">
       <div class="karten-titel">Raum</div>
       <div class="zeile">
-        <select id="raum" style="flex:1;min-width:9rem" aria-label="Raum"></select>
+        <select id="raum" style="flex:1;min-width:7rem;padding-left:.7em;padding-right:2em" aria-label="Raum"></select>
         <button class="btn btn-sec btn-icon" id="raum-neu-btn" title="Neuer, leerer Raum" aria-label="Neuer Raum"><span data-ic="plus"></span></button>
+        <button class="btn btn-sec btn-icon" id="bearbeiten-btn" title="Tische setzen" aria-label="Tische setzen" aria-pressed="false"><span data-ic="stift"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern" aria-label="Raum speichern"><span data-ic="speichern"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-loeschen-btn" title="Raum aus der Liste löschen" aria-label="Raum löschen"><span data-ic="papierkorb"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-export-btn" title="Raum exportieren" aria-label="Raum exportieren"><span data-ic="export"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-import-btn" title="Raum importieren" aria-label="Raum importieren"><span data-ic="import"></span></button>
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
-      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an, mit <span data-ic="speichern"></span> speicherst du die aktuelle Anordnung unter einem Namen. Änderungen an Tischen, Raster und LP-Pult gelten für den gewählten Raum. Gespeicherte Räume stehen allen Klassen zur Verfügung. Mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
       <label class="mit-abstand">Raster</label>
       <div class="zeile">
         <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="7">
@@ -337,10 +338,7 @@
         <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="9">
         <span class="einheit">Spalten</span>
       </div>
-      <div class="zeile" style="margin-top:1rem">
-        <button class="btn" id="bearbeiten-btn"><span data-ic="stift"></span>Tische setzen</button>
-      </div>
-      <div class="hint">Mit «Tische setzen» wählst du über dem Plan ein Werkzeug: Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen. Dann klickst du ins Raster. Ein Klick auf einen bestehenden Tisch mit demselben Werkzeug entfernt ihn wieder. Die Wandtafel ist vorne. Wo das LP-Pult steht, legst du mit einem Klick auf die Wandtafel fest: links, Mitte oder rechts.</div>
+      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an. Mit <span data-ic="stift"></span> setzt du Tische: Über dem Plan wählst du Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen und klickst ins Raster. Das LP-Pult setzt du per Klick auf die Wandtafel. Änderungen gelten für den gewählten Raum und alle Klassen, die ihn nutzen. Mit <span data-ic="speichern"></span> speicherst du die Anordnung unter einem neuen Namen, mit <span data-ic="export"></span> als Datei.</div>
     </div>
 
     <div class="glass">
@@ -1049,7 +1047,11 @@ function schalteBearbeiten(an) {
   auswahl = null;
   document.body.classList.toggle('bearbeiten', an);
   $('bearbeiten-btn').classList.toggle('btn-voll', an);
-  $('bearbeiten-btn').innerHTML = an ? ic('haken') + 'Fertig' : ic('stift') + 'Tische setzen';
+  $('bearbeiten-btn').classList.toggle('btn-sec', !an);
+  $('bearbeiten-btn').innerHTML = an ? ic('haken') : ic('stift');
+  $('bearbeiten-btn').title = an ? 'Fertig' : 'Tische setzen';
+  $('bearbeiten-btn').setAttribute('aria-label', $('bearbeiten-btn').title);
+  $('bearbeiten-btn').setAttribute('aria-pressed', an);
   zeichne();
 }
 
