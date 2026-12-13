@@ -121,8 +121,9 @@
   .tafel .seite:not(.aktiv) .pult-marke{display:none}
   .tafel .seite:not(.aktiv):hover::after{content:'LP-Pult hier';opacity:.6;letter-spacing:.12em}
   body.beamer .tafel button{cursor:default}
-  .tafel.oben{margin-bottom:1rem}
-  .tafel.unten{margin-top:1rem}
+  .tafel.oben{margin:0 12% 1.2rem}
+  .tafel.unten{margin:1.2rem 12% 0}
+  .zimmer{border:.14em solid var(--fg);border-radius:.6em;padding:1rem;min-height:18rem}
   #raster-huelle{container-type:inline-size}
   #raster{--gap:clamp(.25rem,.7vw,.55rem);--cols:9;display:grid;gap:var(--gap);
     grid-template-columns:repeat(var(--cols),minmax(0,1fr));
@@ -281,6 +282,7 @@
     .zelle.platz.unten.besetzt,.zelle.platz.unten{border-top:.1em dashed #000}
     .zelle{font-size:11pt}
     .tafel{background:#eee;color:#000;border-color:#000}
+    .zimmer{border-color:#000;padding:.6rem}
   }
 </style>
 </head>
@@ -371,7 +373,6 @@
         </div>
       </div>
 
-      <div class="tafel oben" id="tafel-oben"></div>
       <div class="werkzeuge" id="werkzeuge">
         <div class="umschalter" role="group" aria-label="Werkzeug">
           <button data-wz="h" class="aktiv" title="Zweiertisch nebeneinander: angeklicktes Feld und das rechts davon"><span data-ic="tisch-h"></span>Zweier waagrecht</button>
@@ -387,8 +388,11 @@
         </div>
         <button class="btn btn-voll" id="fertig-btn" style="margin-left:auto"><span data-ic="haken"></span>Fertig</button>
       </div>
+      <div class="zimmer" id="zimmer">
+      <div class="tafel oben" id="tafel-oben"></div>
       <div id="raster-huelle"><div id="raster"></div></div>
       <div class="tafel unten" id="tafel-unten" hidden></div>
+      </div>
 
       <div class="pool nur-editor" id="pool" hidden>
         <label>Ohne Platz</label>
