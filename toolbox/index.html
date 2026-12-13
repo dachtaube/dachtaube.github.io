@@ -331,14 +331,7 @@
         <button class="btn btn-sec btn-icon" id="raum-import-btn" title="Raum importieren" aria-label="Raum importieren"><span data-ic="import"></span></button>
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
-      <label class="mit-abstand">Raster</label>
-      <div class="zeile">
-        <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="7">
-        <span class="einheit">Reihen</span>
-        <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="9">
-        <span class="einheit">Spalten</span>
-      </div>
-      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an. Mit <span data-ic="stift"></span> setzt du Tische: Über dem Plan wählst du Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen und klickst ins Raster. Das LP-Pult setzt du per Klick auf die Wandtafel. Änderungen gelten für den gewählten Raum und alle Klassen, die ihn nutzen. Willst du einen Raum nur für eine Klasse abändern, legst du zuerst mit <span data-ic="kopie"></span> eine Kopie an. Räume bleiben in diesem Browser gespeichert; mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
+      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an. Mit <span data-ic="stift"></span> setzt du Tische: Über dem Plan wählst du Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen und klickst ins Raster. Dort stellst du auch die Anzahl Reihen und Spalten ein. Das LP-Pult setzt du per Klick auf die Wandtafel. Änderungen gelten für den gewählten Raum und alle Klassen, die ihn nutzen. Willst du einen Raum nur für eine Klasse abändern, legst du zuerst mit <span data-ic="kopie"></span> eine Kopie an. Räume bleiben in diesem Browser gespeichert; mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
     </div>
 
     <div class="glass">
@@ -386,7 +379,13 @@
           <button data-wz="e" title="Einzelplatz setzen oder entfernen"><span data-ic="einzel"></span>Einzelplatz</button>
           <button data-wz="x" title="Tisch entfernen"><span data-ic="papierkorb"></span>Entfernen</button>
         </div>
-        <button class="btn btn-voll" id="fertig-btn"><span data-ic="haken"></span>Fertig</button>
+        <div class="zeile raster-felder" title="Grösse des Rasters">
+          <input type="text" inputmode="numeric" id="reihen" class="zahl-feld" value="7" aria-label="Reihen">
+          <span class="einheit">Reihen</span>
+          <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="9" aria-label="Spalten">
+          <span class="einheit">Spalten</span>
+        </div>
+        <button class="btn btn-voll" id="fertig-btn" style="margin-left:auto"><span data-ic="haken"></span>Fertig</button>
       </div>
       <div id="raster-huelle"><div id="raster"></div></div>
       <div class="tafel unten" id="tafel-unten" hidden></div>
