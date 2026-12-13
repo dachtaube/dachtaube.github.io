@@ -325,7 +325,7 @@
         <select id="raum" style="flex:1;min-width:7rem;padding-left:.7em;padding-right:2em" aria-label="Raum"></select>
         <button class="btn btn-sec btn-icon" id="raum-neu-btn" title="Neuer, leerer Raum" aria-label="Neuer Raum"><span data-ic="plus"></span></button>
         <button class="btn btn-sec btn-icon" id="bearbeiten-btn" title="Tische setzen" aria-label="Tische setzen" aria-pressed="false"><span data-ic="stift"></span></button>
-        <button class="btn btn-sec btn-icon" id="raum-speichern-btn" title="Aktuelle Anordnung als Raum speichern" aria-label="Raum speichern"><span data-ic="speichern"></span></button>
+        <button class="btn btn-sec btn-icon" id="raum-speichern-btn" title="Raum duplizieren" aria-label="Raum duplizieren"><span data-ic="kopie"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-loeschen-btn" title="Raum aus der Liste löschen" aria-label="Raum löschen"><span data-ic="papierkorb"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-export-btn" title="Raum exportieren" aria-label="Raum exportieren"><span data-ic="export"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-import-btn" title="Raum importieren" aria-label="Raum importieren"><span data-ic="import"></span></button>
@@ -338,7 +338,7 @@
         <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="9">
         <span class="einheit">Spalten</span>
       </div>
-      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an. Mit <span data-ic="stift"></span> setzt du Tische: Über dem Plan wählst du Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen und klickst ins Raster. Das LP-Pult setzt du per Klick auf die Wandtafel. Änderungen gelten für den gewählten Raum und alle Klassen, die ihn nutzen. Mit <span data-ic="speichern"></span> speicherst du die Anordnung unter einem neuen Namen, mit <span data-ic="export"></span> als Datei.</div>
+      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an. Mit <span data-ic="stift"></span> setzt du Tische: Über dem Plan wählst du Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen und klickst ins Raster. Das LP-Pult setzt du per Klick auf die Wandtafel. Änderungen gelten für den gewählten Raum und alle Klassen, die ihn nutzen. Willst du einen Raum nur für eine Klasse abändern, legst du zuerst mit <span data-ic="kopie"></span> eine Kopie an. Räume bleiben in diesem Browser gespeichert; mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
     </div>
 
     <div class="glass">
@@ -507,6 +507,7 @@ const SPEICHER = 'sitzplan-v1';
 /* Einfarbige Strichsymbole (SVG), übernehmen die Textfarbe. */
 const SYMBOLE = {
   plus: '<path d="M12 5v14M5 12h14"/>',
+  kopie: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   haken: '<path d="M20 6 9 17l-5-5"/>',
   stift: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
@@ -1507,17 +1508,18 @@ $('raum-neu-btn').addEventListener('click', () => {
 });
 $('raum-speichern-btn').addEventListener('click', () => {
   const k = kl();
+  if (bearbeiten) schalteBearbeiten(false);
   const alt = daten.raeume[k.raum];
-  const name = (prompt('Name des Raums (gleicher Name überschreibt):', alt ? alt.name : '') || '').trim();
+  const name = (prompt(alt ? 'Name der Kopie:' : 'Name für diese Anordnung:', alt ? alt.name + ' (Kopie)' : '') || '').trim();
   if (!name) return;
-  let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(name));
-  if (!id) id = neueId();
+  if (Object.values(daten.raeume).some(r => norm(r.name) === norm(name))) return toast('Einen Raum «' + name + '» gibt es schon.');
+  const id = neueId();
   daten.raeume[id] = { name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.slice(), paare: k.paare.slice(), pult: k.pult || 'mitte' };
   const ohneRaum = 'klasse:' + daten.aktiv;   // Beamer-Grösse an den neuen Raum übergeben
   if (daten.zoom[ohneRaum] && !daten.zoom[id]) { daten.zoom[id] = daten.zoom[ohneRaum]; delete daten.zoom[ohneRaum]; }
   k.raum = id;
   speichere(); fuelleRaeume(); zeigeGroesse(); zeichne();
-  toast('Raum «' + name + '» gespeichert.');
+  toast(alt ? 'Kopie «' + name + '» angelegt und gewählt.' : 'Raum «' + name + '» gespeichert.');
 });
 $('raum-loeschen-btn').addEventListener('click', () => {
   const id = $('raum').value;
