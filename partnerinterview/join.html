@@ -7,6 +7,7 @@
 <title>Partnerinterview</title>
 <style>
   :root{
+    --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
     --bg:#23b2c6;--fg:#1c1c1c;
     --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
     --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
@@ -30,7 +31,7 @@
     display:flex;align-items:baseline;gap:.9rem;
     padding:max(.8rem,env(safe-area-inset-top)) max(1.1rem,env(safe-area-inset-right)) .7rem max(1.1rem,env(safe-area-inset-left));
   }
-  .header-title{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;opacity:.8}
+  .header-title{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.8}
   #bar-track{height:max(8px,1.1vh);margin:0 max(1.1rem,env(safe-area-inset-right)) 0 max(1.1rem,env(safe-area-inset-left));border-radius:99px;background:var(--line);overflow:hidden}
   #bar-fill{height:100%;width:100%;border-radius:99px;background:var(--fg)!important;transition:width .25s linear}
 
@@ -38,7 +39,7 @@
   main{flex:1 0 auto;width:100%;max-width:46rem;margin:0 auto;padding:1.4rem max(1.1rem,env(safe-area-inset-right)) 9rem max(1.1rem,env(safe-area-inset-left));display:flex;flex-direction:column;gap:1.1rem}
 
   .intro{display:flex;flex-direction:column;gap:.7rem;padding-bottom:.4rem}
-  .phase-tag{align-self:flex-start;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;border:.14em solid var(--fg);border-radius:99px;padding:.3em .9em}
+  .phase-tag{align-self:flex-start;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);border:.14em solid var(--fg);border-radius:99px;padding:.3em .9em}
   .intro h1{font-weight:800;font-size:clamp(1.6rem,6.4vw,2.6rem);line-height:1.08;letter-spacing:-.012em;text-wrap:balance}
   .intro p{font-family:var(--serif);font-style:italic;font-size:clamp(1rem,3.8vw,1.2rem);line-height:1.3;text-wrap:balance;opacity:.92}
 
@@ -57,10 +58,10 @@
   body.interview .frage .nr{background:var(--fg);color:var(--bg)}
 
   #eigene{padding-top:.6rem}
-  #eigene label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;opacity:.8;margin-bottom:.6rem}
+  #eigene label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8;margin-bottom:.6rem}
   .eigene-zeile{display:flex;gap:.6rem;align-items:stretch}
   #eigene-text{
-    flex:1;min-width:0;font-family:var(--sans);font-size:1rem;color:var(--fg);
+    flex:1;min-width:0;font-family:var(--sans);font-size:var(--fs-text);color:var(--fg);
     background:var(--soft);border:.14em solid var(--fg);border-radius:.45em;padding:.8em .9em;outline:none;
   }
   #eigene-text::placeholder{color:var(--fg);opacity:.55}
@@ -78,14 +79,14 @@
     padding:.8rem max(1rem,env(safe-area-inset-right)) calc(.8rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
   }
   .footer-inner{max-width:46rem;margin:0 auto;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:center}
-  .zaehler{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;opacity:.8;margin-right:auto}
+  .zaehler{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.85;margin-right:auto}
   #restzeit{font-weight:800;font-size:clamp(1.5rem,6vw,2rem);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-right:auto;min-width:4.2rem}
   #restzeit.aus{animation:puls 1s ease-in-out infinite}
   @keyframes puls{50%{opacity:.35}}
 
   .btn{
-    font:800 clamp(.88rem,3.4vw,1rem) var(--sans);text-transform:uppercase;letter-spacing:.08em;
-    min-height:3rem;padding:.7em 1.1em;border:.14em solid var(--fg);border-radius:.45em;
+    font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
     background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease,opacity .15s;
   }
   .btn:hover{transform:translateY(-2px)}
@@ -97,7 +98,7 @@
 
   .toast{
     position:fixed;left:50%;bottom:6.5rem;transform:translateX(-50%) translateY(12px);
-    background:var(--fg);color:var(--bg);font-weight:800;font-size:.9rem;letter-spacing:.02em;
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:var(--fs-mittel);letter-spacing:.02em;
     padding:.75em 1.2em;border-radius:99px;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
