@@ -1046,6 +1046,16 @@ function zeichne(vorschauPlan) {
 }
 
 /* ── Eingaben ⇄ Klasse ───────────────────────────────────── */
+// Auswahlliste mit Einträgen { id: { name } } füllen, alphabetisch, optional mit leerer Zeile
+function fuelleAuswahl(sel, eintraege, wert, leerText) {
+  sel.innerHTML = '';
+  const option = (id, text) => { const o = document.createElement('option'); o.value = id; o.textContent = text; sel.appendChild(o); };
+  if (leerText) option('', leerText);
+  Object.entries(eintraege)
+    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'))
+    .forEach(([id, x]) => option(id, x.name));
+  sel.value = wert;
+}
 function fuelleFormular() {
   const k = kl();
   // Wurde der Raum unterdessen mit einer anderen Klasse geändert, die Tische hier übernehmen
@@ -1068,19 +1078,9 @@ function fuelleFormular() {
   zeichneTafel();
   $('misch-meldung').hidden = true;
   $('gruppen').innerHTML = '';
-  if (typeof gezogene !== 'undefined') { gezogene = []; $('gezogen').classList.add('leer'); $('gezogen').textContent = 'Noch niemand gezogen.'; zeigeRest(); }
-  const sel = $('klasse');
-  sel.innerHTML = '';
-  Object.entries(daten.klassen)
-    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'))
-    .forEach(([id, x]) => {
-      const o = document.createElement('option');
-      o.value = id; o.textContent = x.name;
-      sel.appendChild(o);
-    });
-  sel.value = daten.aktiv;
-  if (typeof fuelleRaeume === 'function') fuelleRaeume();
-  if (typeof zeigeGroesse === 'function' && daten.zoom) zeigeGroesse();
+  setzeZiehenZurueck();
+  fuelleAuswahl($('klasse'), daten.klassen, daten.aktiv);
+  fuelleRaeume();
   zeigeRegelMeldung();
   zeichne();
 }
@@ -1268,8 +1268,7 @@ document.addEventListener('dragend', () => {
 });
 
 /* ── Bedienelemente ──────────────────────────────────────── */
-$('namen').addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); });
-['getrennt', 'zusammen', 'vorne'].forEach(id => $(id).addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); }));
+['namen', 'getrennt', 'zusammen', 'vorne'].forEach(id => $(id).addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); }));
 ['reihen', 'spalten'].forEach(id => $(id).addEventListener('change', aendereGroesse));
 ['reihen', 'spalten'].forEach(id => $(id).addEventListener('input', () => { if ($(id).value !== '') aendereGroesse(); }));
 
@@ -1363,13 +1362,11 @@ function zoome(delta) {
   const w = Math.max(20, Math.min(100, basis + delta));
   daten.zoom[zoomSchluessel()] = w;
   speichere();
-  zeigeGroesse();
   if (imBeamer() && document.body.dataset.beamer === 'plan') {
     setzeBreite(w);
     if (!passtGanz() && delta > 0) toast('Der Plan ist jetzt grösser als der Bildschirm.');
   }
 }
-function zeigeGroesse() { /* keine Anzeige mehr auf der Seite; Grösse nur in der Beamer-Leiste */ }
 function wendeZoomAn() {
   const gemerkt = daten.zoom[zoomSchluessel()];
   if (gemerkt) setzeBreite(gemerkt); else einpassen();
@@ -1443,7 +1440,6 @@ window.addEventListener('storage', e => {
   if (BEAMER_FENSTER) {
     daten = lade();
     fuelleFormular();
-    fuelleRaeume();
     wendeZustandAn(letzterZustand);
     if (document.body.dataset.beamer === 'plan') wendeZoomAn();
   } else {
@@ -1504,7 +1500,6 @@ $('zoom-plus').addEventListener('click', () => zoome(5));
 $('zoom-fit').addEventListener('click', () => {
   delete daten.zoom[zoomSchluessel()];   // wieder automatisch
   speichere();
-  zeigeGroesse();
   einpassen();
   toast('Eingepasst. Diese Grösse passt sich jedem Bildschirm an.');
 });
@@ -1589,68 +1584,58 @@ function ladeHerunter(obj, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $('import-btn').addEventListener('click', () => $('import-datei').click());
-$('import-datei').addEventListener('change', ev => {
-  const datei = ev.target.files && ev.target.files[0];
-  if (!datei) return;
-  const leser = new FileReader();
-  leser.onload = () => {
+// JSON-Datei aus einem Datei-Feld lesen; bei ungültigem Inhalt eine Meldung zeigen
+function beimImport(feldId, fehlerText, verarbeite) {
+  $(feldId).addEventListener('change', ev => {
+    const datei = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!datei) return;
+    const leser = new FileReader();
+    leser.onload = () => {
+      try { verarbeite(JSON.parse(leser.result), datei.name.replace(/\.json$/i, '')); }
+      catch (e) { toast(fehlerText); }
+    };
+    leser.readAsText(datei);
+  });
+}
+beimImport('import-datei', 'Diese Datei ist kein gültiger Sitzplan.', (x, dateiName) => {
+  if (!Array.isArray(x.namen) || !Array.isArray(x.plaetze)) throw new Error('kein Sitzplan');
+  const k = neueKlasse(String(x.name || dateiName));
+  k.namen = x.namen.map(String);
+  k.reihen = zahl(x.reihen, 1, 15, 7);
+  k.spalten = zahl(x.spalten, 1, 15, 9);
+  k.plaetze = x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p));
+  k.paare = Array.isArray(x.paare) ? x.paare.map(String) : autoPaare(k.plaetze);
+  bereinigeRaum(k);
+  k.plan = (x.plan && typeof x.plan === 'object') ? Object.fromEntries(Object.entries(x.plan).filter(([p, n]) => k.plaetze.includes(p) && typeof n === 'string')) : {};
+  k.fix = Array.isArray(x.fix) ? x.fix.filter(f => k.plaetze.includes(f)) : [];
+  k.getrennt = String(x.getrennt || '');
+  k.zusammen = String(x.zusammen || '');
+  k.vorne = String(x.vorne || '');
+  k.vorneArt = x.vorneArt === 'pult' ? 'pult' : 'vorne';
+  k.pult = ['links', 'mitte', 'rechts'].includes(x.pult) ? x.pult : 'mitte';
+  k.datum = String(x.datum || '');
+  k.ziehAuswahl = Array.isArray(x.ziehAuswahl) ? x.ziehAuswahl.map(String) : [];
+  // Raum mitimportieren: gleichnamigen Raum verwenden oder neu anlegen
+  if (x.raumDaten) {
     try {
-      const x = JSON.parse(leser.result);
-      if (!Array.isArray(x.namen) || !Array.isArray(x.plaetze)) throw new Error('kein Sitzplan');
-      const k = neueKlasse(String(x.name || datei.name.replace(/\.json$/i, '')));
-      k.namen = x.namen.map(String);
-      k.reihen = zahl(x.reihen, 1, 15, 7);
-      k.spalten = zahl(x.spalten, 1, 15, 9);
-      k.plaetze = x.plaetze.filter(p => typeof p === 'string' && /^\d+-\d+$/.test(p));
-      k.paare = Array.isArray(x.paare) ? x.paare.map(String) : autoPaare(k.plaetze);
-      bereinigeRaum(k);
-      k.plan = (x.plan && typeof x.plan === 'object') ? Object.fromEntries(Object.entries(x.plan).filter(([p, n]) => k.plaetze.includes(p) && typeof n === 'string')) : {};
-      k.fix = Array.isArray(x.fix) ? x.fix.filter(f => k.plaetze.includes(f)) : [];
-      k.getrennt = String(x.getrennt || '');
-      k.zusammen = String(x.zusammen || '');
-      k.vorne = String(x.vorne || '');
-      k.vorneArt = x.vorneArt === 'pult' ? 'pult' : 'vorne';
-      k.pult = ['links', 'mitte', 'rechts'].includes(x.pult) ? x.pult : 'mitte';
-      k.datum = String(x.datum || '');
-      k.ziehAuswahl = Array.isArray(x.ziehAuswahl) ? x.ziehAuswahl.map(String) : [];
-      // Raum mitimportieren: gleichnamigen Raum verwenden oder neu anlegen
-      if (x.raumDaten) {
-        try {
-          const rm = pruefeRaumVoll(x.raumDaten);
-          let rid = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(rm.name));
-          if (!rid) { rid = neueId(); daten.raeume[rid] = rm; }
-          k.raum = rid;
-        } catch (e) { /* ohne Raum */ }
-      }
-      merkeEingaben();
-      const id = neueId();
-      daten.klassen[id] = k;
-      daten.aktiv = id;
-      speichere(); fuelleFormular();
-      toast('«' + k.name + '» importiert.');
-    } catch (e) {
-      toast('Diese Datei ist kein gültiger Sitzplan.');
-    }
-  };
-  leser.readAsText(datei);
-  ev.target.value = '';
+      const rm = pruefeRaumVoll(x.raumDaten);
+      let rid = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(rm.name));
+      if (!rid) { rid = neueId(); daten.raeume[rid] = rm; }
+      k.raum = rid;
+    } catch (e) { /* ohne Raum */ }
+  }
+  merkeEingaben();
+  const id = neueId();
+  daten.klassen[id] = k;
+  daten.aktiv = id;
+  speichere(); fuelleFormular();
+  toast('«' + k.name + '» importiert.');
 });
 
 /* ── Räume ───────────────────────────────────────────────── */
 function fuelleRaeume() {
-  const sel = $('raum');
-  sel.innerHTML = '';
-  const leer = document.createElement('option');
-  leer.value = ''; leer.textContent = '– Raum wählen –';
-  sel.appendChild(leer);
-  Object.entries(daten.raeume)
-    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'))
-    .forEach(([id, r]) => {
-      const o = document.createElement('option');
-      o.value = id; o.textContent = r.name;
-      sel.appendChild(o);
-    });
-  sel.value = daten.raeume[kl().raum] ? kl().raum : '';
+  fuelleAuswahl($('raum'), daten.raeume, daten.raeume[kl().raum] ? kl().raum : '', '– Raum wählen –');
 }
 function wendeRaumAn(r) {
   const k = kl();
@@ -1684,14 +1669,19 @@ function pruefeRaumVoll(x) {
 $('raum').addEventListener('change', () => {
   const id = $('raum').value;
   kl().raum = id;
-  zeigeGroesse();
   if (id && daten.raeume[id]) { wendeRaumAn(daten.raeume[id]); toast('Raum «' + daten.raeume[id].name + '» übernommen.'); }
   else { speichere(); zeichne(); }
 });
+// Nach einem neuen Raumnamen fragen; leer oder schon vergeben ergibt null
+function frageRaumName(frage, vorschlag) {
+  const name = (prompt(frage, vorschlag || '') || '').trim();
+  if (!name) return null;
+  if (Object.values(daten.raeume).some(r => norm(r.name) === norm(name))) { toast('Einen Raum «' + name + '» gibt es schon.'); return null; }
+  return name;
+}
 $('raum-neu-btn').addEventListener('click', () => {
-  const name = (prompt('Name des neuen Raums:') || '').trim();
+  const name = frageRaumName('Name des neuen Raums:');
   if (!name) return;
-  if (Object.values(daten.raeume).some(r => norm(r.name) === norm(name))) return toast('Einen Raum «' + name + '» gibt es schon.');
   const k = kl();
   if (bearbeiten) schalteBearbeiten(false);
   const id = neueId();
@@ -1706,15 +1696,14 @@ $('raum-speichern-btn').addEventListener('click', () => {
   const k = kl();
   if (bearbeiten) schalteBearbeiten(false);
   const alt = daten.raeume[k.raum];
-  const name = (prompt(alt ? 'Name der Kopie:' : 'Name für diese Anordnung:', alt ? alt.name + ' (Kopie)' : '') || '').trim();
+  const name = frageRaumName(alt ? 'Name der Kopie:' : 'Name für diese Anordnung:', alt ? alt.name + ' (Kopie)' : '');
   if (!name) return;
-  if (Object.values(daten.raeume).some(r => norm(r.name) === norm(name))) return toast('Einen Raum «' + name + '» gibt es schon.');
   const id = neueId();
   daten.raeume[id] = { name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.slice(), paare: k.paare.slice(), pult: k.pult || 'mitte' };
   const ohneRaum = 'klasse:' + daten.aktiv;   // Beamer-Grösse an den neuen Raum übergeben
   if (daten.zoom[ohneRaum] && !daten.zoom[id]) { daten.zoom[id] = daten.zoom[ohneRaum]; delete daten.zoom[ohneRaum]; }
   k.raum = id;
-  speichere(); fuelleRaeume(); zeigeGroesse(); zeichne();
+  speichere(); fuelleRaeume(); zeichne();
   toast(alt ? 'Kopie «' + name + '» angelegt und gewählt.' : 'Raum «' + name + '» gespeichert.');
 });
 $('raum-loeschen-btn').addEventListener('click', () => {
@@ -1733,27 +1722,15 @@ $('raum-export-btn').addEventListener('click', () => {
     'raum-' + dateiname(name) + '.json');
 });
 $('raum-import-btn').addEventListener('click', () => $('raum-import-datei').click());
-$('raum-import-datei').addEventListener('change', ev => {
-  const datei = ev.target.files && ev.target.files[0];
-  if (!datei) return;
-  const leser = new FileReader();
-  leser.onload = () => {
-    try {
-      const x = JSON.parse(leser.result);
-      const r = pruefeRaumVoll(Object.assign({ name: datei.name.replace(/\.json$/i, '').replace(/^raum-/, '') }, x));
-      let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(r.name));
-      if (!id) id = neueId();
-      daten.raeume[id] = r;
-      kl().raum = id;
-      fuelleRaeume();
-      wendeRaumAn(r);
-      toast('Raum «' + r.name + '» importiert.');
-    } catch (e) {
-      toast('Diese Datei ist kein gültiger Raum.');
-    }
-  };
-  leser.readAsText(datei);
-  ev.target.value = '';
+beimImport('raum-import-datei', 'Diese Datei ist kein gültiger Raum.', (x, dateiName) => {
+  const r = pruefeRaumVoll(Object.assign({ name: dateiName.replace(/^raum-/, '') }, x));
+  let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(r.name));
+  if (!id) id = neueId();
+  daten.raeume[id] = r;
+  kl().raum = id;
+  fuelleRaeume();
+  wendeRaumAn(r);
+  toast('Raum «' + r.name + '» importiert.');
 });
 
 /* ── Anwesenheit ─────────────────────────────────────────── */
@@ -1841,12 +1818,13 @@ $('ziehen-btn').addEventListener('click', () => {
   };
   roll();
 });
-$('ziehen-reset').addEventListener('click', () => {
+function setzeZiehenZurueck() {
   gezogene = [];
   $('gezogen').classList.add('leer');
   $('gezogen').textContent = 'Noch niemand gezogen.';
   zeigeRest();
-});
+}
+$('ziehen-reset').addEventListener('click', setzeZiehenZurueck);
 // Gruppen gleichmässig füllen; Personen mit «Nicht nebeneinander» kommen nicht zusammen
 function bildeGruppen(namen, g, konflikt) {
   const anzahl = Math.max(1, Math.floor(namen.length / g));
@@ -1887,7 +1865,7 @@ $('gruppen-btn').addEventListener('click', () => {
     $('gruppen').appendChild(d);
   });
 });
-$('namen').addEventListener('input', zeigeRest);
+$('namen').addEventListener('input', zeigeRest);   // Zähler beim Ziehen
 
 /* ── Klänge (Web Audio, ohne Dateien) ─────────────────── */
 let audio = null;
@@ -2234,8 +2212,6 @@ try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300)
 /* ── Start ───────────────────────────────────────────────── */
 daten = lade();
 fuelleFormular();
-fuelleRaeume();
-zeigeRest();
 // Das Beamer-Fenster zeigt immer die Sicht der Klasse
 try { if (!BEAMER_FENSTER && localStorage.getItem(SPEICHER + '-sicht') === 'lp') setzeSicht(true); } catch (e) {}
 if (BEAMER_FENSTER) {
