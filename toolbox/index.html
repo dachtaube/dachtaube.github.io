@@ -339,13 +339,6 @@
         <input type="text" inputmode="numeric" id="spalten" class="zahl-feld" value="9">
         <span class="einheit">Spalten</span>
       </div>
-      <label class="mit-abstand">Vorlage</label>
-      <div class="presets" id="vorlagen">
-        <button class="preset" data-vorlage="zweier">Zweiertische</button>
-        <button class="preset" data-vorlage="einzel">Einzeltische</button>
-        <button class="preset" data-vorlage="alle">Alle</button>
-        <button class="preset" data-vorlage="keine">Leeren</button>
-      </div>
       <div class="zeile" style="margin-top:1rem">
         <button class="btn" id="bearbeiten-btn"><span data-ic="stift"></span>Tische setzen</button>
       </div>
@@ -1055,7 +1048,6 @@ $('raster').addEventListener('click', e => {
 
   if (bearbeiten) {
     setzeTisch(k, p);
-    $('vorlagen').querySelectorAll('.preset').forEach(b => b.classList.remove('aktiv'));
     speichere(); zeichne();
     return;
   }
@@ -1128,17 +1120,6 @@ $('namen').addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(
 ['getrennt', 'vorne'].forEach(id => $(id).addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); }));
 ['reihen', 'spalten'].forEach(id => $(id).addEventListener('change', aendereGroesse));
 ['reihen', 'spalten'].forEach(id => $(id).addEventListener('input', () => { if ($(id).value !== '') aendereGroesse(); }));
-
-$('vorlagen').addEventListener('click', e => {
-  const b = e.target.closest('.preset');
-  if (!b) return;
-  const k = kl();
-  const v = vorlage(b.dataset.vorlage, k.reihen, k.spalten);
-  k.plaetze = v.plaetze; k.paare = v.paare;
-  raumGeaendert(k);
-  $('vorlagen').querySelectorAll('.preset').forEach(x => x.classList.toggle('aktiv', x === b));
-  speichere(); zeichne();
-});
 
 $('bearbeiten-btn').addEventListener('click', () => schalteBearbeiten(!bearbeiten));
 $('mischen-btn').addEventListener('click', mischeJetzt);
@@ -1409,7 +1390,6 @@ function wendeRaumAn(r) {
   raumGeaendert(k);
   $('reihen').value = k.reihen;
   $('spalten').value = k.spalten;
-  $('vorlagen').querySelectorAll('.preset').forEach(b => b.classList.remove('aktiv'));
   speichere(); zeichne();
 }
 function pruefeRaum(x) {
