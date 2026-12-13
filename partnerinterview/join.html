@@ -365,8 +365,7 @@ function fixiere() {
 }
 
 function neueRunde() {
-  laeuft = false; clearInterval(tick); rest = dauer;
-  gemeldet.clear(); schliesseMelder();
+  zurueck();
   auswahl = null;
   gestrichen.clear();
   $('eigene').hidden = false;
@@ -467,7 +466,6 @@ function start() {
   if (rest <= 0) { rest = dauer; gemeldet.clear(); }
   endeZeit = Date.now() + rest * 1000;
   laeuft = true;
-  clearInterval(tick);
   tick = setInterval(schlag, 250);
   zeichneFooter();
 }
@@ -477,13 +475,15 @@ function schlag() {
   rest = Math.max(0, Math.round((endeZeit - Date.now()) / 1000));
   if (rest === vorher) return;
   zeigeZeit();
-  if (rest === 0) { laeuft = false; clearInterval(tick); schliesseMelder(); gong(); zeichneFooter(); }
+  if (rest === 0) { halte(); schliesseMelder(); gong(); zeichneFooter(); }
   else pruefeMeilenstein(vorher);
 }
 
-function pause()   { laeuft = false; clearInterval(tick); zeichneFooter(); }
-function stopp()   { laeuft = false; clearInterval(tick); rest = dauer; gemeldet.clear(); schliesseMelder(); zeichneFooter(); }
-function restart() { laeuft = false; clearInterval(tick); rest = dauer; gemeldet.clear(); schliesseMelder(); start(); }
+function halte()   { laeuft = false; clearInterval(tick); }
+function zurueck() { halte(); rest = dauer; gemeldet.clear(); schliesseMelder(); }
+function pause()   { halte(); zeichneFooter(); }
+function stopp()   { zurueck(); zeichneFooter(); }
+function restart() { zurueck(); start(); }
 
 function zeigeZeit() {
   const anteil = dauer > 0 ? rest / dauer : 0;
@@ -525,33 +525,29 @@ function weckeAudio() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-/* Ein einzelner, kurzer Ton – deutlich zurückhaltender als der Schluss-Gong. */
-function pling(freq) {
-  if (!audioCtx) return;
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+/* Ein Sinuston mit weichem Einsatz und Ausklang; verzoegerung in Sekunden. */
+function ton(freq, verzoegerung, lautstaerke, anstieg, ausklang) {
   const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
   osc.connect(gain); gain.connect(audioCtx.destination);
   osc.type = 'sine'; osc.frequency.value = freq;
-  const t = audioCtx.currentTime;
+  const t = audioCtx.currentTime + verzoegerung;
   gain.gain.setValueAtTime(0, t);
-  gain.gain.linearRampToValueAtTime(0.22, t + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-  osc.start(t); osc.stop(t + 0.6);
+  gain.gain.linearRampToValueAtTime(lautstaerke, t + anstieg);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + ausklang);
+  osc.start(t); osc.stop(t + ausklang + 0.05);
+}
+
+/* Ein einzelner, kurzer Ton – deutlich zurückhaltender als der Schluss-Gong. */
+function pling(freq) {
+  if (!audioCtx) return;
+  weckeAudio();
+  ton(freq, 0, 0.22, 0.03, 0.55);
 }
 
 function gong() {
   if (!audioCtx) return;
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  [880, 660, 440].forEach((f, i) => {
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.type = 'sine'; osc.frequency.value = f;
-    const t = audioCtx.currentTime + i * 0.3;
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.35, t + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
-    osc.start(t); osc.stop(t + 0.75);
-  });
+  weckeAudio();
+  [880, 660, 440].forEach((f, i) => ton(f, i * 0.3, 0.35, 0.04, 0.7));
 }
 
 /* ── Link-Nutzlast auspacken (Gegenstück zu presenter.html) ── */

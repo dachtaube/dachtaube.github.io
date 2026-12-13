@@ -87,7 +87,6 @@
   #qr-gross{margin-top:.9rem}
   .link-feld{margin-top:.9rem;font-weight:700;font-size:var(--fs-klein);line-height:1.45;word-break:break-all;text-align:left;
     background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em;max-height:6rem;overflow:auto}
-  .warnung{margin-top:.8rem;font-size:var(--fs-text);line-height:1.45;text-align:left;border:.14em solid var(--fg);border-radius:.45em;padding:.7em .85em}
 
   /* QR-Code gross: ganzflächig */
   #overlay{
@@ -298,13 +297,18 @@ async function starte() {
   aktualisiere();
 }
 
+/* Holt einen Fragensatz aus saetze/; wirft, wenn die Datei fehlt. */
+async function holeSatz(slug) {
+  const res = await fetch('saetze/' + encodeURIComponent(slug) + '.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
 async function hinterlegeVorlage(slug) {
   if (!slug || vorlagen[slug]) return;
   if (eingebaut(slug) && LOKAL) { vorlagen[slug] = eingebaut(slug); return; }
-  try {
-    const res = await fetch('saetze/' + encodeURIComponent(slug) + '.json', { cache: 'no-store' });
-    if (res.ok) vorlagen[slug] = await res.json();
-  } catch (e) { /* dann eben ohne Abgleich */ }
+  try { vorlagen[slug] = await holeSatz(slug); }
+  catch (e) { /* dann eben ohne Abgleich */ }
 }
 
 /* ── Vorlagen aus saetze/ ────────────────────────────────── */
@@ -356,15 +360,12 @@ async function ladeVorlage() {
   const slug = $('vorlage').value;
   if (!slug) { $('titel').value = ''; $('fragen').value = ''; return aktualisiere(); }
   try {
-    const res = await fetch('saetze/' + encodeURIComponent(slug) + '.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error(res.status);
-    const satz = await res.json();
-    vorlagen[slug] = satz;
-    uebernimm(satz);
+    vorlagen[slug] = await holeSatz(slug);
   } catch (e) {
-    if (eingebaut(slug)) { vorlagen[slug] = eingebaut(slug); return uebernimm(eingebaut(slug)); }
-    toast('«' + slug + '» konnte nicht geladen werden – liegt die Datei in saetze/?');
+    if (!eingebaut(slug)) return toast('«' + slug + '» konnte nicht geladen werden – liegt die Datei in saetze/?');
+    vorlagen[slug] = eingebaut(slug);
   }
+  uebernimm(vorlagen[slug]);
 }
 
 function ladeDatei(ev) {
@@ -447,16 +448,21 @@ function aktualisiere() {
     : 'Zu kurz für Zwischenmeldungen – erst ab 2 Minuten kommt «Noch eine Minute», '
       + 'ab 4 Minuten zusätzlich die Halbzeit.';
   const min = Math.round(s.sekunden / 60);
-  [].forEach.call(document.querySelectorAll('.preset'), b =>
+  document.querySelectorAll('.preset').forEach(b =>
     b.classList.toggle('aktiv', Number(b.dataset.min) === min));
   merke();
 
   /* Der QR-Dienst wird erst nach kurzer Ruhe angefragt, nicht bei jedem Tastendruck. */
   clearTimeout(neuZeichnen);
-  neuZeichnen = setTimeout(function () { zeichneQR(s); }, 350);
+  neuZeichnen = setTimeout(() => zeichneQR(s), 350);
 }
 
 /* ── Link und QR-Code ────────────────────────────────────── */
+function qrBild(link, pixel) {
+  return '<img src="' + QR_API + '?size=' + pixel + 'x' + pixel + '&qzone=4&data=' + encodeURIComponent(link) +
+    '" alt="QR-Code zum Fragensatz">';
+}
+
 function basis() {
   return (LOKAL && PUBLIC_BASE) ? PUBLIC_BASE : new URL('./', location.href).href;
 }
@@ -497,9 +503,7 @@ async function zeichneQR(s) {
     return;
   }
   aktuellerLink = await baueLink(s);
-  $('qr-bild').innerHTML =
-    '<img src="' + QR_API + '?size=800x800&qzone=4&data=' + encodeURIComponent(aktuellerLink) +
-    '" alt="QR-Code zum Fragensatz">';
+  $('qr-bild').innerHTML = qrBild(aktuellerLink, 800);
   $('link-feld').textContent = aktuellerLink;
 
   st.hidden = false;
@@ -518,8 +522,8 @@ async function zeichneQR(s) {
       + 'und der QR-Code wird grob.';
   }
   $('lokal').hidden = !LOKAL;
-  if (LOKAL) $('lokal').className = 'status lang';
   if (LOKAL) {
+    $('lokal').className = 'status lang';
     $('lokal').innerHTML = PUBLIC_BASE
       ? 'Diese Seite läuft lokal von der Festplatte. Telefone können solche Links nicht '
         + 'öffnen, deshalb zeigt der QR-Code auf <code>' + PUBLIC_BASE + '</code> – der Fragensatz muss dort '
@@ -553,9 +557,7 @@ function b64u(bytes) {
 function zeigeGross() {
   if (!aktuellerLink) return toast('Es gibt noch keinen Link.');
   $('overlay-titel').textContent = lesen().titel || 'Partnerinterview';
-  $('overlay-bild').innerHTML =
-    '<img src="' + QR_API + '?size=1000x1000&qzone=4&data=' + encodeURIComponent(aktuellerLink) +
-    '" alt="QR-Code zum Fragensatz">';
+  $('overlay-bild').innerHTML = qrBild(aktuellerLink, 1000);
   $('overlay').classList.add('offen');
 }
 
@@ -608,7 +610,7 @@ function toast(text) {
   el.textContent = text;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4200);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
 }
 </script>
 </body>
