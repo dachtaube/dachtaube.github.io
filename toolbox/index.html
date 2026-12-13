@@ -1964,7 +1964,75 @@ function flyZeichne() {
 }
 function flyPlane() { if (flyFenster && !flyGeplant) { flyGeplant = true; setTimeout(flyZeichne, 0); } }   // kein rAF: läuft im Hintergrund-Tab nicht
 new MutationObserver(() => { flyPlane(); planeZustand(); }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+/* Safari: Bild-in-Bild über ein Video, das aus einer Zeichenfläche gespeist wird.
+   Kein Adressfeld, bleibt im Vordergrund. Bedienen lässt es sich nicht, nur anzeigen. */
+let vp = null;   // { canvas, ctx, video, takt, dingBis }
+const videoPipMoeglich = () => !!document.pictureInPictureEnabled && !!HTMLCanvasElement.prototype.captureStream && !!HTMLVideoElement.prototype.requestPictureInPicture;
+const GLOCKE_PFAD = ['M10.3 21a1.94 1.94 0 0 0 3.4 0', 'M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3'];
+function vpZeichne() {
+  if (!vp) return;
+  const c = vp.canvas, g = vp.ctx, W = c.width, H = c.height;
+  const BG = '#23b2c6', FG = '#1c1c1c', schrift = '"DejaVu Sans", Verdana, Tahoma, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (Date.now() < vp.dingBis) {
+    g.fillStyle = FG; g.fillRect(0, 0, W, H);
+    g.fillStyle = BG; g.font = '800 ' + Math.round(W * .13) + 'px ' + schrift;
+    g.fillText('Ding-Dong!', W / 2, H / 2);
+    return;
+  }
+  g.fillStyle = BG; g.fillRect(0, 0, W, H);
+  if (flyAnsicht === 'timer') {
+    const rand = Math.round(Math.min(W, H) * .06), s = Math.round(Math.min(W, H) * .035);
+    const w = W - 2 * rand, h = H - 2 * rand, o = s / 2, r = Math.min(w, h) * .16;
+    const pfad = new Path2D(`M${rand + w / 2},${rand + o} H${rand + w - o - r} A${r},${r} 0 0 1 ${rand + w - o},${rand + o + r} V${rand + h - o - r} A${r},${r} 0 0 1 ${rand + w - o - r},${rand + h - o} H${rand + o + r} A${r},${r} 0 0 1 ${rand + o},${rand + h - o - r} V${rand + o + r} A${r},${r} 0 0 1 ${rand + o + r},${rand + o} Z`);
+    const umfang = 2 * (w - 2 * o - 2 * r) + 2 * (h - 2 * o - 2 * r) + 2 * Math.PI * r;
+    const anteil = tDauer ? Math.max(0, Math.min(1, (tTakt ? (tEnde - Date.now()) / 1000 : tRest) / tDauer)) : 0;
+    g.lineWidth = s; g.strokeStyle = FG;
+    g.globalAlpha = .15; g.setLineDash([]); g.stroke(pfad);
+    g.globalAlpha = 1; g.setLineDash([anteil * umfang, umfang + 1]); g.stroke(pfad); g.setLineDash([]);
+    const fertig = $('timer-anzeige').classList.contains('fertig');
+    g.globalAlpha = fertig && Math.floor(Date.now() / 500) % 2 ? .15 : 1;
+    g.fillStyle = FG; g.font = '800 ' + Math.round(Math.min(W * .21, H * .42)) + 'px ' + schrift;
+    g.fillText($('timer-anzeige').textContent, W / 2, H / 2 + H * .02);
+    g.globalAlpha = 1;
+  } else {
+    const f = H * .4 / 24;
+    g.save(); g.translate(W / 2 - 12 * f, H * .14); g.scale(f, f);
+    g.strokeStyle = FG; g.globalAlpha = .7; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
+    GLOCKE_PFAD.forEach(d => g.stroke(new Path2D(d)));
+    g.restore();
+    g.globalAlpha = .7; g.fillStyle = FG; g.font = '800 ' + Math.round(H * .1) + 'px ' + schrift;
+    g.fillText('KLINGEL', W / 2, H * .8); g.globalAlpha = 1;
+  }
+}
+// Vorbereiten, sobald die Maus über einem Flyover-Knopf ist: Safari verlangt,
+// dass das Video beim Klick schon läuft.
+function vpVorbereiten() {
+  if (vp || window.documentPictureInPicture || !videoPipMoeglich()) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 880; canvas.height = 520;
+  const video = document.createElement('video');
+  video.muted = true; video.playsInline = true; video.autoplay = true;
+  video.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(video);
+  vp = { canvas, ctx: canvas.getContext('2d'), video, dingBis: 0 };
+  vpZeichne();
+  video.srcObject = canvas.captureStream(10);
+  video.play().catch(() => {});
+  vp.takt = setInterval(vpZeichne, 200);
+  const abbau = () => { if (!vp) return; clearInterval(vp.takt); clearTimeout(vp.warte); video.pause(); video.remove(); vp = null; };
+  vp.warte = setTimeout(() => { if (document.pictureInPictureElement !== video) abbau(); }, 30000);   // nur vorbereitet, nie geöffnet
+  video.addEventListener('enterpictureinpicture', () => clearTimeout(vp && vp.warte));
+  video.addEventListener('leavepictureinpicture', abbau);
+}
+async function oeffneVideoPip() {
+  vpVorbereiten();
+  vpZeichne();
+  if (document.pictureInPictureElement === vp.video) return true;
+  try { await vp.video.requestPictureInPicture(); return true; } catch (e) { return false; }
+}
 function flyDingDong() {
+  if (vp) { vp.dingBis = Date.now() + 2500; vpZeichne(); }
   if (!flyFenster || flyFenster.closed) return;
   const el = flyFenster.document.getElementById('fly-dingdong');
   if (!el) return;
@@ -1978,6 +2046,8 @@ async function oeffneFlyover(ansicht) {
   let w = null;
   if (window.documentPictureInPicture) {
     try { w = await documentPictureInPicture.requestWindow({ width: 440, height: 260 }); } catch (e) { w = null; }
+  } else if (videoPipMoeglich() && await oeffneVideoPip()) {
+    return;
   }
   if (!w) {
     w = window.open('', 'toolbox-flyover', 'popup,width=440,height=260');
@@ -2001,7 +2071,10 @@ async function oeffneFlyover(ansicht) {
   flyFenster = w;
   flyZeichne();
 }
-document.querySelectorAll('.flyover-btn').forEach(b => b.addEventListener('click', () => oeffneFlyover(b.dataset.fly)));
+document.querySelectorAll('.flyover-btn').forEach(b => {
+  b.addEventListener('click', () => oeffneFlyover(b.dataset.fly));
+  ['pointerenter', 'focus'].forEach(t => b.addEventListener(t, vpVorbereiten));
+});
 const klingeln = () => (BEAMER_FENSTER ? kanal.postMessage({ typ: 'befehl', was: 'klingeln' }) : glocke());
 try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300); } catch (e) { setzeTimer(300); }
 
