@@ -900,7 +900,12 @@ function mischeJetzt() {
     const offenP = mische(k.plaetze.filter(p => !fest.has(p)));
     mische(namen.filter(n => !festNamen.has(n))).forEach((n, i) => { if (offenP[i]) vorschau[offenP[i]] = n; });
     zeichne(vorschau);
-    if (++schritt >= 7) { clearInterval(t); $('raster').classList.remove('mischt'); fertig(); }
+    if (kanal && beamerFenster && !beamerFenster.closed) kanal.postMessage({ typ: 'vorschau', plan: vorschau });
+    if (++schritt >= 7) {
+      clearInterval(t); $('raster').classList.remove('mischt');
+      if (kanal) kanal.postMessage({ typ: 'vorschau-ende' });
+      fertig();
+    }
   }, 80);
 }
 
@@ -1371,6 +1376,8 @@ if (kanal) kanal.onmessage = ev => {
   if (BEAMER_FENSTER) {
     if (m.typ === 'zustand') wendeZustandAn(m);
     if (m.typ === 'ansicht') zeigeBeamer(m.ansicht);
+    if (m.typ === 'vorschau') { $('raster').classList.add('mischt'); zeichne(m.plan); }
+    if (m.typ === 'vorschau-ende') { $('raster').classList.remove('mischt'); zeichne(); }
   } else {
     if (m.typ === 'hallo') sendeZustand();
     if (m.typ === 'befehl' && m.was === 'timer') timerStartPause();
