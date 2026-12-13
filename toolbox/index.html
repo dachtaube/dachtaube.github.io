@@ -542,8 +542,7 @@ let toastTimer = null;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], plan: {}, fix: [], getrennt: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '' };
-  Object.assign(k, vorlage('zweier', k.reihen, k.spalten));
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '' };
   return k;
 }
 function lade() {
@@ -593,27 +592,7 @@ function toast(text) {
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
 
-function vorlage(art, R, C) {
-  const p = [];
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    let ja = false;
-    if (art === 'alle') ja = true;
-    else if (art === 'zweier') ja = c % 3 !== 2;
-    else if (art === 'einzel') ja = c % 2 === 0;
-    else if (art === 'gruppen') ja = r % 3 !== 2 && c % 3 !== 2;
-    else if (art === 'u') ja = c === 0 || c === C - 1 || r === R - 1;
-    if (ja) p.push(key(r, c));
-  }
-  let paare;
-  if (art === 'einzel') paare = [];
-  else if (art === 'u') {
-    paare = [];
-    [0, C - 1].forEach(c => { for (let r = 0; r + 1 < R - 1; r += 2) paare.push(key(r, c) + '|' + key(r + 1, c)); });
-    for (let c = 0; c + 1 < C; c += 2) paare.push(key(R - 1, c) + '|' + key(R - 1, c + 1));
-  } else paare = autoPaare(p);
-  return bereinigeRaum({ reihen: R, spalten: C, plaetze: p, paare });
-}
-/* Nebeneinanderliegende Plätze einer Reihe von links her paarweise verbinden (Vorlagen und alte Daten). */
+/* Nebeneinanderliegende Plätze einer Reihe von links her paarweise verbinden (alte Daten). */
 function autoPaare(plaetze) {
   const set = new Set(plaetze), belegt = new Set(), paare = [];
   plaetze.slice().sort((a, b) => teile(a)[0] - teile(b)[0] || teile(a)[1] - teile(b)[1]).forEach(p => {
