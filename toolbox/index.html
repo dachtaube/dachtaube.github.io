@@ -272,6 +272,7 @@
   #beamer-leiste{position:fixed;top:.6rem;right:.6rem;z-index:80;display:flex;gap:.4rem;align-items:center;
     background:var(--bg);border:.14em solid var(--fg);border-radius:.6em;padding:.3rem;box-shadow:0 .3rem 1rem rgba(0,0,0,.2)}
   #beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
+  body:not(.beamer-fenster) .nur-fenster{display:none}
   #zoom-wert{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;font-size:var(--fs-mittel)}
 
   @media (max-width:960px){main{grid-template-columns:1fr}}
@@ -423,7 +424,7 @@
         </div>
       </div>
       <div class="meldung nur-editor" id="misch-meldung" hidden></div>
-      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. Die Stecknadel <span data-ic="pin"></span> hält eine Person beim nächsten Mischen an ihrem Platz oder hält einen freien Platz frei.</div>
+      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. Die Stecknadel <span data-ic="pin"></span> hält eine Person beim nächsten Mischen an ihrem Platz oder hält einen freien Platz frei. «Beamer» öffnet ein eigenes Fenster für den zweiten Bildschirm, das hier alles live mitverfolgt. Mit gedrückter Umschalttaste wird stattdessen dieses Fenster zur Vollbildansicht.</div>
     </div>
 
     <div class="glass beamer-teil" id="los-box" data-teil="ziehen gruppen">
@@ -488,7 +489,7 @@
         <label for="timer-ton">Signal</label>
         <select id="timer-ton"></select>
       </div>
-      <div class="hint">Am Ende ertönt das Signal und die Anzeige blinkt. Bei einer neuen Auswahl hörst du es kurz. Leertaste startet und pausiert in der Beamer-Ansicht.</div>
+      <div class="hint">Am Ende ertönt das Signal und die Anzeige blinkt. Bei einer neuen Auswahl hörst du es kurz. Die Leertaste startet und pausiert auch im Beamer-Fenster.</div>
     </div>
 
     <div class="glass beamer-teil" id="klingel-box">
@@ -517,6 +518,7 @@
   <span id="zoom-wert" class="nur-plan">100 %</span>
   <button class="btn nur-plan" id="zoom-plus" title="Grösser (Taste +)">+</button>
   <button class="btn nur-plan" id="zoom-fit" title="So gross wie möglich, ganz sichtbar (Taste 0)"><span data-ic="einpassen"></span>Einpassen</button>
+  <button class="btn nur-fenster" id="beamer-vollbild" title="Vollbild ein/aus (Taste F)"><span data-ic="einpassen"></span>Vollbild</button>
   <button class="btn btn-voll" id="beamer-zu" title="Beamer-Ansicht schliessen (Esc)" aria-label="Schliessen"><span data-ic="x"></span></button>
 </div>
 <div class="toast" id="toast"></div>
@@ -1326,18 +1328,87 @@ function zeigeBeamer(ansicht) {
   window.scrollTo(0, 0);
   if (ansicht === 'plan') wendeZoomAn();
 }
+/* ── Beamer als eigenes Fenster (für den erweiterten Bildschirm) ── */
+const BEAMER_FENSTER = new URLSearchParams(location.search).get('beamer');
+const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('toolbox-beamer') : null;
+let beamerFenster = null;
+function beamerZustand() {
+  return {
+    typ: 'zustand',
+    gezogen: { html: $('gezogen').innerHTML, cls: $('gezogen').className },
+    gruppen: $('gruppen').innerHTML,
+    timer: { text: $('timer-anzeige').textContent, cls: $('timer-anzeige').className, fuell: $('timer-fuell').style.width }
+  };
+}
+let beamerGeplant = false;
+function sendeZustand() {
+  beamerGeplant = false;
+  if (kanal && !BEAMER_FENSTER) kanal.postMessage(beamerZustand());
+}
+function planeZustand() { if (!beamerGeplant && !BEAMER_FENSTER && beamerFenster && !beamerFenster.closed) { beamerGeplant = true; setTimeout(sendeZustand, 0); } }
+let letzterZustand = null;
+function wendeZustandAn(z) {
+  if (!z) return;
+  letzterZustand = z;
+  $('gezogen').innerHTML = z.gezogen.html; $('gezogen').className = z.gezogen.cls;
+  $('gruppen').innerHTML = z.gruppen;
+  $('timer-anzeige').textContent = z.timer.text; $('timer-anzeige').className = z.timer.cls; $('timer-fuell').style.width = z.timer.fuell;
+}
+function oeffneBeamerFenster(ansicht) {
+  if (beamerFenster && !beamerFenster.closed) {
+    kanal && kanal.postMessage({ typ: 'ansicht', ansicht });
+    sendeZustand();
+    try { beamerFenster.focus(); } catch (e) {}
+    return toast('Das Beamer-Fenster zeigt jetzt: ' + { plan: 'Sitzplan', ziehen: 'Ziehen', gruppen: 'Gruppen', timer: 'Timer' }[ansicht] + '.');
+  }
+  const w = kanal && window.open(location.pathname + '?beamer=' + ansicht, 'toolbox-beamer', 'popup,width=1280,height=800');
+  if (!w) return oeffneBeamer(ansicht);    // Pop-up blockiert: Vollbild in diesem Fenster
+  beamerFenster = w;
+  toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer und klick dort auf «Vollbild».');
+}
+if (kanal) kanal.onmessage = ev => {
+  const m = ev.data || {};
+  if (BEAMER_FENSTER) {
+    if (m.typ === 'zustand') wendeZustandAn(m);
+    if (m.typ === 'ansicht') zeigeBeamer(m.ansicht);
+  } else {
+    if (m.typ === 'hallo') sendeZustand();
+    if (m.typ === 'befehl' && m.was === 'timer') timerStartPause();
+    if (m.typ === 'befehl' && m.was === 'klingeln') glocke();
+  }
+};
+// Gespeicherte Daten aus dem jeweils anderen Fenster übernehmen
+window.addEventListener('storage', e => {
+  if (e.key !== SPEICHER || !e.newValue) return;
+  if (BEAMER_FENSTER) {
+    daten = lade();
+    fuelleFormular();
+    fuelleRaeume();
+    wendeZustandAn(letzterZustand);
+    if (document.body.dataset.beamer === 'plan') wendeZoomAn();
+  } else {
+    try { daten.zoom = JSON.parse(e.newValue).zoom || daten.zoom; } catch (x) {}
+  }
+});
 function oeffneBeamer(ansicht) {
   if (bearbeiten) schalteBearbeiten(false);
   document.body.classList.add('beamer');
   $('beamer-leiste').hidden = false;
   zeigeBeamer(ansicht);
-  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  if (!BEAMER_FENSTER && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 }
-$('beamer-btn').addEventListener('click', () => oeffneBeamer('plan'));
-document.querySelectorAll('.auf-beamer').forEach(b => b.addEventListener('click', () => oeffneBeamer(b.dataset.ansicht)));
+// Klick: eigenes Beamer-Fenster. Mit Umschalttaste: Vollbild in diesem Fenster.
+const beamerKlick = ansicht => e => (e.shiftKey ? oeffneBeamer(ansicht) : oeffneBeamerFenster(ansicht));
+$('beamer-btn').addEventListener('click', beamerKlick('plan'));
+document.querySelectorAll('.auf-beamer').forEach(b => b.addEventListener('click', beamerKlick(b.dataset.ansicht)));
+$('beamer-vollbild').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+});
 $('beamer-leiste').querySelectorAll('[data-ansicht]').forEach(b => b.addEventListener('click', () => zeigeBeamer(b.dataset.ansicht)));
 
 function beamerZu() {
+  if (BEAMER_FENSTER) return window.close();
   document.body.classList.remove('beamer');
   $('beamer-leiste').hidden = true;
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
@@ -1353,24 +1424,30 @@ $('zoom-fit').addEventListener('click', () => {
   toast('Eingepasst. Diese Grösse passt sich jedem Bildschirm an.');
 });
 window.addEventListener('resize', () => { if (imBeamer() && document.body.dataset.beamer === 'plan') wendeZoomAn(); });
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) beamerZu(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !BEAMER_FENSTER) beamerZu(); });
 /* Klingel: Taste § (nicht in Eingabefeldern, kein Dauerklingeln beim Gedrückthalten) */
 document.addEventListener('keydown', e => {
   if (e.key !== '§' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest('input,textarea,select')) return;
+  if (e.target.closest?.('input,textarea,select')) return;
   e.preventDefault();
   if (!e.repeat) klingeln();
 });
 document.addEventListener('keydown', e => {
-  if (imBeamer() && document.body.dataset.beamer === 'plan' && !e.target.closest('input,textarea,select')) {
+  if (imBeamer() && document.body.dataset.beamer === 'plan' && !e.target.closest?.('input,textarea,select')) {
     if (e.key === '+' || e.key === '=') return zoome(5);
     if (e.key === '-') return zoome(-5);
     if (e.key === '0') return $('zoom-fit').click();
   }
-  if (!e.target.closest('input,textarea,select') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    if (e.key === ' ' && imBeamer() && document.body.dataset.beamer === 'timer') { e.preventDefault(); return timerStartPause(); }
+  if (!e.target.closest?.('input,textarea,select') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === ' ' && imBeamer() && document.body.dataset.beamer === 'timer') {
+      e.preventDefault();
+      if (BEAMER_FENSTER) return kanal.postMessage({ typ: 'befehl', was: 'timer' });
+      return timerStartPause();
+    }
+    if (BEAMER_FENSTER && (e.key === 'f' || e.key === 'F')) return $('beamer-vollbild').click();
   }
   if (e.key !== 'Escape') return;
+  if (BEAMER_FENSTER) return;    // Esc beendet dort nur das Vollbild
   if (imBeamer()) beamerZu();
   else if (auswahl) { auswahl = null; zeichne(); }
 });
@@ -1879,7 +1956,7 @@ function flyZeichne() {
   if (flyAnsicht === 'timer') flyTimerAktualisieren(d);
 }
 function flyPlane() { if (flyFenster && !flyGeplant) { flyGeplant = true; setTimeout(flyZeichne, 0); } }   // kein rAF: läuft im Hintergrund-Tab nicht
-new MutationObserver(flyPlane).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+new MutationObserver(() => { flyPlane(); planeZustand(); }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
 function flyDingDong() {
   if (!flyFenster || flyFenster.closed) return;
   const el = flyFenster.document.getElementById('fly-dingdong');
@@ -1918,7 +1995,7 @@ async function oeffneFlyover(ansicht) {
   flyZeichne();
 }
 document.querySelectorAll('.flyover-btn').forEach(b => b.addEventListener('click', () => oeffneFlyover(b.dataset.fly)));
-const klingeln = () => glocke();
+const klingeln = () => (BEAMER_FENSTER ? kanal.postMessage({ typ: 'befehl', was: 'klingeln' }) : glocke());
 try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300); } catch (e) { setzeTimer(300); }
 
 /* ── Start ───────────────────────────────────────────────── */
@@ -1926,7 +2003,15 @@ daten = lade();
 fuelleFormular();
 fuelleRaeume();
 zeigeRest();
-try { if (localStorage.getItem(SPEICHER + '-sicht') === 'lp') setzeSicht(true); } catch (e) {}
+// Das Beamer-Fenster zeigt immer die Sicht der Klasse
+try { if (!BEAMER_FENSTER && localStorage.getItem(SPEICHER + '-sicht') === 'lp') setzeSicht(true); } catch (e) {}
+if (BEAMER_FENSTER) {
+  document.body.classList.add('beamer-fenster');
+  document.title = 'Toolbox – Beamer';
+  oeffneBeamer(['plan', 'ziehen', 'gruppen', 'timer'].includes(BEAMER_FENSTER) ? BEAMER_FENSTER : 'plan');
+  $('beamer-zu').title = 'Beamer-Fenster schliessen';
+  kanal && kanal.postMessage({ typ: 'hallo' });
+}
 </script>
 </body>
 </html>
