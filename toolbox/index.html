@@ -348,8 +348,11 @@
     <div class="glass">
       <div class="karten-titel">Regeln</div>
       <label for="getrennt">Nicht nebeneinander</label>
-      <textarea id="getrennt" class="klein" placeholder="Ben, Luca&#10;Mia, Noah, Elif"></textarea>
-      <div class="hint">Pro Zeile eine Gruppe, Namen mit Komma getrennt. Niemand aus einer Gruppe sitzt am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Beim Gruppenbilden kommen sie nicht in dieselbe Gruppe.</div>
+      <textarea id="getrennt" class="klein" placeholder="Ben, Luca, Elif&#10;Nina: Fritz, Sofie"></textarea>
+      <div class="hint">«Ben, Luca, Elif»: Niemand aus dieser Gruppe sitzt neben einem anderen. «Nina: Fritz, Sofie»: Nina sitzt weder neben Fritz noch neben Sofie, Fritz und Sofie dürfen aber nebeneinander. «Neben» heisst am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Beim Gruppenbilden gilt die Regel auch.</div>
+      <label class="mit-abstand" for="zusammen">Am selben Tisch</label>
+      <textarea id="zusammen" class="klein" placeholder="Mia, Noah&#10;Lina: Nina, Peter"></textarea>
+      <div class="hint">«Mia, Noah»: Die beiden sitzen am selben Zweiertisch. «Lina: Nina, Peter»: Lina sitzt mit Nina oder mit Peter zusammen. Eine Zeile pro Wunsch.</div>
       <div class="zeile mit-abstand" style="margin-top:1rem;margin-bottom:.5rem;justify-content:space-between">
         <label for="vorne" style="margin:0">Sitzen <span id="vorne-titel">vorne</span></label>
         <div class="umschalter" role="group" aria-label="Wo sitzen diese Personen?">
@@ -542,7 +545,7 @@ let toastTimer = null;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '' };
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '' };
   return k;
 }
 function lade() {
@@ -671,17 +674,36 @@ function regeln() {
   const unbekannt = new Set();
   const finde = s => { const n = bekannt.get(norm(s)); if (!n) unbekannt.add(s.trim()); return n; };
 
+  const liste = t => t.split(/[,;]/).map(s => s.trim()).filter(Boolean).map(finde).filter(Boolean);
   const konflikt = new Map();   // name → Set(namen)
+  const verbiete = (a, b) => {
+    if (a === b) return;
+    if (!konflikt.has(a)) konflikt.set(a, new Set());
+    if (!konflikt.has(b)) konflikt.set(b, new Set());
+    konflikt.get(a).add(b); konflikt.get(b).add(a);
+  };
   $('getrennt').value.split('\n').forEach(z => {
-    const g = z.split(/[,;]/).map(s => s.trim()).filter(Boolean).map(finde).filter(Boolean);
-    g.forEach(a => g.forEach(b => {
-      if (a === b) return;
-      if (!konflikt.has(a)) konflikt.set(a, new Set());
-      konflikt.get(a).add(b);
-    }));
+    const i = z.indexOf(':');
+    if (i >= 0) {                      // «Nina: Fritz, Sofie» – nur Nina gegen jede
+      const [a] = liste(z.slice(0, i));
+      if (a) liste(z.slice(i + 1)).forEach(b => verbiete(a, b));
+    } else {                           // «Ben, Luca, Elif» – alle gegen alle
+      const g = liste(z);
+      g.forEach(a => g.forEach(b => verbiete(a, b)));
+    }
+  });
+  // Am selben Tisch: «Mia, Noah» oder «Lina: Nina, Peter» (Lina mit einer der Personen)
+  const zusammen = [];
+  ($('zusammen') ? $('zusammen').value : '').split('\n').forEach(z => {
+    const i = z.indexOf(':');
+    let a, opt;
+    if (i >= 0) { [a] = liste(z.slice(0, i)); opt = liste(z.slice(i + 1)); }
+    else { const g = liste(z); a = g[0]; opt = g.slice(1); }
+    opt = (opt || []).filter(b => b !== a);
+    if (a && opt.length) zusammen.push({ a, opt: new Set(opt) });
   });
   const vorne = new Set($('vorne').value.split(/[\n,;]/).map(s => s.trim()).filter(Boolean).map(finde).filter(Boolean));
-  return { konflikt, vorne, unbekannt: [...unbekannt] };
+  return { konflikt, vorne, zusammen, unbekannt: [...unbekannt] };
 }
 
 function zeigeRegelMeldung() {
@@ -707,6 +729,18 @@ function verstoesse(plan, plaetzeSet, r) {
       if (plan[nk] && feinde.has(plan[nk])) { n += .5; konfliktPlaetze.add(k); }
     });
   }
+  // Am selben Tisch
+  if (r.zusammen && r.zusammen.length) {
+    const partner = partnerVon(kl());
+    const platzVon = new Map(Object.entries(plan).map(([p, nm]) => [nm, p]));
+    r.zusammen.forEach(({ a, opt }) => {
+      const p = platzVon.get(a);
+      if (!p || ![...opt].some(b => platzVon.has(b))) return;
+      const q = partner.get(p);
+      if (q && opt.has(plan[q])) return;
+      n++; konfliktPlaetze.add(p);
+    });
+  }
   return { anzahl: Math.round(n), plaetze: konfliktPlaetze };
 }
 
@@ -729,26 +763,61 @@ function berechne() {
   const freiePlaetze = plaetze.filter(p => !fixPlan[p] && !gesperrt.has(p));
 
   const vorneSet = zielPlaetze(k, plaetze, r);
+  const partner = partnerVon(k);
+  const da = new Set(namen);
   let bestes = null, bestesN = Infinity;
 
   for (let v = 0; v < VERSUCHE && bestesN > 0; v++) {
     const plan = Object.assign({}, fixPlan);
     const frei = new Set(freiePlaetze);
-    // eingeschränkte Personen zuerst, sonst zufällig
-    const gewicht = n => (r.vorne.has(n) ? 2 : 0) + (r.konflikt.has(n) ? 1 : 0);
-    const reihenfolge = mische(offen.slice()).sort((a, b) => gewicht(b) - gewicht(a));
+    const platzVon = new Map(Object.entries(plan).map(([p, nm]) => [nm, p]));
+    const setze = (nm, p) => { plan[p] = nm; frei.delete(p); platzVon.set(nm, p); };
+    const passt = (nm, p) => {
+      const feinde = r.konflikt.get(nm);
+      return (!r.vorne.has(nm) || vorneSet.has(p)) &&
+        (!feinde || !nachbarn(p, plaetzeSet).some(nk => plan[nk] && feinde.has(plan[nk])));
+    };
+    // leere Plätze bleiben eher hinten: vordere Reihen zuerst, innerhalb der Reihe zufällig
+    const kandidatenListe = () => mische([...frei]).sort((a, b) => teile(a)[0] - teile(b)[0]);
     let fehler = 0;
+
+    // 1. Wünsche «Am selben Tisch» zuerst erfüllen
+    for (const { a, opt } of mische(r.zusammen.slice())) {
+      if (!da.has(a)) continue;
+      const optionen = mische([...opt].filter(b => da.has(b)));
+      if (!optionen.length) continue;
+      const pa = platzVon.get(a);
+      if (pa) {                                    // a sitzt schon: Tischnachbar dazusetzen
+        const q = partner.get(pa);
+        if (q && opt.has(plan[q])) continue;
+        const b = q && frei.has(q) && optionen.find(b => !platzVon.has(b) && passt(b, q));
+        if (b) setze(b, q); else fehler++;
+        continue;
+      }
+      const sitzt = optionen.find(b => { const pb = platzVon.get(b); const q = pb && partner.get(pb); return q && frei.has(q) && passt(a, q); });
+      if (sitzt) { setze(a, partner.get(platzVon.get(sitzt))); continue; }
+      const frB = optionen.filter(b => !platzVon.has(b));
+      let ok = false;
+      for (const p of kandidatenListe()) {
+        const q = partner.get(p);
+        if (!q || !frei.has(q) || !passt(a, p)) continue;
+        plan[p] = a;                               // vorläufig, damit passt() für b stimmt
+        const b = frB.find(b => passt(b, q));
+        delete plan[p];
+        if (b) { setze(a, p); setze(b, q); ok = true; break; }
+      }
+      if (!ok) fehler++;
+    }
+
+    // 2. alle übrigen: eingeschränkte Personen zuerst, sonst zufällig
+    const gewicht = n => (r.vorne.has(n) ? 2 : 0) + (r.konflikt.has(n) ? 1 : 0);
+    const reihenfolge = mische(offen.filter(n => !platzVon.has(n))).sort((a, b) => gewicht(b) - gewicht(a));
     for (const name of reihenfolge) {
       if (!frei.size) break;
-      const feinde = r.konflikt.get(name);
-      const passt = p => (!r.vorne.has(name) || vorneSet.has(p)) &&
-        (!feinde || !nachbarn(p, plaetzeSet).some(nk => plan[nk] && feinde.has(plan[nk])));
-      // leere Plätze bleiben eher hinten: vordere Reihen zuerst, innerhalb der Reihe zufällig
-      const kandidaten = mische([...frei]).sort((a, b) => teile(a)[0] - teile(b)[0]);
-      let wahl = kandidaten.find(passt);
+      const kandidaten = kandidatenListe();
+      let wahl = kandidaten.find(p => passt(name, p));
       if (!wahl) { wahl = kandidaten[0]; fehler++; }
-      plan[wahl] = name;
-      frei.delete(wahl);
+      setze(name, wahl);
     }
     if (fehler < bestesN) {
       bestes = plan;
@@ -905,6 +974,7 @@ function fuelleFormular() {
   $('reihen').value = k.reihen;
   $('spalten').value = k.spalten;
   $('getrennt').value = k.getrennt;
+  $('zusammen').value = k.zusammen || '';
   $('vorne').value = k.vorne;
   zeigeVorneArt();
   zeichneTafel();
@@ -930,6 +1000,7 @@ function merkeEingaben() {
   const k = kl();
   k.namen = namenListe();
   k.getrennt = $('getrennt').value;
+  k.zusammen = $('zusammen').value;
   k.vorne = $('vorne').value;
   // Plan von Namen bereinigen, die nicht mehr in der Liste stehen
   const da = new Set(k.namen), weg = new Set();
@@ -1096,7 +1167,7 @@ document.addEventListener('dragend', () => {
 
 /* ── Bedienelemente ──────────────────────────────────────── */
 $('namen').addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); });
-['getrennt', 'vorne'].forEach(id => $(id).addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); }));
+['getrennt', 'zusammen', 'vorne'].forEach(id => $(id).addEventListener('input', () => { merkeEingaben(); zeigeRegelMeldung(); zeichne(); }));
 ['reihen', 'spalten'].forEach(id => $(id).addEventListener('change', aendereGroesse));
 ['reihen', 'spalten'].forEach(id => $(id).addEventListener('input', () => { if ($(id).value !== '') aendereGroesse(); }));
 
@@ -1324,6 +1395,7 @@ $('import-datei').addEventListener('change', ev => {
       k.plan = (x.plan && typeof x.plan === 'object') ? Object.fromEntries(Object.entries(x.plan).filter(([p, n]) => k.plaetze.includes(p) && typeof n === 'string')) : {};
       k.fix = Array.isArray(x.fix) ? x.fix.filter(f => k.plaetze.includes(f)) : [];
       k.getrennt = String(x.getrennt || '');
+      k.zusammen = String(x.zusammen || '');
       k.vorne = String(x.vorne || '');
       k.vorneArt = x.vorneArt === 'pult' ? 'pult' : 'vorne';
       k.pult = ['links', 'mitte', 'rechts'].includes(x.pult) ? x.pult : 'mitte';
