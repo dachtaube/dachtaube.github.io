@@ -276,8 +276,8 @@
   .timer-anzeige.takt1{animation:blitz1 1s ease-out}
   @keyframes puls0{0%{transform:scale(1.1)}35%,100%{transform:scale(1)}}
   @keyframes puls1{0%{transform:scale(1.1)}35%,100%{transform:scale(1)}}
-  @keyframes blitz0{0%{background:var(--fg);color:var(--bg)}55%,100%{background:var(--soft);color:var(--fg)}}
-  @keyframes blitz1{0%{background:var(--fg);color:var(--bg)}55%,100%{background:var(--soft);color:var(--fg)}}
+  @keyframes blitz0{0%,32%{background:var(--fg);color:var(--bg)}33%,100%{background:var(--soft);color:var(--fg)}}
+  @keyframes blitz1{0%,32%{background:var(--fg);color:var(--bg)}33%,100%{background:var(--soft);color:var(--fg)}}
   @media (prefers-reduced-motion:reduce){.timer-anzeige.fertig,.timer-anzeige.endspurt,.timer-rahmen{animation:none!important}}
   body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
   body.beamer #plan-box{border-top:0;padding-top:0;width:var(--beamer-breite,100%);margin:0 auto}
@@ -2133,7 +2133,7 @@ function vpZeichne() {
     const restS = tTakt ? (tEnde - Date.now()) / 1000 : 0;
     const phase = Math.ceil(restS) - restS;
     const puls = tTakt && restS > 0 && restS <= 10 ? 1 : 0;
-    const gross = 1 + .1 * puls * Math.max(0, 1 - phase / .35), dunkel = puls * Math.max(0, 1 - phase / .55);
+    const gross = 1 + .1 * puls * Math.max(0, 1 - phase / .35), dunkel = puls && phase < .32 ? 1 : 0;
     g.save(); g.translate(W / 2, H / 2); g.scale(gross, gross); g.translate(-W / 2, -H / 2);
     g.fillStyle = invertiert ? FG : 'rgba(28,28,28,.07)'; g.fill(kasten);
     if (dunkel) { g.globalAlpha = dunkel; g.fillStyle = FG; g.fill(kasten); g.globalAlpha = 1; }
