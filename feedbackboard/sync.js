@@ -13,7 +13,7 @@
 'use strict';
 
 const DB_URL = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
-const API_KEY = '';
+const API_KEY = 'AIzaSyBALMwZTVq0FdjoVch6k-KY_VjWLEIns64';
 /* Nur zum Testen mit dem Firebase-Emulator ändern */
 const AUTH_BASIS = 'https://identitytoolkit.googleapis.com';
 const TOKEN_BASIS = 'https://securetoken.googleapis.com';
