@@ -9,7 +9,7 @@
    (Lesen als Datenstrom per EventSource), ohne Firebase-Bibliothek. */
 'use strict';
 
-const DB_URL = '';
+const DB_URL = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
 
 /* Farben der Post-it-Blöcke (Hintergrund, Rand/Schatten) */
 const FARBEN = [
