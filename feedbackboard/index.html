@@ -661,22 +661,32 @@ function boardBild(maxBreite) {
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   liste.forEach(n => { x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + ZW); y2 = Math.max(y2, n.y + ZH); });
   if (mitSpalten) { x1 = Math.min(x1, 0); y1 = Math.min(y1, 0); x2 = Math.max(x2, anzahl * SP_B); y2 += 40; }
-  const rand = 50, kopf = 110;
-  const bw = Math.max(x2 - x1 + 2 * rand, 900), bh = y2 - y1 + 2 * rand + kopf;
+  const rand = 50;
+  const bw = Math.max(x2 - x1 + 2 * rand, 900);
+  const schrift = "'DejaVu Sans', Verdana, Tahoma, sans-serif";
+  /* Titel: erst verkleinern, sonst zweizeilig – nie abschneiden */
+  const mess = document.createElement('canvas').getContext('2d');
+  const titelText = (stand.meta.titel || 'Feedbackboard').toUpperCase();
+  let tfs = 34;
+  mess.font = '800 ' + tfs + 'px ' + schrift;
+  while (tfs > 22 && mess.measureText(titelText).width > bw - 2 * rand) { tfs--; mess.font = '800 ' + tfs + 'px ' + schrift; }
+  const titelZeilen = umbrechen(mess, titelText, bw - 2 * rand);
+  const basis = k => rand + 14 + k * tfs * 1.2;   // Grundlinie der Titelzeile k
+  const kopf = basis(titelZeilen.length - 1) + 98 - rand;
+  const bh = y2 - y1 + 2 * rand + kopf;
   const sk = Math.min(2, maxBreite / bw);
   const c = document.createElement('canvas');
   c.width = Math.round(bw * sk); c.height = Math.round(bh * sk);
   const ctx = c.getContext('2d');
   ctx.scale(sk, sk);
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bw, bh);
-  const schrift = "'DejaVu Sans', Verdana, Tahoma, sans-serif";
   ctx.fillStyle = '#1c1c1c';
-  ctx.font = '800 34px ' + schrift;
+  ctx.font = '800 ' + tfs + 'px ' + schrift;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText((stand.meta.titel || 'Feedbackboard').toUpperCase(), rand, 62);
+  titelZeilen.forEach((z, k) => ctx.fillText(z, rand, basis(k)));
   ctx.font = '400 16px ' + schrift;
   ctx.globalAlpha = .6;
-  ctx.fillText(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' }) + ' · ' + liste.length + ' Zettel', rand, 92);
+  ctx.fillText(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' }) + ' · ' + liste.length + ' Zettel', rand, basis(titelZeilen.length - 1) + 30);
   ctx.globalAlpha = 1;
   const ox = rand - x1, oy = rand + kopf - y1;
   if (mitSpalten) {
@@ -692,9 +702,16 @@ function boardBild(maxBreite) {
         ctx.beginPath(); ctx.moveTo(sx + SP_B, sy); ctx.lineTo(sx + SP_B, sy + y2); ctx.stroke(); ctx.restore();
       }
       ctx.fillStyle = '#1c1c1c';
-      ctx.font = '800 26px ' + schrift;
-      const kz = umbrechen(ctx, (bl[i] ? (bl[i].text || '') : 'Weitere Zettel').toUpperCase(), SP_B - 60).slice(0, 2);
-      kz.forEach((z, k) => ctx.fillText(z, sx + 30, sy + 60 + k * 33));
+      ctx.textBaseline = 'top';
+      const st = (bl[i] ? (bl[i].text || '') : 'Weitere Zettel').toUpperCase();
+      let fs = 26;
+      ctx.font = '800 ' + fs + 'px ' + schrift;
+      while (fs > 17 && ctx.measureText(st).width > SP_B - 60) { fs--; ctx.font = '800 ' + fs + 'px ' + schrift; }
+      if (ctx.measureText(st).width > SP_B - 60) {
+        ctx.font = '800 14px ' + schrift;
+        umbrechen(ctx, st, SP_B - 60).slice(0, 2).forEach((z, k) => ctx.fillText(z, sx + 30, sy + 32 + k * 16));
+      } else ctx.fillText(st, sx + 30, sy + 32 + (26 - fs) * .6);
+      ctx.textBaseline = 'alphabetic';
     }
   }
   liste.forEach(n => {

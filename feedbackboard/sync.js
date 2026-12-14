@@ -323,7 +323,7 @@ async function schreibeEinmal(id, pfad, wert) {
    Jeder Block hat eine Spalte; Zettel ohne passenden Block kommen in
    eine zusätzliche Spalte «Weitere Zettel». Masse in Board-Einheiten. */
 const ZETTEL_B = 200, ZETTEL_H = 150;
-const SP_B = 500, SP_KOPF = 150, SP_MIN_H = 900;
+const SP_B = 500, SP_KOPF = 95, SP_MIN_H = 900;   // Kopf: Abstand oben = Abstand Titel–erster Zettel
 const SP_SLOTS = [40, 260], SP_ZEILE = 175;
 
 const blockListe = meta => Object.values((meta && meta.bloecke) || {});
@@ -350,7 +350,7 @@ function spaltenHoehe(notes) {
 /* x/y so begrenzen, dass der Zettel in seiner Spalte bleibt */
 function inSpalte(spalte, x, y) {
   const links = spalte * SP_B + 12, rechts = (spalte + 1) * SP_B - ZETTEL_B - 12;
-  return { x: Math.round(Math.min(rechts, Math.max(links, x))), y: Math.round(Math.max(SP_KOPF + 10, y)) };
+  return { x: Math.round(Math.min(rechts, Math.max(links, x))), y: Math.round(Math.max(SP_KOPF, y)) };
 }
 
 function liegtInSpalte(spalte, n) {
@@ -363,11 +363,11 @@ function freierPlatz(spalte, notes, ohne) {
   const belegt = Object.entries(notes || {}).filter(([id]) => id !== ohne).map(([, n]) => n);
   for (let zeile = 0; zeile < 500; zeile++) {
     for (const dx of SP_SLOTS) {
-      const x = spalte * SP_B + dx, y = SP_KOPF + 20 + zeile * SP_ZEILE;
+      const x = spalte * SP_B + dx, y = SP_KOPF + zeile * SP_ZEILE;
       if (!belegt.some(n => Math.abs(n.x - x) < ZETTEL_B * .7 && Math.abs(n.y - y) < ZETTEL_H * .7)) return { x, y };
     }
   }
-  return { x: spalte * SP_B + SP_SLOTS[0], y: SP_KOPF + 20 };
+  return { x: spalte * SP_B + SP_SLOTS[0], y: SP_KOPF };
 }
 
 /* Zettel, die nicht in der Spalte ihres Blocks liegen, dort einordnen.

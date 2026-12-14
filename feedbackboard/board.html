@@ -14,7 +14,7 @@
     --grund:#fff;--karte:#fff;--raster:#d6d6d0;--spaltenlinie:#d4d4cc;--mix:22%;--gegen:#fff;
   }
   /* Dunkelmodus (stellt die Kursleitung pro Board ein) */
-  body.dunkel{--fg:#ececea;--panel:#1f2023;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--raster:#45484e;--spaltenlinie:#4a4d53;--mix:30%;--gegen:#1c1c1c;
+  body.dunkel{--fg:#fbfbf9;--panel:#1f2023;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--raster:#45484e;--spaltenlinie:#4a4d53;--mix:30%;--gegen:#1c1c1c;
     color-scheme:dark}
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -82,6 +82,8 @@
   @keyframes ecke{from{width:0;height:0}}
   .block:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
   .hinweis{font-family:var(--serif);font-style:italic;font-size:.88rem;line-height:1.4;opacity:.75}
+  body.dunkel .hinweis,body.dunkel .status{opacity:.9}
+  body.dunkel .spalte h2{text-shadow:0 1px 2px rgba(0,0,0,.35)}
 
   /* Zettel, der gerade vom Block abgezogen wird */
   #geist{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform-origin:50% 50%;border-radius:2px;
@@ -102,8 +104,8 @@
 
   /* Spalten pro Block */
   .spalte{position:absolute;top:0;border-right:3px dashed var(--spaltenlinie);pointer-events:none}
-  .spalte h2{margin:0;padding:34px 30px 0;font-size:26px;line-height:1.25;font-weight:800;text-transform:uppercase;letter-spacing:.06em;overflow-wrap:anywhere;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .spalte h2{margin:0;padding:32px 30px 0;font-size:26px;line-height:1.25;font-weight:800;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+  .spalte h2.zwei{white-space:normal;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
   /* Punkte */
   .punkt{position:absolute;left:6px;bottom:6px;min-width:44px;height:30px;padding:0 9px;border-radius:99px;border:2px solid rgba(0,0,0,.55);
@@ -347,6 +349,15 @@ function passeTitelAn() {
   }
 }
 
+/* Spaltentitel auf eine Zeile verkleinern; sehr lange Titel zweizeilig und klein,
+   damit der Abstand zum ersten Zettel immer gleich bleibt */
+function passeSpaltentitelAn(h) {
+  let fs = 26;
+  h.style.fontSize = fs + 'px';
+  while (fs > 17 && h.scrollWidth > h.clientWidth) { fs--; h.style.fontSize = fs + 'px'; }
+  if (h.scrollWidth > h.clientWidth) { h.classList.add('zwei'); h.style.fontSize = '14px'; }
+}
+
 function zeichneSpalten() {
   welt.querySelectorAll('.spalte').forEach(e => e.remove());
   if (!spalten()) return;
@@ -367,6 +378,7 @@ function zeichneSpalten() {
     h.textContent = b ? (b.text || ' ') : 'Weitere Zettel';
     sp.appendChild(h);
     welt.insertBefore(sp, welt.firstChild);
+    passeSpaltentitelAn(h);
   }
 }
 
