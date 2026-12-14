@@ -311,7 +311,9 @@ function zeichneMeta() {
   });
   const h = document.createElement('p');
   h.className = 'hinweis';
-  h.textContent = 'Zettel vom Block aufs Board ziehen (oder antippen) und beschriften. Doppelklick auf einen Zettel zum Ändern. Board verschieben: auf eine leere Stelle klicken und ziehen.';
+  h.textContent = matchMedia('(pointer: coarse)').matches
+    ? 'Zettel vom Block aufs Board ziehen (oder Block antippen) und beschriften. Zum Ändern den Zettel zweimal antippen. Board verschieben: auf einer leeren Stelle wischen, zoomen mit zwei Fingern.'
+    : 'Zettel vom Block aufs Board ziehen (oder Block anklicken) und beschriften. Doppelklick auf einen Zettel zum Ändern. Board verschieben: auf eine leere Stelle klicken und ziehen.';
   p.appendChild(h);
   if (beamer) zeigeQrEcke(localStorage.getItem('feedbackboard-qr-ecke') !== 'aus');
 }
@@ -376,6 +378,9 @@ function zeichneZettel() {
       el.innerHTML = '<div class="text"></div>';
       el.addEventListener('pointerdown', e => zettelDruck(e, id));
       el.addEventListener('dblclick', e => { e.stopPropagation(); schreibe(id); });
+      /* Tastatur: Tab wählt Zettel, Enter schreibt, Entf löscht */
+      el.tabIndex = beamer ? -1 : 0;
+      el.addEventListener('focus', () => { if (gewaehlt !== id && !gezogen) waehle(id); });
       const pk = document.createElement('button');
       pk.className = 'punkt';
       pk.addEventListener('pointerdown', e => e.stopPropagation());
@@ -385,7 +390,7 @@ function zeichneZettel() {
       welt.appendChild(el);
       elemente.set(id, el);
     }
-    el.style.zIndex = i + 1;
+    if (gezogen !== id) el.style.zIndex = i + 1;
     el.style.background = farbe(n.farbe);
     el.classList.toggle('aus', !!n.aus);
     el.title = n.aus ? 'Ausgeblendet: nur du siehst diesen Zettel' : '';
@@ -847,7 +852,9 @@ $('zoom-ein').addEventListener('click', () => zoomUm(1.25));
 $('zoom-aus').addEventListener('click', () => zoomUm(1 / 1.25));
 $('zoom-wert').addEventListener('click', () => { automatisch = beamer; einpassen(false); });
 window.addEventListener('resize', () => {
-  if (daten.meta) passeTitelAn(); if (automatisch && daten.meta) einpassen(false); else wendeAn(); });
+  if (daten.meta) passeTitelAn();
+  /* Handy: Bildschirmtastatur verkleinert die Fläche – Zettel beim Schreiben sichtbar halten */
+  if (bearbeitet && daten.notes[bearbeitet]) setTimeout(() => bearbeitet && daten.notes[bearbeitet] && zeigeBereich(daten.notes[bearbeitet]), 50); if (automatisch && daten.meta) einpassen(false); else wendeAn(); });
 
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => new URL('board.html?b=' + boardId, location.href).href;

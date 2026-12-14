@@ -176,20 +176,29 @@ function firebaseVerbindung(id, cb) {
     };
     quelle.addEventListener('put', anwenden('put'));
     quelle.addEventListener('patch', anwenden('patch'));
-    quelle.addEventListener('cancel', () => cb.beiStatus && cb.beiStatus('kein Zugriff', false));
+    /* «cancel»: Zugriff entzogen, z. B. weil das Board gerade abgelaufen ist */
+    quelle.addEventListener('cancel', () => { verweigert(); });
     quelle.addEventListener('auth_revoked', () => { if (anmeldung) anmeldung.ablauf = 0; oeffne(); });
     quelle.addEventListener('error', () => {
       cb.beiStatus && cb.beiStatus('Verbindung unterbrochen …', false);
       if (quelle.readyState === EventSource.CLOSED) {
-        const q = quelle;
-        /* Kein Zugriff (abgelaufen oder gelöscht)? Dann nicht endlos neu versuchen. */
-        token().then(t => fetch(dbUrl(id, 'meta', t))).then(r => {
-          if (r.status === 401 && quelle === q) { aktiv = false; baum = {}; cb.beiAenderung(baum, '/'); }
-        }).catch(() => {});
-        setTimeout(() => { if (quelle === q) oeffne(); }, warte);
+        const q = quelle, pause = warte;
         warte = Math.min(warte * 2, 30000);
+        /* Kein Zugriff (abgelaufen oder gelöscht)? Dann nicht endlos neu versuchen. */
+        token().then(t => fetch(dbUrl(id, 'meta', t))).then(r => r.status).catch(() => 0).then(status => {
+          if (quelle !== q) return;
+          if (status === 401) verweigert();
+          else setTimeout(() => { if (quelle === q) oeffne(); }, pause);
+        });
       }
     });
+  }
+  function verweigert() {
+    aktiv = false;
+    clearTimeout(erneuern);
+    if (quelle) quelle.close();
+    baum = {};
+    cb.beiAenderung(baum, '/');
   }
   oeffne();
 
@@ -201,14 +210,21 @@ function firebaseVerbindung(id, cb) {
     if (laeuft) return;
     laeuft = true;
     while (schlange.length) {
-      const auftrag = schlange.shift();
-      let ok = false;
+      const auftrag = schlange[0];
+      let ok = false, netzfehler = false;
       try {
         const r = await fetch(dbUrl(id, auftrag.pfad, await token()), {
           method: auftrag.methode, body: auftrag.methode === 'DELETE' ? undefined : JSON.stringify(auftrag.wert)
         });
         ok = r.ok;
-      } catch (e) {}
+      } catch (e) { netzfehler = true; }
+      /* WLAN kurz weg: bis zu 8-mal erneut versuchen, statt den Text zu verlieren */
+      if (netzfehler && (auftrag.versuche = (auftrag.versuche || 0) + 1) <= 8 && aktiv) {
+        cb.beiStatus && cb.beiStatus('Keine Verbindung – versuche erneut …', false);
+        await new Promise(r => setTimeout(r, Math.min(1000 * auftrag.versuche, 5000)));
+        continue;
+      }
+      schlange.shift();
       if (!ok) {
         cb.beiStatus && cb.beiStatus('Nicht gespeichert', false);
         cb.beiFehler && cb.beiFehler(auftrag.pfad);
@@ -227,7 +243,7 @@ function firebaseVerbindung(id, cb) {
       : [[pfad, methode === 'DELETE' ? null : wert]];
     for (const [p, w] of eintraege) { offen.set(p, w); baum = setzeIn(baum, p, w) || {}; }
     cb.beiAenderung(baum, '/' + pfad);
-    const letzter = schlange[schlange.length - 1];
+    const letzter = schlange.length > 1 || !laeuft ? schlange[schlange.length - 1] : null;   // nicht in den laufenden Auftrag mischen
     if (methode === 'PATCH' && letzter && letzter.methode === 'PATCH' && letzter.pfad === pfad) {
       Object.assign(letzter.wert, wert);
       letzter.eintraege.push(...eintraege);
@@ -301,19 +317,6 @@ async function schreibeEinmal(id, pfad, wert) {
   });
   if (!r.ok) throw new Error('Datenbank antwortet mit ' + r.status);
   return true;
-}
-
-async function liesEinmal(id, pfad) {
-  if (!DB_URL) {
-    try {
-      let k = JSON.parse(localStorage.getItem('feedbackboard-test-' + id)) || {};
-      for (const t of teile(pfad)) k = k && k[t];
-      return k === undefined ? null : k;
-    } catch (e) { return null; }
-  }
-  const r = await fetch(dbUrl(id, pfad, await token()));
-  if (!r.ok) throw new Error('Datenbank antwortet mit ' + r.status);
-  return r.json();
 }
 
 /* ── Spalten pro Block (Anordnung «spalten») ─────────────────
