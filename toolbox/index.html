@@ -484,7 +484,7 @@
           <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
         </div>
         <div class="gruppen" id="gruppen"></div>
-        <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Wer unter «Nicht nebeneinander» steht, landet nicht in derselben Gruppe.</div>
+        <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Wer unter «Nicht nebeneinander» steht, kommt in verschiedene Gruppen, wer unter «Am selben Tisch» steht, in dieselbe.</div>
       </div>
     </div>
 
@@ -1825,24 +1825,55 @@ function setzeZiehenZurueck() {
   zeigeRest();
 }
 $('ziehen-reset').addEventListener('click', setzeZiehenZurueck);
-// Gruppen gleichmässig füllen; Personen mit «Nicht nebeneinander» kommen nicht zusammen
-function bildeGruppen(namen, g, konflikt) {
+// Gruppen gleichmässig füllen. «Nicht nebeneinander» kommt in verschiedene Gruppen,
+// «Am selben Tisch» in dieselbe (bei «Lina: Nina, Peter» Lina mit mindestens einer der beiden).
+function bildeGruppen(namen, g, konflikt, zusammen) {
   const anzahl = Math.max(1, Math.floor(namen.length / g));
   const kap = Array.from({ length: anzahl }, (_, i) => Math.floor(namen.length / anzahl) + (i < namen.length % anzahl ? 1 : 0));
-  const zaehle = gr => gr.reduce((s, grp) => s + grp.reduce((t, a, i) => t + grp.slice(i + 1).filter(b => konflikt.get(a)?.has(b)).length, 0), 0);
-  let beste = null, besteN = Infinity;
-  for (let v = 0; v < 2000 && besteN > 0; v++) {
+  const da = new Set(namen);
+  const wuensche = (zusammen || []).map(({ a, opt }) => ({ a, opt: [...opt].filter(b => da.has(b)) })).filter(w => da.has(w.a) && w.opt.length);
+  const zaehle = gr => {
+    const gruppeVon = new Map();
+    gr.forEach((grp, i) => grp.forEach(n => gruppeVon.set(n, i)));
+    const trennen = gr.reduce((s, grp) => s + grp.reduce((t, a, i) => t + grp.slice(i + 1).filter(b => konflikt.get(a)?.has(b)).length, 0), 0);
+    const zusammenFehlt = wuensche.filter(w => !w.opt.some(b => gruppeVon.get(b) === gruppeVon.get(w.a))).length;
+    return { trennen, zusammen: zusammenFehlt, summe: trennen + zusammenFehlt };
+  };
+  let beste = null, besteN = { summe: Infinity };
+  for (let v = 0; v < 2000 && besteN.summe > 0; v++) {
     const gruppen = Array.from({ length: anzahl }, () => []);
-    const reihenfolge = mische(namen.slice()).sort((a, b) => (konflikt.get(b)?.size || 0) - (konflikt.get(a)?.size || 0));
-    for (const n of reihenfolge) {
-      const feinde = konflikt.get(n);
-      const offen = mische(gruppen.map((_, i) => i).filter(i => gruppen[i].length < kap[i]));
-      offen.sort((a, b) => gruppen[a].length / kap[a] - gruppen[b].length / kap[b]);
-      const i = offen.find(i => !feinde || !gruppen[i].some(m => feinde.has(m))) ?? offen[0];
-      gruppen[i].push(n);
+    const gruppeVon = new Map();
+    const frei = i => kap[i] - gruppen[i].length;
+    const vertraegt = (n, i) => !konflikt.get(n) || !gruppen[i].some(m => konflikt.get(n).has(m));
+    const setze = (n, i) => { gruppen[i].push(n); gruppeVon.set(n, i); };
+    // Gruppen mit Platz, am wenigsten gefüllte zuerst, bei Gleichstand zufällig
+    const offeneGruppen = (platz = 1) => mische(gruppen.map((_, i) => i).filter(i => frei(i) >= platz))
+      .sort((a, b) => gruppen[a].length / kap[a] - gruppen[b].length / kap[b]);
+    // 1. Wünsche «Am selben Tisch»
+    for (const { a, opt } of mische(wuensche.slice())) {
+      const ga = gruppeVon.get(a);
+      if (ga !== undefined && opt.some(b => gruppeVon.get(b) === ga)) continue;
+      const ohne = mische(opt.filter(b => !gruppeVon.has(b)));
+      if (ga !== undefined) {                        // a ist schon eingeteilt: Partner dazu
+        const b = frei(ga) > 0 && ohne.find(b => vertraegt(b, ga));
+        if (b) setze(b, ga);
+        continue;
+      }
+      const gb = mische(opt.map(b => gruppeVon.get(b)).filter(i => i !== undefined)).find(i => frei(i) > 0 && vertraegt(a, i));
+      if (gb !== undefined) { setze(a, gb); continue; }   // zum schon eingeteilten Partner
+      const b = ohne[0];
+      if (!b) continue;
+      const i = offeneGruppen(2).find(i => vertraegt(a, i) && vertraegt(b, i));
+      if (i !== undefined) { setze(a, i); setze(b, i); }
+    }
+    // 2. alle übrigen, Personen mit «Nicht nebeneinander» zuerst
+    const rest = mische(namen.filter(n => !gruppeVon.has(n))).sort((a, b) => (konflikt.get(b)?.size || 0) - (konflikt.get(a)?.size || 0));
+    for (const n of rest) {
+      const offen = offeneGruppen();
+      setze(n, offen.find(i => vertraegt(n, i)) ?? offen[0]);
     }
     const n = zaehle(gruppen);
-    if (n < besteN) { beste = gruppen; besteN = n; }
+    if (n.summe < besteN.summe) { beste = gruppen; besteN = n; }
   }
   return { gruppen: beste.map(gr => mische(gr)), fehler: besteN };
 }
@@ -1852,8 +1883,12 @@ $('gruppen-btn').addEventListener('click', () => {
   if (!namen.length) return toast('Niemand ist anwesend.');
   const g = zahl($('gruppengroesse').value, 2, 20, 3);
   $('gruppengroesse').value = g;
-  const { gruppen, fehler } = bildeGruppen(namen, g, regeln().konflikt);
-  if (fehler) toast('«Nicht nebeneinander» liess sich nicht ganz einhalten (' + fehler + ' Paar' + (fehler === 1 ? '' : 'e') + ' in derselben Gruppe).');
+  const r = regeln();
+  const { gruppen, fehler } = bildeGruppen(namen, g, r.konflikt, r.zusammen);
+  const teileM = [];
+  if (fehler.trennen) teileM.push('«Nicht nebeneinander»: ' + fehler.trennen + ' Paar' + (fehler.trennen === 1 ? '' : 'e') + ' in derselben Gruppe');
+  if (fehler.zusammen) teileM.push('«Am selben Tisch»: ' + fehler.zusammen + ' Wunsch' + (fehler.zusammen === 1 ? '' : 'e') + ' nicht erfüllt');
+  if (teileM.length) toast('Nicht alle Regeln liessen sich einhalten. ' + teileM.join(', ') + '.');
   $('gruppen').innerHTML = '';
   gruppen.forEach((gr, i) => {
     const d = document.createElement('div');
