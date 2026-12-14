@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f2b705">
+<title>Feedbackboard vorbereiten</title>
+<style>
+  :root{
+    --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
+    --bg:#f2b705;--fg:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --line:color-mix(in srgb,var(--fg) 28%,transparent);
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+    counter-reset:karte;
+  }
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+  a{color:inherit}
+
+  .kopf{width:100%;max-width:72rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .kicker a{text-decoration:none}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+
+  main{
+    flex:1 0 auto;width:100%;max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+    display:grid;grid-template-columns:1.35fr 1fr;gap:1.6rem 2.2rem;align-items:start;
+  }
+  .spalte{display:flex;flex-direction:column;gap:2.2rem;min-width:0}
+
+  .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+  .hint code,.tipp code{font-family:var(--sans);font-style:normal;font-size:.85em;background:var(--soft);padding:.05em .35em;border-radius:.3em}
+
+  input[type=text]{
+    width:100%;font-size:var(--fs-text);color:var(--fg);background:var(--soft);height:2.8rem;
+    border:.14em solid var(--fg);border-radius:.45em;padding:0 .85em;outline:none;
+  }
+  input[type=text]:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  input::placeholder{color:var(--fg);opacity:.5}
+
+  .zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+  .btn{
+    font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
+    background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease;text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none}
+  .btn-link{background:var(--fg);color:var(--bg)}
+  .btn-sec{opacity:.85}
+  .btn-klein{min-height:2.4rem;padding:.3em .7em}
+
+  /* Blöcke */
+  #bloecke{display:flex;flex-direction:column;gap:.9rem}
+  .block{display:grid;grid-template-columns:4.2rem 1fr auto;gap:.5rem .8rem;align-items:center;
+    background:var(--soft);border:2px solid var(--line);border-radius:.6rem;padding:.8rem}
+  .block-muster{grid-row:span 2;width:4.2rem;height:3.2rem;border-radius:.2rem;box-shadow:0 .25rem 0 rgba(0,0,0,.18),0 .4rem .7rem rgba(0,0,0,.18)}
+  .block-aktionen{display:flex;gap:.3rem}
+  .block-aktionen button{width:2.4rem;height:2.4rem;border:.14em solid var(--fg);border-radius:.45em;background:transparent;cursor:pointer;font-weight:800;font-size:1rem}
+  .block-aktionen button:disabled{opacity:.3;cursor:default}
+  .farben{grid-column:2 / 4;display:flex;gap:.45rem;flex-wrap:wrap}
+  .farbe{width:2rem;height:2rem;border-radius:50%;border:.14em solid var(--fg);cursor:pointer;position:relative}
+  .farbe[aria-pressed=true]::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1rem}
+
+  #qr-box{text-align:center}
+  #qr-box .karten-titel{justify-content:flex-start;text-align:left;flex-wrap:nowrap}
+  #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
+  #qr-bild img{display:block;width:100%;height:auto;max-width:300px;aspect-ratio:1}
+  .link-feld{margin-top:.9rem;font-weight:700;font-size:var(--fs-klein);line-height:1.45;word-break:break-all;text-align:left;
+    background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em}
+  .gespeichert{margin-top:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.75;min-height:1em}
+  .tipp{margin-top:.7rem;font-size:var(--fs-mittel);line-height:1.45;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.7em .85em}
+
+  #liste{display:flex;flex-direction:column;gap:.6rem}
+  .eintrag{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.6rem .8rem;border:2px solid var(--line);border-radius:.45em;background:var(--soft)}
+  .eintrag.aktiv{border-color:var(--fg)}
+  .eintrag .name{flex:1;min-width:8rem;font-weight:800;overflow-wrap:anywhere}
+  .eintrag .datum{font-size:var(--fs-klein);opacity:.75;display:block;font-weight:400;margin-top:.15em}
+
+  #overlay{
+    position:fixed;inset:0;z-index:90;display:none;background:var(--bg);color:var(--fg);
+    align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center;
+  }
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
+  #overlay .karte img{display:block;width:min(70vh,84vw);height:auto;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.7}
+
+  .toast{
+    position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:var(--fs-mittel);padding:.75em 1.2em;border-radius:99px;
+    z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <span class="kicker"><a href="../">Webtools</a> · Vorbereitung</span>
+  <h1 class="title">Feedbackboard</h1>
+  <p class="lead">Ein weisses Board mit Post-it-Blöcken: Die Teilnehmenden ziehen Zettel ab, kleben sie aufs Board und beschriften sie – alle gleichzeitig.</p>
+</div>
+
+<main>
+  <div class="spalte">
+    <div class="glass">
+      <div class="karten-titel">Titel</div>
+      <input type="text" id="titel" placeholder="z. B. Rückmeldungen zur Weiterbildung" maxlength="120">
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Post-it-Blöcke</div>
+      <div id="bloecke"></div>
+      <div class="zeile" style="margin-top:.9rem"><button class="btn btn-sec" id="block-neu">＋ Block</button></div>
+      <div class="hint">Jeder Block hat eine Farbe und eine Beschriftung, z. B. «Das nehme ich mit» oder «Kommentare zum Setting». Bis zu sechs Blöcke.</div>
+    </div>
+
+    <div class="glass" id="meine-box">
+      <div class="karten-titel">Meine Boards</div>
+      <div id="liste"></div>
+      <div class="hint" id="liste-leer">Noch keine Boards auf diesem Gerät.</div>
+    </div>
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="qr-box">
+      <div class="karten-titel">Teilen</div>
+      <div id="vor-erstellen">
+        <button class="btn btn-link" id="erstellen-btn">Board erstellen</button>
+        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Teilnehmenden.</div>
+      </div>
+      <div id="nach-erstellen" hidden>
+        <div id="qr-bild"></div>
+        <div class="zeile" style="margin-top:.9rem;justify-content:center">
+          <button class="btn btn-link" id="gross-btn">⛶ QR-Code gross</button>
+          <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Board öffnen</a>
+        </div>
+        <div class="link-feld" id="link-feld"></div>
+        <div class="zeile" style="margin-top:12px;justify-content:center">
+          <button class="btn btn-sec" id="kopieren-btn">🔗 Link kopieren</button>
+          <button class="btn btn-sec" id="neu-btn">＋ Neues Board</button>
+        </div>
+        <div class="gespeichert" id="gespeichert"></div>
+        <div class="hint">Änderungen an Titel und Blöcken werden sofort übernommen, auch auf offenen Boards.</div>
+      </div>
+      <div class="tipp" id="testmodus" hidden>
+        <strong>Testmodus:</strong> Es ist noch keine Datenbank eingetragen. Das Board funktioniert nur in diesem Browser
+        (mehrere Tabs synchronisieren sich), andere Geräte sehen es nicht. Für den Unterricht in <code>sync.js</code> die
+        Adresse der Firebase-Datenbank bei <code>DB_URL</code> eintragen (Anleitung im README).
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="sync.js"></script>
+<script>
+'use strict';
+const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
+const ENTWURF = 'feedbackboard-entwurf';
+const $ = id => document.getElementById(id);
+
+let boardId = null;          // null: noch nicht erstellt
+let bloecke = [];
+let speicherTimer = null, toastTimer = null;
+
+$('testmodus').hidden = !!DB_URL;
+$('titel').addEventListener('input', geaendert);
+$('block-neu').addEventListener('click', () => {
+  const frei = FARBEN.find(f => !bloecke.some(b => b.farbe === f.id)) || FARBEN[0];
+  bloecke.push({ farbe: frei.id, text: '' });
+  zeichneBloecke(bloecke.length - 1);
+  geaendert();
+});
+$('erstellen-btn').addEventListener('click', erstelle);
+$('kopieren-btn').addEventListener('click', kopiere);
+$('gross-btn').addEventListener('click', zeigeGross);
+$('neu-btn').addEventListener('click', () => { location.hash = ''; ladeEntwurf(); });
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
+window.addEventListener('hashchange', start);
+
+start();
+
+function start() {
+  const m = location.hash.match(/b=([a-z0-9]{12})/);
+  if (m) ladeBoard(m[1]); else ladeEntwurf();
+  zeichneListe();
+}
+
+function ladeEntwurf() {
+  boardId = null;
+  let e = null;
+  try { e = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
+  $('titel').value = e ? e.titel : '';
+  bloecke = e && e.bloecke && e.bloecke.length ? e.bloecke
+    : [{ farbe: 'gruen', text: 'Das nehme ich mit' }, { farbe: 'rosa', text: 'Das hat mir gefehlt' }];
+  zeichneBloecke();
+  zeigeTeilen();
+}
+
+async function ladeBoard(id) {
+  try {
+    const meta = await liesEinmal(id, 'meta');
+    if (!meta) { toast('Dieses Board gibt es nicht mehr.'); vergissBoard(id); location.hash = ''; return; }
+    boardId = id;
+    $('titel').value = meta.titel || '';
+    bloecke = Object.values(meta.bloecke || {});
+    zeichneBloecke();
+    zeigeTeilen();
+    zeichneListe();
+  } catch (e) { toast('Board konnte nicht geladen werden (' + e.message + ').'); }
+}
+
+function meta() {
+  return {
+    titel: $('titel').value.trim().slice(0, 120),
+    bloecke: bloecke.map(b => ({ farbe: b.farbe, text: b.text.trim().slice(0, 80) })),
+    t: Date.now()
+  };
+}
+
+function geaendert() {
+  if (!boardId) {
+    localStorage.setItem(ENTWURF, JSON.stringify({ titel: $('titel').value, bloecke }));
+    return;
+  }
+  $('gespeichert').textContent = '…';
+  clearTimeout(speicherTimer);
+  speicherTimer = setTimeout(async () => {
+    try {
+      await schreibeEinmal(boardId, 'meta', meta());
+      merkeBoard(boardId, meta().titel);
+      zeichneListe();
+      $('gespeichert').textContent = '✓ Gespeichert';
+    } catch (e) { $('gespeichert').textContent = '⚠ Nicht gespeichert: ' + e.message; }
+  }, 500);
+}
+
+/* ── Blöcke ───────────────────────────────────────────────── */
+function zeichneBloecke(fokus) {
+  const box = $('bloecke');
+  box.innerHTML = '';
+  bloecke.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'block';
+    el.innerHTML = '<div class="block-muster"></div><input type="text" maxlength="80" placeholder="Beschriftung des Blocks">'
+      + '<div class="block-aktionen"><button title="Nach oben">↑</button><button title="Nach unten">↓</button><button title="Block entfernen">✕</button></div>'
+      + '<div class="farben"></div>';
+    el.querySelector('.block-muster').style.background = farbe(b.farbe);
+    const inp = el.querySelector('input');
+    inp.value = b.text;
+    inp.addEventListener('input', () => { b.text = inp.value; geaendert(); });
+    const [hoch, runter, weg] = el.querySelectorAll('.block-aktionen button');
+    hoch.disabled = i === 0;
+    runter.disabled = i === bloecke.length - 1;
+    weg.disabled = bloecke.length === 1;
+    hoch.onclick = () => { [bloecke[i - 1], bloecke[i]] = [bloecke[i], bloecke[i - 1]]; zeichneBloecke(); geaendert(); };
+    runter.onclick = () => { [bloecke[i + 1], bloecke[i]] = [bloecke[i], bloecke[i + 1]]; zeichneBloecke(); geaendert(); };
+    weg.onclick = () => { bloecke.splice(i, 1); zeichneBloecke(); geaendert(); };
+    FARBEN.forEach(f => {
+      const k = document.createElement('button');
+      k.className = 'farbe';
+      k.style.background = f.bg;
+      k.title = f.name;
+      k.setAttribute('aria-label', f.name);
+      k.setAttribute('aria-pressed', f.id === b.farbe);
+      k.onclick = () => { b.farbe = f.id; zeichneBloecke(); geaendert(); };
+      el.querySelector('.farben').appendChild(k);
+    });
+    box.appendChild(el);
+    if (i === fokus) inp.focus();
+  });
+  $('block-neu').disabled = bloecke.length >= 6;
+}
+
+/* ── Erstellen und Teilen ─────────────────────────────────── */
+async function erstelle() {
+  if (!bloecke.some(b => b.text.trim())) return toast('Beschrifte mindestens einen Block.');
+  const id = neueId(12);
+  const m = meta();
+  if (!m.titel) m.titel = 'Feedbackboard';
+  $('erstellen-btn').disabled = true;
+  try {
+    await schreibeEinmal(id, 'meta', m);
+    merkeBoard(id, m.titel);
+    localStorage.removeItem(ENTWURF);
+    location.hash = 'b=' + id;
+  } catch (e) {
+    toast('Board konnte nicht erstellt werden (' + e.message + ').');
+  }
+  $('erstellen-btn').disabled = false;
+}
+
+const boardLink = id => new URL('board.html?b=' + id, location.href).href;
+
+function zeigeTeilen() {
+  $('vor-erstellen').hidden = !!boardId;
+  $('nach-erstellen').hidden = !boardId;
+  $('gespeichert').textContent = '';
+  if (!boardId) return;
+  const link = boardLink(boardId);
+  $('link-feld').textContent = link;
+  $('oeffnen-btn').href = link;
+  $('qr-bild').innerHTML = '';
+  $('qr-bild').appendChild(qrBild(link, 300));
+}
+
+function qrBild(link, px) {
+  const img = new Image();
+  img.alt = 'QR-Code zum Board';
+  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(link);
+  return img;
+}
+
+function zeigeGross() {
+  $('overlay-titel').textContent = $('titel').value.trim() || 'Feedbackboard';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild(boardLink(boardId), 800));
+  $('overlay').classList.add('offen');
+}
+
+async function kopiere() {
+  try { await navigator.clipboard.writeText(boardLink(boardId)); toast('Link kopiert.'); }
+  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+}
+
+/* ── Meine Boards ─────────────────────────────────────────── */
+function zeichneListe() {
+  const liste = meineBoards();
+  $('liste').innerHTML = '';
+  $('liste-leer').hidden = liste.length > 0;
+  liste.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'eintrag' + (b.id === boardId ? ' aktiv' : '');
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = b.titel || 'Feedbackboard';
+    const datum = document.createElement('span');
+    datum.className = 'datum';
+    datum.textContent = new Date(b.t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
+    name.appendChild(datum);
+    const bearb = document.createElement('button');
+    bearb.className = 'btn btn-sec btn-klein';
+    bearb.textContent = 'Bearbeiten';
+    bearb.onclick = () => { location.hash = 'b=' + b.id; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    const oeff = document.createElement('a');
+    oeff.className = 'btn btn-sec btn-klein';
+    oeff.textContent = 'Öffnen';
+    oeff.href = boardLink(b.id);
+    oeff.target = '_blank';
+    const weg = document.createElement('button');
+    weg.className = 'btn btn-sec btn-klein';
+    weg.textContent = 'Löschen';
+    weg.onclick = async () => {
+      if (!confirm('Board «' + (b.titel || 'Feedbackboard') + '» mit allen Zetteln endgültig löschen?')) return;
+      try {
+        await schreibeEinmal(b.id, '', null);
+        vergissBoard(b.id);
+        if (b.id === boardId) location.hash = ''; else zeichneListe();
+        toast('Board gelöscht.');
+      } catch (e) { toast('Löschen fehlgeschlagen (' + e.message + ').'); }
+    };
+    el.append(name, bearb, oeff, weg);
+    $('liste').appendChild(el);
+  });
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>

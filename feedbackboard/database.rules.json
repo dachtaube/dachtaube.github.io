@@ -1,0 +1,41 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "boards": {
+      "$board": {
+        ".read": "$board.matches(/^[a-z0-9]{12}$/)",
+        ".write": "$board.matches(/^[a-z0-9]{12}$/) && !newData.exists()",
+        "meta": {
+          ".write": "$board.matches(/^[a-z0-9]{12}$/)",
+          ".validate": "newData.hasChildren(['titel', 'bloecke'])",
+          "titel": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "t": { ".validate": "newData.isNumber()" },
+          "bloecke": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['farbe', 'text'])",
+              "farbe": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "text": { ".validate": "newData.isString() && newData.val().length <= 80" },
+              "$andere": { ".validate": false }
+            }
+          },
+          "$andere": { ".validate": false }
+        },
+        "notes": {
+          "$note": {
+            ".write": "$board.matches(/^[a-z0-9]{12}$/) && $note.matches(/^[a-z0-9]{8,24}$/)",
+            ".validate": "newData.hasChildren(['x', 'y', 'farbe', 'von'])",
+            "x": { ".validate": "newData.isNumber() && newData.val() > -100000 && newData.val() < 100000" },
+            "y": { ".validate": "newData.isNumber() && newData.val() > -100000 && newData.val() < 100000" },
+            "z": { ".validate": "newData.isNumber()" },
+            "text": { ".validate": "newData.isString() && newData.val().length <= 300" },
+            "farbe": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "block": { ".validate": "newData.isNumber()" },
+            "von": { ".validate": "newData.isString() && newData.val().length <= 32 && (!data.exists() || data.val() === newData.val())" },
+            "$andere": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

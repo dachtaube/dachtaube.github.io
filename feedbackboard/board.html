@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>Feedbackboard</title>
+<style>
+  :root{
+    --fg:#1c1c1c;--akzent:#f2b705;--panel:#f4f4f1;--linie:#e2e2dc;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --zettel-w:200px;--zettel-h:150px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{font-family:var(--sans);color:var(--fg);background:#fff;display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr auto;
+    grid-template-areas:"kopf kopf" "flaeche palette";-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+  button,textarea{font-family:inherit;color:inherit}
+
+  /* Kopfzeile */
+  .kopf{grid-area:kopf;display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:#fff;z-index:20;min-width:0}
+  .kopf h1{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(.95rem,2.4vw,1.25rem);line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+  .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#2e9e4f}
+  .status.aus::before{background:#d33}
+  .knoepfe{display:flex;gap:.3rem;align-items:center}
+  .knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid var(--fg);border-radius:.45em;background:#fff;cursor:pointer;
+    font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+  .knopf:hover{background:var(--akzent)}
+  .knopf:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  #zoom-wert{min-width:3.6rem}
+
+  /* Board */
+  #flaeche{grid-area:flaeche;position:relative;overflow:hidden;touch-action:none;cursor:grab;
+    background-color:#fff;background-image:radial-gradient(circle,#d6d6d0 1.2px,transparent 1.4px)}
+  #flaeche.ziehen{cursor:grabbing}
+  #welt{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+
+  .zettel{position:absolute;width:var(--zettel-w);height:var(--zettel-h);padding:12px;display:flex;align-items:center;justify-content:center;
+    text-align:center;line-height:1.22;color:#1c1c1c;cursor:grab;touch-action:none;
+    box-shadow:0 1px 1px rgba(0,0,0,.08),0 6px 12px -4px rgba(0,0,0,.28);border-radius:2px;
+    background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.04))}
+  .zettel .text{width:100%;max-height:100%;overflow:hidden;overflow-wrap:normal;white-space:pre-wrap}
+  .zettel.eng .text,.zettel.eng textarea{overflow-wrap:anywhere}
+  .zettel .text:empty::before{content:'Doppelklick zum Schreiben';opacity:.45;font-style:italic;font-family:var(--serif)}
+  .zettel.gewaehlt{outline:2px solid #3b6ef5;outline-offset:3px}
+  .zettel.gezogen{cursor:grabbing;box-shadow:0 2px 3px rgba(0,0,0,.1),0 18px 28px -8px rgba(0,0,0,.35)}
+  .zettel textarea{width:100%;height:100%;border:0;outline:0;background:transparent;resize:none;text-align:center;font:inherit;line-height:inherit;
+    -webkit-user-select:text;user-select:text;overflow:hidden;display:block;overflow-wrap:normal}
+  .zettel .wer{position:absolute;right:6px;bottom:4px;font-size:11px;opacity:.45;font-weight:700}
+
+  /* Werkzeugleiste zum gewählten Zettel */
+  #werkzeug{position:absolute;z-index:15;display:flex;gap:.25rem;padding:.25rem;background:#fff;border-radius:.55em;
+    box-shadow:0 2px 10px rgba(0,0,0,.2);transform:translate(-50%,-100%)}
+  #werkzeug .knopf{border-width:0;font-size:.8rem;gap:.3em}
+
+  /* Palette mit den Blöcken */
+  #palette{grid-area:palette;width:17rem;background:var(--panel);border-left:1px solid var(--linie);overflow-y:auto;padding:1rem;
+    display:flex;flex-direction:column;gap:1rem;z-index:10}
+  .stapel{background:#fff;border-radius:.8rem;padding:.9rem .9rem 1.1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .stapel-titel{font-weight:700;font-size:.9rem;line-height:1.25;margin-bottom:.6rem;overflow-wrap:anywhere}
+  .block{position:relative;height:7rem;cursor:grab;touch-action:none;border-radius:2px;
+    box-shadow:0 3px 0 -1px var(--dunkel),0 6px 0 -2px var(--dunkel),0 9px 0 -3px var(--dunkel),0 12px 14px -6px rgba(0,0,0,.35);
+    background-image:linear-gradient(170deg,rgba(255,255,255,.25),rgba(0,0,0,.05));transition:transform .15s}
+  .block::after{content:'';position:absolute;right:0;bottom:0;width:2.2rem;height:1.6rem;
+    background:linear-gradient(135deg,var(--bg) 45%,var(--dunkel) 50%,rgba(0,0,0,.12) 100%);border-top-left-radius:60% 100%;opacity:.9}
+  .block:hover{transform:translateY(-2px) rotate(-.6deg)}
+  .block:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+  .hinweis{font-family:var(--serif);font-style:italic;font-size:.88rem;line-height:1.4;opacity:.75}
+
+  #geist{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform-origin:0 0;box-shadow:0 20px 30px -10px rgba(0,0,0,.4);border-radius:2px}
+
+  /* Meldungen */
+  #meldung{position:absolute;inset:0;display:grid;place-items:center;z-index:30;background:#fff;padding:2rem;text-align:center}
+  #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+  #meldung a{color:inherit}
+  .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:#fff;font-weight:700;font-size:.85rem;
+    padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  #overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
+  #overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+  /* Schmale Bildschirme: Blöcke unten in einer Reihe */
+  @media (max-width:700px){
+    body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"kopf" "flaeche" "palette"}
+    #palette{width:auto;border-left:0;border-top:1px solid var(--linie);flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:.6rem .7rem .9rem;gap:.6rem}
+    .stapel{flex:0 0 8.5rem;padding:.5rem .55rem .8rem;border-radius:.6rem}
+    .stapel-titel{font-size:.75rem;margin-bottom:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+    .block{height:3.6rem}
+    .block::after{width:1.3rem;height:1rem}
+    .hinweis{display:none}
+    .status span{display:none}
+    #zoom-wert{min-width:2.3rem;padding:0 .3rem;font-size:.75rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <h1 id="titel">Feedbackboard</h1>
+  <span class="status" id="status"><span>verbinde …</span></span>
+  <div class="knoepfe">
+    <button class="knopf" id="zoom-aus" title="Verkleinern" aria-label="Verkleinern">−</button>
+    <button class="knopf" id="zoom-wert" title="Alles zeigen">100 %</button>
+    <button class="knopf" id="zoom-ein" title="Vergrössern" aria-label="Vergrössern">＋</button>
+    <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen" hidden>QR</button>
+  </div>
+</header>
+
+<div id="flaeche">
+  <div id="welt"></div>
+  <div id="werkzeug" hidden>
+    <button class="knopf" id="w-bearbeiten">✎ Schreiben</button>
+    <button class="knopf" id="w-loeschen">🗑 Löschen</button>
+  </div>
+  <div id="meldung"><p>Board wird geladen …</p></div>
+</div>
+
+<aside id="palette" aria-label="Post-it-Blöcke"></aside>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="link" id="overlay-link"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="sync.js"></script>
+<script>
+'use strict';
+const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
+const W = 200, H = 150;                // Zettelgrösse in Board-Einheiten
+const HEIM = { x: 0, y: 0, w: 1600, h: 1000 };
+const $ = id => document.getElementById(id);
+
+const boardId = (new URLSearchParams(location.search).get('b') || '').toLowerCase();
+const ich = geraeteId();
+const kursleitung = istMeinBoard(boardId);
+
+const flaeche = $('flaeche'), welt = $('welt');
+let ansicht = { x: 0, y: 0, z: 1 };   // Bildschirm = Welt * z + (x, y)
+let daten = { meta: null, notes: {} };
+let geladen = false, erstesBild = true;
+const elemente = new Map();           // Zettel-Id → Element
+let gewaehlt = null;                  // Id des gewählten Zettels
+let bearbeitet = null;                // Id des Zettels im Schreibmodus
+let gezogen = null;                   // Id des Zettels, der gerade verschoben wird
+let verbindung = null, toastTimer = null;
+
+if (!BOARD_ID.test(boardId)) {
+  melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
+} else {
+  verbindung = verbinde(boardId, { beiAenderung, beiStatus });
+}
+$('qr-btn').hidden = !kursleitung;
+
+/* ── Daten ────────────────────────────────────────────────── */
+function beiStatus(text, ok) {
+  $('status').firstElementChild.textContent = text;
+  $('status').classList.toggle('aus', !ok);
+}
+
+function beiAenderung(baum, pfad) {
+  daten = { meta: baum.meta || null, notes: baum.notes || {} };
+  geladen = true;
+  if (!daten.meta) {
+    melde('Dieses Board gibt es nicht (mehr). <a href="./">Zur Vorbereitung</a>');
+    return;
+  }
+  $('meldung').hidden = true;
+  if (pfad === '/' || pfad.startsWith('/meta')) zeichneMeta();
+  zeichneZettel();
+  if (erstesBild) { erstesBild = false; einpassen(true); }
+}
+
+function zeichneMeta() {
+  const m = daten.meta;
+  $('titel').textContent = m.titel || 'Feedbackboard';
+  document.title = (m.titel || 'Feedbackboard') + ' · Feedbackboard';
+  const p = $('palette');
+  p.innerHTML = '';
+  Object.values(m.bloecke || {}).forEach((b, i) => {
+    const st = document.createElement('div');
+    st.className = 'stapel';
+    const t = document.createElement('div');
+    t.className = 'stapel-titel';
+    t.textContent = b.text || ' ';
+    const bl = document.createElement('div');
+    bl.className = 'block';
+    bl.tabIndex = 0;
+    bl.setAttribute('role', 'button');
+    bl.setAttribute('aria-label', 'Zettel abziehen: ' + (b.text || FARBEN.find(f => f.id === b.farbe)?.name));
+    bl.style.setProperty('--bg', farbe(b.farbe));
+    bl.style.setProperty('--dunkel', 'color-mix(in srgb,' + farbe(b.farbe) + ' 78%, #000)');
+    bl.style.background = farbe(b.farbe);
+    bl.addEventListener('pointerdown', e => vomBlock(e, b, i));
+    bl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); legeZettel(b, i, mitteDerAnsicht(true)); }
+    });
+    st.append(t, bl);
+    p.appendChild(st);
+  });
+  const h = document.createElement('p');
+  h.className = 'hinweis';
+  h.textContent = 'Zettel vom Block aufs Board ziehen (oder antippen) und beschriften. Doppelklick auf einen Zettel zum Ändern. Board verschieben: auf eine leere Stelle klicken und ziehen.';
+  p.appendChild(h);
+}
+
+function zeichneZettel() {
+  const notes = daten.notes;
+  for (const [id, el] of elemente) {
+    if (!notes[id]) {
+      el.remove(); elemente.delete(id);
+      if (gewaehlt === id) waehle(null);
+      if (bearbeitet === id) bearbeitet = null;
+    }
+  }
+  const sortiert = Object.entries(notes).sort((a, b) => (a[1].z || 0) - (b[1].z || 0));
+  sortiert.forEach(([id, n], i) => {
+    let el = elemente.get(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'zettel';
+      el.innerHTML = '<div class="text"></div>';
+      el.addEventListener('pointerdown', e => zettelDruck(e, id));
+      el.addEventListener('dblclick', e => { e.stopPropagation(); schreibe(id); });
+      welt.appendChild(el);
+      elemente.set(id, el);
+    }
+    el.style.zIndex = i + 1;
+    el.style.background = farbe(n.farbe);
+    if (gezogen !== id) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
+    if (bearbeitet !== id) {
+      const tx = el.querySelector('.text');
+      if (tx && tx.textContent !== (n.text || '')) { tx.textContent = n.text || ''; passeSchriftAn(el); }
+      else if (tx && !el.dataset.fs) passeSchriftAn(el);
+    }
+  });
+  positioniereWerkzeug();
+}
+
+/* Schrift so gross wie möglich, ohne dass der Text überläuft */
+function passeSchriftAn(el) {
+  const tx = el.querySelector('.text') || el.querySelector('textarea');
+  /* Erst ohne Umbruch mitten im Wort verkleinern; reicht das nicht, darf umgebrochen werden. */
+  el.classList.remove('eng');
+  let fs = 30;
+  el.style.fontSize = fs + 'px';
+  const zuGross = () => tx.scrollHeight > H - 24 || tx.scrollWidth > W - 24;
+  while (fs > 12 && zuGross()) { fs -= 1; el.style.fontSize = fs + 'px'; }
+  if (zuGross()) {
+    el.classList.add('eng');
+    while (fs > 9 && zuGross()) { fs -= 1; el.style.fontSize = fs + 'px'; }
+  }
+  el.dataset.fs = fs;
+}
+
+const darf = n => n && (n.von === ich || kursleitung);
+
+/* ── Zettel anlegen ───────────────────────────────────────── */
+function legeZettel(block, i, pos) {
+  const id = Date.now().toString(36) + neueId(6);
+  const n = { x: Math.round(pos.x - W / 2), y: Math.round(pos.y - H / 2), text: '', farbe: block.farbe, block: i, von: ich, z: Date.now() };
+  verbindung.schreibe('notes/' + id, n);
+  waehle(id);
+  schreibe(id);
+}
+
+function vomBlock(e, block, i) {
+  if (e.button > 0) return;
+  e.preventDefault();
+  const start = { x: e.clientX, y: e.clientY };
+  let geist = null;
+  const bewege = ev => {
+    if (!geist && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 5) return;
+    if (!geist) {
+      geist = document.createElement('div');
+      geist.id = 'geist';
+      geist.style.width = W + 'px';
+      geist.style.height = H + 'px';
+      geist.style.background = farbe(block.farbe);
+      document.body.appendChild(geist);
+    }
+    geist.style.transform = 'translate(' + (ev.clientX - W * ansicht.z / 2) + 'px,' + (ev.clientY - H * ansicht.z / 2) + 'px) scale(' + ansicht.z + ') rotate(-3deg)';
+  };
+  const los = ev => {
+    window.removeEventListener('pointermove', bewege);
+    window.removeEventListener('pointerup', los);
+    window.removeEventListener('pointercancel', los);
+    if (!geist) { if (ev.type === 'pointerup') legeZettel(block, i, mitteDerAnsicht(true)); return; }
+    geist.remove();
+    const r = flaeche.getBoundingClientRect();
+    if (ev.type === 'pointerup' && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+      legeZettel(block, i, zuWelt(ev.clientX, ev.clientY));
+    }
+  };
+  window.addEventListener('pointermove', bewege);
+  window.addEventListener('pointerup', los);
+  window.addEventListener('pointercancel', los);
+}
+
+/* ── Zettel verschieben, wählen, beschriften ─────────────── */
+function zettelDruck(e, id) {
+  if (bearbeitet === id || e.button > 0) return;
+  e.stopPropagation();
+  e.preventDefault();
+  if (bearbeitet) beendeSchreiben();
+  const n = daten.notes[id];
+  if (!n) return;
+  const el = elemente.get(id);
+  const start = zuWelt(e.clientX, e.clientY);
+  const ab = { x: start.x - n.x, y: start.y - n.y };
+  let bewegt = false, letzt = 0, pos = { x: n.x, y: n.y };
+  const sende = () => verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y });
+  const bewege = ev => {
+    const w = zuWelt(ev.clientX, ev.clientY);
+    if (!bewegt && Math.hypot(w.x - start.x, w.y - start.y) * ansicht.z < 4) return;
+    if (!bewegt) {
+      bewegt = true; gezogen = id;
+      el.classList.add('gezogen');
+      el.style.zIndex = 100000;
+      werkzeugAus();
+    }
+    pos = { x: Math.round(w.x - ab.x), y: Math.round(w.y - ab.y) };
+    el.style.left = pos.x + 'px';
+    el.style.top = pos.y + 'px';
+    const jetzt = performance.now();
+    if (jetzt - letzt > 90) { letzt = jetzt; sende(); }
+  };
+  const los = () => {
+    window.removeEventListener('pointermove', bewege);
+    window.removeEventListener('pointerup', los);
+    window.removeEventListener('pointercancel', los);
+    el.classList.remove('gezogen');
+    if (bewegt) {
+      verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y, z: Date.now() }).then(() => { if (gezogen === id) gezogen = null; });
+      gezogen = null;
+      waehle(id);
+      zeichneZettel();
+    } else if (gewaehlt === id && darf(n) && e.pointerType !== 'mouse') {
+      schreibe(id);                       // zweites Antippen: schreiben
+    } else {
+      waehle(id);
+    }
+  };
+  window.addEventListener('pointermove', bewege);
+  window.addEventListener('pointerup', los);
+  window.addEventListener('pointercancel', los);
+}
+
+function waehle(id) {
+  if (gewaehlt && elemente.get(gewaehlt)) elemente.get(gewaehlt).classList.remove('gewaehlt');
+  gewaehlt = id;
+  if (id && elemente.get(id)) elemente.get(id).classList.add('gewaehlt');
+  positioniereWerkzeug();
+}
+
+function werkzeugAus() { $('werkzeug').hidden = true; }
+
+function positioniereWerkzeug() {
+  const n = gewaehlt && daten.notes[gewaehlt];
+  if (!n || !darf(n) || gezogen) return werkzeugAus();
+  $('werkzeug').hidden = false;
+  $('w-bearbeiten').hidden = bearbeitet === gewaehlt;
+  const x = (n.x + W / 2) * ansicht.z + ansicht.x;
+  const y = n.y * ansicht.z + ansicht.y - 10;
+  $('werkzeug').style.left = Math.max(80, Math.min(flaeche.clientWidth - 80, x)) + 'px';
+  $('werkzeug').style.top = Math.max(50, y) + 'px';
+}
+
+$('w-bearbeiten').addEventListener('click', () => gewaehlt && schreibe(gewaehlt));
+$('w-loeschen').addEventListener('click', () => gewaehlt && loesche(gewaehlt));
+$('werkzeug').addEventListener('pointerdown', e => e.stopPropagation());
+
+function schreibe(id) {
+  const n = daten.notes[id];
+  const el = elemente.get(id);
+  if (!n || !el) return;
+  if (!darf(n)) return toast('Diesen Zettel kann nur die Person ändern, die ihn geschrieben hat.');
+  if (bearbeitet === id) return;
+  if (bearbeitet) beendeSchreiben();
+  bearbeitet = id;
+  waehle(id);
+  const ta = document.createElement('textarea');
+  ta.maxLength = MAX_TEXT;
+  ta.value = n.text || '';
+  ta.setAttribute('aria-label', 'Text des Zettels');
+  el.innerHTML = '';
+  el.appendChild(ta);
+  let timer = null;
+  const passeAn = () => {
+    ta.style.height = 'auto';
+    el.classList.remove('eng');
+    let fs = 30;
+    el.style.fontSize = fs + 'px';
+    const zuGross = () => ta.scrollHeight > H - 24 || ta.scrollWidth > ta.clientWidth;
+    while (fs > 12 && zuGross()) { fs--; el.style.fontSize = fs + 'px'; }
+    if (zuGross()) { el.classList.add('eng'); while (fs > 9 && zuGross()) { fs--; el.style.fontSize = fs + 'px'; } }
+    ta.style.height = Math.min(H - 24, ta.scrollHeight) + 'px';
+  };
+  ta.addEventListener('input', () => {
+    passeAn();
+    clearTimeout(timer);
+    timer = setTimeout(() => verbindung.ergaenze('notes/' + id, { text: ta.value }), 400);
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); ta.blur(); }
+  });
+  ta.addEventListener('blur', () => { clearTimeout(timer); beendeSchreiben(); });
+  ta.addEventListener('pointerdown', e => e.stopPropagation());
+  passeAn();
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  positioniereWerkzeug();
+}
+
+function beendeSchreiben() {
+  const id = bearbeitet;
+  if (!id) return;
+  bearbeitet = null;
+  const el = elemente.get(id);
+  const ta = el && el.querySelector('textarea');
+  const text = ta ? ta.value.trim().slice(0, MAX_TEXT) : '';
+  if (el) { el.innerHTML = '<div class="text"></div>'; el.querySelector('.text').textContent = text; passeSchriftAn(el); }
+  if (!daten.notes[id]) return;
+  if (!text) { verbindung.schreibe('notes/' + id, null); waehle(null); return; }   // leere Zettel verschwinden
+  verbindung.ergaenze('notes/' + id, { text });
+  positioniereWerkzeug();
+}
+
+function loesche(id) {
+  const n = daten.notes[id];
+  if (!darf(n)) return;
+  if (bearbeitet === id) bearbeitet = null;
+  verbindung.schreibe('notes/' + id, null);
+  waehle(null);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && gewaehlt) { e.preventDefault(); loesche(gewaehlt); }
+  if (e.key === 'Enter' && gewaehlt) { e.preventDefault(); schreibe(gewaehlt); }
+  if (e.key === 'Escape') { waehle(null); $('overlay').classList.remove('offen'); }
+  if (e.key === '+' ) zoomUm(1.2);
+  if (e.key === '-') zoomUm(1 / 1.2);
+});
+
+/* ── Ansicht: verschieben und zoomen ─────────────────────── */
+function zuWelt(cx, cy) {
+  const r = flaeche.getBoundingClientRect();
+  return { x: (cx - r.left - ansicht.x) / ansicht.z, y: (cy - r.top - ansicht.y) / ansicht.z };
+}
+function mitteDerAnsicht(versetzt) {
+  const r = flaeche.getBoundingClientRect();
+  const m = zuWelt(r.left + r.width / 2, r.top + r.height / 2);
+  if (versetzt) { m.x += (Math.random() - .5) * 120; m.y += (Math.random() - .5) * 80; }
+  return m;
+}
+function wendeAn() {
+  welt.style.transform = 'translate(' + ansicht.x + 'px,' + ansicht.y + 'px) scale(' + ansicht.z + ')';
+  const g = 40 * ansicht.z;
+  flaeche.style.backgroundSize = g + 'px ' + g + 'px';
+  flaeche.style.backgroundPosition = ansicht.x + 'px ' + ansicht.y + 'px';
+  $('zoom-wert').textContent = Math.round(ansicht.z * 100) + ' %';
+  positioniereWerkzeug();
+}
+function zoomBei(faktor, sx, sy) {
+  const z = Math.min(3, Math.max(0.15, ansicht.z * faktor));
+  const k = z / ansicht.z;
+  ansicht.x = sx - (sx - ansicht.x) * k;
+  ansicht.y = sy - (sy - ansicht.y) * k;
+  ansicht.z = z;
+  wendeAn();
+}
+function zoomUm(f) { zoomBei(f, flaeche.clientWidth / 2, flaeche.clientHeight / 2); }
+
+function einpassen(start) {
+  const liste = Object.values(daten.notes);
+  let b;
+  if (liste.length) {
+    b = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+    liste.forEach(n => { b.x1 = Math.min(b.x1, n.x); b.y1 = Math.min(b.y1, n.y); b.x2 = Math.max(b.x2, n.x + W); b.y2 = Math.max(b.y2, n.y + H); });
+  } else {
+    const breite = Math.max(600, Math.min(HEIM.w, flaeche.clientWidth));
+    b = { x1: HEIM.w / 2 - breite / 2, y1: HEIM.h / 2 - breite * .3, x2: HEIM.w / 2 + breite / 2, y2: HEIM.h / 2 + breite * .3 };
+  }
+  const rand = 40;
+  const fw = flaeche.clientWidth, fh = flaeche.clientHeight;
+  let z = Math.min((fw - 2 * rand) / (b.x2 - b.x1), (fh - 2 * rand) / (b.y2 - b.y1), 1);
+  z = Math.max(z, start && fw < 700 ? 0.45 : 0.15);
+  ansicht = { z, x: fw / 2 - (b.x1 + b.x2) / 2 * z, y: fh / 2 - (b.y1 + b.y2) / 2 * z };
+  wendeAn();
+}
+
+const zeiger = new Map();
+let schwenk = null;
+flaeche.addEventListener('pointerdown', e => {
+  if (e.target !== flaeche && e.target !== welt) return;
+  if (bearbeitet) beendeSchreiben();
+  waehle(null);
+  zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  flaeche.setPointerCapture(e.pointerId);
+  flaeche.classList.add('ziehen');
+  schwenk = null;
+});
+flaeche.addEventListener('pointermove', e => {
+  if (!zeiger.has(e.pointerId)) return;
+  const vorher = zeiger.get(e.pointerId);
+  const r = flaeche.getBoundingClientRect();
+  if (zeiger.size === 1) {
+    ansicht.x += e.clientX - vorher.x;
+    ansicht.y += e.clientY - vorher.y;
+    zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    wendeAn();
+  } else if (zeiger.size === 2) {
+    const [a, b] = [...zeiger.values()];
+    const d0 = Math.hypot(a.x - b.x, a.y - b.y);
+    const m0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [c, d] = [...zeiger.values()];
+    const d1 = Math.hypot(c.x - d.x, c.y - d.y);
+    const m1 = { x: (c.x + d.x) / 2, y: (c.y + d.y) / 2 };
+    ansicht.x += m1.x - m0.x;
+    ansicht.y += m1.y - m0.y;
+    if (d0 > 0) zoomBei(d1 / d0, m1.x - r.left, m1.y - r.top); else wendeAn();
+  }
+});
+const zeigerWeg = e => {
+  zeiger.delete(e.pointerId);
+  if (!zeiger.size) flaeche.classList.remove('ziehen');
+};
+flaeche.addEventListener('pointerup', zeigerWeg);
+flaeche.addEventListener('pointercancel', zeigerWeg);
+flaeche.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = flaeche.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) zoomBei(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+  else { ansicht.x -= e.deltaX; ansicht.y -= e.deltaY; wendeAn(); }
+}, { passive: false });
+/* Safari: Trackpad-Zoom */
+flaeche.addEventListener('gesturestart', e => e.preventDefault());
+
+$('zoom-ein').addEventListener('click', () => zoomUm(1.25));
+$('zoom-aus').addEventListener('click', () => zoomUm(1 / 1.25));
+$('zoom-wert').addEventListener('click', () => einpassen(false));
+window.addEventListener('resize', () => { wendeAn(); });
+
+/* ── QR-Code für die Kursleitung ─────────────────────────── */
+$('qr-btn').addEventListener('click', () => {
+  const link = new URL('board.html?b=' + boardId, location.href).href;
+  $('overlay-titel').textContent = (daten.meta && daten.meta.titel) || 'Feedbackboard';
+  $('overlay-link').textContent = link;
+  const img = new Image();
+  img.alt = 'QR-Code zum Board';
+  img.src = QR_API + '?size=800x800&margin=0&data=' + encodeURIComponent(link);
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(img);
+  $('overlay').classList.add('offen');
+});
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+
+function melde(html) {
+  $('meldung').innerHTML = '<p>' + html + '</p>';
+  $('meldung').hidden = false;
+}
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+wendeAn();
+</script>
+</body>
+</html>
