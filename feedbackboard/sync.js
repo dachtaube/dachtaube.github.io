@@ -362,7 +362,12 @@ function einordnen(meta, notes) {
   const aenderungen = {};
   Object.entries(kopie).sort((a, b) => (a[1].y - b[1].y) || (a[1].x - b[1].x)).forEach(([id, n]) => {
     const sp = spalteVon(meta, n);
-    if (liegtInSpalte(sp, n)) return;
+    if (liegtInSpalte(sp, n)) {
+      /* Mitte in der Spalte, Rand ragt hinaus: nur an den Rand schieben */
+      const p = inSpalte(sp, n.x, n.y);
+      if (p.x !== n.x || p.y !== n.y) { n.x = p.x; n.y = p.y; aenderungen[id] = p; }
+      return;
+    }
     n.x = -99999; n.y = -99999;
     const p = freierPlatz(sp, kopie, id);
     n.x = p.x; n.y = p.y;

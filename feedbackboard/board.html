@@ -21,8 +21,9 @@
 
   /* Kopfzeile */
   .kopf{grid-area:kopf;display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:#fff;z-index:20;min-width:0}
-  .kopf h1{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(.95rem,2.4vw,1.25rem);line-height:1.15;
+  .kopf h1{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:1.25rem;line-height:1.1;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kopf h1.zweizeilig{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
   .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#2e9e4f}
   .status.aus::before{background:#d33}
@@ -61,23 +62,44 @@
   #palette{grid-area:palette;width:17rem;background:var(--panel);border-left:1px solid var(--linie);overflow-y:auto;padding:1rem;
     display:flex;flex-direction:column;gap:1rem;z-index:10}
   .stapel{background:#fff;border-radius:.8rem;padding:.9rem .9rem 1.1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .stapel-titel{font-weight:700;font-size:.9rem;line-height:1.25;margin-bottom:.6rem;overflow-wrap:anywhere}
+  .stapel-titel{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;line-height:1.3;margin-bottom:.6rem;overflow-wrap:anywhere}
   .block{position:relative;height:7rem;cursor:grab;touch-action:none;border-radius:2px;
     box-shadow:0 3px 0 -1px var(--dunkel),0 6px 0 -2px var(--dunkel),0 9px 0 -3px var(--dunkel),0 12px 14px -6px rgba(0,0,0,.35);
-    background-image:linear-gradient(170deg,rgba(255,255,255,.25),rgba(0,0,0,.05));transition:transform .15s}
+    background-image:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.05));transition:transform .15s}
+  /* Gewölbte, leicht abstehende Ecke unten rechts; hebt sich beim Darüberfahren */
   .block::after{content:'';position:absolute;right:0;bottom:0;width:2.2rem;height:1.6rem;
-    background:linear-gradient(135deg,var(--bg) 45%,var(--dunkel) 50%,rgba(0,0,0,.12) 100%);border-top-left-radius:60% 100%;opacity:.9}
+    background:linear-gradient(135deg,var(--bg) 45%,var(--dunkel) 50%,rgba(0,0,0,.12) 100%);border-top-left-radius:60% 100%;opacity:.9;
+    transition:width .22s ease,height .22s ease}
+  .block:hover::after,.block.greifen::after{width:3.4rem;height:2.6rem}
   .block:hover{transform:translateY(-2px) rotate(-.6deg)}
+  .block.nachwachsen{animation:nachwachsen .45s ease-out}
+  .block.nachwachsen::after{animation:ecke .45s ease-out}
+  @keyframes nachwachsen{from{filter:brightness(1.1) saturate(1.1)}}
+  @keyframes ecke{from{width:0;height:0}}
   .block:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
   .hinweis{font-family:var(--serif);font-style:italic;font-size:.88rem;line-height:1.4;opacity:.75}
 
-  #geist{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform-origin:0 0;box-shadow:0 20px 30px -10px rgba(0,0,0,.4);border-radius:2px}
+  /* Zettel, der gerade vom Block abgezogen wird */
+  #geist{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform-origin:50% 50%;border-radius:2px;
+    box-shadow:0 6px 10px -4px rgba(0,0,0,.35);will-change:transform,width,height;
+    transition:width .24s ease,height .24s ease,box-shadow .24s ease,border-radius .24s ease}
+  #geist::before{content:'';position:absolute;inset:0;border-radius:inherit;transition:opacity .24s;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.38) 68%,rgba(0,0,0,.10) 100%)}
+  #geist::after{content:'';position:absolute;right:0;bottom:0;width:36%;height:30%;border-top-left-radius:100% 80%;transition:opacity .24s,width .24s,height .24s;
+    background:linear-gradient(135deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.45) 60%,rgba(0,0,0,.18) 100%)}
+  #geist.biegen{border-radius:2px 2px 2px 40% / 2px 2px 2px 18%}
+  #geist.flach{box-shadow:0 22px 32px -12px rgba(0,0,0,.42)}
+  #geist.flach::before{opacity:.35}
+  #geist.flach::after{opacity:0;width:0;height:0}
+  #geist.fliegen{transition:transform .38s cubic-bezier(.3,.7,.3,1),width .38s ease,height .38s ease,box-shadow .38s ease}
+  .zettel.landen{animation:landen .32s ease-out}
+  @keyframes landen{from{transform:scale(1.07) rotate(-2deg);box-shadow:0 22px 32px -12px rgba(0,0,0,.42)}}
+  @media (prefers-reduced-motion:reduce){#geist,#geist.fliegen{transition:none}.block.nachwachsen,.block.nachwachsen::after,.zettel.landen{animation:none}}
 
   /* Spalten pro Block */
   .spalte{position:absolute;top:0;border-right:3px dashed #d4d4cc;pointer-events:none}
-  .spalte h2{margin:0;padding:28px 30px 0;font-size:30px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;
+  .spalte h2{margin:0;padding:34px 30px 0;font-size:26px;line-height:1.25;font-weight:800;text-transform:uppercase;letter-spacing:.06em;overflow-wrap:anywhere;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .spalte .streifen{position:absolute;left:30px;right:30px;top:118px;height:12px;border-radius:2px}
 
   /* Punkte */
   .punkt{position:absolute;left:6px;bottom:6px;min-width:44px;height:30px;padding:0 9px;border-radius:99px;border:2px solid rgba(0,0,0,.55);
@@ -101,7 +123,7 @@
   body.beamer{grid-template-columns:1fr;grid-template-areas:"kopf" "flaeche"}
   body.beamer #palette,body.beamer #werkzeug{display:none!important}
   body.beamer .zettel{cursor:default}
-  body.beamer .kopf h1{font-size:clamp(1.1rem,2.6vw,2rem)}
+  body.beamer .status span{display:none}
   #qr-ecke{position:absolute;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid var(--fg);border-radius:.8rem;padding:10px;line-height:0;
     box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
   #qr-ecke img{width:clamp(120px,16vmin,220px);height:auto;aspect-ratio:1}
@@ -127,7 +149,7 @@
     body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"kopf" "flaeche" "palette"}
     #palette{width:auto;border-left:0;border-top:1px solid var(--linie);flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:.6rem .7rem .9rem;gap:.6rem}
     .stapel{flex:0 0 8.5rem;padding:.5rem .55rem .8rem;border-radius:.6rem}
-    .stapel-titel{font-size:.75rem;margin-bottom:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+    .stapel-titel{font-size:.72rem;text-transform:none;letter-spacing:0;overflow-wrap:normal;hyphens:auto;margin-bottom:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
     .block{height:3.6rem}
     .block::after{width:1.3rem;height:1rem}
     .hinweis{display:none}
@@ -244,6 +266,7 @@ function beiAenderung(baum, pfad) {
 function zeichneMeta() {
   const m = daten.meta;
   $('titel').textContent = (m.gesperrt ? '🔒 ' : '') + (m.titel || 'Feedbackboard');
+  passeTitelAn();
   document.title = (m.titel || 'Feedbackboard') + ' · Feedbackboard';
   document.body.classList.toggle('gesperrt', gesperrt());
   $('qr-btn').hidden = !kursleitung();
@@ -272,7 +295,7 @@ function zeichneMeta() {
     bl.style.background = farbe(b.farbe);
     bl.addEventListener('pointerdown', e => vomBlock(e, b, i));
     bl.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); legeZettel(b, i, null); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tippeBlock(b, i, bl); }
     });
     st.append(t, bl);
     p.appendChild(st);
@@ -282,6 +305,22 @@ function zeichneMeta() {
   h.textContent = 'Zettel vom Block aufs Board ziehen (oder antippen) und beschriften. Doppelklick auf einen Zettel zum Ändern. Board verschieben: auf eine leere Stelle klicken und ziehen.';
   p.appendChild(h);
   if (beamer) zeigeQrEcke(localStorage.getItem('feedbackboard-qr-ecke') !== 'aus');
+}
+
+/* Titel so gross wie möglich in einer Zeile; reicht der Platz nicht, zwei Zeilen */
+function passeTitelAn() {
+  const h = $('titel');
+  const max = beamer ? Math.min(40, Math.max(20, innerWidth / 32)) : 20, min = 13;
+  h.classList.remove('zweizeilig');
+  let fs = max;
+  h.style.fontSize = fs + 'px';
+  while (fs > min && h.scrollWidth > h.clientWidth) { fs--; h.style.fontSize = fs + 'px'; }
+  if (beamer && h.scrollWidth > h.clientWidth) {
+    h.classList.add('zweizeilig');
+    fs = Math.min(max, 20);
+    h.style.fontSize = fs + 'px';
+    while (fs > 11 && h.scrollHeight > h.clientHeight + 1) { fs--; h.style.fontSize = fs + 'px'; }
+  }
 }
 
 function zeichneSpalten() {
@@ -297,15 +336,12 @@ function zeichneSpalten() {
     sp.className = 'spalte';
     sp.style.left = i * SP_B + 'px';
     sp.style.width = SP_B + 'px';
-    sp.style.height = hoehe + 'px';
-    sp.style.background = 'color-mix(in srgb,' + fb + ' 16%, transparent)';
+    sp.style.height = Math.max(hoehe, 100000) + 'px';   /* Farbe reicht beliebig weit nach unten */
+    sp.style.background = 'color-mix(in srgb,' + fb + ' 22%, #fff)';
     if (i === anzahl - 1) sp.style.borderRight = '0';
     const h = document.createElement('h2');
     h.textContent = b ? (b.text || ' ') : 'Weitere Zettel';
-    const st = document.createElement('div');
-    st.className = 'streifen';
-    st.style.background = fb;
-    sp.append(h, st);
+    sp.appendChild(h);
     welt.insertBefore(sp, welt.firstChild);
   }
 }
@@ -398,18 +434,63 @@ function passeSchriftAn(el) {
 }
 
 /* ── Zettel anlegen ───────────────────────────────────────── */
-function legeZettel(block, i, pos) {
+/* Zielort (linke obere Ecke in Board-Einheiten); pos = Mitte, wo losgelassen wurde */
+function zielVon(i, pos) {
+  if (spalten()) return pos ? inSpalte(i, pos.x - W / 2, pos.y - H / 2) : freierPlatz(i, daten.notes);
+  if (pos) return { x: Math.round(pos.x - W / 2), y: Math.round(pos.y - H / 2) };
+  return freieStelle(mitteDerAnsicht(false));
+}
+
+function legeZettel(block, i, p) {
   if (beamer || gesperrt() || !ich) return;
   const id = Date.now().toString(36) + neueId(6);
-  let p;
-  if (spalten()) p = pos ? inSpalte(i, pos.x - W / 2, pos.y - H / 2) : freierPlatz(i, daten.notes);
-  else if (pos) p = { x: Math.round(pos.x - W / 2), y: Math.round(pos.y - H / 2) };
-  else p = freieStelle(mitteDerAnsicht(false));
   const n = { x: p.x, y: p.y, text: '', farbe: block.farbe, block: block.id || i, von: ich, z: Date.now() };
   verbindung.schreibe('notes/' + id, n);
-  if (!pos) zeigeBereich(p);
+  const el = elemente.get(id);
+  if (el) { el.classList.add('landen'); el.addEventListener('animationend', () => el.classList.remove('landen'), { once: true }); }
   waehle(id);
   schreibe(id);
+}
+
+/* Angetippter Block: Zettel fliegt an einen freien Platz */
+function tippeBlock(block, i, blockEl) {
+  if (beamer || gesperrt() || !ich) return;
+  const p = zielVon(i, null);
+  zeigeBereich(p);
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!blockEl || ruhig) return legeZettel(block, i, p);
+  const geist = neuerGeist(block, blockEl);
+  nachwachsen(blockEl);
+  const r = flaeche.getBoundingClientRect();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    geist.classList.add('fliegen', 'flach');
+    setzeGeist(geist, r.left + p.x * ansicht.z + ansicht.x, r.top + p.y * ansicht.z + ansicht.y, W * ansicht.z, H * ansicht.z, -1.5);
+  }));
+  setTimeout(() => { geist.remove(); legeZettel(block, i, p); }, 400);
+}
+
+function neuerGeist(block, blockEl) {
+  const b = blockEl.getBoundingClientRect();
+  const g = document.createElement('div');
+  g.id = 'geist';
+  g.style.background = farbe(block.farbe);
+  document.body.appendChild(g);
+  setzeGeist(g, b.left, b.top, b.width, b.height, 0);
+  return g;
+}
+
+function setzeGeist(g, x, y, w, h, drehung, biegung) {
+  g.style.width = w + 'px';
+  g.style.height = h + 'px';
+  g.style.transform = 'translate(' + x + 'px,' + y + 'px)' + (biegung ? ' perspective(700px) rotateX(' + 9 * biegung + 'deg) rotateY(' + -16 * biegung + 'deg)' : '') + ' rotate(' + drehung + 'deg)';
+}
+
+/* Neues oberstes Blatt auf dem Block */
+function nachwachsen(blockEl) {
+  blockEl.classList.remove('nachwachsen', 'greifen');
+  void blockEl.offsetWidth;
+  blockEl.classList.add('nachwachsen');
+  blockEl.addEventListener('animationend', () => blockEl.classList.remove('nachwachsen'), { once: true });
 }
 
 /* Freie Stelle nahe der Bildmitte, damit angetippte Zettel nicht aufeinander liegen */
@@ -437,33 +518,48 @@ function zeigeBereich(p) {
   wendeAn();
 }
 
+/* Zettel vom Block abziehen: Das oberste Blatt löst sich gebogen vom Block,
+   wird beim Wegziehen flach und so gross wie auf dem Board. */
 function vomBlock(e, block, i) {
   if (e.button > 0) return;
   e.preventDefault();
   if (gesperrt()) return toast('Das Board ist eingefroren.');
+  const blockEl = e.currentTarget;
+  const b = blockEl.getBoundingClientRect();
   const start = { x: e.clientX, y: e.clientY };
-  let geist = null;
+  const anteil = { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height };   // wo das Blatt gepackt wurde
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  blockEl.classList.add('greifen');
+  let geist = null, flach = false, w = b.width, h = b.height;
   const bewege = ev => {
-    if (!geist && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 5) return;
+    const weg = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
+    if (!geist && weg < 5) return;
     if (!geist) {
-      geist = document.createElement('div');
-      geist.id = 'geist';
-      geist.style.width = W + 'px';
-      geist.style.height = H + 'px';
-      geist.style.background = farbe(block.farbe);
-      document.body.appendChild(geist);
+      geist = neuerGeist(block, blockEl);
+      if (!ruhig) geist.classList.add('biegen');
+      nachwachsen(blockEl);
     }
-    geist.style.transform = 'translate(' + (ev.clientX - W * ansicht.z / 2) + 'px,' + (ev.clientY - H * ansicht.z / 2) + 'px) scale(' + ansicht.z + ') rotate(-3deg)';
+    if (!flach && (weg > 45 || ruhig)) {
+      flach = true;
+      w = W * ansicht.z; h = H * ansicht.z;
+      geist.classList.remove('biegen');
+      geist.classList.add('flach');
+    }
+    const biegung = flach ? 0 : Math.min(1, weg / 45);
+    setzeGeist(geist, ev.clientX - anteil.x * w, ev.clientY - anteil.y * h, w, h, flach ? -2 : -4 * biegung, biegung);
   };
   const los = ev => {
     window.removeEventListener('pointermove', bewege);
     window.removeEventListener('pointerup', los);
     window.removeEventListener('pointercancel', los);
-    if (!geist) { if (ev.type === 'pointerup') legeZettel(block, i, null); return; }
+    blockEl.classList.remove('greifen');
+    if (!geist) { if (ev.type === 'pointerup') tippeBlock(block, i, blockEl); return; }
     geist.remove();
     const r = flaeche.getBoundingClientRect();
     if (ev.type === 'pointerup' && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
-      legeZettel(block, i, zuWelt(ev.clientX, ev.clientY));
+      /* Dort ablegen, wo der Zettel unter dem Finger liegt */
+      const mitte = zuWelt(ev.clientX + (.5 - anteil.x) * W * ansicht.z, ev.clientY + (.5 - anteil.y) * H * ansicht.z);
+      legeZettel(block, i, zielVon(i, mitte));
     }
   };
   window.addEventListener('pointermove', bewege);
@@ -741,7 +837,8 @@ flaeche.addEventListener('gesturestart', e => e.preventDefault());
 $('zoom-ein').addEventListener('click', () => zoomUm(1.25));
 $('zoom-aus').addEventListener('click', () => zoomUm(1 / 1.25));
 $('zoom-wert').addEventListener('click', () => { automatisch = beamer; einpassen(false); });
-window.addEventListener('resize', () => { if (automatisch && daten.meta) einpassen(false); else wendeAn(); });
+window.addEventListener('resize', () => {
+  if (daten.meta) passeTitelAn(); if (automatisch && daten.meta) einpassen(false); else wendeAn(); });
 
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => new URL('board.html?b=' + boardId, location.href).href;

@@ -605,18 +605,17 @@ function boardBild(maxBreite) {
     for (let i = 0; i < anzahl; i++) {
       const fb = bl[i] ? farbe(bl[i].farbe) : '#dddddd';
       const sx = i * SP_B + ox, sy = oy;
-      ctx.fillStyle = fb; ctx.globalAlpha = .16;
+      ctx.fillStyle = fb; ctx.globalAlpha = .22;
       ctx.fillRect(sx, sy, SP_B, y2);
       ctx.globalAlpha = 1;
-      ctx.fillRect(sx + 30, sy + 118, SP_B - 60, 12);
       if (i < anzahl - 1) {
         ctx.save(); ctx.strokeStyle = '#d4d4cc'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]);
         ctx.beginPath(); ctx.moveTo(sx + SP_B, sy); ctx.lineTo(sx + SP_B, sy + y2); ctx.stroke(); ctx.restore();
       }
       ctx.fillStyle = '#1c1c1c';
-      ctx.font = '800 28px ' + schrift;
-      const kz = umbrechen(ctx, bl[i] ? (bl[i].text || '') : 'Weitere Zettel', SP_B - 60).slice(0, 2);
-      kz.forEach((z, k) => ctx.fillText(z, sx + 30, sy + 56 + k * 34));
+      ctx.font = '800 26px ' + schrift;
+      const kz = umbrechen(ctx, (bl[i] ? (bl[i].text || '') : 'Weitere Zettel').toUpperCase(), SP_B - 60).slice(0, 2);
+      kz.forEach((z, k) => ctx.fillText(z, sx + 30, sy + 60 + k * 33));
     }
   }
   liste.forEach(n => {
