@@ -73,6 +73,39 @@
 
   #geist{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform-origin:0 0;box-shadow:0 20px 30px -10px rgba(0,0,0,.4);border-radius:2px}
 
+  /* Spalten pro Block */
+  .spalte{position:absolute;top:0;border-right:3px dashed #d4d4cc;pointer-events:none}
+  .spalte h2{margin:0;padding:28px 30px 0;font-size:30px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .spalte .streifen{position:absolute;left:30px;right:30px;top:118px;height:12px;border-radius:2px}
+
+  /* Punkte */
+  .punkt{position:absolute;left:6px;bottom:6px;min-width:44px;height:30px;padding:0 9px;border-radius:99px;border:2px solid rgba(0,0,0,.55);
+    background:rgba(255,255,255,.55);font:800 15px var(--sans);display:flex;align-items:center;gap:5px;cursor:pointer;color:#1c1c1c}
+  .punkt.meins{background:#1c1c1c;color:#fff;border-color:#1c1c1c}
+  .punkt:disabled{cursor:default}
+  .punkt[hidden]{display:none}
+  .meine-punkte{font-weight:800;font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  /* Ausgeblendet (nur Kursleitung sieht sie) */
+  .zettel.mit-punkt{padding-bottom:38px}
+  .zettel.aus{opacity:.35;outline:2px dashed #555;outline-offset:2px}
+  .zettel.aus.gewaehlt{outline:2px solid #3b6ef5}
+
+  /* Eingefroren */
+  body.gesperrt #palette .block{filter:grayscale(.8);opacity:.45;cursor:not-allowed;transform:none}
+  body.gesperrt .zettel{cursor:default}
+  .sperre{font-weight:800;font-size:.85rem;line-height:1.35;background:#1c1c1c;color:#fff;border-radius:.6rem;padding:.7rem .8rem}
+
+  /* Beamer */
+  body.beamer{grid-template-columns:1fr;grid-template-areas:"kopf" "flaeche"}
+  body.beamer #palette,body.beamer #werkzeug{display:none!important}
+  body.beamer .zettel{cursor:default}
+  body.beamer .kopf h1{font-size:clamp(1.1rem,2.6vw,2rem)}
+  #qr-ecke{position:absolute;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid var(--fg);border-radius:.8rem;padding:10px;line-height:0;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+  #qr-ecke img{width:clamp(120px,16vmin,220px);height:auto;aspect-ratio:1}
+
   /* Meldungen */
   #meldung{position:absolute;inset:0;display:grid;place-items:center;z-index:30;background:#fff;padding:2rem;text-align:center}
   #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
@@ -98,6 +131,7 @@
     .block{height:3.6rem}
     .block::after{width:1.3rem;height:1rem}
     .hinweis{display:none}
+    .sperre{flex:0 0 10rem;font-size:.75rem;padding:.5rem .6rem}
     .status span{display:none}
     #zoom-wert{min-width:2.3rem;padding:0 .3rem;font-size:.75rem}
   }
@@ -112,7 +146,9 @@
     <button class="knopf" id="zoom-aus" title="Verkleinern" aria-label="Verkleinern">−</button>
     <button class="knopf" id="zoom-wert" title="Alles zeigen">100 %</button>
     <button class="knopf" id="zoom-ein" title="Vergrössern" aria-label="Vergrössern">＋</button>
+    <span class="meine-punkte" id="meine-punkte" hidden></span>
     <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen" hidden>QR</button>
+    <button class="knopf" id="qr-ecke-btn" title="QR-Code in der Ecke ein- oder ausblenden" hidden>QR</button>
   </div>
 </header>
 
@@ -120,8 +156,10 @@
   <div id="welt"></div>
   <div id="werkzeug" hidden>
     <button class="knopf" id="w-bearbeiten">✎ Schreiben</button>
+    <button class="knopf" id="w-ausblenden" hidden>◌ Ausblenden</button>
     <button class="knopf" id="w-loeschen">🗑 Löschen</button>
   </div>
+  <div id="qr-ecke" hidden title="Gross zeigen"></div>
   <div id="meldung"><p>Board wird geladen …</p></div>
 </div>
 
@@ -139,30 +177,50 @@
 <script>
 'use strict';
 const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
-const W = 200, H = 150;                // Zettelgrösse in Board-Einheiten
+const W = ZETTEL_B, H = ZETTEL_H;      // Zettelgrösse in Board-Einheiten
 const HEIM = { x: 0, y: 0, w: 1600, h: 1000 };
 const $ = id => document.getElementById(id);
 
-const boardId = (new URLSearchParams(location.search).get('b') || '').toLowerCase();
-const ich = geraeteId();
-const kursleitung = istMeinBoard(boardId);
+const param = new URLSearchParams(location.search);
+const boardId = (param.get('b') || '').toLowerCase();
+const beamer = param.get('beamer') === '1';
+document.body.classList.toggle('beamer', beamer);
 
 const flaeche = $('flaeche'), welt = $('welt');
+let ich = null;
 let ansicht = { x: 0, y: 0, z: 1 };   // Bildschirm = Welt * z + (x, y)
 let daten = { meta: null, notes: {} };
-let geladen = false, erstesBild = true;
+let erstesBild = true;
+let automatisch = beamer;             // Beamer: Ansicht folgt dem Inhalt, bis man selbst zoomt
 const elemente = new Map();           // Zettel-Id → Element
 let gewaehlt = null;                  // Id des gewählten Zettels
 let bearbeitet = null;                // Id des Zettels im Schreibmodus
 let gezogen = null;                   // Id des Zettels, der gerade verschoben wird
-let verbindung = null, toastTimer = null;
+let verbindung = null, toastTimer = null, metaSig = '';
 
-if (!BOARD_ID.test(boardId)) {
-  melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
-} else {
-  verbindung = verbinde(boardId, { beiAenderung, beiStatus });
+/* Rollen und Zustand */
+const kursleitung = () => !beamer && !!daten.meta && (daten.meta.owner ? daten.meta.owner === ich : istMeinBoard(boardId));
+const gesperrt = () => !!(daten.meta && daten.meta.gesperrt) && !kursleitung();
+const spalten = () => !!(daten.meta && daten.meta.layout === 'spalten');
+const darfAendern = n => n && !beamer && (kursleitung() || (n.von === ich && !gesperrt()));
+const darfVerschieben = () => !beamer && !gesperrt();
+const sichtbar = n => !n.aus || kursleitung();
+const stimmen = n => n.stimmen ? Object.keys(n.stimmen).length : 0;
+
+starte();
+
+async function starte() {
+  if (!BOARD_ID.test(boardId)) {
+    melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
+    return;
+  }
+  try { ich = await meineKennung(); }
+  catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
+  verbindung = verbinde(boardId, {
+    beiAenderung, beiStatus,
+    beiFehler: () => toast('Das ging nicht – vielleicht ist das Board eingefroren.')
+  });
 }
-$('qr-btn').hidden = !kursleitung;
 
 /* ── Daten ────────────────────────────────────────────────── */
 function beiStatus(text, ok) {
@@ -172,24 +230,33 @@ function beiStatus(text, ok) {
 
 function beiAenderung(baum, pfad) {
   daten = { meta: baum.meta || null, notes: baum.notes || {} };
-  geladen = true;
   if (!daten.meta) {
-    melde('Dieses Board gibt es nicht (mehr). <a href="./">Zur Vorbereitung</a>');
+    melde('Dieses Board gibt es nicht (mehr).');
     return;
   }
   $('meldung').hidden = true;
-  if (pfad === '/' || pfad.startsWith('/meta')) zeichneMeta();
+  const sig = JSON.stringify(daten.meta) + kursleitung();
+  if (sig !== metaSig) { metaSig = sig; zeichneMeta(); }
   zeichneZettel();
-  if (erstesBild) { erstesBild = false; einpassen(true); }
+  if (erstesBild || (automatisch && !gezogen)) { erstesBild = false; einpassen(true); }
 }
 
 function zeichneMeta() {
   const m = daten.meta;
-  $('titel').textContent = m.titel || 'Feedbackboard';
+  $('titel').textContent = (m.gesperrt ? '🔒 ' : '') + (m.titel || 'Feedbackboard');
   document.title = (m.titel || 'Feedbackboard') + ' · Feedbackboard';
+  document.body.classList.toggle('gesperrt', gesperrt());
+  $('qr-btn').hidden = !kursleitung();
+  $('qr-ecke-btn').hidden = !beamer;
   const p = $('palette');
   p.innerHTML = '';
-  Object.values(m.bloecke || {}).forEach((b, i) => {
+  if (gesperrt()) {
+    const s = document.createElement('div');
+    s.className = 'sperre';
+    s.textContent = '🔒 Das Board ist eingefroren. Du kannst es ansehen, aber nichts mehr ändern.';
+    p.appendChild(s);
+  }
+  blockListe(m).forEach((b, i) => {
     const st = document.createElement('div');
     st.className = 'stapel';
     const t = document.createElement('div');
@@ -205,7 +272,7 @@ function zeichneMeta() {
     bl.style.background = farbe(b.farbe);
     bl.addEventListener('pointerdown', e => vomBlock(e, b, i));
     bl.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); legeZettel(b, i, mitteDerAnsicht(true)); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); legeZettel(b, i, null); }
     });
     st.append(t, bl);
     p.appendChild(st);
@@ -214,18 +281,48 @@ function zeichneMeta() {
   h.className = 'hinweis';
   h.textContent = 'Zettel vom Block aufs Board ziehen (oder antippen) und beschriften. Doppelklick auf einen Zettel zum Ändern. Board verschieben: auf eine leere Stelle klicken und ziehen.';
   p.appendChild(h);
+  if (beamer) zeigeQrEcke(localStorage.getItem('feedbackboard-qr-ecke') !== 'aus');
+}
+
+function zeichneSpalten() {
+  welt.querySelectorAll('.spalte').forEach(e => e.remove());
+  if (!spalten()) return;
+  const liste = blockListe(daten.meta);
+  const anzahl = spaltenAnzahl(daten.meta, daten.notes);
+  const hoehe = spaltenHoehe(daten.notes);
+  for (let i = 0; i < anzahl; i++) {
+    const b = liste[i];
+    const fb = b ? farbe(b.farbe) : '#dddddd';
+    const sp = document.createElement('div');
+    sp.className = 'spalte';
+    sp.style.left = i * SP_B + 'px';
+    sp.style.width = SP_B + 'px';
+    sp.style.height = hoehe + 'px';
+    sp.style.background = 'color-mix(in srgb,' + fb + ' 16%, transparent)';
+    if (i === anzahl - 1) sp.style.borderRight = '0';
+    const h = document.createElement('h2');
+    h.textContent = b ? (b.text || ' ') : 'Weitere Zettel';
+    const st = document.createElement('div');
+    st.className = 'streifen';
+    st.style.background = fb;
+    sp.append(h, st);
+    welt.insertBefore(sp, welt.firstChild);
+  }
 }
 
 function zeichneZettel() {
   const notes = daten.notes;
   for (const [id, el] of elemente) {
-    if (!notes[id]) {
+    if (!notes[id] || !sichtbar(notes[id])) {
       el.remove(); elemente.delete(id);
       if (gewaehlt === id) waehle(null);
       if (bearbeitet === id) bearbeitet = null;
     }
   }
-  const sortiert = Object.entries(notes).sort((a, b) => (a[1].z || 0) - (b[1].z || 0));
+  zeichneSpalten();
+  const punkteAn = !!(daten.meta.punkte > 0);
+  const meine = meinePunkte();
+  const sortiert = Object.entries(notes).filter(([, n]) => sichtbar(n)).sort((a, b) => (a[1].z || 0) - (b[1].z || 0));
   sortiert.forEach(([id, n], i) => {
     let el = elemente.get(id);
     if (!el) {
@@ -234,19 +331,53 @@ function zeichneZettel() {
       el.innerHTML = '<div class="text"></div>';
       el.addEventListener('pointerdown', e => zettelDruck(e, id));
       el.addEventListener('dblclick', e => { e.stopPropagation(); schreibe(id); });
+      const pk = document.createElement('button');
+      pk.className = 'punkt';
+      pk.addEventListener('pointerdown', e => e.stopPropagation());
+      pk.addEventListener('dblclick', e => e.stopPropagation());
+      pk.addEventListener('click', e => { e.stopPropagation(); stimme(id); });
+      el.appendChild(pk);
       welt.appendChild(el);
       elemente.set(id, el);
     }
     el.style.zIndex = i + 1;
     el.style.background = farbe(n.farbe);
+    el.classList.toggle('aus', !!n.aus);
+    el.title = n.aus ? 'Ausgeblendet: nur du siehst diesen Zettel' : '';
     if (gezogen !== id) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
     if (bearbeitet !== id) {
       const tx = el.querySelector('.text');
       if (tx && tx.textContent !== (n.text || '')) { tx.textContent = n.text || ''; passeSchriftAn(el); }
       else if (tx && !el.dataset.fs) passeSchriftAn(el);
     }
+    const pk = el.querySelector('.punkt');
+    const anz = stimmen(n);
+    const meins = !!(n.stimmen && ich && n.stimmen[ich]);
+    pk.hidden = bearbeitet === id || !(punkteAn || anz) || (!anz && (beamer || gesperrt()));
+    pk.disabled = !punkteAn || beamer || gesperrt();
+    pk.classList.toggle('meins', meins);
+    pk.textContent = '● ' + anz;
+    if (el.classList.contains('mit-punkt') !== !pk.hidden) {
+      el.classList.toggle('mit-punkt', !pk.hidden);
+      if (bearbeitet !== id) passeSchriftAn(el);
+    }
+    pk.setAttribute('aria-label', anz + ' Punkte' + (pk.disabled ? '' : meins ? ', deinen Punkt entfernen' : ', Punkt geben'));
   });
+  $('meine-punkte').hidden = !punkteAn || beamer || gesperrt();
+  $('meine-punkte').textContent = '● ' + Math.max(0, daten.meta.punkte - meine) + ' von ' + daten.meta.punkte + ' übrig';
   positioniereWerkzeug();
+}
+
+function meinePunkte() {
+  return Object.values(daten.notes).filter(n => n.stimmen && ich && n.stimmen[ich]).length;
+}
+
+function stimme(id) {
+  const n = daten.notes[id];
+  if (!n || !(daten.meta.punkte > 0) || beamer || gesperrt()) return;
+  const meins = !!(n.stimmen && n.stimmen[ich]);
+  if (!meins && meinePunkte() >= daten.meta.punkte) return toast('Du hast alle Punkte verteilt. Nimm einen Punkt weg, um ihn neu zu setzen.');
+  verbindung.schreibe('notes/' + id + '/stimmen/' + ich, meins ? null : true);
 }
 
 /* Schrift so gross wie möglich, ohne dass der Text überläuft */
@@ -256,7 +387,8 @@ function passeSchriftAn(el) {
   el.classList.remove('eng');
   let fs = 30;
   el.style.fontSize = fs + 'px';
-  const zuGross = () => tx.scrollHeight > H - 24 || tx.scrollWidth > W - 24;
+  const frei = H - 24 - (el.classList.contains('mit-punkt') ? 26 : 0);
+  const zuGross = () => tx.scrollHeight > frei || tx.scrollWidth > W - 24;
   while (fs > 12 && zuGross()) { fs -= 1; el.style.fontSize = fs + 'px'; }
   if (zuGross()) {
     el.classList.add('eng');
@@ -265,20 +397,50 @@ function passeSchriftAn(el) {
   el.dataset.fs = fs;
 }
 
-const darf = n => n && (n.von === ich || kursleitung);
-
 /* ── Zettel anlegen ───────────────────────────────────────── */
 function legeZettel(block, i, pos) {
+  if (beamer || gesperrt() || !ich) return;
   const id = Date.now().toString(36) + neueId(6);
-  const n = { x: Math.round(pos.x - W / 2), y: Math.round(pos.y - H / 2), text: '', farbe: block.farbe, block: i, von: ich, z: Date.now() };
+  let p;
+  if (spalten()) p = pos ? inSpalte(i, pos.x - W / 2, pos.y - H / 2) : freierPlatz(i, daten.notes);
+  else if (pos) p = { x: Math.round(pos.x - W / 2), y: Math.round(pos.y - H / 2) };
+  else p = freieStelle(mitteDerAnsicht(false));
+  const n = { x: p.x, y: p.y, text: '', farbe: block.farbe, block: block.id || i, von: ich, z: Date.now() };
   verbindung.schreibe('notes/' + id, n);
+  if (!pos) zeigeBereich(p);
   waehle(id);
   schreibe(id);
+}
+
+/* Freie Stelle nahe der Bildmitte, damit angetippte Zettel nicht aufeinander liegen */
+function freieStelle(m) {
+  const belegt = Object.values(daten.notes).filter(sichtbar);
+  const frei = (x, y) => !belegt.some(n => Math.abs(n.x - x) < W * .8 && Math.abs(n.y - y) < H * .8);
+  for (let ring = 0; ring < 12; ring++) {
+    for (let dy = -ring; dy <= ring; dy++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
+        const x = Math.round(m.x - W / 2 + dx * (W + 20)), y = Math.round(m.y - H / 2 + dy * (H + 20));
+        if (frei(x, y)) return { x, y };
+      }
+    }
+  }
+  return { x: Math.round(m.x - W / 2), y: Math.round(m.y - H / 2) };
+}
+
+/* Sorgt dafür, dass ein Punkt der Welt sichtbar ist */
+function zeigeBereich(p) {
+  const sx = (p.x + W / 2) * ansicht.z + ansicht.x, sy = (p.y + H / 2) * ansicht.z + ansicht.y;
+  if (sx > 0 && sx < flaeche.clientWidth && sy > 0 && sy < flaeche.clientHeight) return;
+  ansicht.x = flaeche.clientWidth / 2 - (p.x + W / 2) * ansicht.z;
+  ansicht.y = flaeche.clientHeight / 2 - (p.y + H / 2) * ansicht.z;
+  wendeAn();
 }
 
 function vomBlock(e, block, i) {
   if (e.button > 0) return;
   e.preventDefault();
+  if (gesperrt()) return toast('Das Board ist eingefroren.');
   const start = { x: e.clientX, y: e.clientY };
   let geist = null;
   const bewege = ev => {
@@ -297,7 +459,7 @@ function vomBlock(e, block, i) {
     window.removeEventListener('pointermove', bewege);
     window.removeEventListener('pointerup', los);
     window.removeEventListener('pointercancel', los);
-    if (!geist) { if (ev.type === 'pointerup') legeZettel(block, i, mitteDerAnsicht(true)); return; }
+    if (!geist) { if (ev.type === 'pointerup') legeZettel(block, i, null); return; }
     geist.remove();
     const r = flaeche.getBoundingClientRect();
     if (ev.type === 'pointerup' && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
@@ -312,6 +474,7 @@ function vomBlock(e, block, i) {
 /* ── Zettel verschieben, wählen, beschriften ─────────────── */
 function zettelDruck(e, id) {
   if (bearbeitet === id || e.button > 0) return;
+  if (beamer) return;                   // Beamer: Board verschieben statt Zettel
   e.stopPropagation();
   e.preventDefault();
   if (bearbeitet) beendeSchreiben();
@@ -320,9 +483,11 @@ function zettelDruck(e, id) {
   const el = elemente.get(id);
   const start = zuWelt(e.clientX, e.clientY);
   const ab = { x: start.x - n.x, y: start.y - n.y };
+  const spalte = spalten() ? spalteVon(daten.meta, n) : -1;
   let bewegt = false, letzt = 0, pos = { x: n.x, y: n.y };
   const sende = () => verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y });
   const bewege = ev => {
+    if (!darfVerschieben()) return;
     const w = zuWelt(ev.clientX, ev.clientY);
     if (!bewegt && Math.hypot(w.x - start.x, w.y - start.y) * ansicht.z < 4) return;
     if (!bewegt) {
@@ -332,6 +497,7 @@ function zettelDruck(e, id) {
       werkzeugAus();
     }
     pos = { x: Math.round(w.x - ab.x), y: Math.round(w.y - ab.y) };
+    if (spalte >= 0) pos = inSpalte(spalte, pos.x, pos.y);
     el.style.left = pos.x + 'px';
     el.style.top = pos.y + 'px';
     const jetzt = performance.now();
@@ -343,11 +509,11 @@ function zettelDruck(e, id) {
     window.removeEventListener('pointercancel', los);
     el.classList.remove('gezogen');
     if (bewegt) {
-      verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y, z: Date.now() }).then(() => { if (gezogen === id) gezogen = null; });
       gezogen = null;
+      verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y, z: Date.now() });
       waehle(id);
       zeichneZettel();
-    } else if (gewaehlt === id && darf(n) && e.pointerType !== 'mouse') {
+    } else if (gewaehlt === id && darfAendern(n) && e.pointerType !== 'mouse') {
       schreibe(id);                       // zweites Antippen: schreiben
     } else {
       waehle(id);
@@ -369,24 +535,32 @@ function werkzeugAus() { $('werkzeug').hidden = true; }
 
 function positioniereWerkzeug() {
   const n = gewaehlt && daten.notes[gewaehlt];
-  if (!n || !darf(n) || gezogen) return werkzeugAus();
+  if (!n || !darfAendern(n) || gezogen) return werkzeugAus();
   $('werkzeug').hidden = false;
   $('w-bearbeiten').hidden = bearbeitet === gewaehlt;
+  $('w-ausblenden').hidden = !kursleitung();
+  $('w-ausblenden').textContent = n.aus ? '◉ Einblenden' : '◌ Ausblenden';
   const x = (n.x + W / 2) * ansicht.z + ansicht.x;
   const y = n.y * ansicht.z + ansicht.y - 10;
-  $('werkzeug').style.left = Math.max(80, Math.min(flaeche.clientWidth - 80, x)) + 'px';
+  $('werkzeug').style.left = Math.max(110, Math.min(flaeche.clientWidth - 110, x)) + 'px';
   $('werkzeug').style.top = Math.max(50, y) + 'px';
 }
 
 $('w-bearbeiten').addEventListener('click', () => gewaehlt && schreibe(gewaehlt));
 $('w-loeschen').addEventListener('click', () => gewaehlt && loesche(gewaehlt));
+$('w-ausblenden').addEventListener('click', () => {
+  const n = gewaehlt && daten.notes[gewaehlt];
+  if (n && kursleitung()) verbindung.ergaenze('notes/' + gewaehlt, { aus: !n.aus });
+});
 $('werkzeug').addEventListener('pointerdown', e => e.stopPropagation());
 
 function schreibe(id) {
   const n = daten.notes[id];
   const el = elemente.get(id);
-  if (!n || !el) return;
-  if (!darf(n)) return toast('Diesen Zettel kann nur die Person ändern, die ihn geschrieben hat.');
+  if (!n || !el || beamer) return;
+  if (!darfAendern(n)) {
+    return toast(gesperrt() ? 'Das Board ist eingefroren.' : 'Diesen Zettel kann nur die Person ändern, die ihn geschrieben hat.');
+  }
   if (bearbeitet === id) return;
   if (bearbeitet) beendeSchreiben();
   bearbeitet = id;
@@ -395,8 +569,8 @@ function schreibe(id) {
   ta.maxLength = MAX_TEXT;
   ta.value = n.text || '';
   ta.setAttribute('aria-label', 'Text des Zettels');
-  el.innerHTML = '';
-  el.appendChild(ta);
+  el.querySelector('.text').replaceWith(ta);
+  el.querySelector('.punkt').hidden = true;
   let timer = null;
   const passeAn = () => {
     ta.style.height = 'auto';
@@ -431,16 +605,22 @@ function beendeSchreiben() {
   const el = elemente.get(id);
   const ta = el && el.querySelector('textarea');
   const text = ta ? ta.value.trim().slice(0, MAX_TEXT) : '';
-  if (el) { el.innerHTML = '<div class="text"></div>'; el.querySelector('.text').textContent = text; passeSchriftAn(el); }
+  if (ta) {
+    const tx = document.createElement('div');
+    tx.className = 'text';
+    tx.textContent = text;
+    ta.replaceWith(tx);
+    passeSchriftAn(el);
+  }
   if (!daten.notes[id]) return;
   if (!text) { verbindung.schreibe('notes/' + id, null); waehle(null); return; }   // leere Zettel verschwinden
   verbindung.ergaenze('notes/' + id, { text });
-  positioniereWerkzeug();
+  zeichneZettel();
 }
 
 function loesche(id) {
   const n = daten.notes[id];
-  if (!darf(n)) return;
+  if (!darfAendern(n)) return;
   if (bearbeitet === id) bearbeitet = null;
   verbindung.schreibe('notes/' + id, null);
   waehle(null);
@@ -451,7 +631,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Delete' || e.key === 'Backspace') && gewaehlt) { e.preventDefault(); loesche(gewaehlt); }
   if (e.key === 'Enter' && gewaehlt) { e.preventDefault(); schreibe(gewaehlt); }
   if (e.key === 'Escape') { waehle(null); $('overlay').classList.remove('offen'); }
-  if (e.key === '+' ) zoomUm(1.2);
+  if (e.key === '+') zoomUm(1.2);
   if (e.key === '-') zoomUm(1 / 1.2);
 });
 
@@ -475,19 +655,21 @@ function wendeAn() {
   positioniereWerkzeug();
 }
 function zoomBei(faktor, sx, sy) {
-  const z = Math.min(3, Math.max(0.15, ansicht.z * faktor));
+  const z = Math.min(3, Math.max(0.1, ansicht.z * faktor));
   const k = z / ansicht.z;
   ansicht.x = sx - (sx - ansicht.x) * k;
   ansicht.y = sy - (sy - ansicht.y) * k;
   ansicht.z = z;
   wendeAn();
 }
-function zoomUm(f) { zoomBei(f, flaeche.clientWidth / 2, flaeche.clientHeight / 2); }
+function zoomUm(f) { automatisch = false; zoomBei(f, flaeche.clientWidth / 2, flaeche.clientHeight / 2); }
 
 function einpassen(start) {
-  const liste = Object.values(daten.notes);
+  const liste = Object.values(daten.notes).filter(sichtbar);
   let b;
-  if (liste.length) {
+  if (spalten()) {
+    b = { x1: 0, y1: 0, x2: spaltenAnzahl(daten.meta, daten.notes) * SP_B, y2: Math.max(SP_KOPF + 2 * SP_ZEILE, ...liste.map(n => n.y + H + 30)) };
+  } else if (liste.length) {
     b = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
     liste.forEach(n => { b.x1 = Math.min(b.x1, n.x); b.y1 = Math.min(b.y1, n.y); b.x2 = Math.max(b.x2, n.x + W); b.y2 = Math.max(b.y2, n.y + H); });
   } else {
@@ -496,25 +678,30 @@ function einpassen(start) {
   }
   const rand = 40;
   const fw = flaeche.clientWidth, fh = flaeche.clientHeight;
-  let z = Math.min((fw - 2 * rand) / (b.x2 - b.x1), (fh - 2 * rand) / (b.y2 - b.y1), 1);
-  z = Math.max(z, start && fw < 700 ? 0.45 : 0.15);
+  let z = Math.min((fw - 2 * rand) / (b.x2 - b.x1), (fh - 2 * rand) / (b.y2 - b.y1), beamer ? 1.6 : 1);
+  z = Math.max(z, start && fw < 700 && !beamer ? 0.45 : 0.1);
   ansicht = { z, x: fw / 2 - (b.x1 + b.x2) / 2 * z, y: fh / 2 - (b.y1 + b.y2) / 2 * z };
+  /* Spalten auf dem Handy: oben links beginnen statt alles winzig zeigen */
+  if (spalten() && start && !beamer) {
+    if ((b.x2 - b.x1) * z > fw - 2 * rand - 1) ansicht.x = rand - b.x1 * z;
+    if ((b.y2 - b.y1) * z > fh - 2 * rand - 1) ansicht.y = rand - b.y1 * z;
+  }
   wendeAn();
 }
 
 const zeiger = new Map();
-let schwenk = null;
 flaeche.addEventListener('pointerdown', e => {
-  if (e.target !== flaeche && e.target !== welt) return;
+  if (e.target.closest('#werkzeug,#qr-ecke,.punkt')) return;
+  if (!beamer && e.target.closest('.zettel')) return;
   if (bearbeitet) beendeSchreiben();
   waehle(null);
   zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
   flaeche.setPointerCapture(e.pointerId);
   flaeche.classList.add('ziehen');
-  schwenk = null;
 });
 flaeche.addEventListener('pointermove', e => {
   if (!zeiger.has(e.pointerId)) return;
+  automatisch = false;
   const vorher = zeiger.get(e.pointerId);
   const r = flaeche.getBoundingClientRect();
   if (zeiger.size === 1) {
@@ -543,6 +730,7 @@ flaeche.addEventListener('pointerup', zeigerWeg);
 flaeche.addEventListener('pointercancel', zeigerWeg);
 flaeche.addEventListener('wheel', e => {
   e.preventDefault();
+  automatisch = false;
   const r = flaeche.getBoundingClientRect();
   if (e.ctrlKey || e.metaKey) zoomBei(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
   else { ansicht.x -= e.deltaX; ansicht.y -= e.deltaY; wendeAn(); }
@@ -552,25 +740,43 @@ flaeche.addEventListener('gesturestart', e => e.preventDefault());
 
 $('zoom-ein').addEventListener('click', () => zoomUm(1.25));
 $('zoom-aus').addEventListener('click', () => zoomUm(1 / 1.25));
-$('zoom-wert').addEventListener('click', () => einpassen(false));
-window.addEventListener('resize', () => { wendeAn(); });
+$('zoom-wert').addEventListener('click', () => { automatisch = beamer; einpassen(false); });
+window.addEventListener('resize', () => { if (automatisch && daten.meta) einpassen(false); else wendeAn(); });
 
-/* ── QR-Code für die Kursleitung ─────────────────────────── */
-$('qr-btn').addEventListener('click', () => {
-  const link = new URL('board.html?b=' + boardId, location.href).href;
-  $('overlay-titel').textContent = (daten.meta && daten.meta.titel) || 'Feedbackboard';
-  $('overlay-link').textContent = link;
+/* ── QR-Code ──────────────────────────────────────────────── */
+const teilnahmeLink = () => new URL('board.html?b=' + boardId, location.href).href;
+function qrBild(px) {
   const img = new Image();
   img.alt = 'QR-Code zum Board';
-  img.src = QR_API + '?size=800x800&margin=0&data=' + encodeURIComponent(link);
+  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  return img;
+}
+function zeigeQrGross() {
+  $('overlay-titel').textContent = (daten.meta && daten.meta.titel) || 'Feedbackboard';
+  $('overlay-link').textContent = teilnahmeLink();
   $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(img);
+  $('overlay-bild').appendChild(qrBild(800));
   $('overlay').classList.add('offen');
+}
+function zeigeQrEcke(an) {
+  $('qr-ecke').hidden = !an;
+  if (an && !$('qr-ecke').firstChild) $('qr-ecke').appendChild(qrBild(400));
+  $('qr-ecke-btn').setAttribute('aria-pressed', an);
+}
+$('qr-btn').addEventListener('click', zeigeQrGross);
+$('qr-ecke').addEventListener('click', zeigeQrGross);
+$('qr-ecke-btn').addEventListener('click', () => {
+  const an = $('qr-ecke').hidden;
+  localStorage.setItem('feedbackboard-qr-ecke', an ? 'an' : 'aus');
+  zeigeQrEcke(an);
 });
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 
-function melde(html) {
-  $('meldung').innerHTML = '<p>' + html + '</p>';
+function melde(text) {
+  $('meldung').innerHTML = '';
+  const p = document.createElement('p');
+  p.textContent = text;
+  $('meldung').appendChild(p);
   $('meldung').hidden = false;
 }
 function toast(text) {

@@ -2,8 +2,8 @@
 
 Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und Blöcke fest und teilt einen Link oder QR-Code. Die Teilnehmenden ziehen Zettel von den Blöcken aufs Board (Maus oder Finger, Antippen legt einen Zettel in die Mitte) und beschriften sie. Alle sehen die Änderungen sofort.
 
-- `index.html` – Vorbereitung: Titel, Blöcke (Farbe und Beschriftung, bis 6), Board erstellen, QR-Code, Link, «Meine Boards»
-- `board.html?b=<id>` – das Board
+- `index.html` – Vorbereitung und Kontrollzentrum: Titel, Blöcke (Farbe und Beschriftung, bis 6), Anordnung (frei oder Spalten pro Block), Board erstellen, QR-Code, Link, Beamer, Einfrieren, Punkte, Zettelliste (ausblenden, löschen), Export, «Meine Boards»
+- `board.html?b=<id>` – das Board (`&beamer=1`: ruhige Ansicht für den Beamer)
 - `sync.js` – Datenbankadresse (`DB_URL`) und Echtzeit-Abgleich
 - `database.rules.json` – Regeln für die Firebase-Datenbank
 
@@ -12,7 +12,17 @@ Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und 
 - Doppelklick (Handy: gewählten Zettel nochmals antippen) zum Ändern; Entf löscht den gewählten Zettel.
 - Alle dürfen Zettel verschieben. Ändern und Löschen darf nur, wer den Zettel geschrieben hat, sowie die Kursleitung (der Browser, in dem das Board erstellt wurde).
 - Leere Stelle ziehen verschiebt das Board; zoomen mit −/＋, Ctrl + Mausrad oder zwei Fingern; die Prozentzahl passt alles ein.
-- Die Kursleitung hat auf dem Board zusätzlich den Knopf «QR» (QR-Code und Link für den Beamer).
+- Die Kursleitung hat auf dem Board zusätzlich den Knopf «QR» sowie «Ausblenden» bei jedem Zettel; ausgeblendete Zettel sieht nur sie (blass).
+
+## Kontrollzentrum
+Nach «Board erstellen» (oder «Bearbeiten» unter «Meine Boards») steuert die Vorbereitungsseite das laufende Board:
+- **Beamer:** öffnet das Board in einem zweiten Fenster, ohne Werkzeuge, automatisch eingepasst, mit QR-Code in der Ecke (Knopf «QR» blendet ihn aus). Zoomt oder verschiebt man selbst, bleibt die Ansicht stehen, bis man auf die Prozentzahl klickt.
+- **Blöcke und Titel** lassen sich jederzeit ändern oder ergänzen.
+- **Anordnung:** «Frei» oder «Spalten pro Block». In Spalten bleiben Zettel in der Spalte ihres Blocks; beim Umstellen und nach Änderungen an den Blöcken werden sie eingeordnet.
+- **Einfrieren:** Teilnehmende sehen das Board, können aber nichts mehr ändern.
+- **Punkte:** jede Person verteilt 1–5 Punkte, höchstens einen pro Zettel. «Aus» beendet die Abstimmung, das Ergebnis bleibt sichtbar.
+- **Zettel:** Liste aller Zettel, nach Punkten sortiert, zum Ausblenden oder Löschen.
+- **Export:** Bild (PNG) oder PDF/Drucken (Board als Bild und alle Zettel als Liste nach Block). Ausgeblendete Zettel fehlen.
 
 ## Datenbank einrichten (einmalig, ca. 10 Minuten)
 GitHub Pages liefert nur statische Seiten aus. Für den Abgleich zwischen den Geräten braucht es deshalb eine kleine Datenbank. Verwendet wird die Firebase Realtime Database von Google (Gratisplan «Spark»: 1 GB Speicher, 10 GB Datenverkehr pro Monat, 100 gleichzeitige Verbindungen; für eine Klasse reicht das bei Weitem).
@@ -21,13 +31,17 @@ GitHub Pages liefert nur statische Seiten aus. Für den Abgleich zwischen den Ge
 2. Links unter «Build/Erstellen» › **Realtime Database** › «Datenbank erstellen». Standort **Belgien (europe-west1)**, Modus «gesperrt».
 3. Im Reiter **Regeln** den Inhalt von `database.rules.json` einfügen und veröffentlichen.
 4. Im Reiter **Daten** steht oben die Adresse, z. B. `https://mein-projekt-default-rtdb.europe-west1.firebasedatabase.app`. Diese in `sync.js` bei `DB_URL` eintragen.
+5. Links unter «Build/Erstellen» › **Authentication** › «Jetzt starten», im Reiter «Anmeldemethode» den Anbieter **Anonym** aktivieren.
+6. Projekteinstellungen (Zahnrad) › «Allgemein» › unten bei «Meine Apps» eine Web-App (</>) registrieren, ohne Hosting. Im angezeigten `firebaseConfig` steht `apiKey: "AIza…"`. Diesen Wert in `sync.js` bei `API_KEY` eintragen. Der Schlüssel ist kein Geheimnis; er kennzeichnet nur das Projekt.
 
 Ohne `DB_URL` läuft alles im **Testmodus**: Das Board lebt nur im eigenen Browser (mehrere Tabs synchronisieren sich), andere Geräte sehen nichts.
 
 ## Datenschutz und Sicherheit
 - Kein Login, keine Namen. Gespeichert werden nur Titel, Blöcke und Zettel (Text, Farbe, Position, eine zufällige Gerätekennung).
+- Jeder Browser meldet sich anonym bei Firebase an (ohne Namen, ohne Passwort) und behält diese Kennung.
 - Wer den Link kennt, kann das Board lesen und Zettel hinzufügen. Die Board-Kennung ist zufällig (12 Zeichen), Boards lassen sich nicht auflisten.
-- Die Regel «nur eigene Zettel ändern» wird von der Seite durchgesetzt, nicht von der Datenbank. Wer sich mit Entwicklerwerkzeugen auskennt, könnte sie umgehen. Für den Kursalltag genügt das; strengere Regeln bräuchten eine anonyme Anmeldung über Firebase Authentication.
+- Die Datenbankregeln prüfen die Rechte selbst: Titel, Blöcke, Einfrieren, Punkte-Einstellung, Ausblenden und Löschen des Boards nur durch die Kursleitung (die Kennung, mit der das Board erstellt wurde); Zettel ändern und löschen nur durch die Person, die ihn geschrieben hat, oder die Kursleitung; verschieben und bepunkten alle, solange das Board nicht eingefroren ist. Die Höchstzahl Punkte pro Person prüft nur die Seite.
+- Die Kursleitungsrechte gelten im Browser, in dem das Board erstellt wurde. Wer den Browserspeicher löscht oder einen anderen Browser nimmt, kann das Board dort nicht mehr steuern.
 - Boards in «Meine Boards» nach Gebrauch löschen. Die Daten liegen bei Google (Standort wie in Schritt 2 gewählt).
 
 Der QR-Code wird über api.qrserver.com erzeugt (wie beim Partnerinterview).

@@ -3,13 +3,20 @@
    DB_URL: Adresse der Firebase Realtime Database, z. B.
    'https://mein-projekt-default-rtdb.europe-west1.firebasedatabase.app'
    (Firebase-Konsole › Realtime Database › oben die Adresse mit https://).
-   Leer: Testmodus – das Board lebt nur in diesem Browser, synchronisiert
+   API_KEY: Web-API-Schlüssel des Firebase-Projekts (Projekteinstellungen ›
+   Allgemein, beginnt mit «AIza»). Damit meldet sich jeder Browser anonym an
+   (ohne Namen, ohne Passwort), und die Datenbankregeln prüfen, wer was darf.
+   DB_URL leer: Testmodus – das Board lebt nur in diesem Browser, synchronisiert
    aber zwischen mehreren Tabs. So lässt sich alles ohne Datenbank ausprobieren.
    Die Seiten sprechen die Datenbank direkt über die REST-Schnittstelle an
    (Lesen als Datenstrom per EventSource), ohne Firebase-Bibliothek. */
 'use strict';
 
 const DB_URL = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
+const API_KEY = '';
+/* Nur zum Testen mit dem Firebase-Emulator ändern */
+const AUTH_BASIS = 'https://identitytoolkit.googleapis.com';
+const TOKEN_BASIS = 'https://securetoken.googleapis.com';
 
 /* Farben der Post-it-Blöcke (Hintergrund, Rand/Schatten) */
 const FARBEN = [
@@ -23,9 +30,54 @@ const FARBEN = [
 const farbe = id => (FARBEN.find(f => f.id === id) || FARBEN[0]).bg;
 
 /* Adresse eines Pfads in der Datenbank (ein ?ns=… am Ende bleibt erhalten) */
-function dbUrl(id, pfad) {
+function dbUrl(id, pfad, token) {
   const [b, q] = DB_URL.split('?');
-  return b.replace(/\/+$/, '') + '/boards/' + id + (pfad ? '/' + pfad : '') + '.json' + (q ? '?' + q : '');
+  const parameter = [q, token ? 'auth=' + encodeURIComponent(token) : ''].filter(Boolean).join('&');
+  return b.replace(/\/+$/, '') + '/boards/' + id + (pfad ? '/' + pfad : '') + '.json' + (parameter ? '?' + parameter : '');
+}
+
+/* ── Anonyme Anmeldung (Firebase Authentication über REST) ──────
+   Die Kennung bleibt im Browser gespeichert; das Token gilt eine Stunde
+   und wird rechtzeitig erneuert. */
+const ANMELDUNG = 'feedbackboard-anmeldung';
+let anmeldung = null, anmeldungLaeuft = null;
+try { anmeldung = JSON.parse(localStorage.getItem(ANMELDUNG)); } catch (e) {}
+
+async function token() {
+  if (!DB_URL || !API_KEY) return null;
+  if (anmeldung && anmeldung.idToken && anmeldung.ablauf - Date.now() > 5 * 60000) return anmeldung.idToken;
+  if (!anmeldungLaeuft) anmeldungLaeuft = holeToken().finally(() => { anmeldungLaeuft = null; });
+  return anmeldungLaeuft;
+}
+
+async function holeToken() {
+  let r, d;
+  if (anmeldung && anmeldung.refreshToken) {
+    r = await fetch(TOKEN_BASIS + '/v1/token?key=' + API_KEY, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(anmeldung.refreshToken)
+    });
+    if (r.ok) {
+      d = await r.json();
+      anmeldung = { uid: d.user_id, idToken: d.id_token, refreshToken: d.refresh_token, ablauf: Date.now() + d.expires_in * 1000 };
+    }
+  }
+  if (!r || !r.ok) {
+    r = await fetch(AUTH_BASIS + '/v1/accounts:signUp?key=' + API_KEY, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+    });
+    if (!r.ok) throw new Error('Anmeldung fehlgeschlagen (' + r.status + ')');
+    d = await r.json();
+    anmeldung = { uid: d.localId, idToken: d.idToken, refreshToken: d.refreshToken, ablauf: Date.now() + d.expiresIn * 1000 };
+  }
+  localStorage.setItem(ANMELDUNG, JSON.stringify(anmeldung));
+  return anmeldung.idToken;
+}
+
+/* Kennung dieses Browsers: mit Anmeldung die Firebase-Kennung, sonst eine zufällige. */
+async function meineKennung() {
+  if (DB_URL && API_KEY) { await token(); return anmeldung.uid; }
+  return geraeteId();
 }
 
 const BOARD_ID = /^[a-z0-9]{12}$/;
@@ -95,8 +147,17 @@ function firebaseVerbindung(id, cb) {
   const offen = new Map();              // Pfad → Wert, noch nicht bestätigt
   const ueberlagere = () => { for (const [p, w] of offen) baum = setzeIn(baum, p, w) || {}; };
 
-  function oeffne() {
-    quelle = new EventSource(dbUrl(id, ''));
+  let erneuern = null, aktiv = true;
+  async function oeffne() {
+    if (!aktiv) return;
+    if (quelle) quelle.close();
+    clearTimeout(erneuern);
+    let t = null;
+    try { t = await token(); } catch (e) { cb.beiStatus && cb.beiStatus('Anmeldung fehlgeschlagen', false); }
+    /* Vor Ablauf des Tokens neu verbinden */
+    if (!aktiv) return;
+    if (t) erneuern = setTimeout(oeffne, Math.max(60000, anmeldung.ablauf - Date.now() - 4 * 60000));
+    quelle = new EventSource(dbUrl(id, '', t));
     quelle.addEventListener('open', () => { warte = 1000; cb.beiStatus && cb.beiStatus('verbunden', true); });
     const anwenden = (art) => (e) => {
       const d = JSON.parse(e.data);
@@ -108,10 +169,12 @@ function firebaseVerbindung(id, cb) {
     quelle.addEventListener('put', anwenden('put'));
     quelle.addEventListener('patch', anwenden('patch'));
     quelle.addEventListener('cancel', () => cb.beiStatus && cb.beiStatus('kein Zugriff', false));
+    quelle.addEventListener('auth_revoked', () => { if (anmeldung) anmeldung.ablauf = 0; oeffne(); });
     quelle.addEventListener('error', () => {
       cb.beiStatus && cb.beiStatus('Verbindung unterbrochen …', false);
       if (quelle.readyState === EventSource.CLOSED) {
-        setTimeout(oeffne, warte);
+        const q = quelle;
+        setTimeout(() => { if (quelle === q) oeffne(); }, warte);
         warte = Math.min(warte * 2, 30000);
       }
     });
@@ -129,12 +192,18 @@ function firebaseVerbindung(id, cb) {
       const auftrag = schlange.shift();
       let ok = false;
       try {
-        const r = await fetch(dbUrl(id, auftrag.pfad), {
+        const r = await fetch(dbUrl(id, auftrag.pfad, await token()), {
           method: auftrag.methode, body: auftrag.methode === 'DELETE' ? undefined : JSON.stringify(auftrag.wert)
         });
         ok = r.ok;
       } catch (e) {}
-      if (!ok) cb.beiStatus && cb.beiStatus('Speichern fehlgeschlagen', false);
+      if (!ok) {
+        cb.beiStatus && cb.beiStatus('Nicht gespeichert', false);
+        cb.beiFehler && cb.beiFehler(auftrag.pfad);
+        /* Abgelehnte Änderung: Stand neu von der Datenbank holen */
+        for (const [p] of auftrag.eintraege) offen.delete(p);
+        oeffne();
+      }
       for (const [p, w] of auftrag.eintraege) if (offen.get(p) === w) offen.delete(p);
       auftrag.fertig(ok);
     }
@@ -162,7 +231,7 @@ function firebaseVerbindung(id, cb) {
     schreibe: (pfad, wert) => wert === null ? sende(pfad, 'DELETE') : sende(pfad, 'PUT', wert),
     ergaenze: (pfad, obj) => sende(pfad, 'PATCH', obj),
     lies: () => baum,
-    trenne: () => quelle && quelle.close()
+    trenne: () => { aktiv = false; clearTimeout(erneuern); quelle && quelle.close(); quelle = null; }
   };
 }
 
@@ -215,7 +284,7 @@ async function schreibeEinmal(id, pfad, wert) {
     k.close();
     return true;
   }
-  const r = await fetch(dbUrl(id, pfad), {
+  const r = await fetch(dbUrl(id, pfad, await token()), {
     method: wert === null ? 'DELETE' : 'PUT', body: wert === null ? undefined : JSON.stringify(wert)
   });
   if (!r.ok) throw new Error('Datenbank antwortet mit ' + r.status);
@@ -230,7 +299,74 @@ async function liesEinmal(id, pfad) {
       return k === undefined ? null : k;
     } catch (e) { return null; }
   }
-  const r = await fetch(dbUrl(id, pfad));
+  const r = await fetch(dbUrl(id, pfad, await token()));
   if (!r.ok) throw new Error('Datenbank antwortet mit ' + r.status);
   return r.json();
+}
+
+/* ── Spalten pro Block (Anordnung «spalten») ─────────────────
+   Jeder Block hat eine Spalte; Zettel ohne passenden Block kommen in
+   eine zusätzliche Spalte «Weitere Zettel». Masse in Board-Einheiten. */
+const ZETTEL_B = 200, ZETTEL_H = 150;
+const SP_B = 500, SP_KOPF = 150, SP_MIN_H = 900;
+const SP_SLOTS = [40, 260], SP_ZEILE = 175;
+
+const blockListe = meta => Object.values((meta && meta.bloecke) || {});
+
+function spalteVon(meta, n) {
+  const liste = blockListe(meta);
+  let i = liste.findIndex(b => b.id && b.id === n.block);
+  if (i < 0 && typeof n.block === 'number' && liste[n.block]) i = n.block;
+  if (i < 0) i = liste.findIndex(b => b.farbe === n.farbe);
+  return i < 0 ? liste.length : i;
+}
+
+function spaltenAnzahl(meta, notes) {
+  const n = blockListe(meta).length;
+  return Object.values(notes || {}).some(z => spalteVon(meta, z) === n) ? n + 1 : n;
+}
+
+function spaltenHoehe(notes) {
+  let h = SP_MIN_H;
+  Object.values(notes || {}).forEach(n => { h = Math.max(h, n.y + ZETTEL_H + 120); });
+  return h;
+}
+
+/* x/y so begrenzen, dass der Zettel in seiner Spalte bleibt */
+function inSpalte(spalte, x, y) {
+  const links = spalte * SP_B + 12, rechts = (spalte + 1) * SP_B - ZETTEL_B - 12;
+  return { x: Math.round(Math.min(rechts, Math.max(links, x))), y: Math.round(Math.max(SP_KOPF + 10, y)) };
+}
+
+function liegtInSpalte(spalte, n) {
+  const mx = n.x + ZETTEL_B / 2;
+  return mx >= spalte * SP_B && mx < (spalte + 1) * SP_B && n.y >= SP_KOPF;
+}
+
+/* Erster freier Platz in einer Spalte (zwei Zettel pro Zeile) */
+function freierPlatz(spalte, notes, ohne) {
+  const belegt = Object.entries(notes || {}).filter(([id]) => id !== ohne).map(([, n]) => n);
+  for (let zeile = 0; zeile < 500; zeile++) {
+    for (const dx of SP_SLOTS) {
+      const x = spalte * SP_B + dx, y = SP_KOPF + 20 + zeile * SP_ZEILE;
+      if (!belegt.some(n => Math.abs(n.x - x) < ZETTEL_B * .7 && Math.abs(n.y - y) < ZETTEL_H * .7)) return { x, y };
+    }
+  }
+  return { x: spalte * SP_B + SP_SLOTS[0], y: SP_KOPF + 20 };
+}
+
+/* Zettel, die nicht in der Spalte ihres Blocks liegen, dort einordnen.
+   Liefert {id: {x, y}} für die zu verschiebenden Zettel. */
+function einordnen(meta, notes) {
+  const kopie = JSON.parse(JSON.stringify(notes || {}));
+  const aenderungen = {};
+  Object.entries(kopie).sort((a, b) => (a[1].y - b[1].y) || (a[1].x - b[1].x)).forEach(([id, n]) => {
+    const sp = spalteVon(meta, n);
+    if (liegtInSpalte(sp, n)) return;
+    n.x = -99999; n.y = -99999;
+    const p = freierPlatz(sp, kopie, id);
+    n.x = p.x; n.y = p.y;
+    aenderungen[id] = p;
+  });
+  return aenderungen;
 }
