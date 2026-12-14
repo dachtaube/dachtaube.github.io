@@ -23,6 +23,8 @@ Nach «Board erstellen» (oder «Bearbeiten» unter «Meine Boards») steuert di
 - **Punkte:** jede Person verteilt 1–5 Punkte, höchstens einen pro Zettel. «Aus» beendet die Abstimmung, das Ergebnis bleibt sichtbar.
 - **Zettel:** Liste aller Zettel, nach Punkten sortiert, zum Ausblenden oder Löschen.
 - **Export:** Bild (PNG) oder PDF/Drucken (Board als Bild und alle Zettel als Liste nach Block). Ausgeblendete Zettel fehlen.
+- **Automatisch löschen:** nach 1 Tag, 1 Woche, 1 Monat (Standard), 3 Monaten oder nie, jeweils ab dem Zeitpunkt der Wahl. Ab Ablauf lässt sich das Board nicht mehr öffnen (Datenbankregeln); beim nächsten Öffnen der Vorbereitung wird es endgültig gelöscht.
+- **Kursleitungs-Link:** holt die Kursleitungsrechte in einen anderen Browser (oder zurück, nachdem die Browserdaten gelöscht wurden). Gut aufbewahren und nicht weitergeben.
 
 ## Datenbank einrichten (einmalig, ca. 10 Minuten)
 GitHub Pages liefert nur statische Seiten aus. Für den Abgleich zwischen den Geräten braucht es deshalb eine kleine Datenbank. Verwendet wird die Firebase Realtime Database von Google (Gratisplan «Spark»: 1 GB Speicher, 10 GB Datenverkehr pro Monat, 100 gleichzeitige Verbindungen; für eine Klasse reicht das bei Weitem).
@@ -41,7 +43,8 @@ Ohne `DB_URL` läuft alles im **Testmodus**: Das Board lebt nur im eigenen Brows
 - Jeder Browser meldet sich anonym bei Firebase an (ohne Namen, ohne Passwort) und behält diese Kennung.
 - Wer den Link kennt, kann das Board lesen und Zettel hinzufügen. Die Board-Kennung ist zufällig (12 Zeichen), Boards lassen sich nicht auflisten.
 - Die Datenbankregeln prüfen die Rechte selbst: Titel, Blöcke, Einfrieren, Punkte-Einstellung, Ausblenden und Löschen des Boards nur durch die Kursleitung (die Kennung, mit der das Board erstellt wurde); Zettel ändern und löschen nur durch die Person, die ihn geschrieben hat, oder die Kursleitung; verschieben und bepunkten alle, solange das Board nicht eingefroren ist. Die Höchstzahl Punkte pro Person prüft nur die Seite.
-- Die Kursleitungsrechte gelten im Browser, in dem das Board erstellt wurde. Wer den Browserspeicher löscht oder einen anderen Browser nimmt, kann das Board dort nicht mehr steuern.
+- Die Kursleitungsrechte gelten im Browser, in dem das Board erstellt wurde, und in jedem Browser, der den Kursleitungs-Link geöffnet hat. Der Schlüssel dazu liegt in der Datenbank unter `geheim/` und ist für niemanden lesbar; die Regeln vergleichen ihn nur.
+- Boards ohne Kursleitung (Browserdaten gelöscht, kein Kursleitungs-Link aufbewahrt) sind nach Ablauf nicht mehr lesbar, bleiben aber als Daten liegen, bis man sie in der Firebase-Konsole löscht (`boards`, `ablauf`, `geheim`, `leiter`).
 - Boards in «Meine Boards» nach Gebrauch löschen. Die Daten liegen bei Google (Standort wie in Schritt 2 gewählt).
 
 Der QR-Code wird über api.qrserver.com erzeugt (wie beim Partnerinterview).

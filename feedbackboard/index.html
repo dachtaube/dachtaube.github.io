@@ -184,7 +184,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Board erstellen</button>
-        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Teilnehmenden.</div>
+        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Teilnehmenden. Das Board wird nach einem Monat automatisch gelöscht; die Frist lässt sich danach ändern.</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -200,6 +200,12 @@
         </div>
         <div class="gespeichert" id="gespeichert"></div>
         <div class="hint">Änderungen an Titel und Blöcken werden sofort übernommen, auch auf offenen Boards.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieses Boards. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="tipp" style="text-align:left">
+          <strong>🔑 Kursleitungs-Link</strong><br>
+          Mit diesem Link steuerst du das Board auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren (z. B. an dich selbst mailen) und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn">🔑 Kursleitungs-Link kopieren</button></div>
+        </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
         <strong>Testmodus:</strong> Es ist noch keine Datenbank eingetragen. Das Board funktioniert nur in diesem Browser
@@ -222,6 +228,11 @@
         <div class="presets" id="punkte"></div>
         <div class="zeile" style="margin-top:.7rem"><button class="btn btn-sec btn-klein" id="punkte-weg">Alle Punkte entfernen</button></div>
         <div class="hint">Jede Person verteilt so viele Punkte auf die Zettel, höchstens einen pro Zettel. Wird «Aus» gewählt, bleibt das Ergebnis auf den Zetteln stehen.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Automatisch löschen nach</span>
+        <div class="presets" id="fristen"></div>
+        <div class="hint" id="frist-info"></div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Export</span>
@@ -292,15 +303,34 @@ $('punkte-weg').addEventListener('click', () => {
   mit.forEach(([id]) => live.schreibe('notes/' + id + '/stimmen', null));
 });
 $('png-btn').addEventListener('click', exportiereBild);
+$('leitung-btn').addEventListener('click', kopiereLeitungsLink);
+FRISTEN.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.frist = f.id;
+  b.textContent = f.name;
+  b.addEventListener('click', () => setzeFrist(f));
+  $('fristen').appendChild(b);
+});
 $('pdf-btn').addEventListener('click', exportierePdf);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
 window.addEventListener('hashchange', start);
 
-start();
 
-function start() {
+async function start() {
   const m = location.hash.match(/b=([a-z0-9]{12})/);
+  const k = location.hash.match(/k=([a-z0-9]{16,40})/);
+  if (m && k) {
+    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    history.replaceState(null, '', '#b=' + m[1]);
+    try {
+      if (await werdeLeitung(m[1], k[1])) {
+        merkeBoard(m[1], (meineBoards().find(b => b.id === m[1]) || {}).titel || '', k[1]);
+        toast('Du bist jetzt Kursleitung dieses Boards.');
+      } else toast('Dieser Kursleitungs-Link ist ungültig oder das Board gibt es nicht mehr.');
+    } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
+  }
   if (m) ladeBoard(m[1]); else ladeEntwurf();
   zeichneListe();
 }
@@ -342,6 +372,11 @@ function ladeBoard(id) {
       }
       if (erstes) {
         erstes = false;
+        meineKennung().then(ich => binLeitung(id, stand.meta, ich)).then(ok => {
+          if (boardId !== id) return;
+          $('keine-leitung').hidden = ok;
+          if (ok && !meineBoards().some(b => b.id === id && b.titel)) { merkeBoard(id, stand.meta.titel); zeichneListe(); }
+        }).catch(() => {});
         $('titel').value = stand.meta.titel || '';
         bloecke = Object.values(stand.meta.bloecke || {}).map(b => Object.assign({ id: neueId(6) }, b));
         layout = stand.meta.layout || 'frei';
@@ -438,9 +473,13 @@ async function erstelle() {
   try { m.owner = await meineKennung(); }
   catch (e) { return toast(e.message); }
   $('erstellen-btn').disabled = true;
+  const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
+  m.frist = frist.id;
+  m.ablauf = Date.now() + frist.ms;
+  const k = neueId(24);
   try {
-    await schreibeEinmal(id, 'meta', m);
-    merkeBoard(id, m.titel);
+    await schreibeWurzel({ ['boards/' + id + '/meta']: m, ['ablauf/' + id]: m.ablauf, ['geheim/' + id]: k });
+    merkeBoard(id, m.titel, k);
     localStorage.removeItem(ENTWURF);
     location.hash = 'b=' + id;
   } catch (e) {
@@ -457,6 +496,7 @@ function zeigeTeilen() {
   $('steuerung').hidden = !boardId;
   $('zettel-box').hidden = !boardId;
   $('gespeichert').textContent = '';
+  $('keine-leitung').hidden = true;
   if (!boardId) return;
   const link = boardLink(boardId);
   $('link-feld').textContent = link;
@@ -494,6 +534,10 @@ function blockVon(n) {
 
 function zeichneSteuerung() {
   const m = stand.meta;
+  $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
+  $('frist-info').textContent = m.ablauf
+    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Zetteln. Vorher exportieren, falls du es aufbewahren willst.'
+    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Boards» löschen.';
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('frieren-btn').setAttribute('aria-pressed', !!m.gesperrt);
   $('punkte').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === (m.punkte || 0)));
@@ -542,6 +586,29 @@ function oeffneBeamer() {
   const w = window.open(url, 'feedbackboard-beamer-' + boardId, 'popup,width=1280,height=800');
   if (!w) toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
   else w.focus();
+}
+
+/* Frist ab heute neu setzen */
+async function setzeFrist(f) {
+  if (!boardId) return;
+  const ablauf = f.ms ? Date.now() + f.ms : null;
+  try {
+    await schreibeWurzel({ ['boards/' + boardId + '/meta/frist']: f.id, ['boards/' + boardId + '/meta/ablauf']: ablauf, ['ablauf/' + boardId]: ablauf });
+  } catch (e) { toast('Nicht gespeichert (' + e.message + ').'); }
+}
+
+async function kopiereLeitungsLink() {
+  let k = schluesselVon(boardId);
+  if (!k) {
+    /* Board von früher ohne Schlüssel: jetzt einen anlegen */
+    k = neueId(24);
+    try { await schreibeWurzel({ ['geheim/' + boardId]: k }); }
+    catch (e) { return toast('Für dieses Board lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    merkeBoard(boardId, stand.meta && stand.meta.titel, k);
+  }
+  const link = new URL('./#b=' + boardId + '&k=' + k, location.href).href;
+  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */
@@ -731,7 +798,7 @@ function zeichneListe() {
     weg.onclick = async () => {
       if (!confirm('Board «' + (b.titel || 'Feedbackboard') + '» mit allen Zetteln endgültig löschen?')) return;
       try {
-        await schreibeEinmal(b.id, '', null);
+        await loescheBoard(b.id);
         vergissBoard(b.id);
         if (b.id === boardId) location.hash = ''; else zeichneListe();
         toast('Board gelöscht.');
@@ -748,6 +815,14 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
+
+/* Erst am Schluss starten, wenn alle Funktionen und Konstanten bereitstehen */
+start();
+/* Abgelaufene eigene Boards im Hintergrund entfernen */
+raeumeAuf().then(ids => {
+  ids.forEach(vergissBoard);
+  if (ids.length) zeichneListe();
+}).catch(() => {});
 </script>
 </body>
 </html>

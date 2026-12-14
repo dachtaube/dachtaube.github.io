@@ -36,6 +36,12 @@ function dbUrl(id, pfad, token) {
   return b.replace(/\/+$/, '') + '/boards/' + id + (pfad ? '/' + pfad : '') + '.json' + (parameter ? '?' + parameter : '');
 }
 
+function wurzelUrl(pfad, token, query) {
+  const [b, q] = DB_URL.split('?');
+  const parameter = [q, query, token ? 'auth=' + encodeURIComponent(token) : ''].filter(Boolean).join('&');
+  return b.replace(/\/+$/, '') + '/' + (pfad ? pfad + '.json' : '.json') + (parameter ? '?' + parameter : '');
+}
+
 /* ── Anonyme Anmeldung (Firebase Authentication über REST) ──────
    Die Kennung bleibt im Browser gespeichert; das Token gilt eine Stunde
    und wird rechtzeitig erneuert. */
@@ -103,15 +109,17 @@ const MEINE = 'feedbackboard-meine';
 function meineBoards() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
 }
-function merkeBoard(id, titel) {
+function merkeBoard(id, titel, schluessel) {
+  const alt = meineBoards().find(b => b.id === id);
   const liste = meineBoards().filter(b => b.id !== id);
-  liste.unshift({ id, titel, t: Date.now() });
+  liste.unshift({ id, titel, t: alt ? alt.t : Date.now(), k: schluessel || (alt && alt.k) || undefined });
   localStorage.setItem(MEINE, JSON.stringify(liste));
 }
 function vergissBoard(id) {
   localStorage.setItem(MEINE, JSON.stringify(meineBoards().filter(b => b.id !== id)));
 }
 const istMeinBoard = id => meineBoards().some(b => b.id === id);
+const schluesselVon = id => (meineBoards().find(b => b.id === id) || {}).k || null;
 
 /* ── Hilfen für den Datenbaum ─────────────────────────────── */
 const teile = pfad => pfad.split('/').filter(Boolean);
@@ -174,6 +182,10 @@ function firebaseVerbindung(id, cb) {
       cb.beiStatus && cb.beiStatus('Verbindung unterbrochen …', false);
       if (quelle.readyState === EventSource.CLOSED) {
         const q = quelle;
+        /* Kein Zugriff (abgelaufen oder gelöscht)? Dann nicht endlos neu versuchen. */
+        token().then(t => fetch(dbUrl(id, 'meta', t))).then(r => {
+          if (r.status === 401 && quelle === q) { aktiv = false; baum = {}; cb.beiAenderung(baum, '/'); }
+        }).catch(() => {});
         setTimeout(() => { if (quelle === q) oeffne(); }, warte);
         warte = Math.min(warte * 2, 30000);
       }
@@ -374,4 +386,77 @@ function einordnen(meta, notes) {
     aenderungen[id] = p;
   });
   return aenderungen;
+}
+
+/* ── Mehrere Stellen auf einmal ändern (Board, Ablauf, Schlüssel, Kursleitungen) ──
+   aenderungen: {'boards/<id>/meta': {...}, 'ablauf/<id>': 123, …}; null löscht. */
+async function schreibeWurzel(aenderungen) {
+  if (!DB_URL) {
+    for (const [pfad, wert] of Object.entries(aenderungen)) {
+      const t = pfad.split('/');
+      if (t[0] === 'boards') await schreibeEinmal(t[1], t.slice(2).join('/'), wert);
+      else {
+        const k = 'feedbackboard-test-' + t[0];
+        let baum = {};
+        try { baum = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
+        baum = setzeIn(baum, t.slice(1).join('/'), wert);
+        localStorage.setItem(k, JSON.stringify(baum));
+      }
+    }
+    return true;
+  }
+  const r = await fetch(wurzelUrl('', await token()), { method: 'PATCH', body: JSON.stringify(aenderungen) });
+  if (!r.ok) throw new Error(r.status === 401 ? 'keine Berechtigung' : 'Datenbank antwortet mit ' + r.status);
+  return true;
+}
+
+/* Board mit allem, was dazugehört, löschen */
+function loescheBoard(id) {
+  return schreibeWurzel({ ['boards/' + id]: null, ['ablauf/' + id]: null, ['geheim/' + id]: null, ['leiter/' + id]: null });
+}
+
+/* Frist für automatisches Löschen */
+const FRISTEN = [
+  { id: '1t', name: '1 Tag', ms: 864e5 },
+  { id: '1w', name: '1 Woche', ms: 7 * 864e5 },
+  { id: '1m', name: '1 Monat', ms: 30 * 864e5 },
+  { id: '3m', name: '3 Monate', ms: 91 * 864e5 },
+  { id: 'nie', name: 'Nie', ms: 0 }
+];
+const STANDARD_FRIST = '1m';
+
+/* Abgelaufene eigene Boards (aus «Meine Boards») endgültig entfernen.
+   Lesen lassen sie sich nach Ablauf ohnehin nicht mehr (Datenbankregeln).
+   Läuft bei jedem Öffnen der Vorbereitung im Hintergrund. */
+async function raeumeAuf() {
+  const weg = [];
+  for (const { id } of meineBoards()) {
+    let ablauf = null;
+    try {
+      if (!DB_URL) ablauf = (JSON.parse(localStorage.getItem('feedbackboard-test-ablauf')) || {})[id];
+      else {
+        const r = await fetch(wurzelUrl('ablauf/' + id, await token()));
+        if (r.ok) ablauf = await r.json();
+      }
+      if (ablauf && ablauf < Date.now() - 60000) { await loescheBoard(id); weg.push(id); }
+    } catch (e) {}
+  }
+  return weg;
+}
+
+/* Kursleitung: Ersteller oder wer den Kursleitungs-Link geöffnet hat */
+async function binLeitung(id, meta, ich) {
+  if (meta && meta.owner && meta.owner === ich) return true;
+  if (!DB_URL || !API_KEY) return istMeinBoard(id);
+  try {
+    const r = await fetch(wurzelUrl('leiter/' + id + '/' + ich, await token()));
+    return r.ok && (await r.json()) !== null;
+  } catch (e) { return false; }
+}
+
+async function werdeLeitung(id, schluessel) {
+  if (!DB_URL || !API_KEY) return true;
+  const ich = await meineKennung();
+  const r = await fetch(wurzelUrl('leiter/' + id + '/' + ich, await token()), { method: 'PUT', body: JSON.stringify(schluessel) });
+  return r.ok;
 }

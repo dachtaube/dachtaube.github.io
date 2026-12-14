@@ -221,7 +221,8 @@ let gezogen = null;                   // Id des Zettels, der gerade verschoben w
 let verbindung = null, toastTimer = null, metaSig = '';
 
 /* Rollen und Zustand */
-const kursleitung = () => !beamer && !!daten.meta && (daten.meta.owner ? daten.meta.owner === ich : istMeinBoard(boardId));
+let leitung = null;                   // wird beim ersten Laden geprüft
+const kursleitung = () => !beamer && !!daten.meta && (leitung === null ? daten.meta.owner === ich : leitung);
 const gesperrt = () => !!(daten.meta && daten.meta.gesperrt) && !kursleitung();
 const spalten = () => !!(daten.meta && daten.meta.layout === 'spalten');
 const darfAendern = n => n && !beamer && (kursleitung() || (n.von === ich && !gesperrt()));
@@ -253,10 +254,18 @@ function beiStatus(text, ok) {
 function beiAenderung(baum, pfad) {
   daten = { meta: baum.meta || null, notes: baum.notes || {} };
   if (!daten.meta) {
-    melde('Dieses Board gibt es nicht (mehr).');
+    melde('Dieses Board gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
     return;
   }
   $('meldung').hidden = true;
+  if (leitung === null && !beamer) {
+    leitung = daten.meta.owner === ich;
+    binLeitung(boardId, daten.meta, ich).then(v => {
+      if (v === leitung) return;
+      leitung = v; metaSig = ''; elemente.forEach(el => el.remove()); elemente.clear();
+      beiAenderung({ meta: daten.meta, notes: daten.notes }, '/');
+    });
+  }
   const sig = JSON.stringify(daten.meta) + kursleitung();
   if (sig !== metaSig) { metaSig = sig; zeichneMeta(); }
   zeichneZettel();
