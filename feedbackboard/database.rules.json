@@ -17,6 +17,7 @@
           "layout": { ".validate": "newData.val() === 'frei' || newData.val() === 'spalten'" },
           "frist": { ".validate": "newData.isString() && newData.val().length <= 10" },
           "ablauf": { ".validate": "newData.isNumber()" },
+          "darstellung": { ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'" },
           "bloecke": {
             "$i": {
               ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['farbe', 'text'])",

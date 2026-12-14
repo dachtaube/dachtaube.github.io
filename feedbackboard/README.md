@@ -2,7 +2,7 @@
 
 Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und Blöcke fest und teilt einen Link oder QR-Code. Die Teilnehmenden ziehen Zettel von den Blöcken aufs Board (Maus oder Finger, Antippen legt einen Zettel in die Mitte) und beschriften sie. Alle sehen die Änderungen sofort.
 
-- `index.html` – Vorbereitung und Kontrollzentrum: Titel, Blöcke (Farbe und Beschriftung, bis 6), Anordnung (frei oder Spalten pro Block), Board erstellen, QR-Code, Link, Beamer, Einfrieren, Punkte, Zettelliste (ausblenden, löschen), Export, «Meine Boards»
+- `index.html` – Vorbereitung und Kontrollzentrum: Titel, Blöcke (Farbe und Beschriftung, bis 6), Anordnung (frei oder Spalten pro Block), Board erstellen, QR-Code, Link, Beamer, Einfrieren, Hell/Dunkel, Punkte, Zettelliste (ausblenden, löschen), Export, «Meine Boards»
 - `board.html?b=<id>` – das Board (`&beamer=1`: ruhige Ansicht für den Beamer)
 - `sync.js` – Datenbankadresse (`DB_URL`) und Echtzeit-Abgleich
 - `database.rules.json` – Regeln für die Firebase-Datenbank
@@ -20,6 +20,7 @@ Nach «Board erstellen» (oder «Bearbeiten» unter «Meine Boards») steuert di
 - **Blöcke und Titel** lassen sich jederzeit ändern oder ergänzen.
 - **Anordnung:** «Frei» oder «Spalten pro Block». In Spalten bleiben Zettel in der Spalte ihres Blocks; beim Umstellen und nach Änderungen an den Blöcken werden sie eingeordnet.
 - **Einfrieren:** Teilnehmende sehen das Board, können aber nichts mehr ändern.
+- **Darstellung:** Hell oder Dunkel (anthrazit). Gilt für alle Teilnehmenden und die Beamer-Ansicht; Export und PDF bleiben hell.
 - **Punkte:** jede Person verteilt 1–5 Punkte, höchstens einen pro Zettel. «Aus» beendet die Abstimmung, das Ergebnis bleibt sichtbar.
 - **Zettel:** Liste aller Zettel, nach Punkten sortiert, zum Ausblenden oder Löschen.
 - **Export:** Bild (PNG) oder PDF/Drucken (Board als Bild und alle Zettel als Liste nach Block). Ausgeblendete Zettel fehlen.

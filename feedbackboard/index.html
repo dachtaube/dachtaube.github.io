@@ -224,6 +224,14 @@
         <div class="hint">Eingefroren: Die Teilnehmenden sehen das Board, können aber nichts mehr hinzufügen, verschieben, ändern oder bepunkten.</div>
       </div>
       <div class="steuer-teil">
+        <span class="steuer-label">Darstellung</span>
+        <div class="presets">
+          <button class="preset" id="hell-btn">☀ Hell</button>
+          <button class="preset" id="dunkel-btn">☾ Dunkel</button>
+        </div>
+        <div class="hint">Gilt für das Board bei allen Teilnehmenden und in der Beamer-Ansicht. Dunkel blendet im abgedunkelten Raum weniger. Export und PDF bleiben hell.</div>
+      </div>
+      <div class="steuer-teil">
         <span class="steuer-label">Punkte pro Person</span>
         <div class="presets" id="punkte"></div>
         <div class="zeile" style="margin-top:.7rem"><button class="btn btn-sec btn-klein" id="punkte-weg">Alle Punkte entfernen</button></div>
@@ -288,6 +296,8 @@ $('neu-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
 $('offen-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: false }));
 $('frieren-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: true }));
+$('hell-btn').addEventListener('click', () => live && live.ergaenze('meta', { darstellung: 'hell' }));
+$('dunkel-btn').addEventListener('click', () => live && live.ergaenze('meta', { darstellung: 'dunkel' }));
 PUNKTE.forEach(n => {
   const b = document.createElement('button');
   b.className = 'preset';
@@ -540,6 +550,8 @@ function zeichneSteuerung() {
     : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Boards» löschen.';
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('frieren-btn').setAttribute('aria-pressed', !!m.gesperrt);
+  $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
+  $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
   $('punkte').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === (m.punkte || 0)));
 
   const notes = Object.entries(stand.notes)
@@ -755,13 +767,13 @@ function exportierePdf() {
   const w = window.open('', '_blank');
   if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
   w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><style>'
-    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;padding:1.5cm}"
-    + 'img{display:block;max-width:100%;max-height:17cm;margin:0 auto;object-fit:contain}'
-    + '.seite{page-break-after:always}h1{font-size:20pt;text-transform:uppercase;margin:0 0 .3cm}'
-    + 'h2{font-size:13pt;margin:.6cm 0 .2cm;display:flex;align-items:center;gap:.25cm}h2 small{font-weight:400;opacity:.6}'
-    + '.chip{display:inline-block;width:.6cm;height:.45cm;border-radius:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-    + 'ul{margin:0;padding-left:.6cm;line-height:1.45}li{margin:.1cm 0}'
-    + '@page{size:A4 landscape;margin:0}@media screen{body{max-width:28cm;margin:0 auto}}'
+    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+    + 'img{display:block;max-width:100%;max-height:17.5cm;margin:0 auto;object-fit:contain}'
+    + '.seite{page-break-after:always}h1{font-size:11pt;text-transform:uppercase;margin:0 0 .2cm;letter-spacing:.02em}'
+    + 'h2{font-size:10.5pt;margin:.45cm 0 .1cm;display:flex;align-items:center;gap:.2cm;break-after:avoid}h2 small{font-weight:400;opacity:.6}'
+    + '.chip{display:inline-block;width:.45cm;height:.32cm;border-radius:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + 'ul{margin:0;padding-left:.55cm;line-height:1.35}li{margin:.06cm 0;break-inside:avoid}'
+    + '@page{size:A4 landscape;margin:1.5cm 1.8cm}@media screen{body{max-width:26cm;margin:1.5cm auto;padding:0 1cm}}'
     + '</style></head><body><div class="seite"><img alt="Board" src="' + c.toDataURL('image/png') + '"></div>'
     + '<h1>' + titel + '</h1>' + liste + '</body></html>');
   w.document.close();
