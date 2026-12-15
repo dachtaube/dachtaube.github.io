@@ -114,6 +114,11 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 
+  .klassen-zeile select{flex:1;min-width:7rem;height:2.8rem;font:700 var(--fs-text) var(--sans);color:var(--fg);background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:0 .6em}
+  .klassen-zeile select option{color:#1c1c1c;background:#fff}
+  .btn-icon{width:2.8rem;min-height:2.8rem;padding:0;flex:none;justify-content:center;font-size:1.15rem}
+  .btn-icon .ic{width:1.1em;height:1.1em;vertical-align:middle}
+  .klassen-zeile .btn{height:2.8rem}
   textarea.namen{font-weight:400;font-size:var(--fs-text);min-height:8rem}
   input.titel-feld{font-weight:700;font-size:var(--fs-gross);min-height:3.2rem}
   /* Zeitstrahl im Kontrollzentrum */
@@ -137,6 +142,9 @@
   .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
   .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
   .ic-eimer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5'/%3E%3C/svg%3E")}
+  .ic-ordner{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z'/%3E%3C/svg%3E")}
+  .ic-stift{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 4.5l4 4L8 20H4v-4z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E")}
+  .ic-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
   .ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4'/%3E%3Cpath d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4'/%3E%3C/svg%3E")}
   .ic-schluessel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='16' r='4.5'/%3E%3Cpath d='M11.2 12.8 20 4M16.5 7.5l2.5 2.5M14.5 9.5l2 2'/%3E%3C/svg%3E")}
   .ic-beamer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1.5'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E")}
@@ -154,7 +162,7 @@
 <body>
 
 <div class="kopf">
-  <span class="kicker">Vorbereitung</span>
+  <span class="kicker">Organisation im Klassenzimmer</span>
   <h1 class="title">Warteschlange</h1>
   <p class="lead">Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich auf dem Handy, die Reihenfolge sehen alle auf dem Beamer.</p>
 </div>
@@ -186,8 +194,19 @@
 
     <div class="glass">
       <div class="karten-titel">Klassenliste</div>
-      <textarea class="namen" id="namen" maxlength="4000" placeholder="Ein Name pro Zeile (freiwillig)"></textarea>
-      <div class="hint" id="namen-hint">Mit Klassenliste tippen die Schüler:innen ihren Namen an, statt ihn einzugeben. Vornamen genügen. Leer lassen: Alle schreiben ihren Namen selbst.</div>
+      <div class="zeile klassen-zeile">
+        <select id="klasse" aria-label="Klasse"></select>
+        <button class="btn btn-sec btn-icon" id="klasse-neu" title="Neue Klasse" aria-label="Neue Klasse">＋</button>
+        <button class="btn btn-sec btn-icon" id="klasse-umbenennen" title="Klasse umbenennen" aria-label="Klasse umbenennen"><span class="ic ic-stift" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="klasse-loeschen" title="Klasse löschen" aria-label="Klasse löschen"><span class="ic ic-eimer" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="klasse-export" title="Klasse exportieren" aria-label="Klasse exportieren"><span class="ic ic-download" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="klasse-import" title="Klasse importieren" aria-label="Klasse importieren"><span class="ic ic-ordner" aria-hidden="true"></span></button>
+        <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
+      </div>
+      <label class="steuer-label" for="namen" style="margin-top:.9rem">Schüler:innen · <span id="anzahl">0</span></label>
+      <textarea class="namen" id="namen" maxlength="4000" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
+      <div class="hint" id="namen-hint"></div>
+      <div class="hint">Dieselben Klassen wie in der Toolbox, gespeichert nur in diesem Browser. Mit <span class="ic ic-download" aria-hidden="true"></span> sicherst du eine Klasse als Datei, mit <span class="ic ic-ordner" aria-hidden="true"></span> lädst du sie wieder (auch .txt oder .csv mit einem Namen pro Zeile).</div>
     </div>
 
     <div class="glass">
@@ -319,6 +338,148 @@ let tonAn = localStorage.getItem('schlange-ton-an') !== 'aus';
 $('testmodus').hidden = !!DB_URL;
 $('titel').addEventListener('input', () => textGeaendert('titel'));
 $('namen').addEventListener('input', () => textGeaendert('namen'));
+
+/* ── Klassen: dieselben wie in der Toolbox (localStorage «sitzplan-v1», gleiche Seite) ── */
+const KLASSEN = 'sitzplan-v1';
+const klasseKey = () => 'schlange-klasse-' + (schlangeId || 'entwurf');
+function ladeKlassen() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KLASSEN));
+    if (d && d.klassen && typeof d.klassen === 'object') return d;
+  } catch (e) {}
+  return { aktiv: null, klassen: {}, raeume: {}, zoom: {} };
+}
+function speichereKlassen(d) {
+  try { localStorage.setItem(KLASSEN, JSON.stringify(d)); } catch (e) { toast('Klassen konnten nicht gespeichert werden.'); }
+}
+const neueKlassenId = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const gewaehlteKlasse = () => { const id = localStorage.getItem(klasseKey()) || ''; return ladeKlassen().klassen[id] ? id : ''; };
+const zeilen = text => String(text || '').split('\n').map(z => z.trim()).filter(Boolean);
+
+function zeichneKlassen() {
+  const d = ladeKlassen(), id = gewaehlteKlasse(), sel = $('klasse');
+  sel.textContent = '';
+  const ohne = new Option('Ohne Klassenliste', ''); sel.add(ohne);
+  Object.entries(d.klassen).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), 'de'))
+    .forEach(([kid, k]) => sel.add(new Option(String(k.name || 'Klasse'), kid)));
+  sel.value = id;
+  ['klasse-umbenennen', 'klasse-loeschen', 'klasse-export'].forEach(b => { $(b).disabled = !id; });
+  $('anzahl').textContent = zeilen($('namen').value).length;
+}
+/* Namen der gewählten Klasse ins Feld und in die Warteschlange übernehmen */
+function setzeNamen(liste) {
+  $('namen').value = liste.join('\n');
+  textGeaendert('namen');
+}
+function waehleKlasse(id) {
+  localStorage.setItem(klasseKey(), id);
+  const k = ladeKlassen().klassen[id];
+  setzeNamen(k && Array.isArray(k.namen) ? k.namen.map(String) : []);
+  zeichneKlassen();
+}
+/* Änderungen im Feld auch in der Klasse speichern (sichtbar in der Toolbox) */
+function namenInKlasse() {
+  const id = gewaehlteKlasse();
+  $('anzahl').textContent = zeilen($('namen').value).length;
+  if (!id) return;
+  const d = ladeKlassen();
+  d.klassen[id].namen = zeilen($('namen').value);
+  speichereKlassen(d);
+}
+$('namen').addEventListener('input', namenInKlasse);
+$('klasse').addEventListener('change', () => waehleKlasse($('klasse').value));
+$('klasse-neu').addEventListener('click', () => {
+  const name = (prompt('Name der neuen Klasse:', '') || '').trim();
+  if (!name) return;
+  const d = ladeKlassen(), id = neueKlassenId();
+  d.klassen[id] = { name, namen: zeilen($('namen').value) };
+  if (!d.aktiv) d.aktiv = id;
+  speichereKlassen(d);
+  localStorage.setItem(klasseKey(), id);
+  zeichneKlassen();
+  $('namen').focus();
+});
+$('klasse-umbenennen').addEventListener('click', () => {
+  const id = gewaehlteKlasse(); if (!id) return;
+  const d = ladeKlassen();
+  const name = (prompt('Neuer Name der Klasse:', d.klassen[id].name) || '').trim();
+  if (!name) return;
+  d.klassen[id].name = name;
+  speichereKlassen(d); zeichneKlassen();
+});
+$('klasse-loeschen').addEventListener('click', () => {
+  const id = gewaehlteKlasse(); if (!id) return;
+  const d = ladeKlassen();
+  if (!confirm('Klasse «' + d.klassen[id].name + '» löschen? Sie verschwindet auch in der Toolbox, mit Raum und Sitzplan. Die Namen in dieser Warteschlange bleiben.')) return;
+  delete d.klassen[id];
+  if (d.aktiv === id) d.aktiv = Object.keys(d.klassen)[0] || null;
+  speichereKlassen(d);
+  localStorage.setItem(klasseKey(), '');
+  zeichneKlassen();
+});
+$('klasse-export').addEventListener('click', () => {
+  const id = gewaehlteKlasse(); if (!id) return;
+  const d = ladeKlassen(), k = d.klassen[id], raum = d.raeume && d.raeume[k.raum];
+  const obj = Object.assign({ format: 'sitzplan-v1', reihen: 7, spalten: 9, plaetze: [] }, k, { raum: undefined, raumDaten: raum ? Object.assign({}, raum) : undefined });
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sitzplan-' + (String(k.name).toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('klasse-import').addEventListener('click', () => $('import-datei').click());
+$('import-datei').addEventListener('change', ev => {
+  const datei = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!datei) return;
+  const dateiName = datei.name.replace(/\.(json|txt|csv)$/i, '');
+  const leser = new FileReader();
+  leser.onload = () => {
+    const text = String(leser.result || '').replace(/^﻿/, '');
+    let k = null;
+    try {
+      const x = JSON.parse(text);
+      if (x && Array.isArray(x.namen)) {                     // Export aus der Toolbox
+        k = Object.assign({}, x, { name: String(x.name || dateiName), namen: x.namen.map(String) });
+        delete k.format;
+      }
+    } catch (e) {
+      // Textdatei: ein Name pro Zeile; bei CSV die erste Spalte ohne Kopfzeile
+      const csv = /\.csv$/i.test(datei.name);
+      const namen = text.split(/\r?\n/).map(z => csv ? z.split(/[;,\t]/)[0].replace(/^"|"$/g, '') : z).map(z => z.trim())
+        .filter((z, i) => z && !(i === 0 && /^(vor)?name$/i.test(z)));
+      if (namen.length) k = { name: dateiName, namen };
+    }
+    if (!k || !k.namen.length) return toast('In dieser Datei wurden keine Namen gefunden.');
+    const d = ladeKlassen(), id = neueKlassenId();
+    if (k.raumDaten && typeof k.raumDaten === 'object') {
+      // Raum wie in der Toolbox mitnehmen: gleichnamigen verwenden oder neu anlegen
+      d.raeume = d.raeume || {};
+      const gleich = Object.keys(d.raeume).find(r => String(d.raeume[r].name).toLowerCase() === String(k.raumDaten.name).toLowerCase());
+      k.raum = gleich || neueKlassenId();
+      if (!gleich) d.raeume[k.raum] = k.raumDaten;
+    }
+    delete k.raumDaten;
+    d.klassen[id] = k;
+    if (!d.aktiv) d.aktiv = id;
+    speichereKlassen(d);
+    waehleKlasse(id);
+    toast('«' + k.name + '» importiert: ' + k.namen.length + ' Namen.');
+  };
+  leser.readAsText(datei);
+});
+/* In der Toolbox (anderer Tab) geändert: Liste und gewählte Namen nachführen */
+function ausToolbox() {
+  const id = gewaehlteKlasse();
+  if (id && !(document.hasFocus() && document.activeElement === $('namen'))) {
+    const neu = (ladeKlassen().klassen[id].namen || []).map(String);
+    if (neu.join('\n') !== zeilen($('namen').value).join('\n')) setzeNamen(neu);
+  }
+  zeichneKlassen();
+}
+addEventListener('storage', e => { if (e.key === KLASSEN) ausToolbox(); });
+addEventListener('focus', ausToolbox);
 $('fertig-ja').addEventListener('click', () => setze({ fertig: true }));
 $('fertig-nein').addEventListener('click', () => setze({ fertig: false }));
 $('dringend-ja').addEventListener('click', () => setze({ dringend: true }));
@@ -384,6 +545,7 @@ function ladeEntwurf() {
   if (!entwurf || typeof entwurf !== 'object') entwurf = { titel: '', namen: '', fertig: true, dringend: true };
   $('titel').value = entwurf.titel || '';
   $('namen').value = entwurf.namen || '';
+  zeichneKlassen();
   zeigeTeilen();
   zeichneEinstellungen();
 }
@@ -421,7 +583,7 @@ function ladeSchlange(id) {
         }).catch(() => {});
       }
       if (document.activeElement !== $('titel')) $('titel').value = stand.meta.titel || '';
-      if (document.activeElement !== $('namen')) $('namen').value = stand.meta.namen || '';
+      if (document.activeElement !== $('namen')) { $('namen').value = stand.meta.namen || ''; zeichneKlassen(); }
       /* Signalton bei neuen Meldungen */
       const ids = meldungListe(stand).map(([kid]) => kid);
       if (bekannte && tonAn) {
@@ -553,6 +715,8 @@ async function erstelle() {
     }
     merkeSchlange(id, titel, k);
     merkeSchlangeCode(id, m.code);
+    localStorage.setItem('schlange-klasse-' + id, localStorage.getItem('schlange-klasse-entwurf') || '');
+    localStorage.removeItem('schlange-klasse-entwurf');
     localStorage.removeItem(ENTWURF);
     location.hash = 's=' + id;
   } catch (e) {

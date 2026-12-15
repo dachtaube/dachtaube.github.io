@@ -114,6 +114,7 @@ function merkeSchlangeCode(id, code) {
 }
 function vergissSchlange(id) {
   localStorage.setItem(MEINE, JSON.stringify(meineSchlangen().filter(u => u.id !== id)));
+  localStorage.removeItem('schlange-klasse-' + id);
 }
 const schluesselVon = id => (meineSchlangen().find(u => u.id === id) || {}).k || null;
 
