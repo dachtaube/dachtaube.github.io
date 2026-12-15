@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ef6f53">
+<title>Check-in</title>
+<style>
+  :root{
+    --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
+    --bg:#ef6f53;--fg:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --line:color-mix(in srgb,var(--fg) 28%,transparent);
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{scrollbar-color:color-mix(in srgb,var(--fg) 50%,transparent) transparent}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+    counter-reset:karte;
+  }
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+
+  .kopf{width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+
+  main{
+    flex:1 0 auto;width:100%;max-width:84rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+    display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.6rem 2.2rem;align-items:start;
+  }
+  .spalte{display:flex;flex-direction:column;gap:2.2rem;min-width:0}
+
+  .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+
+  label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8;margin-bottom:.5rem}
+  label.mit-abstand{margin-top:1rem}
+  textarea{
+    width:100%;font-size:var(--fs-text);color:var(--fg);background:var(--soft);
+    border:.14em solid var(--fg);border-radius:.45em;padding:.75em .85em;outline:none;min-height:6rem;line-height:1.55;resize:vertical;
+  }
+  textarea:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  textarea::placeholder{color:var(--fg);opacity:.5}
+
+  .zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .presets{display:flex;gap:.5rem;flex-wrap:wrap}
+  .preset{
+    min-height:2.6rem;padding:.4em 1em;border:.14em solid var(--fg);border-radius:99px;background:transparent;
+    font-weight:800;font-size:var(--fs-mittel);cursor:pointer;transition:background .2s,color .2s;
+  }
+  .preset.aktiv,.preset:hover{background:var(--fg);color:var(--bg)}
+  .preset .n{font-weight:700;opacity:.6;font-variant-numeric:tabular-nums;margin-left:.3em}
+  .gross .preset{font-size:var(--fs-text);min-height:3rem;padding:.4em 1.3em}
+
+  .schalter{display:flex;align-items:center;gap:.6rem;margin-top:1rem;cursor:pointer;font-weight:700;font-size:var(--fs-mittel)}
+  .schalter input{appearance:none;-webkit-appearance:none;width:2.6rem;height:1.5rem;border:.14em solid var(--fg);border-radius:99px;position:relative;cursor:pointer;flex:none;transition:background .2s}
+  .schalter input::after{content:"";position:absolute;top:.12rem;left:.15rem;width:1rem;height:1rem;border-radius:50%;background:var(--fg);transition:transform .2s,background .2s}
+  .schalter input:checked{background:var(--fg)}
+  .schalter input:checked::after{transform:translateX(1.08rem);background:var(--bg)}
+  .schalter input:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+
+  .btn{
+    font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
+    background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.35;cursor:default;transform:none}
+  .btn-voll{background:var(--fg);color:var(--bg)}
+
+  /* Fragekarte */
+  .buehne{display:flex;flex-direction:column;gap:1rem}
+  .karte{
+    position:relative;min-height:clamp(17rem,44vh,26rem);
+    background:var(--fg);color:var(--bg);border-radius:1.2rem;
+    padding:clamp(1.3rem,3.5vw,2.4rem);display:flex;flex-direction:column;gap:1.2rem;
+    cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y;
+    box-shadow:0 .7rem 0 color-mix(in srgb,var(--fg) 25%,transparent);
+  }
+  .karte-kopf{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .etikett{display:inline-flex;align-items:center;gap:.5em;border:.14em solid var(--bg);border-radius:99px;padding:.25em .8em;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein)}
+  .zaehler{font-weight:800;font-size:var(--fs-klein);letter-spacing:.12em;text-transform:uppercase;opacity:.75;font-variant-numeric:tabular-nums}
+  .frage{
+    flex:1;display:flex;align-items:center;
+    font-weight:800;font-size:clamp(1.5rem,3.6vw,2.7rem);line-height:1.18;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word;
+  }
+  .frage.rein{animation:rein .35s cubic-bezier(.2,.8,.3,1)}
+  .frage.zurueck{animation:zurueck .35s cubic-bezier(.2,.8,.3,1)}
+  @keyframes rein{from{opacity:0;transform:translateX(2.5rem)}to{opacity:1;transform:none}}
+  @keyframes zurueck{from{opacity:0;transform:translateX(-2.5rem)}to{opacity:1;transform:none}}
+  .karte-fuss{font-family:var(--serif);font-style:italic;font-size:var(--fs-mittel);opacity:.7}
+  .leere{font-family:var(--serif);font-style:italic;font-weight:400;font-size:var(--fs-gross)}
+
+  .steuerung{display:flex;gap:.6rem;flex-wrap:wrap}
+  .steuerung .btn-voll{flex:1;min-width:12rem;font-size:var(--fs-text);min-height:3.2rem}
+
+  .toast{
+    position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:var(--fs-mittel);padding:.75em 1.2em;border-radius:99px;
+    z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Beamer: ganzflächig */
+  #beamer{
+    position:fixed;inset:0;z-index:90;display:none;background:var(--bg);color:var(--fg);
+    flex-direction:column;padding:clamp(1.2rem,4vmin,3rem);gap:1rem;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y;
+  }
+  #beamer.offen{display:flex}
+  #beamer .b-kopf{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  #beamer .etikett{border-color:var(--fg);font-size:clamp(.8rem,1.6vw,1.1rem)}
+  #beamer .zaehler{font-size:clamp(.8rem,1.6vw,1.1rem)}
+  #beamer .frage{font-size:clamp(2rem,6.2vw,6rem);line-height:1.12;max-width:min(92vw,80rem);margin:0 auto;width:100%}
+  #beamer .b-fuss{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  #beamer .b-tipp{font-family:var(--serif);font-style:italic;font-size:clamp(.9rem,1.5vw,1.2rem);opacity:.75}
+  #beamer .zeile .btn{background:transparent}
+  #beamer .zeile .btn-voll{background:var(--fg);color:var(--bg)}
+
+  footer{width:100%;max-width:84rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:var(--fs-klein);opacity:.7}
+  footer a{color:inherit}
+
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <span class="kicker">Ankommen und Abschliessen</span>
+  <h1 class="title">Check-in</h1>
+  <p class="lead">Eine Frage zum Einstieg oder zum Schluss: Zufällig ziehen, vorlesen oder an den Beamer werfen, und alle antworten der Reihe nach oder in Murmelgruppen.</p>
+</div>
+
+<main>
+  <div class="spalte">
+    <section class="buehne" aria-label="Frage">
+      <div class="karte" id="karte" title="Klicken oder wischen für eine andere Frage">
+        <div class="karte-kopf">
+          <span class="etikett" id="etikett">Check-in</span>
+          <span class="zaehler" id="zaehler"></span>
+        </div>
+        <div class="frage" id="frage" aria-live="polite"></div>
+        <div class="karte-fuss" id="karte-fuss">Klicken, Leertaste oder wischen: andere Frage</div>
+      </div>
+      <div class="steuerung">
+        <button class="btn" id="zurueck-btn" title="Vorherige Frage (Pfeil links)">← Zurück</button>
+        <button class="btn btn-voll" id="weiter-btn" title="Andere Frage (Leertaste, Pfeil rechts)">Andere Frage →</button>
+        <button class="btn" id="beamer-btn" title="Frage ganzflächig zeigen (B)">⛶ Beamer</button>
+        <button class="btn" id="link-btn" title="Link zu genau dieser Frage kopieren">🔗 Link</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="spalte">
+    <div class="glass">
+      <div class="karten-titel">Art</div>
+      <div class="presets gross" id="art"></div>
+      <div class="hint">Check-in zum Ankommen am Anfang, Check-out zum Abschliessen am Ende.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Fokus</div>
+      <div class="presets" id="fokus"></div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Eigene Fragen</div>
+      <label for="eigene-in">Check-in · eine Frage pro Zeile</label>
+      <textarea id="eigene-in" placeholder="Was hast du heute schon erledigt?&#10;…"></textarea>
+      <label for="eigene-out" class="mit-abstand">Check-out · eine Frage pro Zeile</label>
+      <textarea id="eigene-out" placeholder="Was war heute dein Aha-Moment?&#10;…"></textarea>
+      <label class="schalter"><input type="checkbox" id="nur-eigene"> Nur eigene Fragen ziehen</label>
+      <div class="hint">Eigene Fragen erscheinen unter «Alle» und bleiben in diesem Browser gespeichert.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">So geht’s</div>
+      <div class="hint" style="margin-top:0">Kleine Gruppe oder genug Zeit: Alle antworten nacheinander, kurz und ohne Kommentar der anderen. Grosse Klasse: Murmelgruppen zu dritt bis fünft, danach erzählen ein paar Gruppen im Plenum.</div>
+    </div>
+  </div>
+</main>
+
+<div id="beamer" role="dialog" aria-label="Frage ganzflächig">
+  <div class="b-kopf">
+    <span class="etikett" id="b-etikett">Check-in</span>
+    <span class="zaehler" id="b-zaehler"></span>
+  </div>
+  <div class="frage" id="b-frage"></div>
+  <div class="b-fuss">
+    <span class="b-tipp">Klicken, Leertaste oder wischen: andere Frage · Esc: schliessen</span>
+    <div class="zeile">
+      <button class="btn" id="b-zurueck">←</button>
+      <button class="btn btn-voll" id="b-weiter">Andere Frage →</button>
+      <button class="btn" id="b-zu">✕ Schliessen</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer><a href="../">Webtools</a> · Eigene Fragensammlung, angelehnt an die Idee von checkin-generator.de</footer>
+
+<script src="fragen.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const SPEICHER = 'checkin-v1';
+const FOKUS = [
+  ['alle', 'Alle'],
+  ['k', 'Kennenlernen'],
+  ['p', 'Kurz & praktisch'],
+  ['s', 'Stimmung aufhellen'],
+  ['r', 'Reflexion']
+];
+const ARTEN = [['in', 'Check-in'], ['out', 'Check-out']];
+
+let zustand = { art: 'in', fokus: 'alle', eigeneIn: '', eigeneOut: '', nurEigene: false };
+try { Object.assign(zustand, JSON.parse(localStorage.getItem(SPEICHER)) || {}); } catch (e) {}
+function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(zustand)); } catch (e) {} }
+
+// ---------- Fragen zusammenstellen ----------
+function eigeneListe(art) {
+  const roh = art === 'in' ? zustand.eigeneIn : zustand.eigeneOut;
+  return roh.split('\n').map(s => s.trim()).filter(Boolean)
+    .map((text, i) => ({ id: 'e' + art + i, art, fokus: 'eigen', text, eigen: true }));
+}
+function pool() {
+  const eigene = eigeneListe(zustand.art);
+  if (zustand.nurEigene) return eigene;
+  const basis = window.CHECKIN_FRAGEN.filter(f => f.art === zustand.art && (zustand.fokus === 'alle' || f.fokus === zustand.fokus));
+  return zustand.fokus === 'alle' ? basis.concat(eigene) : basis;
+}
+function mischen(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Stapel: gemischt, ohne Wiederholung bis alle gezogen sind; Verlauf für «Zurück»
+let stapel = [], verlauf = [], pos = -1;
+
+function neuMischen(startFrage) {
+  const p = pool();
+  stapel = mischen(p.slice());
+  if (startFrage) {
+    stapel = stapel.filter(f => f.text !== startFrage.text);
+    stapel.unshift(startFrage);
+  }
+  verlauf = []; pos = -1;
+  weiter(true);
+}
+
+function weiter(erstes) {
+  if (pos < verlauf.length - 1) { pos++; zeigen('rein'); return; }
+  if (!stapel.length) {
+    const p = pool();
+    if (!p.length) { verlauf = []; pos = -1; zeigen(); return; }
+    // neue Runde, aber nicht mit derselben Frage beginnen
+    const letzte = verlauf[pos];
+    stapel = mischen(p.slice());
+    if (letzte && stapel.length > 1 && stapel[0].text === letzte.text) stapel.push(stapel.shift());
+  }
+  verlauf.push(stapel.shift());
+  pos = verlauf.length - 1;
+  zeigen(erstes ? null : 'rein');
+}
+function zurueck() {
+  if (pos <= 0) return;
+  pos--; zeigen('zurueck');
+}
+
+// ---------- Anzeige ----------
+function artName(a) { return a === 'in' ? 'Check-in' : 'Check-out'; }
+function fokusName(f) { return f === 'eigen' ? 'Eigene Frage' : (FOKUS.find(x => x[0] === f) || [, ''])[1]; }
+
+function zeigen(richtung) {
+  const f = verlauf[pos];
+  const total = pool().length;
+  const nr = pos + 1;
+  const ett = artName(zustand.art) + (f && zustand.fokus !== 'alle' || (f && f.eigen) ? ' · ' + fokusName(f.fokus) : '');
+  const zaehl = total ? (((nr - 1) % total) + 1) + ' / ' + total : '';
+  for (const [fr, et, za] of [[$('frage'), $('etikett'), $('zaehler')], [$('b-frage'), $('b-etikett'), $('b-zaehler')]]) {
+    fr.classList.remove('rein', 'zurueck');
+    if (f) {
+      fr.textContent = f.text;
+    } else {
+      fr.innerHTML = '<span class="leere">Keine Fragen in dieser Auswahl. Schreib eigene Fragen oder wähle einen anderen Fokus.</span>';
+    }
+    if (richtung) { void fr.offsetWidth; fr.classList.add(richtung); }
+    et.textContent = ett; za.textContent = zaehl;
+  }
+  $('zurueck-btn').disabled = $('b-zurueck').disabled = pos <= 0;
+  $('weiter-btn').disabled = $('b-weiter').disabled = $('link-btn').disabled = !f;
+  if (f) history.replaceState(null, '', '#' + hashFuer(f));
+}
+
+function knoepfe() {
+  $('art').innerHTML = ARTEN.map(([k, n]) =>
+    `<button class="preset${zustand.art === k ? ' aktiv' : ''}" data-art="${k}" aria-pressed="${zustand.art === k}">${n}</button>`).join('');
+  const zahl = f => window.CHECKIN_FRAGEN.filter(x => x.art === zustand.art && (f === 'alle' || x.fokus === f)).length
+    + (f === 'alle' ? eigeneListe(zustand.art).length : 0);
+  $('fokus').innerHTML = FOKUS.map(([k, n]) =>
+    `<button class="preset${zustand.fokus === k ? ' aktiv' : ''}" data-fokus="${k}" aria-pressed="${zustand.fokus === k}"${zustand.nurEigene ? ' disabled style="opacity:.4"' : ''}>${n}<span class="n">${zahl(k)}</span></button>`).join('');
+}
+
+// ---------- Links ----------
+function hashFuer(f) {
+  if (f.eigen) return 'a=' + f.art + '&t=' + encodeURIComponent(f.text);
+  return 'f=' + f.id;
+}
+function ausHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('f')) {
+    const f = window.CHECKIN_FRAGEN.find(x => x.id === h.get('f'));
+    if (f) return f;
+  }
+  if (h.get('t')) {
+    const art = h.get('a') === 'out' ? 'out' : 'in';
+    return { id: 'link', art, fokus: 'eigen', text: h.get('t').slice(0, 300), eigen: true };
+  }
+  return null;
+}
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+async function linkKopieren() {
+  const f = verlauf[pos]; if (!f) return;
+  const url = location.href.split('#')[0] + '#' + hashFuer(f);
+  try { await navigator.clipboard.writeText(url); toast('Link zur Frage kopiert'); }
+  catch (e) { prompt('Link kopieren:', url); }
+}
+
+// ---------- Beamer ----------
+function beamerAuf() {
+  $('beamer').classList.add('offen');
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}
+function beamerZu() {
+  $('beamer').classList.remove('offen');
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('beamer').classList.remove('offen'); });
+
+// ---------- Wischen ----------
+function wischbar(el) {
+  let x0 = null, y0 = null, gewischt = false;
+  el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; gewischt = false; });
+  el.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { gewischt = true; dx < 0 ? weiter() : zurueck(); }
+  });
+  el.addEventListener('click', e => {
+    if (gewischt || e.target.closest('button')) { gewischt = false; return; }
+    if (window.getSelection && String(window.getSelection())) return;
+    weiter();
+  });
+}
+
+// ---------- Ereignisse ----------
+$('art').addEventListener('click', e => {
+  const b = e.target.closest('[data-art]'); if (!b || b.dataset.art === zustand.art) return;
+  zustand.art = b.dataset.art; speichern(); knoepfe(); neuMischen();
+});
+$('fokus').addEventListener('click', e => {
+  const b = e.target.closest('[data-fokus]'); if (!b || b.disabled) return;
+  zustand.fokus = b.dataset.fokus; speichern(); knoepfe(); neuMischen();
+});
+let tippTimer;
+for (const [id, key] of [['eigene-in', 'eigeneIn'], ['eigene-out', 'eigeneOut']]) {
+  $(id).value = zustand[key];
+  $(id).addEventListener('input', () => {
+    zustand[key] = $(id).value; speichern(); knoepfe();
+    clearTimeout(tippTimer); tippTimer = setTimeout(() => { if (zustand.nurEigene || zustand.fokus === 'alle') neuMischen(); }, 700);
+  });
+}
+$('nur-eigene').checked = zustand.nurEigene;
+$('nur-eigene').addEventListener('change', () => { zustand.nurEigene = $('nur-eigene').checked; speichern(); knoepfe(); neuMischen(); });
+
+$('weiter-btn').onclick = () => weiter();
+$('zurueck-btn').onclick = zurueck;
+$('b-weiter').onclick = () => weiter();
+$('b-zurueck').onclick = zurueck;
+$('beamer-btn').onclick = beamerAuf;
+$('b-zu').onclick = beamerZu;
+$('link-btn').onclick = linkKopieren;
+wischbar($('karte'));
+wischbar($('beamer'));
+
+document.addEventListener('keydown', e => {
+  if (e.target.closest('textarea,input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const aufKnopf = !!e.target.closest('button');
+  if (((e.key === ' ' || e.key === 'Enter') && !aufKnopf) || e.key === 'ArrowRight') { e.preventDefault(); weiter(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); zurueck(); }
+  else if (e.key === 'b' || e.key === 'B') { $('beamer').classList.contains('offen') ? beamerZu() : beamerAuf(); }
+  else if (e.key === 'Escape') beamerZu();
+});
+
+// ---------- Start ----------
+const geteilt = ausHash();
+if (geteilt) { zustand.art = geteilt.art; zustand.nurEigene = false; $('nur-eigene').checked = false; if (!geteilt.eigen && zustand.fokus !== 'alle' && zustand.fokus !== geteilt.fokus) zustand.fokus = 'alle'; }
+knoepfe();
+neuMischen(geteilt);
+</script>
+</body>
+</html>
