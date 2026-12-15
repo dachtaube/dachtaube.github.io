@@ -128,6 +128,11 @@
   #beamer .b-tipp{font-family:var(--serif);font-style:italic;font-size:clamp(.9rem,1.5vw,1.2rem);opacity:.75}
   #beamer .zeile .btn{background:transparent}
   #beamer .zeile .btn-voll{background:var(--fg);color:var(--bg)}
+  /* Eigenes Beamer-Fenster (?beamer=1): nur die Frage, keine Bedienung */
+  body.fenster .kopf,body.fenster main,body.fenster .toast{display:none!important}
+  body.fenster #beamer{display:flex;cursor:default}
+  body.fenster #beamer .b-fuss{display:none}
+  body.fenster.ruhig #beamer{cursor:none}
 
 
   @media (max-width:900px){main{grid-template-columns:1fr}}
@@ -160,7 +165,7 @@
       <div class="steuerung">
         <button class="btn" id="zurueck-btn" title="Vorherige Frage (Pfeil links)">← Zurück</button>
         <button class="btn btn-voll" id="weiter-btn" title="Andere Frage (Leertaste, Pfeil rechts)">Andere Frage →</button>
-        <button class="btn" id="beamer-btn" title="Frage ganzflächig zeigen (B)"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+        <button class="btn" id="beamer-btn" title="Beamer-Fenster öffnen (B). Mit Umschalttaste: ganzflächig in diesem Fenster"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
         <button class="btn" id="link-btn" title="Link zu genau dieser Frage kopieren"><span class="ic ic-link" aria-hidden="true"></span> Link</button>
       </div>
     </section>
@@ -303,6 +308,8 @@ function zeigen(richtung) {
   $('zurueck-btn').disabled = $('b-zurueck').disabled = pos <= 0;
   $('weiter-btn').disabled = $('b-weiter').disabled = $('link-btn').disabled = !f;
   if (f) history.replaceState(null, '', '#' + hashFuer(f));
+  letzteAnzeige = { typ: 'anzeige', html: $('frage').innerHTML, etikett: ett, zaehler: zaehl, richtung: richtung || null };
+  if (kanal && !BEAMER_FENSTER) kanal.postMessage(letzteAnzeige);
 }
 
 function knoepfe() {
@@ -343,6 +350,48 @@ async function linkKopieren() {
 }
 
 // ---------- Beamer ----------
+// Klick auf «Beamer»: eigenes Fenster, das auf den Beamer gezogen wird; dieses Fenster bleibt das Kontrollfenster.
+// Mit Umschalttaste oder bei blockiertem Pop-up: ganzflächig in diesem Fenster.
+const BEAMER_FENSTER = new URLSearchParams(location.search).has('beamer');
+const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('checkin-beamer') : null;
+let beamerFenster = null, letzteAnzeige = null;
+
+function beamerFensterAuf() {
+  if (beamerFenster && !beamerFenster.closed) {
+    try { beamerFenster.focus(); } catch (e) {}
+    return toast('Das Beamer-Fenster ist schon offen.');
+  }
+  const w = kanal && window.open(location.pathname + '?beamer=1', 'checkin-beamer', 'popup,width=1280,height=800');
+  if (!w) return beamerAuf();
+  beamerFenster = w;
+  toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer und doppelklick dort für Vollbild.');
+}
+function anzeigeAnwenden(m) {
+  const fr = $('b-frage');
+  fr.classList.remove('rein', 'zurueck');
+  fr.innerHTML = m.html;
+  if (m.richtung) { void fr.offsetWidth; fr.classList.add(m.richtung); }
+  $('b-etikett').textContent = m.etikett;
+  $('b-zaehler').textContent = m.zaehler;
+  document.title = m.etikett.split(' · ')[0] + ' · Beamer';
+}
+if (kanal) kanal.onmessage = ev => {
+  const m = ev.data || {};
+  if (BEAMER_FENSTER) {
+    if (m.typ === 'anzeige') anzeigeAnwenden(m);
+  } else {
+    if (m.typ === 'hallo' && letzteAnzeige) kanal.postMessage(Object.assign({}, letzteAnzeige, { richtung: null }));
+    if (m.typ === 'befehl' && m.was === 'weiter') weiter();
+    if (m.typ === 'befehl' && m.was === 'zurueck') zurueck();
+  }
+};
+function vollbildUmschalten() {
+  if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen().catch(() => {}); return; }
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+
 function beamerAuf() {
   $('beamer').classList.add('offen');
   const el = document.documentElement;
@@ -395,26 +444,47 @@ $('weiter-btn').onclick = () => weiter();
 $('zurueck-btn').onclick = zurueck;
 $('b-weiter').onclick = () => weiter();
 $('b-zurueck').onclick = zurueck;
-$('beamer-btn').onclick = beamerAuf;
+$('beamer-btn').onclick = e => (e.shiftKey ? beamerAuf() : beamerFensterAuf());
 $('b-zu').onclick = beamerZu;
 $('link-btn').onclick = linkKopieren;
 wischbar($('karte'));
-wischbar($('beamer'));
+if (!BEAMER_FENSTER) wischbar($('beamer'));
 
 document.addEventListener('keydown', e => {
   if (e.target.closest('textarea,input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (BEAMER_FENSTER) {
+    // Im Beamer-Fenster: Tasten (auch eines Presenters) ans Kontrollfenster weitergeben
+    if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); kanal && kanal.postMessage({ typ: 'befehl', was: 'weiter' }); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); kanal && kanal.postMessage({ typ: 'befehl', was: 'zurueck' }); }
+    else if (e.key === 'f' || e.key === 'F') vollbildUmschalten();
+    return;
+  }
   const aufKnopf = !!e.target.closest('button');
   if (((e.key === ' ' || e.key === 'Enter') && !aufKnopf) || e.key === 'ArrowRight') { e.preventDefault(); weiter(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); zurueck(); }
-  else if (e.key === 'b' || e.key === 'B') { $('beamer').classList.contains('offen') ? beamerZu() : beamerAuf(); }
+  else if (e.key === 'b' || e.key === 'B') { $('beamer').classList.contains('offen') ? beamerZu() : beamerFensterAuf(); }
   else if (e.key === 'Escape') beamerZu();
 });
 
 // ---------- Start ----------
+if (BEAMER_FENSTER) {
+  document.body.classList.add('fenster');
+  $('b-frage').textContent = '';
+  $('beamer').addEventListener('dblclick', vollbildUmschalten);
+  // Mauszeiger nach kurzer Zeit ausblenden
+  let ruhe;
+  document.addEventListener('pointermove', () => {
+    document.body.classList.remove('ruhig'); clearTimeout(ruhe);
+    ruhe = setTimeout(() => document.body.classList.add('ruhig'), 2000);
+  });
+  if (kanal) kanal.postMessage({ typ: 'hallo' });
+  else $('b-frage').textContent = 'Dieser Browser unterstützt kein separates Beamer-Fenster.';
+} else {
 const geteilt = ausHash();
 if (geteilt) { zustand.art = geteilt.art; zustand.nurEigene = false; $('nur-eigene').checked = false; if (!geteilt.eigen && zustand.fokus !== 'alle' && zustand.fokus !== geteilt.fokus) zustand.fokus = 'alle'; }
 knoepfe();
 neuMischen(geteilt);
+}
 </script>
 </body>
 </html>
