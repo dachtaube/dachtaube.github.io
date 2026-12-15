@@ -11,6 +11,8 @@
 .strahl .kreis .ic{width:1.15em;height:1.15em}
 .strahl .art-dringend .kreis{color:var(--rot,#d64a2f)}
 .strahl .art-fertig .kreis{color:var(--gruen,#2e8f4a)}
+/* Fertig: gefüllter grüner Kreis mit weissem Haken, auf jedem Grund gut erkennbar */
+.strahl .art-fertig:not(.erste) .kreis{background:#1e8a42;border-color:#1e8a42;color:#fff}
 .strahl .erste .kreis{background:var(--fg,#1c1c1c);border-color:var(--fg,#1c1c1c);color:var(--grund,#fff)}
 .strahl .text{display:flex;min-width:0}
 .strahl .name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
