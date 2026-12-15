@@ -356,9 +356,11 @@ async function werdeLeitung(id, schluessel) {
    meldungen/<Gerätekennung>: {name, art: 'frage'|'fertig', dringend, t}
    Eine Meldung pro Gerät. Reihenfolge nach Zeit: die älteste ist als Nächstes dran. */
 function meldungListe(baum) {
+  // Dringende Fragen rutschen nach vorne (untereinander nach Zeit), dann alle übrigen nach Zeit
+  const dringend = k => k.dringend === true && k.art !== 'fertig' ? 0 : 1;
   return Object.entries((baum && baum.meldungen) || {})
     .filter(([, k]) => k && typeof k.name === 'string' && typeof k.t === 'number')
-    .sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1));
+    .sort((a, b) => dringend(a[1]) - dringend(b[1]) || a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1));
 }
 
 /* Wartezeit in Worten */
