@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6b9cf0">
-<title>Klammerleiste vorbereiten</title>
-<link rel="stylesheet" href="stab.css">
+<title>Warteschlange vorbereiten</title>
+<link rel="stylesheet" href="strahl.css">
 <style>
   :root{
     --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
@@ -116,9 +116,20 @@
 
   textarea.namen{font-weight:400;font-size:var(--fs-text);min-height:8rem}
   input.titel-feld{font-weight:700;font-size:var(--fs-gross);min-height:3.2rem}
-  /* Stab im Kontrollzentrum */
-  #stab-box{font-size:1rem;background:#fff;border:.14em solid var(--fg);border-radius:.8rem;padding:.2rem 1rem .2rem .4rem}
-  #stab-box .stab{--grund:#fff;--fg:#1c1c1c}
+  /* Zeitstrahl im Kontrollzentrum */
+  .live-weiss{--grund:#fff;background:#fff;border:.14em solid var(--fg);border-radius:.8rem;padding:1.1rem 1.2rem 1.2rem}
+  .jetzt{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;padding-bottom:1rem;margin-bottom:1rem;border-bottom:2px solid var(--fg)}
+  .jetzt .steuer-label{margin:0;width:100%}
+  .jetzt-name{flex:1;min-width:8rem;font-weight:800;font-size:2.2rem;line-height:1.05;overflow-wrap:anywhere}
+  .jetzt-info{width:100%;font-size:var(--fs-mittel);opacity:.7}
+  #strahl-box{font-size:1rem}
+  .code-feld{margin-top:.9rem;text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.65em .75em .75em}
+  .code-feld .steuer-label{margin-bottom:.25rem}
+  .code-feld .adresse{text-transform:none;letter-spacing:.02em;opacity:1}
+  .code-wert{font-weight:800;font-size:clamp(2.2rem,6vw,3.2rem);line-height:1.1;letter-spacing:.22em;padding-left:.22em;font-variant-numeric:tabular-nums}
+  #overlay.mit-code .karte img{width:min(58vh,84vw)}
+  #overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+  #overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
   .live-zahl{font-variant-numeric:tabular-nums}
   @media (max-width:860px){main{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -144,20 +155,28 @@
 
 <div class="kopf">
   <span class="kicker">Vorbereitung</span>
-  <h1 class="title">Klammerleiste</h1>
-  <p class="lead">Wie der Holzstab mit den Wäscheklammern: Wer eine Frage hat, hängt seine Klammer an – auf dem Handy, sichtbar für alle auf dem Beamer.</p>
+  <h1 class="title">Warteschlange</h1>
+  <p class="lead">Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich auf dem Handy, die Reihenfolge sehen alle auf dem Beamer.</p>
 </div>
 
 <main>
   <div class="spalte">
     <div class="glass" id="live-box" hidden>
-      <div class="karten-titel">Leiste <span class="live-zahl" id="live-zahl"></span></div>
-      <div id="stab-box"></div>
+      <div class="karten-titel">Warteschlange <span class="live-zahl" id="live-zahl"></span></div>
+      <div class="live-weiss">
+        <div class="jetzt" id="jetzt">
+          <span class="steuer-label">Als Nächstes</span>
+          <span class="jetzt-name" id="jetzt-name"></span>
+          <button class="btn btn-link" id="jetzt-erledigt"><span class="ic ic-haken" aria-hidden="true"></span> Erledigt</button>
+          <span class="jetzt-info" id="jetzt-info"></span>
+        </div>
+        <div id="strahl-box"></div>
+      </div>
       <div class="summe" id="summe"></div>
       <div class="zeile" style="margin-top:.8rem">
-        <button class="btn btn-sec btn-klein" id="alle-weg"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Alle Klammern abnehmen</button>
+        <button class="btn btn-sec btn-klein" id="alle-weg"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Alle entfernen</button>
       </div>
-      <div class="hint">Die unterste Klammer ist als Nächstes dran. «Erledigt» nimmt sie ab, die nächste rückt nach. Vor der nächsten Lektion alle Klammern abnehmen: Der Link und der QR-Code bleiben gleich.</div>
+      <div class="hint">«Erledigt» entfernt die Person aus der Warteschlange, die nächste rückt nach. Vor der nächsten Lektion alle entfernen: Link, QR-Code und Code bleiben gleich.</div>
     </div>
 
     <div class="glass">
@@ -179,7 +198,7 @@
           <button class="preset" id="fertig-ja">Anbieten</button>
           <button class="preset" id="fertig-nein">Nicht anbieten</button>
         </div>
-        <div class="hint">Grüne Klammer: Die Arbeit ist fertig und kann angeschaut werden.</div>
+        <div class="hint">Grüner Haken: Die Arbeit ist fertig und kann angeschaut werden.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">«Dringende Frage»</span>
@@ -187,14 +206,14 @@
           <button class="preset" id="dringend-ja">Anbieten</button>
           <button class="preset" id="dringend-nein">Nicht anbieten</button>
         </div>
-        <div class="hint">Rote Klammer mit Warnzeichen. Sie reiht sich normal ein, fällt aber sofort auf.</div>
+        <div class="hint">Rotes Warnzeichen. Die Meldung reiht sich normal ein, fällt aber sofort auf.</div>
       </div>
     </div>
 
     <div class="glass" id="meine-box">
-      <div class="karten-titel">Meine Leisten</div>
+      <div class="karten-titel">Meine Warteschlangen</div>
       <div id="liste"></div>
-      <div class="hint" id="liste-leer">Noch keine Leisten auf diesem Gerät.</div>
+      <div class="hint" id="liste-leer">Noch keine Warteschlangen auf diesem Gerät.</div>
     </div>
   </div>
 
@@ -202,32 +221,36 @@
     <div class="glass" id="qr-box">
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
-        <button class="btn btn-link" id="erstellen-btn">Leiste erstellen</button>
-        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Schüler:innen. Die Leiste lässt sich Lektion für Lektion wiederverwenden.</div>
+        <button class="btn btn-link" id="erstellen-btn">Warteschlange erstellen</button>
+        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Schüler:innen. Die Warteschlange lässt sich Lektion für Lektion wiederverwenden.</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
         <div class="zeile" style="margin-top:.9rem;justify-content:center">
           <button class="btn btn-link" id="gross-btn"><span class="ic ic-vollbild" aria-hidden="true"></span> QR-Code gross</button>
-          <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Leiste öffnen</a>
-          <button class="btn btn-link" id="beamer-btn" title="Leiste in einem zweiten Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+          <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Öffnen</a>
+          <button class="btn btn-link" id="beamer-btn" title="Warteschlange in einem zweiten Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+        </div>
+        <div class="code-feld" id="code-feld" hidden>
+          <span class="steuer-label">Code · auf <span class="adresse" id="code-adresse"></span> eingeben</span>
+          <div class="code-wert" id="code-wert"></div>
         </div>
         <div class="link-feld" id="link-feld"></div>
         <div class="zeile" style="margin-top:12px;justify-content:center">
           <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
-          <button class="btn btn-sec" id="neue-btn">＋ Neue Leiste</button>
+          <button class="btn btn-sec" id="neue-btn">＋ Neue Warteschlange</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
         <div class="hint">Änderungen an Titel, Klassenliste und Auswahl werden sofort übernommen, auch auf offenen Geräten.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieser Leiste. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieser Warteschlange. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
         <div class="tipp" style="text-align:left">
           <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
-          Mit diesem Link steuerst du die Leiste auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
+          Mit diesem Link steuerst du die Warteschlange auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
           <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
-        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Die Leiste funktioniert nur in diesem Browser
+        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Die Warteschlange funktioniert nur in diesem Browser
         (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
       </div>
     </div>
@@ -235,15 +258,15 @@
     <div class="glass" id="steuerung" hidden>
       <div class="karten-titel">Live-Steuerung</div>
       <div class="steuer-teil">
-        <span class="steuer-label">Leiste</span>
+        <span class="steuer-label">Anmelden</span>
         <div class="presets">
           <button class="preset" id="offen-btn">Offen</button>
           <button class="preset" id="zu-btn"><span class="ic ic-schloss" aria-hidden="true"></span> Geschlossen</button>
         </div>
-        <div class="hint">Geschlossen: Niemand kann eine neue Klammer anhängen, etwa in der Pause oder im Klassengespräch. Hängende Klammern bleiben.</div>
+        <div class="hint">Geschlossen: Niemand kann sich neu melden, etwa in der Pause oder im Klassengespräch. Wer schon wartet, bleibt in der Warteschlange.</div>
       </div>
       <div class="steuer-teil">
-        <span class="steuer-label">Signalton bei neuer Klammer</span>
+        <span class="steuer-label">Signalton bei neuer Meldung</span>
         <div class="presets">
           <button class="preset" id="ton-an"><span class="ic ic-glocke" aria-hidden="true"></span> An</button>
           <button class="preset" id="ton-aus"><span class="ic ic-glocke-aus" aria-hidden="true"></span> Aus</button>
@@ -271,25 +294,27 @@
 <div id="overlay">
   <div class="titel" id="overlay-titel"></div>
   <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
   <div class="schliessen">Klicken zum Schliessen</div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script src="sync.js"></script>
-<script src="stab.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="strahl.js"></script>
 <script>
 'use strict';
 const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
-const ENTWURF = 'klammer-entwurf';
+const ENTWURF = 'schlange-entwurf';
 const $ = id => document.getElementById(id);
 
-let leisteId = null;         // null: Entwurf, noch nicht erstellt
+let schlangeId = null;         // null: Entwurf, noch nicht erstellt
 let entwurf = null;          // {titel, namen, fertig, dringend}
-let live = null;             // Verbindung zur geladenen Leiste
-let stand = { meta: null, klammern: {} };
-let bekannte = null;         // Klammer-Ids beim letzten Stand (für den Signalton)
+let live = null;             // Verbindung zur geladenen Warteschlange
+let stand = { meta: null, meldungen: {} };
+let bekannte = null;         // Ids beim letzten Stand (für den Signalton)
 let speicherTimer = null, toastTimer = null;
-let tonAn = localStorage.getItem('klammer-ton-an') !== 'aus';
+let tonAn = localStorage.getItem('schlange-ton-an') !== 'aus';
 
 $('testmodus').hidden = !!DB_URL;
 $('titel').addEventListener('input', () => textGeaendert('titel'));
@@ -309,12 +334,16 @@ $('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
 $('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
 $('ton-an').addEventListener('click', () => setzeTon(true));
 $('ton-aus').addEventListener('click', () => setzeTon(false));
-$('ton-test').addEventListener('click', () => { localStorage.removeItem('klammer-ton'); tonFreigeben(); setTimeout(() => signalton(false), 60); });
+$('ton-test').addEventListener('click', () => { localStorage.removeItem('schlange-ton'); tonFreigeben(); setTimeout(() => signalton(false), 60); });
+$('jetzt-erledigt').addEventListener('click', () => {
+  const erste = meldungListe(stand)[0];
+  if (erste) erledigt(erste[0]);
+});
 $('alle-weg').addEventListener('click', () => {
-  const n = klammerListe(stand).length;
-  if (!n) return toast('Es hängen keine Klammern.');
-  if (!confirm(n === 1 ? 'Die Klammer abnehmen?' : 'Alle ' + n + ' Klammern abnehmen?')) return;
-  live.schreibe('klammern', null);
+  const n = meldungListe(stand).length;
+  if (!n) return toast('Es wartet niemand.');
+  if (!confirm(n === 1 ? 'Die eine Meldung entfernen?' : 'Alle ' + n + ' Meldungen entfernen?')) return;
+  live.schreibe('meldungen', null);
 });
 $('leitung-btn').addEventListener('click', kopiereLeitungsLink);
 FRISTEN.forEach(f => {
@@ -328,29 +357,29 @@ FRISTEN.forEach(f => {
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
 window.addEventListener('hashchange', start);
-setInterval(() => leisteId && stand.meta && zeichneStabHier(), 20000);   // Wartezeiten nachführen
+setInterval(() => schlangeId && stand.meta && zeichneStrahlHier(), 20000);   // Wartezeiten nachführen
 
 async function start() {
-  const m = location.hash.match(/l=([a-z0-9]{12})/);
+  const m = location.hash.match(/s=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
     /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
-    history.replaceState(null, '', '#l=' + m[1]);
+    history.replaceState(null, '', '#s=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
-        merkeLeiste(m[1], (meineLeisten().find(u => u.id === m[1]) || {}).titel || '', k[1]);
-        toast('Du bist jetzt Kursleitung dieser Leiste.');
-      } else toast('Dieser Kursleitungs-Link ist ungültig oder die Leiste gibt es nicht mehr.');
+        merkeSchlange(m[1], (meineSchlangen().find(u => u.id === m[1]) || {}).titel || '', k[1]);
+        toast('Du bist jetzt Kursleitung dieser Warteschlange.');
+      } else toast('Dieser Kursleitungs-Link ist ungültig oder die Warteschlange gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
-  if (m) ladeLeiste(m[1]); else ladeEntwurf();
+  if (m) ladeSchlange(m[1]); else ladeEntwurf();
   zeichneListe();
 }
 
 /* ── Entwurf (vor dem Erstellen, nur in diesem Browser) ───── */
 function ladeEntwurf() {
   trenneLive();
-  leisteId = null;
+  schlangeId = null;
   try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
   if (!entwurf || typeof entwurf !== 'object') entwurf = { titel: '', namen: '', fertig: true, dringend: true };
   $('titel').value = entwurf.titel || '';
@@ -364,52 +393,55 @@ function trenneLive() {
   if (live) live.trenne();
   live = null;
   bekannte = null;
-  stand = { meta: null, klammern: {} };
+  stand = { meta: null, meldungen: {} };
 }
 
-/* ── Leiste laden und live verfolgen (Kontrollzentrum) ───── */
-function ladeLeiste(id) {
+/* ── Warteschlange laden und live verfolgen (Kontrollzentrum) ───── */
+function ladeSchlange(id) {
   trenneLive();
-  leisteId = id;
+  schlangeId = id;
   let erstes = true;
   zeigeTeilen();
   live = verbinde(id, {
     beiAenderung: baum => {
-      if (leisteId !== id) return;
-      stand = { meta: baum.meta || null, klammern: baum.klammern || {} };
+      if (schlangeId !== id) return;
+      stand = { meta: baum.meta || null, meldungen: baum.meldungen || {} };
       if (!stand.meta) {
-        if (erstes) { toast('Diese Leiste gibt es nicht mehr.'); vergissLeiste(id); location.hash = ''; }
+        if (erstes) { toast('Diese Warteschlange gibt es nicht mehr.'); vergissSchlange(id); location.hash = ''; }
         return;
       }
       if (erstes) {
         erstes = false;
         meineKennung().then(ich => binLeitung(id, stand.meta, ich)).then(ok => {
-          if (leisteId !== id) return;
+          if (schlangeId !== id) return;
           $('keine-leitung').hidden = ok;
-          if (ok) { verlaengere(); if (!meineLeisten().some(u => u.id === id && u.titel)) { merkeLeiste(id, stand.meta.titel); zeichneListe(); } }
+          if (ok) { verlaengere(); if (!meineSchlangen().some(u => u.id === id && u.titel)) { merkeSchlange(id, stand.meta.titel); zeichneListe(); } }
+          /* Warteschlange ohne Kurzcode: jetzt einen vergeben */
+          if (ok && stand.meta && !stand.meta.code) vergebeKurzcode('schlange', id, 'schlangen/' + id, schreibeWurzel).catch(() => {});
         }).catch(() => {});
       }
       if (document.activeElement !== $('titel')) $('titel').value = stand.meta.titel || '';
       if (document.activeElement !== $('namen')) $('namen').value = stand.meta.namen || '';
-      /* Signalton bei neuen Klammern */
-      const ids = klammerListe(stand).map(([kid]) => kid);
+      /* Signalton bei neuen Meldungen */
+      const ids = meldungListe(stand).map(([kid]) => kid);
       if (bekannte && tonAn) {
         const neu = ids.filter(kid => !bekannte.has(kid));
-        if (neu.length) signalton(neu.some(kid => stand.klammern[kid].dringend));
+        if (neu.length) signalton(neu.some(kid => stand.meldungen[kid].dringend));
       }
       bekannte = new Set(ids);
+      zeigeCode();
       zeichneEinstellungen();
-      zeichneStabHier();
+      zeichneStrahlHier();
     },
     beiStatus: (text, ok) => { if (!ok) { $('gespeichert').innerHTML = '<span class="ic ic-warnung" aria-hidden="true"></span> '; $('gespeichert').append(text); } }
   });
 }
 
 /* Aktuelle Einstellungen, egal ob Entwurf oder live */
-const einst = () => leisteId ? (stand.meta || {}) : entwurf;
+const einst = () => schlangeId ? (stand.meta || {}) : entwurf;
 
 async function setze(werte) {
-  if (!leisteId) { Object.assign(entwurf, werte); speichereEntwurf(); zeichneEinstellungen(); return; }
+  if (!schlangeId) { Object.assign(entwurf, werte); speichereEntwurf(); zeichneEinstellungen(); return; }
   if (!live || !stand.meta) return;
   const ok = await live.ergaenze('meta', werte);
   $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
@@ -417,15 +449,15 @@ async function setze(werte) {
 
 function textGeaendert(feld) {
   const roh = $(feld).value;
-  if (!leisteId) { entwurf[feld] = roh; speichereEntwurf(); if (feld === 'namen') zeichneNamenHinweis(); return; }
+  if (!schlangeId) { entwurf[feld] = roh; speichereEntwurf(); if (feld === 'namen') zeichneNamenHinweis(); return; }
   $('gespeichert').textContent = '…';
   clearTimeout(speicherTimer);
   speicherTimer = setTimeout(async () => {
     if (!live) return;
     const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
     const namen = namenListe($('namen').value).join('\n');
-    await setze({ titel: titel || 'Klammerleiste', namen });
-    merkeLeiste(leisteId, titel);
+    await setze({ titel: titel || 'Warteschlange', namen });
+    merkeSchlange(schlangeId, titel);
     zeichneListe();
   }, 600);
   if (feld === 'namen') zeichneNamenHinweis();
@@ -445,7 +477,7 @@ function zeichneEinstellungen() {
   $('dringend-ja').setAttribute('aria-pressed', m.dringend === true);
   $('dringend-nein').setAttribute('aria-pressed', m.dringend !== true);
   zeichneNamenHinweis();
-  if (!leisteId) return;
+  if (!schlangeId) return;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('zu-btn').setAttribute('aria-pressed', !!m.gesperrt);
   $('ton-an').setAttribute('aria-pressed', tonAn);
@@ -455,25 +487,35 @@ function zeichneEinstellungen() {
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   const f = FRISTEN.find(x => x.id === m.frist);
   $('frist-info').textContent = m.ablauf && f
-    ? 'Wird gelöscht, wenn du die Leiste ' + f.name + ' lang nicht im Kontrollzentrum öffnest (zurzeit am '
+    ? 'Wird gelöscht, wenn du die Warteschlange ' + f.name + ' lang nicht im Kontrollzentrum öffnest (zurzeit am '
       + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + '). Gelöscht werden auch Titel und Klassenliste.'
-    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Leisten» löschen.';
+    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Warteschlangen» löschen.';
 }
 
 function setzeTon(an) {
   tonAn = an;
-  localStorage.setItem('klammer-ton-an', an ? 'an' : 'aus');
+  localStorage.setItem('schlange-ton-an', an ? 'an' : 'aus');
   if (an) tonFreigeben();
   zeichneEinstellungen();
 }
 
-/* ── Stab mit Erledigt-Knöpfen ────────────────────────────── */
-function zeichneStabHier() {
-  const liste = klammerListe(stand);
-  zeichneStab($('stab-box'), liste, {
-    abnehmen: id => live.schreibe('klammern/' + id, null),
+/* ── Zeitstrahl mit Erledigt-Knöpfen ─────────────────────── */
+const erledigt = id => live.schreibe('meldungen/' + id, null);
+function zeichneStrahlHier() {
+  const liste = meldungListe(stand);
+  const erste = liste[0];
+  $('jetzt').hidden = !erste;
+  if (erste) {
+    $('jetzt-name').textContent = erste[1].name;
+    const w = wartezeit(erste[1].t);
+    $('jetzt-info').textContent = ART[artVon(erste[1])].name + ' · ' + (w === 'jetzt' ? 'gerade gemeldet' : 'wartet ' + w.replace('seit ', ''));
+  }
+  /* Die erste steht oben gross, im Zeitstrahl darunter alle mit Erledigt-Knopf */
+  zeichneStrahl($('strahl-box'), liste, {
+    richtung: 'hoch',
+    abnehmen: erledigt,
     knopf: true,
-    leer: 'Noch keine Klammern. Sobald jemand eine Frage hat, hängt die Klammer hier.'
+    leer: 'Niemand wartet. Sobald sich jemand meldet, erscheint die Person hier.'
   });
   const zahl = { frage: 0, dringend: 0, fertig: 0 };
   liste.forEach(([, k]) => zahl[artVon(k)]++);
@@ -499,67 +541,99 @@ async function erstelle() {
     fertig: entwurf.fertig !== false, dringend: entwurf.dringend !== false, darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);
+  const aenderungen = { ['schlangen/' + id + '/meta']: m, ['schlange-ablauf/' + id]: m.ablauf, ['schlange-geheim/' + id]: k };
   try {
-    await schreibeWurzel({ ['leisten/' + id + '/meta']: m, ['leiste-ablauf/' + id]: m.ablauf, ['leiste-geheim/' + id]: k });
-    merkeLeiste(id, titel, k);
+    /* Mit Kurzcode; ist der Code schon vergeben, lehnt die Datenbank ab und es gibt einen neuen */
+    for (let versuch = 0; ; versuch++) {
+      delete aenderungen['kurzcodes/' + m.code];
+      m.code = neuerKurzcode();
+      aenderungen['kurzcodes/' + m.code] = { typ: 'schlange', id };
+      try { await schreibeWurzel(aenderungen); break; }
+      catch (e) { if (versuch >= 4) throw e; }
+    }
+    merkeSchlange(id, titel, k);
+    merkeSchlangeCode(id, m.code);
     localStorage.removeItem(ENTWURF);
-    location.hash = 'l=' + id;
+    location.hash = 's=' + id;
   } catch (e) {
-    toast('Leiste konnte nicht erstellt werden (' + e.message + ').');
+    toast('Warteschlange konnte nicht erstellt werden (' + e.message + ').');
   }
   $('erstellen-btn').disabled = false;
 }
 
-const leisteLink = id => new URL('leiste.html?l=' + id, location.href).href;
+const schlangeLink = id => new URL('schlange.html?s=' + id, location.href).href;
 
 function zeigeTeilen() {
-  $('vor-erstellen').hidden = !!leisteId;
-  $('nach-erstellen').hidden = !leisteId;
-  $('steuerung').hidden = !leisteId;
-  $('live-box').hidden = !leisteId;
+  $('vor-erstellen').hidden = !!schlangeId;
+  $('nach-erstellen').hidden = !schlangeId;
+  $('steuerung').hidden = !schlangeId;
+  $('live-box').hidden = !schlangeId;
   $('gespeichert').textContent = '';
   $('keine-leitung').hidden = true;
-  $('stab-box').innerHTML = '';
-  $('stab-box')._stab = null;
-  if (!leisteId) return;
-  const link = leisteLink(leisteId);
+  $('strahl-box').innerHTML = '';
+  $('strahl-box')._strahl = null;
+  if (!schlangeId) return;
+  const link = schlangeLink(schlangeId);
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
   $('qr-bild').appendChild(qrBild(link, 300));
+  zeigeCode();
+}
+
+/* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
+function zeigeCode() {
+  const code = schlangeId && stand.meta && stand.meta.code;
+  $('code-feld').hidden = !code;
+  if (!code) return;
+  $('code-wert').textContent = code;
+  $('code-adresse').textContent = kurzcodeAdresse();
+  merkeSchlangeCode(schlangeId, code);
+}
+
+function zeigeOverlayCode(code) {
+  const el = $('overlay-code');
+  el.hidden = !code;
+  $('overlay').classList.toggle('mit-code', !!code);
+  if (!code) return;
+  el.innerHTML = '';
+  const b = document.createElement('b');
+  b.textContent = code;
+  el.append('Code auf ' + kurzcodeAdresse(), b);
 }
 
 function qrBild(link, px) {
   const img = new Image();
-  img.alt = 'QR-Code zur Klammerleiste';
+  img.alt = 'QR-Code zur Warteschlange';
   img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(link);
   return img;
 }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('titel').value.trim() || 'Klammerleiste';
+  $('overlay-titel').textContent = $('titel').value.trim() || 'Warteschlange';
   $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(leisteLink(leisteId), 800));
+  $('overlay-bild').appendChild(qrBild(schlangeLink(schlangeId), 800));
+  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
   $('overlay').classList.add('offen');
 }
 
 async function kopiere() {
-  try { await navigator.clipboard.writeText(leisteLink(leisteId)); toast('Link kopiert.'); }
+  try { await navigator.clipboard.writeText(schlangeLink(schlangeId)); toast('Link kopiert.'); }
   catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
 }
 
 function oeffneBeamer() {
-  const w = window.open(leisteLink(leisteId) + '&beamer=1', 'klammer-beamer-' + leisteId, 'popup,width=1280,height=800');
+  const w = window.open(schlangeLink(schlangeId) + '&beamer=1', 'schlange-beamer-' + schlangeId, 'popup,width=1280,height=800');
   if (!w) toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
   else w.focus();
 }
 
 /* Frist ab jetzt neu setzen */
 async function setzeFrist(f, still) {
-  if (!leisteId) return;
+  if (!schlangeId) return;
   const ablauf = f.ms ? Date.now() + f.ms : null;
   try {
-    await schreibeWurzel({ ['leisten/' + leisteId + '/meta/frist']: f.id, ['leisten/' + leisteId + '/meta/ablauf']: ablauf, ['leiste-ablauf/' + leisteId]: ablauf });
+    await schreibeWurzel({ ['schlangen/' + schlangeId + '/meta/frist']: f.id, ['schlangen/' + schlangeId + '/meta/ablauf']: ablauf, ['schlange-ablauf/' + schlangeId]: ablauf });
   } catch (e) { if (!still) toast('Nicht gespeichert (' + e.message + ').'); }
 }
 
@@ -571,29 +645,29 @@ function verlaengere() {
 }
 
 async function kopiereLeitungsLink() {
-  let k = schluesselVon(leisteId);
+  let k = schluesselVon(schlangeId);
   if (!k) {
     k = neueId(24);
-    try { await schreibeWurzel({ ['leiste-geheim/' + leisteId]: k }); }
-    catch (e) { return toast('Für diese Leiste lässt sich hier kein Kursleitungs-Link erstellen.'); }
-    merkeLeiste(leisteId, stand.meta && stand.meta.titel, k);
+    try { await schreibeWurzel({ ['schlange-geheim/' + schlangeId]: k }); }
+    catch (e) { return toast('Für diese Warteschlange lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    merkeSchlange(schlangeId, stand.meta && stand.meta.titel, k);
   }
-  const link = new URL('./#l=' + leisteId + '&k=' + k, location.href).href;
+  const link = new URL('./#s=' + schlangeId + '&k=' + k, location.href).href;
   try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
   catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
 }
 
-/* ── Meine Leisten ────────────────────────────────────────── */
+/* ── Meine Warteschlangen──────────────────────────────────── */
 function zeichneListe() {
-  const liste = meineLeisten();
+  const liste = meineSchlangen();
   $('liste').innerHTML = '';
   $('liste-leer').hidden = liste.length > 0;
   liste.forEach(u => {
     const el = document.createElement('div');
-    el.className = 'eintrag' + (u.id === leisteId ? ' aktiv' : '');
+    el.className = 'eintrag' + (u.id === schlangeId ? ' aktiv' : '');
     const name = document.createElement('span');
     name.className = 'name';
-    name.textContent = u.titel || 'Klammerleiste';
+    name.textContent = u.titel || 'Warteschlange';
     const datum = document.createElement('span');
     datum.className = 'datum';
     datum.textContent = 'erstellt ' + new Date(u.t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
@@ -601,22 +675,22 @@ function zeichneListe() {
     const bearb = document.createElement('button');
     bearb.className = 'btn btn-sec btn-klein';
     bearb.textContent = 'Steuern';
-    bearb.onclick = () => { location.hash = 'l=' + u.id; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    bearb.onclick = () => { location.hash = 's=' + u.id; window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const oeff = document.createElement('a');
     oeff.className = 'btn btn-sec btn-klein';
     oeff.textContent = 'Öffnen';
-    oeff.href = leisteLink(u.id);
+    oeff.href = schlangeLink(u.id);
     oeff.target = '_blank';
     const weg = document.createElement('button');
     weg.className = 'btn btn-sec btn-klein';
     weg.textContent = 'Löschen';
     weg.onclick = async () => {
-      if (!confirm('Leiste «' + (u.titel || 'Klammerleiste') + '» mit Klassenliste und allen Klammern endgültig löschen? Link und QR-Code funktionieren danach nicht mehr.')) return;
+      if (!confirm('Warteschlange «' + (u.titel || 'Warteschlange') + '» mit Klassenliste und allen Meldungen endgültig löschen? Link und QR-Code funktionieren danach nicht mehr.')) return;
       try {
-        await loescheLeiste(u.id);
-        vergissLeiste(u.id);
-        if (u.id === leisteId) location.hash = ''; else zeichneListe();
-        toast('Leiste gelöscht.');
+        await loescheSchlange(u.id);
+        vergissSchlange(u.id);
+        if (u.id === schlangeId) location.hash = ''; else zeichneListe();
+        toast('Warteschlange gelöscht.');
       } catch (e) { toast('Löschen fehlgeschlagen (' + e.message + ').'); }
     };
     el.append(name, bearb, oeff, weg);
@@ -632,7 +706,7 @@ function toast(text) {
 }
 
 start();
-raeumeAuf().then(ids => { ids.forEach(vergissLeiste); if (ids.length) zeichneListe(); }).catch(() => {});
+raeumeAuf().then(ids => { ids.forEach(vergissSchlange); if (ids.length) zeichneListe(); }).catch(() => {});
 </script>
 </body>
 </html>

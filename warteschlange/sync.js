@@ -1,11 +1,11 @@
-/* Klammerleiste – gemeinsame Daten und Echtzeit-Abgleich
+/* Warteschlange – gemeinsame Daten und Echtzeit-Abgleich
    ─────────────────────────────────────────────────────────
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
    Feedbackboard (DB_URL und API_KEY wie in feedbackboard/sync.js).
-   Die Leisten liegen unter «leisten/<id>», daneben «leiste-ablauf»,
-   «leiste-geheim» und «leiste-leiter» (Ablauf, Kursleitungs-Schlüssel,
+   Die Warteschlangen liegen unter «schlangen/<id>», daneben «schlange-ablauf»,
+   «schlange-geheim» und «schlange-leiter» (Ablauf, Kursleitungs-Schlüssel,
    weitere Kursleitungen). Regeln: feedbackboard/database.rules.json.
-   DB_URL leer: Testmodus – die Leiste lebt nur in diesem Browser,
+   DB_URL leer: Testmodus – die Warteschlange lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
 
@@ -15,7 +15,7 @@ const API_KEY = 'AIzaSyBALMwZTVq0FdjoVch6k-KY_VjWLEIns64';
 const AUTH_BASIS = 'https://identitytoolkit.googleapis.com';
 const TOKEN_BASIS = 'https://securetoken.googleapis.com';
 
-const LEISTE_ID = /^[a-z0-9]{12}$/;
+const SCHLANGE_ID = /^[a-z0-9]{12}$/;
 const MAX_TITEL = 120, MAX_NAME = 30, MAX_NAMEN = 4000;
 
 /* Zeitstempel der Datenbank (damit niemand vordrängeln kann) */
@@ -37,7 +37,7 @@ function wurzelUrl(pfad, token, query) {
   const parameter = [q, query, token ? 'auth=' + encodeURIComponent(token) : ''].filter(Boolean).join('&');
   return b.replace(/\/+$/, '') + '/' + (pfad ? pfad + '.json' : '.json') + (parameter ? '?' + parameter : '');
 }
-const leisteUrl = (id, pfad, token) => wurzelUrl('leisten/' + id + (pfad ? '/' + pfad : ''), token);
+const schlangeUrl = (id, pfad, token) => wurzelUrl('schlangen/' + id + (pfad ? '/' + pfad : ''), token);
 
 /* ── Anonyme Anmeldung (dieselbe Kennung wie beim Feedbackboard) ── */
 const ANMELDUNG = 'feedbackboard-anmeldung';
@@ -88,26 +88,34 @@ function neueId(n) {
 /* Kennung dieses Browsers: mit Anmeldung die Firebase-Kennung, sonst eine zufällige */
 async function meineKennung() {
   if (DB_URL && API_KEY) { await token(); return anmeldung.uid; }
-  let id = localStorage.getItem('klammer-geraet');
-  if (!id) { id = neueId(16); localStorage.setItem('klammer-geraet', id); }
+  let id = localStorage.getItem('schlange-geraet');
+  if (!id) { id = neueId(16); localStorage.setItem('schlange-geraet', id); }
   return id;
 }
 
-/* Leisten, die auf diesem Gerät erstellt wurden (Kursleitung) */
-const MEINE = 'klammer-meine';
-function meineLeisten() {
+/* Warteschlangen, die auf diesem Gerät erstellt wurden (Kursleitung) */
+const MEINE = 'schlange-meine';
+function meineSchlangen() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
 }
-function merkeLeiste(id, titel, schluessel) {
-  const alt = meineLeisten().find(u => u.id === id);
-  const liste = meineLeisten().filter(u => u.id !== id);
-  liste.unshift({ id, titel, t: alt ? alt.t : Date.now(), k: schluessel || (alt && alt.k) || undefined });
+function merkeSchlange(id, titel, schluessel) {
+  const alt = meineSchlangen().find(u => u.id === id);
+  const liste = meineSchlangen().filter(u => u.id !== id);
+  liste.unshift({ id, titel, t: alt ? alt.t : Date.now(), k: schluessel || (alt && alt.k) || undefined, c: (alt && alt.c) || undefined });
   localStorage.setItem(MEINE, JSON.stringify(liste));
 }
-function vergissLeiste(id) {
-  localStorage.setItem(MEINE, JSON.stringify(meineLeisten().filter(u => u.id !== id)));
+/* Kurzcode merken, damit er nach dem Löschen freigegeben werden kann */
+function merkeSchlangeCode(id, code) {
+  const liste = meineSchlangen();
+  const u = liste.find(x => x.id === id);
+  if (!u || u.c === code) return;
+  u.c = code;
+  localStorage.setItem(MEINE, JSON.stringify(liste));
 }
-const schluesselVon = id => (meineLeisten().find(u => u.id === id) || {}).k || null;
+function vergissSchlange(id) {
+  localStorage.setItem(MEINE, JSON.stringify(meineSchlangen().filter(u => u.id !== id)));
+}
+const schluesselVon = id => (meineSchlangen().find(u => u.id === id) || {}).k || null;
 
 /* ── Hilfen für den Datenbaum ─────────────────────────────── */
 const teile = pfad => pfad.split('/').filter(Boolean);
@@ -127,7 +135,7 @@ function setzeIn(baum, pfad, wert) {
   return baum;
 }
 
-/* ── Verbindung zu einer Leiste ───────────────────────────────
+/* ── Verbindung zu einer Warteschlange───────────────────────────
    verbinde(id, {beiAenderung(baum), beiStatus(text, ok)})
    liefert {schreibe(pfad, wert), ergaenze(pfad, objekt), lies(), trenne()} */
 function verbinde(id, cb) {
@@ -149,7 +157,7 @@ function firebaseVerbindung(id, cb) {
     try { t = await token(); } catch (e) { cb.beiStatus && cb.beiStatus('Anmeldung fehlgeschlagen', false); }
     if (!aktiv) return;
     if (t) erneuern = setTimeout(oeffne, Math.max(60000, anmeldung.ablauf - Date.now() - 4 * 60000));
-    quelle = new EventSource(leisteUrl(id, '', t));
+    quelle = new EventSource(schlangeUrl(id, '', t));
     quelle.addEventListener('open', () => { warte = 1000; cb.beiStatus && cb.beiStatus('verbunden', true); });
     const anwenden = art => e => {
       const d = JSON.parse(e.data);
@@ -167,7 +175,7 @@ function firebaseVerbindung(id, cb) {
       if (quelle.readyState === EventSource.CLOSED) {
         const q = quelle, pause = warte;
         warte = Math.min(warte * 2, 30000);
-        token().then(t => fetch(leisteUrl(id, 'meta', t))).then(r => r.status).catch(() => 0).then(status => {
+        token().then(t => fetch(schlangeUrl(id, 'meta', t))).then(r => r.status).catch(() => 0).then(status => {
           if (quelle !== q) return;
           if (status === 401) verweigert();
           else setTimeout(() => { if (quelle === q) oeffne(); }, pause);
@@ -194,7 +202,7 @@ function firebaseVerbindung(id, cb) {
       const auftrag = schlange[0];
       let ok = false, netzfehler = false;
       try {
-        const r = await fetch(leisteUrl(id, auftrag.pfad, await token()), {
+        const r = await fetch(schlangeUrl(id, auftrag.pfad, await token()), {
           method: auftrag.methode, body: auftrag.methode === 'DELETE' ? undefined : JSON.stringify(auftrag.wert)
         });
         ok = r.ok;
@@ -237,7 +245,7 @@ function firebaseVerbindung(id, cb) {
 }
 
 function lokaleVerbindung(id, cb) {
-  const schluessel = 'klammer-test-' + id;
+  const schluessel = 'schlange-test-' + id;
   const kanal = new BroadcastChannel(schluessel);
   let baum = {};
   try { baum = JSON.parse(localStorage.getItem(schluessel)) || {}; } catch (e) {}
@@ -272,18 +280,18 @@ function lokaleVerbindung(id, cb) {
   };
 }
 
-/* Mehrere Stellen auf einmal ändern: {'leisten/<id>/meta': {...}, 'leiste-ablauf/<id>': 123}; null löscht */
+/* Mehrere Stellen auf einmal ändern: {'schlangen/<id>/meta': {...}, 'schlange-ablauf/<id>': 123}; null löscht */
 async function schreibeWurzel(aenderungen) {
   if (!DB_URL) {
     for (const [pfad, wert] of Object.entries(aenderungen)) {
       const t = teile(pfad);
-      const k = t[0] === 'leisten' ? 'klammer-test-' + t[1] : 'klammer-test-' + t[0];
-      const rest = (t[0] === 'leisten' ? t.slice(2) : t.slice(1)).join('/');
+      const k = t[0] === 'schlangen' ? 'schlange-test-' + t[1] : 'schlange-test-' + t[0];
+      const rest = (t[0] === 'schlangen' ? t.slice(2) : t.slice(1)).join('/');
       let baum = {};
       try { baum = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
       baum = setzeIn(baum, rest, wert);
       if (Object.keys(baum).length) localStorage.setItem(k, JSON.stringify(baum)); else localStorage.removeItem(k);
-      if (t[0] === 'leisten') { const c = new BroadcastChannel(k); c.postMessage({ pfad: rest, wert, art: 'put' }); c.close(); }
+      if (t[0] === 'schlangen') { const c = new BroadcastChannel(k); c.postMessage({ pfad: rest, wert, art: 'put' }); c.close(); }
     }
     return true;
   }
@@ -292,8 +300,12 @@ async function schreibeWurzel(aenderungen) {
   return true;
 }
 
-function loescheLeiste(id) {
-  return schreibeWurzel({ ['leisten/' + id]: null, ['leiste-ablauf/' + id]: null, ['leiste-geheim/' + id]: null, ['leiste-leiter/' + id]: null });
+async function loescheSchlange(id) {
+  const code = (meineSchlangen().find(u => u.id === id) || {}).c;
+  await schreibeWurzel({ ['schlangen/' + id]: null, ['schlange-ablauf/' + id]: null, ['schlange-geheim/' + id]: null, ['schlange-leiter/' + id]: null });
+  /* Kurzcode erst danach freigeben: Schlägt das fehl, bleibt das Löschen gültig */
+  if (code && typeof gibKurzcodeFrei === 'function') await gibKurzcodeFrei(code, schreibeWurzel);
+  return true;
 }
 
 /* Frist für automatisches Löschen */
@@ -306,18 +318,18 @@ const FRISTEN = [
 ];
 const STANDARD_FRIST = '1m';
 
-/* Abgelaufene eigene Leisten endgültig entfernen (beim Öffnen der Vorbereitung) */
+/* Abgelaufene eigene Warteschlangen endgültig entfernen (beim Öffnen der Vorbereitung) */
 async function raeumeAuf() {
   const weg = [];
-  for (const { id } of meineLeisten()) {
+  for (const { id } of meineSchlangen()) {
     let ablauf = null;
     try {
-      if (!DB_URL) ablauf = (JSON.parse(localStorage.getItem('klammer-test-leiste-ablauf')) || {})[id];
+      if (!DB_URL) ablauf = (JSON.parse(localStorage.getItem('schlange-test-schlange-ablauf')) || {})[id];
       else {
-        const r = await fetch(wurzelUrl('leiste-ablauf/' + id, await token()));
+        const r = await fetch(wurzelUrl('schlange-ablauf/' + id, await token()));
         if (r.ok) ablauf = await r.json();
       }
-      if (ablauf && ablauf < Date.now() - 60000) { await loescheLeiste(id); weg.push(id); }
+      if (ablauf && ablauf < Date.now() - 60000) { await loescheSchlange(id); weg.push(id); }
     } catch (e) {}
   }
   return weg;
@@ -326,9 +338,9 @@ async function raeumeAuf() {
 /* Kursleitung: Ersteller oder wer den Kursleitungs-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
-  if (!DB_URL || !API_KEY) return meineLeisten().some(u => u.id === id);
+  if (!DB_URL || !API_KEY) return meineSchlangen().some(u => u.id === id);
   try {
-    const r = await fetch(wurzelUrl('leiste-leiter/' + id + '/' + ich, await token()));
+    const r = await fetch(wurzelUrl('schlange-leiter/' + id + '/' + ich, await token()));
     return r.ok && (await r.json()) !== null;
   } catch (e) { return false; }
 }
@@ -336,15 +348,15 @@ async function binLeitung(id, meta, ich) {
 async function werdeLeitung(id, schluessel) {
   if (!DB_URL || !API_KEY) return true;
   const ich = await meineKennung();
-  const r = await fetch(wurzelUrl('leiste-leiter/' + id + '/' + ich, await token()), { method: 'PUT', body: JSON.stringify(schluessel) });
+  const r = await fetch(wurzelUrl('schlange-leiter/' + id + '/' + ich, await token()), { method: 'PUT', body: JSON.stringify(schluessel) });
   return r.ok;
 }
 
-/* ── Klammern ─────────────────────────────────────────────
-   klammern/<Gerätekennung>: {name, art: 'frage'|'fertig', dringend, t}
-   Eine Klammer pro Gerät. Reihenfolge nach Zeit: die älteste ist als Nächstes dran. */
-function klammerListe(baum) {
-  return Object.entries((baum && baum.klammern) || {})
+/* ── Meldungen ────────────────────────────────────────────
+   meldungen/<Gerätekennung>: {name, art: 'frage'|'fertig', dringend, t}
+   Eine Meldung pro Gerät. Reihenfolge nach Zeit: die älteste ist als Nächstes dran. */
+function meldungListe(baum) {
+  return Object.entries((baum && baum.meldungen) || {})
     .filter(([, k]) => k && typeof k.name === 'string' && typeof k.t === 'number')
     .sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1));
 }
@@ -375,10 +387,10 @@ function tonFreigeben() {
 }
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, tonFreigeben, { capture: true }));
 function signalton(dringend) {
-  /* Ist die Leiste in zwei Fenstern offen, klingt es nur einmal */
+  /* Ist die Warteschlange in zwei Fenstern offen, klingt es nur einmal */
   const jetzt = Date.now();
-  if (jetzt - Number(localStorage.getItem('klammer-ton') || 0) < 1500) return;
-  localStorage.setItem('klammer-ton', jetzt);
+  if (jetzt - Number(localStorage.getItem('schlange-ton') || 0) < 1500) return;
+  localStorage.setItem('schlange-ton', jetzt);
   tonFreigeben();
   if (!tonKontext || tonKontext.state !== 'running') return;
   const toene = dringend ? [880, 660, 880] : [784, 1047];

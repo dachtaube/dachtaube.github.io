@@ -28,7 +28,8 @@ const KURZCODE_DB = 'https://feedbackboard-c850f-default-rtdb.europe-west1.fireb
 /* Teilnahmeseite pro Typ, relativ zur Startseite */
 const KURZCODE_ZIELE = {
   board: id => 'feedbackboard/board.html?b=' + id,
-  umfrage: id => 'umfrage/umfrage.html?u=' + id
+  umfrage: id => 'umfrage/umfrage.html?u=' + id,
+  schlange: id => 'warteschlange/schlange.html?s=' + id
 };
 
 /* Startseite = Ordner, in dem diese Datei liegt */

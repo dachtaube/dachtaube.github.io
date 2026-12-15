@@ -1,0 +1,51 @@
+/* Warteschlange – Zeitstrahl (gemeinsam für alle Ansichten) */
+.strahl{
+  --linie-strahl:color-mix(in srgb,currentColor 22%,transparent);
+  list-style:none;display:flex;position:relative;
+}
+.strahl .punkt{position:relative;display:flex;align-items:center;min-width:0}
+.strahl .kreis{
+  position:relative;z-index:1;flex:none;width:2.4em;height:2.4em;border-radius:50%;border:.14em solid currentColor;
+  background:var(--grund,#fff);display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;
+}
+.strahl .kreis .ic{width:1.15em;height:1.15em}
+.strahl .art-dringend .kreis{color:var(--rot,#d64a2f)}
+.strahl .art-fertig .kreis{color:var(--gruen,#2e8f4a)}
+.strahl .erste .kreis{background:var(--fg,#1c1c1c);border-color:var(--fg,#1c1c1c);color:var(--grund,#fff)}
+.strahl .text{display:flex;min-width:0}
+.strahl .name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strahl .zeit{opacity:.65;white-space:nowrap;font-variant-numeric:tabular-nums}
+.strahl .meins .name{text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.25em}
+.strahl .klickbar{cursor:pointer}
+.strahl .klickbar:hover .kreis{transform:scale(1.08)}
+.strahl .kreis{transition:transform .15s ease}
+
+/* Verbindungslinie */
+.strahl .punkt::after{content:'';position:absolute;background:var(--linie-strahl)}
+.strahl .punkt.ende::after{display:none}
+
+/* Quer (Beamer): Punkte nebeneinander, Name und Zeit darunter */
+.strahl.quer{flex-wrap:wrap;row-gap:1.6em}
+.strahl.quer .punkt{flex-direction:column;width:6.6em;gap:.45em;text-align:center}
+.strahl.quer .punkt::after{left:50%;width:100%;top:1.2em;height:.12em;transform:translateY(-50%)}
+.strahl.quer .text{flex-direction:column;align-items:center;gap:.15em;max-width:100%}
+.strahl.quer .name{max-width:100%}
+.strahl.quer .zeit{font-size:.8em}
+
+/* Hoch (Handy, Kontrollzentrum): Punkte untereinander */
+.strahl.hoch{flex-direction:column;gap:.7em}
+.strahl.hoch .punkt{gap:.85em}
+.strahl.hoch .punkt::after{left:1.2em;top:50%;height:calc(100% + .7em);width:.12em;transform:translateX(-50%)}
+.strahl.hoch .text{flex:1;align-items:baseline;gap:.7em}
+.strahl.hoch .zeit{font-size:.85em}
+
+.strahl .erledigt{
+  flex:none;font:800 .78em var(--sans,sans-serif);text-transform:uppercase;letter-spacing:.08em;min-height:2.4rem;padding:.3em .8em;
+  border:.14em solid currentColor;border-radius:.45em;background:transparent;color:inherit;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.35em;transition:transform .12s ease;
+}
+.strahl .erledigt:hover{transform:translateY(-2px)}
+.strahl .erledigt:focus-visible{outline:.2em solid currentColor;outline-offset:.15em}
+.strahl-leer{font-family:var(--serif,serif);font-style:italic;opacity:.8}
+.strahl-leer[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.strahl .kreis,.strahl .erledigt{transition:none}}
