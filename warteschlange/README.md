@@ -10,7 +10,7 @@ Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich per Link, 
 ## Bedienung
 - **Schüler:innen:** Namen antippen (mit Klassenliste) oder eingeben, dann «Ich habe eine Frage», «Dringende Frage» oder «Ich bin fertig». Die Seite zeigt die eigene Position («Nr. 3 von 7»). «Frage zurückziehen» meldet wieder ab. Pro Gerät gibt es höchstens eine Meldung.
 - **Zeitstrahl:** Jede Meldung ist ein Kreis mit der Nummer in der Reihenfolge; der erste ist gefüllt. Dringende Fragen zeigen ein rotes Warnzeichen, fertige Arbeiten einen grünen Haken. Dringende Fragen rutschen nach vorne: vor alle anderen, untereinander in der Reihenfolge der Meldung.
-- **Lehrperson:** Das Kontrollzentrum bleibt auf dem eigenen Bildschirm, das Beamer-Fenster ist reine Anzeige. «Erledigt» drückt man im Kontrollzentrum. Die Person bekommt auf dem Handy eine Meldung. Neben jedem Namen steht die Wartezeit.
+- **Lehrperson:** Das Kontrollzentrum bleibt auf dem eigenen Bildschirm, das Beamer-Fenster ist reine Anzeige. «Erledigt» drückt man im Kontrollzentrum. Die Person bekommt auf dem Handy eine Meldung. Nur im Kontrollzentrum steht neben jedem Namen die Wartezeit; Beamer und Handy zeigen sie nicht.
 - **Signalton:** Leiser Doppelton bei jeder neuen Meldung, dreifach bei dringenden Fragen. Nur im Kontrollzentrum. Browser spielen Töne erst ab, nachdem man einmal auf die Seite geklickt hat.
 - **Neue Lektion:** «Alle entfernen». Link, QR-Code, Code, Titel und Klassenliste bleiben; die Warteschlange lässt sich also immer wieder verwenden.
 - **Geschlossen:** Niemand kann sich neu melden (z. B. im Klassengespräch). Zurückziehen geht weiterhin.

@@ -253,7 +253,7 @@ $('dringend-btn').addEventListener('click', () => {
   if (k) verbindung.ergaenze('meldungen/' + ich, { dringend: !k.dringend });
 });
 addEventListener('resize', () => beamer && einpassen());
-setInterval(() => daten.meta && zeichne(), 20000);   // Wartezeiten nachführen
+setInterval(() => daten.meta && zeichne(), 20000);   // regelmässig neu zeichnen
 
 starte();
 
@@ -343,6 +343,7 @@ function zeichne() {
 function strahlZeichnen(still) {
   zeichneStrahl($('strahl-box'), meldungListe(daten), {
     richtung: beamer ? 'quer' : 'hoch',
+    zeit: false,
     ich: beamer ? null : ich,
     still,
     leer: beamer ? 'Wer eine Frage hat, scannt den QR-Code.' : 'Niemand wartet.'
@@ -356,8 +357,8 @@ function zeichneBeamerKopf(liste) {
   $('jetzt-kicker').textContent = erste ? 'Als Nächstes' : 'Warteschlange';
   $('jetzt-name').textContent = erste ? erste[1].name : 'Niemand wartet';
   const art = erste ? artVon(erste[1]) : null;
-  const w = erste ? wartezeit(erste[1].t) : '';
-  $('jetzt-info').textContent = erste ? ART[art].name + ' · ' + (w === 'jetzt' ? 'gerade gemeldet' : 'wartet ' + w.replace('seit ', '')) : '';
+
+  $('jetzt-info').textContent = erste ? ART[art].name : '';
   $('jetzt-info').hidden = !erste;
 }
 

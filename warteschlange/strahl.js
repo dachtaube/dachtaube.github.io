@@ -3,7 +3,7 @@
    zeichneStrahl(box, liste, {richtung, ich, abnehmen(id), knopf, klickbar, leer, still})
    liste: [[id, meldung], …] nach Zeit geordnet; die erste ist als Nächstes dran.
    richtung 'quer': Punkte nebeneinander, bei Platzmangel in mehreren Zeilen (Beamer).
-   richtung 'hoch': Punkte untereinander mit Name und Wartezeit daneben (Handy, Kontrollzentrum). */
+   richtung 'hoch': Punkte untereinander mit Name (und Wartezeit, ausser mit zeit:false) daneben (Handy, Kontrollzentrum). */
 'use strict';
 
 const ART = {
@@ -64,8 +64,12 @@ function zeichneStrahl(box, liste, opt) {
       kreis.innerHTML = /^\d+$/.test(inhalt) ? inhalt : '<span class="ic ' + ART[art].ic + '" aria-hidden="true"></span>';
     }
     li.querySelector('.name').textContent = k.name;
-    li.querySelector('.zeit').textContent = (art !== 'frage' && opt.richtung !== 'quer' ? ART[art].name + ' · ' : '') + wartezeit(k.t, jetzt).replace('seit ', '');
-    li.title = (i + 1) + '. ' + k.name + ' – ' + ART[art].name + ', ' + wartezeit(k.t, jetzt) + (opt.klickbar && opt.abnehmen ? ' (anklicken: erledigt)' : '');
+    /* Wartezeit nur, wenn gewünscht (Kontrollzentrum); Beamer und Handy zeigen sie nicht */
+    const mitZeit = opt.zeit !== false;
+    const teile = [art !== 'frage' && opt.richtung !== 'quer' ? ART[art].name : '', mitZeit ? wartezeit(k.t, jetzt).replace('seit ', '') : ''].filter(Boolean);
+    li.querySelector('.zeit').textContent = teile.join(' · ');
+    li.querySelector('.zeit').hidden = !teile.length;
+    li.title = (i + 1) + '. ' + k.name + ' – ' + ART[art].name + (mitZeit ? ', ' + wartezeit(k.t, jetzt) : '') + (opt.klickbar && opt.abnehmen ? ' (anklicken: erledigt)' : '');
     let knopf = li.querySelector('.erledigt');
     if (opt.abnehmen && opt.knopf && !knopf) {
       knopf = document.createElement('button');
