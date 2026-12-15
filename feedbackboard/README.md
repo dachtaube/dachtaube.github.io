@@ -5,7 +5,7 @@ Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und 
 - `index.html` – Vorbereitung und Kontrollzentrum: Titel, Blöcke (Farbe und Beschriftung, bis 6), Anordnung (frei oder Spalten pro Block), Board erstellen, QR-Code, Link, Beamer, Einfrieren, Hell/Dunkel, Punkte, Zettelliste (ausblenden, löschen), Export, «Meine Boards»
 - `board.html?b=<id>` – das Board (`&beamer=1`: ruhige Ansicht für den Beamer)
 - `sync.js` – Datenbankadresse (`DB_URL`) und Echtzeit-Abgleich
-- `database.rules.json` – Regeln für die Firebase-Datenbank
+- `database.rules.json` – Regeln für die Firebase-Datenbank (gilt auch für die Umfrage)
 
 ## Bedienung auf dem Board
 - Zettel vom Block ziehen und loslassen, dann schreiben. Klick daneben speichert, leere Zettel verschwinden.

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Umfrage</title>
+<style>
+  :root{
+    --fg:#1c1c1c;--akzent:#63b85c;--linie:#e2e2dc;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --grund:#fff;--karte:#fff;--feld:#f4f4f1;--balken:color-mix(in srgb,var(--akzent) 42%,var(--grund));
+    --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+  }
+  /* Dunkelmodus (stellt die Kursleitung pro Umfrage ein) */
+  body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--balken:color-mix(in srgb,var(--akzent) 68%,var(--grund));color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+  button,input{font-family:inherit;color:inherit}
+
+  /* Kopfzeile */
+  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:var(--karte);min-height:3.4rem}
+  .kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+  body.dunkel .status{opacity:.9}
+  .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#2e9e4f}
+  .status.aus::before{background:#d33}
+  .knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid var(--fg);border-radius:.45em;background:var(--karte);cursor:pointer;
+    font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+  .knopf:hover{background:var(--akzent);color:#1c1c1c}
+  .knopf:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+  main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+  h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+  .info{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.8}
+  body.dunkel .info{opacity:.9}
+  .sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
+
+  /* Antworten */
+  #antworten{display:flex;flex-direction:column;gap:calc(var(--s) * .65rem);margin-top:.3rem}
+  .wahl{position:relative;display:flex;align-items:center;gap:calc(var(--s) * .75rem);width:100%;text-align:left;
+    min-height:calc(var(--s) * 3.6rem);padding:calc(var(--s) * .6rem) calc(var(--s) * .9rem);border:2px solid var(--fg);border-radius:.7rem;background:var(--karte);
+    cursor:pointer;overflow:hidden;font-size:calc(var(--s) * 1.08rem);line-height:1.3;transition:transform .12s ease}
+  .wahl:hover:not(:disabled){transform:translateY(-2px)}
+  .wahl:active:not(:disabled){transform:translateY(1px)}
+  .wahl:disabled{cursor:default}
+  .wahl:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+  .wahl .fuell{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--balken);transition:width .6s cubic-bezier(.3,.7,.3,1)}
+  .wahl > *:not(.fuell){position:relative}
+  .wahl .haken{flex:none;width:calc(var(--s) * 1.6rem);height:calc(var(--s) * 1.6rem);border:2px solid var(--fg);border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:calc(var(--s) * .95rem);background:var(--karte)}
+  .wahl.mehrfach .haken{border-radius:.35rem}
+  .wahl.meins{box-shadow:inset 0 0 0 2px var(--fg)}
+  .wahl.meins .haken{background:var(--fg);color:var(--grund)}
+  .wahl .text{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+  .wahl .zahl{flex:none;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wahl .zahl small{display:block;font-weight:700;font-size:.72em;opacity:.75}
+  .wahl .weg{flex:none;width:2rem;height:2rem;border:0;background:transparent;cursor:pointer;font-weight:800;font-size:1rem;border-radius:.4rem;opacity:.6}
+  .wahl .weg:hover{opacity:1;background:var(--feld)}
+  body.beamer .wahl .haken,body.verborgen.beamer .wahl .zahl{display:none}
+  .leer{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.1rem);opacity:.75;padding:1rem 0}
+
+  /* Vorschlag */
+  #vorschlag{display:flex;gap:.5rem;margin-top:.4rem}
+  #vorschlag input{flex:1;min-width:0;height:3rem;font-size:1rem;border:2px solid var(--fg);border-radius:.55rem;padding:0 .9rem;background:var(--feld);outline:none}
+  #vorschlag input:focus{outline:3px solid var(--akzent);outline-offset:1px}
+  #vorschlag input::placeholder{color:var(--fg);opacity:.5}
+  #vorschlag button{height:3rem;padding:0 1.1rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;
+    text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer;white-space:nowrap}
+  #vorschlag button:disabled{opacity:.4;cursor:default}
+
+  .fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.7;font-variant-numeric:tabular-nums}
+  body.dunkel .fuss{opacity:.9}
+
+  /* Beamer */
+  body.beamer main{max-width:none;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
+  body.beamer{height:100vh;overflow:hidden}
+  body.beamer main{min-height:0;overflow:hidden}
+  body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem))}
+  body.beamer .wahl{font-size:calc(var(--s) * clamp(1.1rem,2.3vw,2rem));min-height:0;cursor:default}
+  body.beamer .wahl:hover{transform:none}
+  body.beamer .fuss{font-size:calc(var(--s) * clamp(.85rem,1.4vw,1.2rem))}
+  #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid var(--fg);border-radius:.8rem;padding:10px;line-height:0;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+  #qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+
+  #meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+  #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+  .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+    padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  #overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);color:#1c1c1c;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+  #overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:520px){.status span{display:none}}
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <span class="marke">Umfrage</span>
+  <span class="status" id="status"><span>verbinde …</span></span>
+  <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen">QR</button>
+</header>
+
+<div id="meldung"><p>Umfrage wird geladen …</p></div>
+
+<main id="inhalt" hidden>
+  <h1 id="frage"></h1>
+  <div class="sperre" id="sperre" hidden><span class="ic ic-schloss" aria-hidden="true"></span> Die Abstimmung ist beendet.</div>
+  <p class="info" id="info"></p>
+  <div id="antworten"></div>
+  <form id="vorschlag" hidden>
+    <input type="text" id="vorschlag-text" maxlength="140" placeholder="Eigene Antwort" autocomplete="off">
+    <button type="submit" id="vorschlag-btn">Vorschlagen</button>
+  </form>
+  <div class="fuss" id="fuss"></div>
+</main>
+
+<div id="qr-ecke" hidden title="Gross zeigen"></div>
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="link" id="overlay-link"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="sync.js"></script>
+<script>
+'use strict';
+const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
+const $ = id => document.getElementById(id);
+const param = new URLSearchParams(location.search);
+const umfrageId = (param.get('u') || '').toLowerCase();
+const beamer = param.get('beamer') === '1';
+document.body.classList.toggle('beamer', beamer);
+
+let ich = null, verbindung = null, toastTimer = null;
+let daten = { meta: null, antworten: {} };
+const elemente = new Map();   // Antwort-Id → Knopf
+let qrEcke = beamer && localStorage.getItem('umfrage-qr-ecke') !== 'aus';
+
+const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
+
+$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-ecke').addEventListener('click', zeigeGross);
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
+$('vorschlag').addEventListener('submit', schlageVor);
+addEventListener('resize', () => beamer && einpassen());
+
+starte();
+
+async function starte() {
+  if (!UMFRAGE_ID.test(umfrageId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
+  try { ich = await meineKennung(); }
+  catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
+  verbindung = verbinde(umfrageId, { beiAenderung, beiStatus });
+}
+
+function beiStatus(text, ok) {
+  $('status').firstElementChild.textContent = text;
+  $('status').classList.toggle('aus', !ok);
+}
+
+function melde(text) {
+  $('meldung').hidden = false;
+  $('inhalt').hidden = true;
+  $('meldung').firstElementChild.textContent = text;
+}
+
+/* ── Darstellung ──────────────────────────────────────────── */
+const verborgen = () => daten.meta.ergebnisse === 'verborgen';
+const beendet = () => !!daten.meta.gesperrt;
+const max = () => Math.max(1, Math.min(10, daten.meta.punkte || 1));
+
+function meineStimmen() {
+  return antwortListe(daten, false).filter(([, o]) => o.stimmen && o.stimmen[ich]).map(([id]) => id);
+}
+
+function beiAenderung(baum) {
+  daten = { meta: baum.meta || null, antworten: baum.antworten || {} };
+  if (!daten.meta) return melde('Diese Umfrage gibt es nicht (mehr). Vielleicht wurde sie gelöscht oder ist abgelaufen.');
+  $('meldung').hidden = true;
+  $('inhalt').hidden = false;
+  const m = daten.meta;
+  document.body.classList.toggle('dunkel', m.darstellung === 'dunkel');
+  document.body.classList.toggle('verborgen', verborgen());
+  document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#ffffff';
+  document.title = (m.frage || 'Umfrage') + ' · Umfrage';
+  $('frage').textContent = m.frage || 'Umfrage';
+  $('sperre').hidden = !beendet();
+  $('vorschlag').hidden = beamer || beendet() || m.vorschlaege !== true;
+  $('vorschlag-btn').disabled = antwortListe(daten, true).length >= MAX_ANTWORTEN;
+  zeichneAntworten();
+  if (beamer) { zeigeQrEcke(qrEcke); einpassen(); }
+}
+
+function zeichneAntworten() {
+  const liste = antwortListe(daten, false);
+  const summe = liste.reduce((s, [, o]) => s + stimmenVon(o), 0);
+  const personen = teilnehmende(liste);
+  const zeigen = !verborgen();
+  const meine = meineStimmen();
+  const rest = max() - meine.length;
+
+  /* Mit sichtbarem Ergebnis nach Stimmen geordnet, sonst in fester Reihenfolge */
+  const ordnung = zeigen ? liste.slice().sort((a, b) => stimmenVon(b[1]) - stimmenVon(a[1])) : liste;
+
+  /* FLIP: alte Positionen merken, damit Antworten beim Umsortieren gleiten */
+  const vorher = new Map();
+  elemente.forEach((el, id) => vorher.set(id, el.getBoundingClientRect().top));
+
+  for (const [id, el] of elemente) if (!liste.some(([i]) => i === id)) { el.remove(); elemente.delete(id); }
+  const box = $('antworten');
+  ordnung.forEach(([id, o]) => {
+    let el = elemente.get(id);
+    if (!el) {
+      el = document.createElement('button');
+      el.className = 'wahl';
+      el.innerHTML = '<span class="fuell"></span><span class="haken" aria-hidden="true"></span><span class="text"></span><span class="zahl"></span>';
+      el.addEventListener('click', () => stimme(id));
+      elemente.set(id, el);
+    }
+    box.appendChild(el);
+    const st = stimmenVon(o);
+    const mein = meine.includes(id);
+    el.classList.toggle('meins', mein);
+    el.classList.toggle('mehrfach', max() > 1);
+    el.disabled = beamer || beendet() || !ich;
+    el.setAttribute('aria-pressed', mein);
+    el.querySelector('.haken').textContent = mein ? '✓' : '';
+    el.querySelector('.text').textContent = o.text;
+    el.querySelector('.fuell').style.width = zeigen && summe ? (st / summe * 100) + '%' : '0';
+    const z = el.querySelector('.zahl');
+    z.innerHTML = '';
+    if (zeigen) {
+      z.append(Math.round(summe ? st / summe * 100 : 0) + ' %');
+      const k = document.createElement('small');
+      k.textContent = mz(st, 'Stimme', 'Stimmen');
+      z.appendChild(k);
+    }
+    /* Eigener Vorschlag ohne fremde Stimmen: wieder zurückziehen */
+    let weg = el.querySelector('.weg');
+    const darfWeg = !beamer && !beendet() && o.von === ich && o.von !== daten.meta.owner && Object.keys(o.stimmen || {}).every(u => u === ich);
+    if (darfWeg && !weg) {
+      weg = document.createElement('span');
+      weg.className = 'weg';
+      weg.setAttribute('role', 'button');
+      weg.title = 'Vorschlag zurückziehen';
+      weg.textContent = '✕';
+      weg.addEventListener('click', e => { e.stopPropagation(); if (confirm('Deinen Vorschlag zurückziehen?')) verbindung.schreibe('antworten/' + id, null); });
+      el.appendChild(weg);
+    } else if (!darfWeg && weg) weg.remove();
+  });
+
+  /* FLIP: neue Positionen animieren */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    elemente.forEach((el, id) => {
+      const alt = vorher.get(id);
+      if (alt === undefined) return;
+      const dy = alt - el.getBoundingClientRect().top;
+      if (!dy) return;
+      el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    });
+  }
+
+  let leer = box.querySelector('.leer');
+  if (!liste.length) {
+    if (!leer) { leer = document.createElement('p'); leer.className = 'leer'; box.appendChild(leer); }
+    leer.textContent = daten.meta.vorschlaege
+      ? (beamer ? 'Noch keine Antworten. Scannt den QR-Code und schlagt etwas vor!' : 'Noch keine Antworten. Schlag die erste vor!')
+      : 'Noch keine Antworten.';
+  } else if (leer) leer.remove();
+
+  /* Hinweis und Zusammenfassung */
+  let info = '';
+  if (beamer) info = verborgen() ? 'Das Ergebnis wird später aufgedeckt.' : '';
+  else if (beendet()) info = meine.length ? 'Danke fürs Abstimmen!' : '';
+  else if (!liste.length) info = '';
+  else if (max() === 1) info = meine.length ? 'Du kannst deine Wahl jederzeit ändern.' : 'Tippe auf eine Antwort.';
+  else info = rest > 0 ? 'Du kannst ' + mz(max(), 'Stimme', 'Stimmen') + ' verteilen, höchstens eine pro Antwort. Noch ' + rest + ' übrig.'
+    : 'Alle Stimmen verteilt. Tippe auf eine gewählte Antwort, um eine Stimme zurückzunehmen.';
+  if (!beamer && !beendet() && verborgen() && liste.length) info += (info ? ' ' : '') + 'Das Ergebnis zeigt die Kursleitung später.';
+  $('info').textContent = info;
+  $('info').hidden = !info;
+  $('fuss').textContent = (zeigen ? mz(summe, 'Stimme', 'Stimmen') + ' · ' : '') + mz(personen, 'Person hat', 'Personen haben') + ' abgestimmt';
+}
+
+/* ── Abstimmen und vorschlagen ────────────────────────────── */
+function stimme(id) {
+  if (beamer || beendet() || !ich || !verbindung) return;
+  const meine = meineStimmen();
+  const pfad = aid => 'antworten/' + aid + '/stimmen/' + ich;
+  if (meine.includes(id)) return verbindung.schreibe(pfad(id), null);
+  if (max() === 1) meine.forEach(aid => verbindung.schreibe(pfad(aid), null));
+  else if (meine.length >= max()) return toast('Du hast alle ' + max() + ' Stimmen verteilt. Nimm zuerst eine zurück.');
+  if (navigator.vibrate) navigator.vibrate(15);
+  verbindung.schreibe(pfad(id), true);
+}
+
+async function schlageVor(e) {
+  e.preventDefault();
+  const text = $('vorschlag-text').value.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT);
+  if (!text || !ich || !verbindung) return;
+  const doppelt = antwortListe(daten, true).find(([, o]) => o.text.toLowerCase() === text.toLowerCase());
+  if (doppelt) {
+    $('vorschlag-text').value = '';
+    if (doppelt[1].aus) return toast('Diese Antwort gibt es schon.');
+    toast('Diese Antwort gibt es schon – stimm einfach dafür.');
+    const el = elemente.get(doppelt[0]);
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); }
+    return;
+  }
+  $('vorschlag-text').value = '';
+  const ok = await verbindung.schreibe('antworten/' + neueId(10), { text, von: ich, t: Date.now(), aus: false });
+  if (!ok) toast('Das ging nicht – vielleicht ist die Abstimmung beendet.');
+}
+
+/* ── Beamer: alles so gross wie möglich, ohne Scrollen ───── */
+function einpassen() {
+  const root = document.documentElement;
+  const main = $('inhalt');
+  let s = 1.6;
+  root.style.setProperty('--s', s);
+  while (s > .45 && (main.scrollHeight > main.clientHeight + 1 || main.scrollWidth > main.clientWidth + 1)) {
+    s -= .05;
+    root.style.setProperty('--s', s.toFixed(2));
+  }
+}
+
+/* ── QR-Code ──────────────────────────────────────────────── */
+const teilnahmeLink = () => new URL('umfrage.html?u=' + umfrageId, location.href).href;
+
+function qrBild(px) {
+  const img = new Image();
+  img.alt = 'QR-Code zur Umfrage';
+  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  return img;
+}
+
+function zeigeQrEcke(an) {
+  qrEcke = an;
+  localStorage.setItem('umfrage-qr-ecke', an ? 'an' : 'aus');
+  const e = $('qr-ecke');
+  if (an && !e.firstChild) e.appendChild(qrBild(480));
+  e.hidden = !an;
+  document.body.style.setProperty('--qr-platz', an ? (e.offsetWidth + 16) + 'px' : '0px');
+  einpassen();
+}
+
+function zeigeGross() {
+  $('overlay-titel').textContent = (daten.meta && daten.meta.frage) || 'Umfrage';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild(800));
+  $('overlay-link').textContent = teilnahmeLink();
+  $('overlay').classList.add('offen');
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>

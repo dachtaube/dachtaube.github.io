@@ -83,6 +83,99 @@
           ".validate": "newData.isString()"
         }
       }
+    },
+    "umfragen": {
+      "$u": {
+        ".read": "$u.matches(/^[a-z0-9]{12}$/) && (!root.child('umfrage-ablauf').child($u).exists() || root.child('umfrage-ablauf').child($u).val() > now)",
+        ".write": "auth != null && !newData.exists() && ((root.child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()) || root.child('umfrage-ablauf').child($u).val() < now)",
+        "meta": {
+          ".write": "auth != null && $u.matches(/^[a-z0-9]{12}$/) && (data.exists() ? (root.child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()) : newData.child('owner').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['frage', 'owner'])",
+          "owner": {
+            ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())"
+          },
+          "frage": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "gesperrt": {
+            ".validate": "newData.isBoolean()"
+          },
+          "vorschlaege": {
+            ".validate": "newData.isBoolean()"
+          },
+          "punkte": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10"
+          },
+          "ergebnisse": {
+            ".validate": "newData.val() === 'live' || newData.val() === 'verborgen'"
+          },
+          "darstellung": {
+            ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'"
+          },
+          "frist": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "ablauf": {
+            ".validate": "newData.isNumber()"
+          },
+          "$andere": {
+            ".validate": false
+          }
+        },
+        "antworten": {
+          "$a": {
+            ".write": "auth != null && $a.matches(/^[a-z0-9]{8,24}$/) && newData.parent().parent().child('meta').exists() && (newData.parent().parent().child('meta').child('owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists() || (newData.parent().parent().child('meta').child('gesperrt').val() !== true && (data.exists() ? data.child('von').val() === auth.uid : (newData.parent().parent().child('meta').child('vorschlaege').val() === true && newData.child('von').val() === auth.uid))))",
+            ".validate": "newData.hasChildren(['text', 'von'])",
+            "text": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 140"
+            },
+            "von": {
+              ".validate": "newData.isString() && newData.val().length <= 128 && (!data.exists() || data.val() === newData.val())"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "aus": {
+              ".validate": "newData.isBoolean() && (newData.val() === data.val() || (!data.exists() && newData.val() === false) || (root.child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()))"
+            },
+            "stimmen": {
+              "$uid": {
+                ".write": "auth != null && $uid === auth.uid && data.parent().parent().exists() && root.child('umfragen').child($u).child('meta').child('gesperrt').val() !== true",
+                ".validate": "newData.val() === true && ($uid === auth.uid || data.exists())"
+              }
+            },
+            "$andere": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "umfrage-ablauf": {
+      "$u": {
+        ".read": "auth != null",
+        ".write": "auth != null && (newData.exists() ? (newData.parent().parent().child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()) : ((root.child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()) || data.val() < now))",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "umfrage-geheim": {
+      "$u": {
+        ".write": "auth != null && (newData.exists() ? (!data.exists() && newData.parent().parent().child('umfragen').child($u).child('meta/owner').val() === auth.uid) : ((root.child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()) || root.child('umfrage-ablauf').child($u).val() < now))",
+        ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+      }
+    },
+    "umfrage-leiter": {
+      "$u": {
+        ".write": "auth != null && !newData.exists() && ((root.child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()) || root.child('umfrage-ablauf').child($u).val() < now)",
+        "$uid": {
+          ".read": "auth != null && $uid === auth.uid",
+          ".write": "auth != null && $uid === auth.uid && newData.exists() && root.child('umfrage-geheim').child($u).exists() && newData.val() === root.child('umfrage-geheim').child($u).val()",
+          ".validate": "newData.isString()"
+        }
+      }
     }
   }
 }

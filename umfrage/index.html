@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#63b85c">
+<title>Umfrage vorbereiten</title>
+<style>
+  :root{
+    --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
+    --bg:#63b85c;--fg:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --line:color-mix(in srgb,var(--fg) 28%,transparent);
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+    counter-reset:karte;
+  }
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+  a{color:inherit}
+
+  .kopf{width:100%;max-width:72rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .kicker a{text-decoration:none}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+
+  main{
+    flex:1 0 auto;width:100%;max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+    display:grid;grid-template-columns:1.35fr 1fr;gap:1.6rem 2.2rem;align-items:start;
+  }
+  .spalte{display:flex;flex-direction:column;gap:2.2rem;min-width:0}
+
+  .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+  .hint code,.tipp code{font-family:var(--sans);font-style:normal;font-size:.85em;background:var(--soft);padding:.05em .35em;border-radius:.3em}
+
+  input[type=text],textarea{
+    width:100%;font-size:var(--fs-text);color:var(--fg);background:var(--soft);min-height:2.8rem;
+    border:.14em solid var(--fg);border-radius:.45em;padding:0 .85em;outline:none;
+  }
+  textarea{padding:.6em .85em;resize:vertical;line-height:1.35;font-weight:700;font-size:var(--fs-gross);min-height:4.6rem}
+  input[type=text]:focus,textarea:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5;font-weight:400}
+
+  .zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+  .btn{
+    font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
+    background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease;text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none}
+  .btn-link{background:var(--fg);color:var(--bg)}
+  .btn-sec{opacity:.85}
+  .btn-klein{min-height:2.4rem;padding:.3em .7em}
+
+  /* Antworten */
+  #antworten{display:flex;flex-direction:column;gap:.6rem}
+  .antwort{position:relative;display:flex;align-items:center;gap:.5rem;padding:.5rem;border:2px solid var(--line);border-radius:.55rem;background:var(--soft);overflow:hidden}
+  .antwort.aus{opacity:.5}
+  .antwort .balken{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--fg) 13%,transparent);transition:width .5s ease;pointer-events:none}
+  .antwort > *:not(.balken){position:relative}
+  .antwort .nr{flex:0 0 1.7rem;text-align:center;font-weight:800;font-size:var(--fs-mittel);opacity:.7;font-variant-numeric:tabular-nums}
+  .antwort input[type=text]{flex:1;min-width:6rem;height:2.4rem;min-height:2.4rem;background:transparent;border-width:.12em}
+  .antwort .zahl{font-weight:800;font-size:var(--fs-mittel);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:4.6rem;text-align:right}
+  .antwort .von{display:block;font-weight:700;font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75;text-align:right}
+  .aktionen{display:flex;gap:.3rem}
+  .aktionen button{width:2.4rem;height:2.4rem;border:.14em solid var(--fg);border-radius:.45em;background:transparent;cursor:pointer;font-weight:800;font-size:1rem;display:grid;place-items:center}
+  .aktionen button:disabled{opacity:.3;cursor:default}
+  .aktionen .breit{width:auto;padding:0 .55em;font-size:var(--fs-klein);letter-spacing:.06em;text-transform:uppercase}
+
+  #qr-box{text-align:center}
+  #qr-box .karten-titel{justify-content:flex-start;text-align:left;flex-wrap:nowrap}
+  #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
+  #qr-bild img{display:block;width:100%;height:auto;max-width:300px;aspect-ratio:1}
+  .link-feld{margin-top:.9rem;font-weight:700;font-size:var(--fs-klein);line-height:1.45;word-break:break-all;text-align:left;
+    background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em}
+  .gespeichert{margin-top:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.75;min-height:1em}
+  .tipp{margin-top:.7rem;font-size:var(--fs-mittel);line-height:1.45;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.7em .85em}
+
+  #liste{display:flex;flex-direction:column;gap:.6rem}
+  .eintrag{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.6rem .8rem;border:2px solid var(--line);border-radius:.45em;background:var(--soft)}
+  .eintrag.aktiv{border-color:var(--fg)}
+  .eintrag .name{flex:1;min-width:8rem;font-weight:800;overflow-wrap:anywhere}
+  .eintrag .datum{font-size:var(--fs-klein);opacity:.75;display:block;font-weight:400;margin-top:.15em}
+
+  .presets{display:flex;gap:.5rem;flex-wrap:wrap}
+  .preset{
+    min-height:2.6rem;padding:.4em 1em;border:.14em solid var(--fg);border-radius:99px;background:transparent;
+    font-weight:800;font-size:var(--fs-mittel);cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s,color .2s;
+  }
+  .preset[aria-pressed=true],.preset:hover{background:var(--fg);color:var(--bg)}
+  .steuer-teil + .steuer-teil{margin-top:1.3rem}
+  .steuer-label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8;margin-bottom:.5rem}
+  .summe{font-weight:800;font-size:var(--fs-mittel);margin-top:.8rem;font-variant-numeric:tabular-nums}
+
+  #overlay{
+    position:fixed;inset:0;z-index:90;display:none;background:var(--bg);color:var(--fg);
+    align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center;
+  }
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
+  #overlay .karte img{display:block;width:min(70vh,84vw);height:auto;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.7}
+
+  .toast{
+    position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:var(--fs-mittel);padding:.75em 1.2em;border-radius:99px;
+    z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+  @media (max-width:520px){.antwort{flex-wrap:wrap}.antwort input[type=text]{flex-basis:calc(100% - 2.5rem)}.antwort .zahl{margin-left:auto}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* Schlichte Strichsymbole (folgen der Textfarbe) */
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+  .ic-eimer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5'/%3E%3C/svg%3E")}
+  .ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4'/%3E%3Cpath d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4'/%3E%3C/svg%3E")}
+  .ic-schluessel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='16' r='4.5'/%3E%3Cpath d='M11.2 12.8 20 4M16.5 7.5l2.5 2.5M14.5 9.5l2 2'/%3E%3C/svg%3E")}
+  .ic-auge{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+  .ic-auge-zu{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <span class="kicker">Vorbereitung</span>
+  <h1 class="title">Umfrage</h1>
+  <p class="lead">Eine Frage, ein Link: Die Teilnehmenden stimmen auf dem Handy ab, schlagen eigene Antworten vor und sehen das Ergebnis live wachsen.</p>
+</div>
+
+<main>
+  <div class="spalte">
+    <div class="glass">
+      <div class="karten-titel">Frage</div>
+      <textarea id="frage" rows="2" maxlength="200" placeholder="z. B. Wohin geht die Klassenreise?"></textarea>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Antworten <span id="antworten-zahl"></span></div>
+      <div id="antworten"></div>
+      <div class="zeile" style="margin-top:.8rem">
+        <input type="text" id="neu-text" maxlength="140" placeholder="Neue Antwort" style="flex:1;min-width:10rem">
+        <button class="btn btn-sec" id="neu-btn">＋ Antwort</button>
+      </div>
+      <div class="hint" id="antworten-hint">Leer lassen geht auch: Dann sammeln die Teilnehmenden zuerst Vorschläge und stimmen danach darüber ab.</div>
+      <div style="margin-top:1.3rem">
+        <span class="steuer-label">Eigene Vorschläge der Teilnehmenden</span>
+        <div class="presets">
+          <button class="preset" id="vorschlag-ja">Erlaubt</button>
+          <button class="preset" id="vorschlag-nein">Nicht erlaubt</button>
+        </div>
+        <div class="hint">Vorschläge erscheinen sofort bei allen und lassen sich hier ausblenden oder löschen.</div>
+      </div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Abstimmung</div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Stimmen pro Person</span>
+        <div class="presets" id="punkte"></div>
+        <div class="hint">«1 Stimme»: eine Antwort wählen. Mit mehreren Stimmen verteilt jede Person ihre Stimmen auf verschiedene Antworten, höchstens eine pro Antwort.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Ergebnis für die Teilnehmenden</span>
+        <div class="presets">
+          <button class="preset" id="ergebnis-live"><span class="ic ic-auge" aria-hidden="true"></span> Live sichtbar</button>
+          <button class="preset" id="ergebnis-verborgen"><span class="ic ic-auge-zu" aria-hidden="true"></span> Verborgen</button>
+        </div>
+        <div class="hint">Verborgen: Teilnehmende und Beamer sehen nur, wie viele schon abgestimmt haben. Mit «Live sichtbar» deckst du das Ergebnis auf, auch mitten in der Stunde.</div>
+      </div>
+    </div>
+
+    <div class="glass" id="meine-box">
+      <div class="karten-titel">Meine Umfragen</div>
+      <div id="liste"></div>
+      <div class="hint" id="liste-leer">Noch keine Umfragen auf diesem Gerät.</div>
+    </div>
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="qr-box">
+      <div class="karten-titel">Teilen</div>
+      <div id="vor-erstellen">
+        <button class="btn btn-link" id="erstellen-btn">Umfrage erstellen</button>
+        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Teilnehmenden. Die Umfrage wird nach einem Monat automatisch gelöscht; die Frist lässt sich danach ändern.</div>
+      </div>
+      <div id="nach-erstellen" hidden>
+        <div id="qr-bild"></div>
+        <div class="zeile" style="margin-top:.9rem;justify-content:center">
+          <button class="btn btn-link" id="gross-btn">⛶ QR-Code gross</button>
+          <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Umfrage öffnen</a>
+          <button class="btn btn-link" id="beamer-btn" title="Ergebnis in einem zweiten Fenster für den Beamer öffnen">▣ Beamer</button>
+        </div>
+        <div class="link-feld" id="link-feld"></div>
+        <div class="zeile" style="margin-top:12px;justify-content:center">
+          <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
+          <button class="btn btn-sec" id="neue-btn">＋ Neue Umfrage</button>
+        </div>
+        <div class="gespeichert" id="gespeichert"></div>
+        <div class="hint">Änderungen an Frage, Antworten und Einstellungen werden sofort übernommen, auch auf offenen Geräten.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieser Umfrage. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="tipp" style="text-align:left">
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
+          Mit diesem Link steuerst du die Umfrage auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+        </div>
+      </div>
+      <div class="tipp" id="testmodus" hidden>
+        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Die Umfrage funktioniert nur in diesem Browser
+        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+      </div>
+    </div>
+
+    <div class="glass" id="steuerung" hidden>
+      <div class="karten-titel">Live-Steuerung</div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Abstimmung</span>
+        <div class="presets">
+          <button class="preset" id="offen-btn">Offen</button>
+          <button class="preset" id="beendet-btn"><span class="ic ic-schloss" aria-hidden="true"></span> Beendet</button>
+        </div>
+        <div class="summe" id="summe"></div>
+        <div class="zeile" style="margin-top:.7rem"><button class="btn btn-sec btn-klein" id="stimmen-weg">Alle Stimmen zurücksetzen</button></div>
+        <div class="hint">Beendet: Alle sehen das Ergebnis weiterhin, können aber nicht mehr abstimmen oder vorschlagen.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Darstellung</span>
+        <div class="presets">
+          <button class="preset" id="hell-btn">☀ Hell</button>
+          <button class="preset" id="dunkel-btn">☾ Dunkel</button>
+        </div>
+        <div class="hint">Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Automatisch löschen nach</span>
+        <div class="presets" id="fristen"></div>
+        <div class="hint" id="frist-info"></div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Export</span>
+        <div class="zeile">
+          <button class="btn btn-sec btn-klein" id="pdf-btn">⎙ PDF / Drucken</button>
+          <button class="btn btn-sec btn-klein" id="csv-btn">⭳ Tabelle (CSV)</button>
+        </div>
+        <div class="hint">Mit allen sichtbaren Antworten und Stimmen, nach Stimmen geordnet. Die Tabelle öffnet sich in Excel oder Numbers.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="sync.js"></script>
+<script>
+'use strict';
+const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
+const ENTWURF = 'umfrage-entwurf';
+const PUNKTE = [1, 2, 3, 5];
+const $ = id => document.getElementById(id);
+
+let umfrageId = null;        // null: Entwurf, noch nicht erstellt
+let entwurf = null;          // {frage, antworten: [text], punkte, vorschlaege, ergebnisse}
+let live = null;             // Verbindung zur geladenen Umfrage
+let stand = { meta: null, antworten: {} };
+let speicherTimer = null, toastTimer = null;
+
+$('testmodus').hidden = !!DB_URL;
+$('frage').addEventListener('input', frageGeaendert);
+$('neu-btn').addEventListener('click', neueAntwort);
+$('neu-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); neueAntwort(); } });
+$('vorschlag-ja').addEventListener('click', () => setze({ vorschlaege: true }));
+$('vorschlag-nein').addEventListener('click', () => setze({ vorschlaege: false }));
+$('ergebnis-live').addEventListener('click', () => setze({ ergebnisse: 'live' }));
+$('ergebnis-verborgen').addEventListener('click', () => setze({ ergebnisse: 'verborgen' }));
+PUNKTE.forEach(n => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.n = n;
+  b.textContent = n + (n === 1 ? ' Stimme' : ' Stimmen');
+  b.addEventListener('click', () => setze({ punkte: n }));
+  $('punkte').appendChild(b);
+});
+$('erstellen-btn').addEventListener('click', erstelle);
+$('kopieren-btn').addEventListener('click', kopiere);
+$('gross-btn').addEventListener('click', zeigeGross);
+$('neue-btn').addEventListener('click', () => { location.hash = ''; });
+$('beamer-btn').addEventListener('click', oeffneBeamer);
+$('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
+$('beendet-btn').addEventListener('click', () => setze({ gesperrt: true }));
+$('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
+$('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
+$('stimmen-weg').addEventListener('click', () => {
+  const mit = Object.entries(stand.antworten).filter(([, o]) => o.stimmen);
+  if (!mit.length) return toast('Es sind keine Stimmen abgegeben.');
+  if (!confirm('Alle Stimmen bei allen Antworten zurücksetzen?')) return;
+  mit.forEach(([id]) => live.schreibe('antworten/' + id + '/stimmen', null));
+});
+$('leitung-btn').addEventListener('click', kopiereLeitungsLink);
+FRISTEN.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.frist = f.id;
+  b.textContent = f.name;
+  b.addEventListener('click', () => setzeFrist(f));
+  $('fristen').appendChild(b);
+});
+$('pdf-btn').addEventListener('click', exportierePdf);
+$('csv-btn').addEventListener('click', exportiereCsv);
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
+window.addEventListener('hashchange', start);
+
+async function start() {
+  const m = location.hash.match(/u=([a-z0-9]{12})/);
+  const k = location.hash.match(/k=([a-z0-9]{16,40})/);
+  if (m && k) {
+    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    history.replaceState(null, '', '#u=' + m[1]);
+    try {
+      if (await werdeLeitung(m[1], k[1])) {
+        merkeUmfrage(m[1], (meineUmfragen().find(u => u.id === m[1]) || {}).frage || '', k[1]);
+        toast('Du bist jetzt Kursleitung dieser Umfrage.');
+      } else toast('Dieser Kursleitungs-Link ist ungültig oder die Umfrage gibt es nicht mehr.');
+    } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
+  }
+  if (m) ladeUmfrage(m[1]); else ladeEntwurf();
+  zeichneListe();
+}
+
+/* ── Entwurf (vor dem Erstellen, nur in diesem Browser) ───── */
+function ladeEntwurf() {
+  trenneLive();
+  umfrageId = null;
+  try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
+  if (!entwurf || !Array.isArray(entwurf.antworten)) entwurf = { frage: '', antworten: ['', ''], punkte: 1, vorschlaege: true, ergebnisse: 'live' };
+  $('frage').value = entwurf.frage || '';
+  zeigeTeilen();
+  zeichneEinstellungen();
+  zeichneAntworten();
+}
+const speichereEntwurf = () => localStorage.setItem(ENTWURF, JSON.stringify(entwurf));
+
+function trenneLive() {
+  if (live) live.trenne();
+  live = null;
+  stand = { meta: null, antworten: {} };
+  zeichneAntworten.zeilen = new Map();
+}
+
+/* ── Umfrage laden und live verfolgen (Kontrollzentrum) ───── */
+function ladeUmfrage(id) {
+  trenneLive();
+  umfrageId = id;
+  let erstes = true;
+  zeigeTeilen();
+  $('antworten').innerHTML = '';
+  live = verbinde(id, {
+    beiAenderung: baum => {
+      if (umfrageId !== id) return;
+      stand = { meta: baum.meta || null, antworten: baum.antworten || {} };
+      if (!stand.meta) {
+        if (erstes) { toast('Diese Umfrage gibt es nicht mehr.'); vergissUmfrage(id); location.hash = ''; }
+        return;
+      }
+      if (erstes) {
+        erstes = false;
+        meineKennung().then(ich => binLeitung(id, stand.meta, ich)).then(ok => {
+          if (umfrageId !== id) return;
+          $('keine-leitung').hidden = ok;
+          if (ok && !meineUmfragen().some(u => u.id === id && u.frage)) { merkeUmfrage(id, stand.meta.frage); zeichneListe(); }
+        }).catch(() => {});
+      }
+      if (document.activeElement !== $('frage')) $('frage').value = stand.meta.frage || '';
+      zeichneEinstellungen();
+      zeichneAntworten();
+    },
+    beiStatus: (text, ok) => { if (!ok) $('gespeichert').textContent = '⚠ ' + text; }
+  });
+}
+
+/* Aktuelle Einstellungen, egal ob Entwurf oder live */
+const einst = () => umfrageId ? (stand.meta || {}) : entwurf;
+
+async function setze(werte) {
+  if (!umfrageId) { Object.assign(entwurf, werte); speichereEntwurf(); zeichneEinstellungen(); return; }
+  if (!live || !stand.meta) return;
+  const ok = await live.ergaenze('meta', werte);
+  $('gespeichert').textContent = ok ? '✓ Gespeichert' : '⚠ Nicht gespeichert';
+}
+
+function frageGeaendert() {
+  const frage = $('frage').value.replace(/\s+/g, ' ').trim().slice(0, MAX_FRAGE);
+  if (!umfrageId) { entwurf.frage = $('frage').value; speichereEntwurf(); return; }
+  $('gespeichert').textContent = '…';
+  clearTimeout(speicherTimer);
+  speicherTimer = setTimeout(async () => {
+    if (!live) return;
+    await setze({ frage: frage || 'Umfrage', t: Date.now() });
+    merkeUmfrage(umfrageId, frage);
+    zeichneListe();
+  }, 500);
+}
+
+function zeichneEinstellungen() {
+  const m = einst();
+  $('vorschlag-ja').setAttribute('aria-pressed', m.vorschlaege === true);
+  $('vorschlag-nein').setAttribute('aria-pressed', m.vorschlaege !== true);
+  $('ergebnis-live').setAttribute('aria-pressed', m.ergebnisse !== 'verborgen');
+  $('ergebnis-verborgen').setAttribute('aria-pressed', m.ergebnisse === 'verborgen');
+  $('punkte').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === (m.punkte || 1)));
+  if (!umfrageId) return;
+  $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
+  $('beendet-btn').setAttribute('aria-pressed', !!m.gesperrt);
+  $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
+  $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
+  $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
+  $('frist-info').textContent = m.ablauf
+    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Stimmen. Vorher exportieren, falls du das Ergebnis aufbewahren willst.'
+    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Umfragen» löschen.';
+}
+
+/* ── Antworten ────────────────────────────────────────────── */
+function neueAntwort() {
+  const text = $('neu-text').value.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT);
+  if (!text) { $('neu-text').focus(); return; }
+  if (!umfrageId) {
+    const leer = entwurf.antworten.findIndex(a => !a.trim());
+    if (leer >= 0) entwurf.antworten[leer] = text; else entwurf.antworten.push(text);
+    speichereEntwurf();
+    zeichneAntworten();
+  } else {
+    if (antwortListe(stand, true).length >= MAX_ANTWORTEN) return toast('Höchstens ' + MAX_ANTWORTEN + ' Antworten.');
+    meineKennung().then(ich => live.schreibe('antworten/' + neueId(10), { text, von: ich, t: Date.now(), aus: false }));
+  }
+  $('neu-text').value = '';
+  $('neu-text').focus();
+}
+
+function knopf(inhalt, titel, aktion, klasse) {
+  const b = document.createElement('button');
+  b.innerHTML = inhalt;
+  b.title = titel;
+  b.setAttribute('aria-label', titel);
+  if (klasse) b.className = klasse;
+  b.addEventListener('click', aktion);
+  return b;
+}
+
+function zeichneAntworten() {
+  const box = $('antworten');
+  if (!umfrageId) {
+    /* Entwurf: einfache Liste mit Eingabefeldern */
+    box.innerHTML = '';
+    entwurf.antworten.forEach((text, i) => {
+      const el = document.createElement('div');
+      el.className = 'antwort';
+      el.innerHTML = '<span class="nr">' + (i + 1) + '</span><input type="text" maxlength="140" placeholder="Antwort ' + (i + 1) + '">';
+      const inp = el.querySelector('input');
+      inp.value = text;
+      inp.addEventListener('input', () => { entwurf.antworten[i] = inp.value; speichereEntwurf(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('neu-text').focus(); } });
+      const ak = document.createElement('div');
+      ak.className = 'aktionen';
+      const tausche = j => { [entwurf.antworten[i], entwurf.antworten[j]] = [entwurf.antworten[j], entwurf.antworten[i]]; speichereEntwurf(); zeichneAntworten(); };
+      const hoch = knopf('↑', 'Nach oben', () => tausche(i - 1));
+      const runter = knopf('↓', 'Nach unten', () => tausche(i + 1));
+      hoch.disabled = i === 0;
+      runter.disabled = i === entwurf.antworten.length - 1;
+      ak.append(hoch, runter, knopf('✕', 'Antwort entfernen', () => { entwurf.antworten.splice(i, 1); speichereEntwurf(); zeichneAntworten(); }));
+      el.append(ak);
+      box.appendChild(el);
+    });
+    $('antworten-zahl').textContent = '';
+    $('antworten-hint').hidden = false;
+    $('neu-btn').disabled = entwurf.antworten.length >= MAX_ANTWORTEN;
+    return;
+  }
+
+  /* Live: Zeilen wiederverwenden, damit Eingaben beim Tippen nicht verloren gehen */
+  const liste = antwortListe(stand, true);
+  const zeilen = zeichneAntworten.zeilen || (zeichneAntworten.zeilen = new Map());
+  const sichtbare = liste.filter(([, o]) => !o.aus);
+  const summe = sichtbare.reduce((s, [, o]) => s + stimmenVon(o), 0);
+  const max = Math.max(1, ...sichtbare.map(([, o]) => stimmenVon(o)));
+  const owner = stand.meta.owner;
+  for (const [id, z] of zeilen) if (!stand.antworten[id]) { z.remove(); zeilen.delete(id); }
+  liste.forEach(([id, o], i) => {
+    let z = zeilen.get(id);
+    if (!z) {
+      z = document.createElement('div');
+      z.className = 'antwort';
+      z.innerHTML = '<span class="balken"></span><span class="nr"></span><input type="text" maxlength="140"><span class="zahl"></span><div class="aktionen"></div>';
+      const inp = z.querySelector('input');
+      let t = null;
+      inp.addEventListener('input', () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const text = inp.value.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT);
+          if (text) live.ergaenze('antworten/' + id, { text });
+        }, 500);
+      });
+      inp.addEventListener('blur', () => { if (!inp.value.trim()) inp.value = (stand.antworten[id] || {}).text || ''; });
+      zeilen.set(id, z);
+    }
+    box.appendChild(z);   // Reihenfolge herstellen
+    z.classList.toggle('aus', !!o.aus);
+    z.querySelector('.nr').textContent = i + 1;
+    const inp = z.querySelector('input');
+    if (document.activeElement !== inp) inp.value = o.text;
+    const st = stimmenVon(o);
+    z.querySelector('.balken').style.width = o.aus ? '0' : (st / max * 100) + '%';
+    z.querySelector('.zahl').innerHTML = '';
+    z.querySelector('.zahl').append(st + (st === 1 ? ' Stimme' : ' Stimmen'));
+    if (o.von && o.von !== owner) {
+      const v = document.createElement('span');
+      v.className = 'von';
+      v.textContent = o.aus ? 'Vorschlag · aus' : 'Vorschlag';
+      z.querySelector('.zahl').appendChild(v);
+    } else if (o.aus) {
+      const v = document.createElement('span');
+      v.className = 'von';
+      v.textContent = 'ausgeblendet';
+      z.querySelector('.zahl').appendChild(v);
+    }
+    const ak = z.querySelector('.aktionen');
+    ak.innerHTML = '';
+    const tausche = j => {
+      const [aid, a] = liste[j];
+      const ta = a.t || 0, tb = o.t || 0;
+      if (ta === tb) return live.ergaenze('antworten/' + id, { t: ta + (j > i ? 1 : -1) });
+      live.ergaenze('antworten/' + id, { t: ta });
+      live.ergaenze('antworten/' + aid, { t: tb });
+    };
+    const hoch = knopf('↑', 'Nach oben', () => tausche(i - 1));
+    const runter = knopf('↓', 'Nach unten', () => tausche(i + 1));
+    hoch.disabled = i === 0;
+    runter.disabled = i === liste.length - 1;
+    const aus = knopf('<span class="ic ' + (o.aus ? 'ic-auge' : 'ic-auge-zu') + '" aria-hidden="true"></span>', o.aus ? 'Einblenden' : 'Ausblenden',
+      () => live.ergaenze('antworten/' + id, { aus: !o.aus }));
+    const weg = knopf('<span class="ic ic-eimer" aria-hidden="true"></span>', 'Antwort löschen', () => {
+      if (st && !confirm('«' + o.text + '» hat ' + st + (st === 1 ? ' Stimme' : ' Stimmen') + '. Trotzdem löschen?')) return;
+      live.schreibe('antworten/' + id, null);
+    });
+    ak.append(hoch, runter, aus, weg);
+  });
+  const vorschlaege = liste.filter(([, o]) => o.von && o.von !== owner).length;
+  $('antworten-zahl').textContent = liste.length ? '· ' + liste.length : '';
+  $('antworten-hint').hidden = liste.length > 0;
+  $('neu-btn').disabled = liste.length >= MAX_ANTWORTEN;
+  const personen = teilnehmende(sichtbare);
+  $('summe').textContent = summe + (summe === 1 ? ' Stimme' : ' Stimmen') + ' von ' + personen + (personen === 1 ? ' Person' : ' Personen')
+    + (vorschlaege ? ' · ' + vorschlaege + (vorschlaege === 1 ? ' Vorschlag' : ' Vorschläge') : '');
+}
+
+/* ── Erstellen und Teilen ─────────────────────────────────── */
+async function erstelle() {
+  const frage = $('frage').value.replace(/\s+/g, ' ').trim().slice(0, MAX_FRAGE);
+  if (!frage) { $('frage').focus(); return toast('Bitte zuerst eine Frage eingeben.'); }
+  const texte = entwurf.antworten.map(a => a.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT)).filter(Boolean);
+  if (!texte.length && !entwurf.vorschlaege) return toast('Gib Antworten vor oder erlaube eigene Vorschläge.');
+  let ich;
+  try { ich = await meineKennung(); } catch (e) { return toast(e.message); }
+  $('erstellen-btn').disabled = true;
+  const id = neueId(12);
+  const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
+  const jetzt = Date.now();
+  const m = {
+    frage, owner: ich, t: jetzt, gesperrt: false, punkte: entwurf.punkte || 1, vorschlaege: !!entwurf.vorschlaege,
+    ergebnisse: entwurf.ergebnisse === 'verborgen' ? 'verborgen' : 'live', darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
+  };
+  const k = neueId(24);
+  const aenderungen = { ['umfragen/' + id + '/meta']: m, ['umfrage-ablauf/' + id]: m.ablauf, ['umfrage-geheim/' + id]: k };
+  texte.forEach((text, i) => { aenderungen['umfragen/' + id + '/antworten/' + neueId(10)] = { text, von: ich, t: jetzt + i, aus: false }; });
+  try {
+    await schreibeWurzel(aenderungen);
+    merkeUmfrage(id, frage, k);
+    localStorage.removeItem(ENTWURF);
+    location.hash = 'u=' + id;
+  } catch (e) {
+    toast('Umfrage konnte nicht erstellt werden (' + e.message + ').');
+  }
+  $('erstellen-btn').disabled = false;
+}
+
+const umfrageLink = id => new URL('umfrage.html?u=' + id, location.href).href;
+
+function zeigeTeilen() {
+  $('vor-erstellen').hidden = !!umfrageId;
+  $('nach-erstellen').hidden = !umfrageId;
+  $('steuerung').hidden = !umfrageId;
+  $('gespeichert').textContent = '';
+  $('keine-leitung').hidden = true;
+  if (!umfrageId) return;
+  const link = umfrageLink(umfrageId);
+  $('link-feld').textContent = link;
+  $('oeffnen-btn').href = link;
+  $('qr-bild').innerHTML = '';
+  $('qr-bild').appendChild(qrBild(link, 300));
+}
+
+function qrBild(link, px) {
+  const img = new Image();
+  img.alt = 'QR-Code zur Umfrage';
+  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(link);
+  return img;
+}
+
+function zeigeGross() {
+  $('overlay-titel').textContent = $('frage').value.trim() || 'Umfrage';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild(umfrageLink(umfrageId), 800));
+  $('overlay').classList.add('offen');
+}
+
+async function kopiere() {
+  try { await navigator.clipboard.writeText(umfrageLink(umfrageId)); toast('Link kopiert.'); }
+  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+}
+
+function oeffneBeamer() {
+  const w = window.open(umfrageLink(umfrageId) + '&beamer=1', 'umfrage-beamer-' + umfrageId, 'popup,width=1280,height=800');
+  if (!w) toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  else w.focus();
+}
+
+async function setzeFrist(f) {
+  if (!umfrageId) return;
+  const ablauf = f.ms ? Date.now() + f.ms : null;
+  try {
+    await schreibeWurzel({ ['umfragen/' + umfrageId + '/meta/frist']: f.id, ['umfragen/' + umfrageId + '/meta/ablauf']: ablauf, ['umfrage-ablauf/' + umfrageId]: ablauf });
+  } catch (e) { toast('Nicht gespeichert (' + e.message + ').'); }
+}
+
+async function kopiereLeitungsLink() {
+  let k = schluesselVon(umfrageId);
+  if (!k) {
+    k = neueId(24);
+    try { await schreibeWurzel({ ['umfrage-geheim/' + umfrageId]: k }); }
+    catch (e) { return toast('Für diese Umfrage lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    merkeUmfrage(umfrageId, stand.meta && stand.meta.frage, k);
+  }
+  const link = new URL('./#u=' + umfrageId + '&k=' + k, location.href).href;
+  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+}
+
+/* ── Export ────────────────────────────────────────────────── */
+function ergebnis() {
+  const liste = antwortListe(stand, false).map(([, o]) => ({ text: o.text, stimmen: stimmenVon(o), vorschlag: !!(o.von && o.von !== stand.meta.owner) }))
+    .sort((a, b) => b.stimmen - a.stimmen);
+  const summe = liste.reduce((s, a) => s + a.stimmen, 0);
+  liste.forEach(a => { a.prozent = summe ? Math.round(a.stimmen / summe * 100) : 0; });
+  return { liste, summe, personen: teilnehmende(antwortListe(stand, false)) };
+}
+
+const dateiname = endung => ((stand.meta && stand.meta.frage) || 'Umfrage').slice(0, 60).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') + '.' + endung;
+
+function exportiereCsv() {
+  if (!stand.meta) return;
+  const { liste } = ergebnis();
+  if (!liste.length) return toast('Es gibt noch keine Antworten.');
+  const feld = t => '"' + String(t).replace(/"/g, '""') + '"';
+  const zeilen = [['Antwort', 'Stimmen', 'Prozent', 'Vorschlag von Teilnehmenden'].map(feld).join(';')]
+    .concat(liste.map(a => [feld(a.text), a.stimmen, a.prozent, a.vorschlag ? 'ja' : 'nein'].join(';')));
+  const blob = new Blob(['﻿' + feld(stand.meta.frage) + '\r\n' + zeilen.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = dateiname('csv');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function exportierePdf() {
+  if (!stand.meta) return;
+  const { liste, summe, personen } = ergebnis();
+  if (!liste.length) return toast('Es gibt noch keine Antworten.');
+  const esc = t => String(t).replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
+  const max = Math.max(1, ...liste.map(a => a.stimmen));
+  const zeilen = liste.map(a => '<tr><td class="text">' + esc(a.text) + (a.vorschlag ? ' <small>(Vorschlag)</small>' : '') + '</td>'
+    + '<td class="bar"><span style="width:' + (a.stimmen / max * 100) + '%"></span></td>'
+    + '<td class="z">' + a.stimmen + '</td><td class="z">' + a.prozent + '&nbsp;%</td></tr>').join('');
+  const w = window.open('', '_blank');
+  if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  const titel = esc(stand.meta.frage || 'Umfrage');
+  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><style>'
+    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+    + 'h1{font-size:11pt;margin:0 0 .15cm;line-height:1.3}p{margin:0 0 .45cm;opacity:.7;font-size:9pt}'
+    + 'table{width:100%;border-collapse:collapse}td{padding:.12cm .15cm;border-bottom:1px solid #ddd;vertical-align:middle}'
+    + 'td.text{width:45%}td.text small{opacity:.6}td.z{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:1.6cm}'
+    + 'td.bar span{display:block;height:.35cm;min-width:1px;background:#63b85c;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + 'tr{break-inside:avoid}@page{size:A4;margin:1.5cm 1.8cm}@media screen{body{max-width:19cm;margin:1.5cm auto;padding:0 1cm}}'
+    + '</style></head><body><h1>' + titel + '</h1><p>' + esc(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' }))
+    + ' · ' + summe + (summe === 1 ? ' Stimme' : ' Stimmen') + ' von ' + personen + (personen === 1 ? ' Person' : ' Personen') + '</p>'
+    + '<table>' + zeilen + '</table></body></html>');
+  w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 500);
+}
+
+/* ── Meine Umfragen ───────────────────────────────────────── */
+function zeichneListe() {
+  const liste = meineUmfragen();
+  $('liste').innerHTML = '';
+  $('liste-leer').hidden = liste.length > 0;
+  liste.forEach(u => {
+    const el = document.createElement('div');
+    el.className = 'eintrag' + (u.id === umfrageId ? ' aktiv' : '');
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = u.frage || 'Umfrage';
+    const datum = document.createElement('span');
+    datum.className = 'datum';
+    datum.textContent = new Date(u.t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
+    name.appendChild(datum);
+    const bearb = document.createElement('button');
+    bearb.className = 'btn btn-sec btn-klein';
+    bearb.textContent = 'Bearbeiten';
+    bearb.onclick = () => { location.hash = 'u=' + u.id; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    const oeff = document.createElement('a');
+    oeff.className = 'btn btn-sec btn-klein';
+    oeff.textContent = 'Öffnen';
+    oeff.href = umfrageLink(u.id);
+    oeff.target = '_blank';
+    const weg = document.createElement('button');
+    weg.className = 'btn btn-sec btn-klein';
+    weg.textContent = 'Löschen';
+    weg.onclick = async () => {
+      if (!confirm('Umfrage «' + (u.frage || 'Umfrage') + '» mit allen Stimmen endgültig löschen?')) return;
+      try {
+        await loescheUmfrage(u.id);
+        vergissUmfrage(u.id);
+        if (u.id === umfrageId) location.hash = ''; else zeichneListe();
+        toast('Umfrage gelöscht.');
+      } catch (e) { toast('Löschen fehlgeschlagen (' + e.message + ').'); }
+    };
+    el.append(name, bearb, oeff, weg);
+    $('liste').appendChild(el);
+  });
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+
+start();
+raeumeAuf().then(ids => { ids.forEach(vergissUmfrage); if (ids.length) zeichneListe(); }).catch(() => {});
+</script>
+</body>
+</html>
