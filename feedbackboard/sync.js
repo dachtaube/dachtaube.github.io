@@ -112,11 +112,19 @@ function meineBoards() {
 function merkeBoard(id, titel, schluessel) {
   const alt = meineBoards().find(b => b.id === id);
   const liste = meineBoards().filter(b => b.id !== id);
-  liste.unshift({ id, titel, t: alt ? alt.t : Date.now(), k: schluessel || (alt && alt.k) || undefined });
+  liste.unshift({ id, titel, t: alt ? alt.t : Date.now(), k: schluessel || (alt && alt.k) || undefined, c: (alt && alt.c) || undefined });
   localStorage.setItem(MEINE, JSON.stringify(liste));
 }
 function vergissBoard(id) {
   localStorage.setItem(MEINE, JSON.stringify(meineBoards().filter(b => b.id !== id)));
+}
+/* Kurzcode merken, damit er nach dem Löschen freigegeben werden kann */
+function merkeBoardCode(id, code) {
+  const liste = meineBoards();
+  const b = liste.find(x => x.id === id);
+  if (!b || b.c === code) return;
+  b.c = code;
+  localStorage.setItem(MEINE, JSON.stringify(liste));
 }
 const istMeinBoard = id => meineBoards().some(b => b.id === id);
 const schluesselVon = id => (meineBoards().find(b => b.id === id) || {}).k || null;
@@ -414,8 +422,12 @@ async function schreibeWurzel(aenderungen) {
 }
 
 /* Board mit allem, was dazugehört, löschen */
-function loescheBoard(id) {
-  return schreibeWurzel({ ['boards/' + id]: null, ['ablauf/' + id]: null, ['geheim/' + id]: null, ['leiter/' + id]: null });
+async function loescheBoard(id) {
+  const code = (meineBoards().find(b => b.id === id) || {}).c;
+  await schreibeWurzel({ ['boards/' + id]: null, ['ablauf/' + id]: null, ['geheim/' + id]: null, ['leiter/' + id]: null });
+  /* Kurzcode erst danach freigeben: Schlägt das fehl, bleibt das Löschen gültig */
+  if (code && typeof gibKurzcodeFrei === 'function') await gibKurzcodeFrei(code, schreibeWurzel);
+  return true;
 }
 
 /* Frist für automatisches Löschen */

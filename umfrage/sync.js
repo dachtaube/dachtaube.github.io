@@ -88,11 +88,19 @@ function meineUmfragen() {
 function merkeUmfrage(id, frage, schluessel) {
   const alt = meineUmfragen().find(u => u.id === id);
   const liste = meineUmfragen().filter(u => u.id !== id);
-  liste.unshift({ id, frage, t: alt ? alt.t : Date.now(), k: schluessel || (alt && alt.k) || undefined });
+  liste.unshift({ id, frage, t: alt ? alt.t : Date.now(), k: schluessel || (alt && alt.k) || undefined, c: (alt && alt.c) || undefined });
   localStorage.setItem(MEINE, JSON.stringify(liste));
 }
 function vergissUmfrage(id) {
   localStorage.setItem(MEINE, JSON.stringify(meineUmfragen().filter(u => u.id !== id)));
+}
+/* Kurzcode merken, damit er nach dem Löschen freigegeben werden kann */
+function merkeUmfrageCode(id, code) {
+  const liste = meineUmfragen();
+  const u = liste.find(x => x.id === id);
+  if (!u || u.c === code) return;
+  u.c = code;
+  localStorage.setItem(MEINE, JSON.stringify(liste));
 }
 const schluesselVon = id => (meineUmfragen().find(u => u.id === id) || {}).k || null;
 
@@ -278,8 +286,12 @@ async function schreibeWurzel(aenderungen) {
   return true;
 }
 
-function loescheUmfrage(id) {
-  return schreibeWurzel({ ['umfragen/' + id]: null, ['umfrage-ablauf/' + id]: null, ['umfrage-geheim/' + id]: null, ['umfrage-leiter/' + id]: null });
+async function loescheUmfrage(id) {
+  const code = (meineUmfragen().find(u => u.id === id) || {}).c;
+  await schreibeWurzel({ ['umfragen/' + id]: null, ['umfrage-ablauf/' + id]: null, ['umfrage-geheim/' + id]: null, ['umfrage-leiter/' + id]: null });
+  /* Kurzcode erst danach freigeben: Schlägt das fehl, bleibt das Löschen gültig */
+  if (code && typeof gibKurzcodeFrei === 'function') await gibKurzcodeFrei(code, schreibeWurzel);
+  return true;
 }
 
 /* Frist für automatisches Löschen */

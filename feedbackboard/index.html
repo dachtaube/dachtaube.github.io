@@ -87,6 +87,10 @@
   #qr-bild img{display:block;width:100%;height:auto;max-width:300px;aspect-ratio:1}
   .link-feld{margin-top:.9rem;font-weight:700;font-size:var(--fs-klein);line-height:1.45;word-break:break-all;text-align:left;
     background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em}
+  .code-feld{margin-top:.9rem;text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.65em .75em .75em}
+  .code-feld .steuer-label{margin-bottom:.25rem}
+  .code-feld .adresse{text-transform:none;letter-spacing:.02em;opacity:1}
+  .code-wert{font-weight:800;font-size:clamp(2.2rem,6vw,3.2rem);line-height:1.1;letter-spacing:.22em;padding-left:.22em;font-variant-numeric:tabular-nums}
   .gespeichert{margin-top:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.75;min-height:1em}
   .tipp{margin-top:.7rem;font-size:var(--fs-mittel);line-height:1.45;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.7em .85em}
 
@@ -122,6 +126,9 @@
   #overlay.offen{display:flex}
   #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
   #overlay .karte img{display:block;width:min(70vh,84vw);height:auto;image-rendering:pixelated}
+  #overlay.mit-code .karte img{width:min(58vh,84vw)}
+  #overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+  #overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
   #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
   #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.7}
 
@@ -207,6 +214,10 @@
           <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Board öffnen</a>
           <button class="btn btn-link" id="beamer-btn" title="Board in einem zweiten Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
         </div>
+        <div class="code-feld" id="code-feld" hidden>
+          <span class="steuer-label">Code · auf <span class="adresse" id="code-adresse"></span> eingeben</span>
+          <div class="code-wert" id="code-wert"></div>
+        </div>
         <div class="link-feld" id="link-feld"></div>
         <div class="zeile" style="margin-top:12px;justify-content:center">
           <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
@@ -271,11 +282,13 @@
 <div id="overlay">
   <div class="titel" id="overlay-titel"></div>
   <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
   <div class="schliessen">Klicken zum Schliessen</div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script src="sync.js"></script>
+<script src="../kurzcode.js"></script>
 <script>
 'use strict';
 const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
@@ -400,6 +413,10 @@ function ladeBoard(id) {
           if (boardId !== id) return;
           $('keine-leitung').hidden = ok;
           if (ok && !meineBoards().some(b => b.id === id && b.titel)) { merkeBoard(id, stand.meta.titel); zeichneListe(); }
+          /* Board von früher ohne Kurzcode: jetzt einen vergeben */
+          if (ok && stand.meta && !stand.meta.code) {
+            vergebeKurzcode('board', id, 'boards/' + id, schreibeWurzel).catch(() => {});
+          }
         }).catch(() => {});
         $('titel').value = stand.meta.titel || '';
         bloecke = Object.values(stand.meta.bloecke || {}).map(b => Object.assign({ id: neueId(6) }, b));
@@ -408,6 +425,7 @@ function ladeBoard(id) {
         zeichneBloecke();
         zeichneListe();
       }
+      zeigeCode();
       zeichneSteuerung();
     },
     beiStatus: (text, ok) => { if (!ok) { $('gespeichert').innerHTML = '<span class="ic ic-warnung" aria-hidden="true"></span> '; $('gespeichert').append(text); } }
@@ -502,8 +520,16 @@ async function erstelle() {
   m.ablauf = Date.now() + frist.ms;
   const k = neueId(24);
   try {
-    await schreibeWurzel({ ['boards/' + id + '/meta']: m, ['ablauf/' + id]: m.ablauf, ['geheim/' + id]: k });
+    /* Mit Kurzcode; ist der Code schon vergeben, lehnt die Datenbank ab und es gibt einen neuen */
+    for (let versuch = 0; ; versuch++) {
+      m.code = neuerKurzcode();
+      try {
+        await schreibeWurzel({ ['boards/' + id + '/meta']: m, ['kurzcodes/' + m.code]: { typ: 'board', id }, ['ablauf/' + id]: m.ablauf, ['geheim/' + id]: k });
+        break;
+      } catch (e) { if (versuch >= 4) throw e; }
+    }
     merkeBoard(id, m.titel, k);
+    merkeBoardCode(id, m.code);
     localStorage.removeItem(ENTWURF);
     location.hash = 'b=' + id;
   } catch (e) {
@@ -527,6 +553,17 @@ function zeigeTeilen() {
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
   $('qr-bild').appendChild(qrBild(link, 300));
+  zeigeCode();
+}
+
+/* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
+function zeigeCode() {
+  const code = boardId && stand.meta && stand.meta.code;
+  $('code-feld').hidden = !code;
+  if (!code) return;
+  $('code-wert').textContent = code;
+  $('code-adresse').textContent = kurzcodeAdresse();
+  if (istMeinBoard(boardId)) merkeBoardCode(boardId, code);
 }
 
 function qrBild(link, px) {
@@ -540,7 +577,19 @@ function zeigeGross() {
   $('overlay-titel').textContent = $('titel').value.trim() || 'Feedbackboard';
   $('overlay-bild').innerHTML = '';
   $('overlay-bild').appendChild(qrBild(boardLink(boardId), 800));
+  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
   $('overlay').classList.add('offen');
+}
+
+function zeigeOverlayCode(code) {
+  const el = $('overlay-code');
+  el.hidden = !code;
+  $('overlay').classList.toggle('mit-code', !!code);
+  if (!code) return;
+  el.innerHTML = '';
+  const b = document.createElement('b');
+  b.textContent = code;
+  el.append('Code auf ' + kurzcodeAdresse(), b);
 }
 
 async function kopiere() {

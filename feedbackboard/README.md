@@ -5,7 +5,11 @@ Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und 
 - `index.html` – Vorbereitung und Kontrollzentrum: Titel, Blöcke (Farbe und Beschriftung, bis 6), Anordnung (frei oder Spalten pro Block), Board erstellen, QR-Code, Link, Beamer, Einfrieren, Hell/Dunkel, Punkte, Zettelliste (ausblenden, löschen), Export, «Meine Boards»
 - `board.html?b=<id>` – das Board (`&beamer=1`: ruhige Ansicht für den Beamer)
 - `sync.js` – Datenbankadresse (`DB_URL`) und Echtzeit-Abgleich
-- `database.rules.json` – Regeln für die Firebase-Datenbank (gilt auch für die Umfrage)
+- `database.rules.json` – Regeln für die Firebase-Datenbank (gilt auch für die Umfrage und die Kurzcodes)
+- `../kurzcode.js` – Kurzcode für den Beitritt ohne QR-Code (gemeinsam mit der Umfrage)
+
+## Beitritt mit Code (z. B. am Laptop)
+Jedes Board bekommt zusätzlich zum Link einen Code aus 5 Zeichen (ohne 0/O, 1/I/L). Er steht im Kontrollzentrum unter dem QR-Code, auf dem Beamer in der Ecke und bei «QR-Code gross». Teilnehmende geben ihn auf der Startseite (dachtaube.github.io) bei «Code eingeben» ein und landen direkt auf dem Board. Der Link funktioniert weiterhin. Boards von früher erhalten ihren Code, sobald die Kursleitung das Kontrollzentrum öffnet.
 
 ## Bedienung auf dem Board
 - Zettel vom Block ziehen und loslassen, dann schreiben. Klick daneben speichert, leere Zettel verschwinden.
@@ -42,7 +46,8 @@ Ohne `DB_URL` läuft alles im **Testmodus**: Das Board lebt nur im eigenen Brows
 ## Datenschutz und Sicherheit
 - Kein Login, keine Namen. Gespeichert werden nur Titel, Blöcke und Zettel (Text, Farbe, Position, eine zufällige Gerätekennung).
 - Jeder Browser meldet sich anonym bei Firebase an (ohne Namen, ohne Passwort) und behält diese Kennung.
-- Wer den Link kennt, kann das Board lesen und Zettel hinzufügen. Die Board-Kennung ist zufällig (12 Zeichen), Boards lassen sich nicht auflisten.
+- Wer den Link oder den Code kennt, kann das Board lesen und Zettel hinzufügen. Codes liegen unter `kurzcodes/<CODE>` (nur Art und Kennung der Sitzung); lesbar einzeln ohne Anmeldung, nicht auflistbar; vergeben und löschen nur durch die Kursleitung. Nach Ablauf oder Löschen der Sitzung wird der Code wieder frei.
+- Die Board-Kennung ist zufällig (12 Zeichen), Boards lassen sich nicht auflisten.
 - Die Datenbankregeln prüfen die Rechte selbst: Titel, Blöcke, Einfrieren, Punkte-Einstellung, Ausblenden und Löschen des Boards nur durch die Kursleitung (die Kennung, mit der das Board erstellt wurde); Zettel ändern und löschen nur durch die Person, die ihn geschrieben hat, oder die Kursleitung; verschieben und bepunkten alle, solange das Board nicht eingefroren ist. Die Höchstzahl Punkte pro Person prüft nur die Seite.
 - Die Kursleitungsrechte gelten im Browser, in dem das Board erstellt wurde, und in jedem Browser, der den Kursleitungs-Link geöffnet hat. Der Schlüssel dazu liegt in der Datenbank unter `geheim/` und ist für niemanden lesbar; die Regeln vergleichen ihn nur.
 - Boards ohne Kursleitung (Browserdaten gelöscht, kein Kursleitungs-Link aufbewahrt) sind nach Ablauf nicht mehr lesbar, bleiben aber als Daten liegen, bis man sie in der Firebase-Konsole löscht (`boards`, `ablauf`, `geheim`, `leiter`).
