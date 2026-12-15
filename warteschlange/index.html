@@ -272,7 +272,7 @@
           <button class="preset" id="ton-aus"><span class="ic ic-glocke-aus" aria-hidden="true"></span> Aus</button>
           <button class="btn btn-sec btn-klein" id="ton-test">Probehören</button>
         </div>
-        <div class="hint">Ein leiser Doppelton auf diesem Gerät (hier und im Beamer-Fenster), bei dringenden Fragen ein dreifacher. Nach dem Neuladen einmal irgendwo auf die Seite klicken, sonst bleibt der Browser stumm.</div>
+        <div class="hint">Ein leiser Doppelton in diesem Fenster, bei dringenden Fragen ein dreifacher. Nach dem Neuladen einmal irgendwo auf die Seite klicken, sonst bleibt der Browser stumm.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Darstellung</span>
@@ -624,8 +624,9 @@ async function kopiere() {
 
 function oeffneBeamer() {
   const w = window.open(schlangeLink(schlangeId) + '&beamer=1', 'schlange-beamer-' + schlangeId, 'popup,width=1280,height=800');
-  if (!w) toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
-  else w.focus();
+  if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  w.focus();
+  toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer – «Erledigt» drückst du hier.');
 }
 
 /* Frist ab jetzt neu setzen */

@@ -100,7 +100,6 @@
   .legende span{display:inline-flex;align-items:center;gap:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.75em;opacity:.75}
   .legende .l-dringend{color:var(--rot);opacity:1}
   .legende .l-fertig{color:var(--gruen);opacity:1}
-  .fuss{font-weight:800;font-size:.75em;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
   body.beamer{height:100vh;overflow:hidden}
   body.beamer main{max-width:none;min-height:0;overflow:hidden;gap:calc(var(--s) * 2.2rem);font-size:calc(var(--s) * clamp(1rem,1.9vw,1.6rem));
     padding:clamp(1.2rem,4vh,3rem) clamp(1.2rem,4.5vw,4rem);padding-right:calc(clamp(1.2rem,4.5vw,4rem) + var(--qr-platz,0px))}
@@ -138,8 +137,6 @@
   .ic-haken{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
   .ic-warnung{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.3v.2'/%3E%3C/svg%3E")}
   .ic-frage{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4'/%3E%3Cpath d='M12 17.3v.2'/%3E%3C/svg%3E")}
-  .ic-glocke{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'/%3E%3Cpath d='M10 21a2.2 2.2 0 0 0 4 0'/%3E%3C/svg%3E")}
-  .ic-glocke-aus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'/%3E%3Cpath d='M10 21a2.2 2.2 0 0 0 4 0M3 3l18 18'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -147,7 +144,6 @@
 <header class="kopf">
   <span class="marke">Warteschlange</span>
   <span class="status" id="status"><span>verbinde …</span></span>
-  <button class="knopf" id="ton-btn" hidden title="Signalton bei neuer Meldung" aria-label="Signalton bei neuer Meldung"><span class="ic ic-glocke" aria-hidden="true"></span></button>
   <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen">QR</button>
 </header>
 
@@ -162,7 +158,6 @@
     <span class="kicker" id="jetzt-kicker">Als Nächstes</span>
     <div class="jetzt-zeile">
       <span id="jetzt-name"></span>
-      <button class="btn" id="jetzt-erledigt" hidden><span class="ic ic-haken" aria-hidden="true"></span> Erledigt</button>
     </div>
     <span id="jetzt-info"></span>
   </div>
@@ -208,7 +203,6 @@
     <span class="l-dringend"><span class="ic ic-warnung" aria-hidden="true"></span>Dringend</span>
     <span class="l-fertig"><span class="ic ic-haken" aria-hidden="true"></span>Fertig</span>
   </div>
-  <div class="fuss" id="fuss" hidden></div>
 </main>
 
 <div id="qr-ecke" hidden title="Gross zeigen"></div>
@@ -234,15 +228,13 @@ const beamer = param.get('beamer') === '1';
 const NAME_KEY = 'schlange-name-' + schlangeId;
 document.body.classList.toggle('beamer', beamer);
 
-let ich = null, verbindung = null, toastTimer = null, leitung = false;
+let ich = null, verbindung = null, toastTimer = null;
 let daten = { meta: null, meldungen: {} };
 let meinName = localStorage.getItem(NAME_KEY) || '';
 let nameWaehlen = false;          // «Name ändern» gedrückt
 let hatteMeldung = null;          // war ich beim letzten Stand gemeldet?
 let selbstZurueck = false;
-let bekannte = null;              // Ids beim letzten Stand (für den Signalton)
 let qrEcke = beamer && localStorage.getItem('schlange-qr-ecke') !== 'aus';
-let tonAn = localStorage.getItem('schlange-ton-an') !== 'aus';
 
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
@@ -259,16 +251,6 @@ $('zurueck-btn').addEventListener('click', zurueckziehen);
 $('dringend-btn').addEventListener('click', () => {
   const k = meineMeldung();
   if (k) verbindung.ergaenze('meldungen/' + ich, { dringend: !k.dringend });
-});
-$('jetzt-erledigt').addEventListener('click', () => {
-  const erste = meldungListe(daten)[0];
-  if (erste) erledigt(erste[0]);
-});
-$('ton-btn').addEventListener('click', () => {
-  tonAn = !tonAn;
-  localStorage.setItem('schlange-ton-an', tonAn ? 'an' : 'aus');
-  zeigeTon();
-  if (tonAn) { tonFreigeben(); toast('Signalton an'); } else toast('Signalton aus');
 });
 addEventListener('resize', () => beamer && einpassen());
 setInterval(() => daten.meta && zeichne(), 20000);   // Wartezeiten nachführen
@@ -295,17 +277,10 @@ function zeigeMeldung(text) {
 
 const meineMeldung = () => ich && daten.meldungen[ich] && typeof daten.meldungen[ich].t === 'number' ? daten.meldungen[ich] : null;
 const geschlossen = () => !!daten.meta.gesperrt;
-const erledigt = id => verbindung.schreibe('meldungen/' + id, null);
 
-let erstesMal = true;
 function beiAenderung(baum) {
   daten = { meta: baum.meta || null, meldungen: baum.meldungen || {} };
   if (!daten.meta) return zeigeMeldung('Diese Warteschlange gibt es nicht (mehr). Vielleicht wurde sie gelöscht oder ist abgelaufen.');
-  if (erstesMal) {
-    erstesMal = false;
-    /* Auf dem Beamer darf die Lehrperson Meldungen direkt als erledigt markieren */
-    if (beamer && ich) binLeitung(schlangeId, daten.meta, ich).then(ok => { leitung = ok; zeigeTon(); zeichne(); }).catch(() => {});
-  }
   const m = daten.meta;
   $('meldung').hidden = true;
   $('inhalt').hidden = false;
@@ -322,13 +297,6 @@ function beiAenderung(baum) {
   if (!jetztDa) selbstZurueck = false;
   hatteMeldung = jetztDa;
 
-  /* Signalton für die Lehrperson am Beamer */
-  const ids = meldungListe(daten).map(([id]) => id);
-  if (beamer && leitung && tonAn && bekannte) {
-    const neu = ids.filter(id => !bekannte.has(id));
-    if (neu.length) signalton(neu.some(id => daten.meldungen[id].dringend));
-  }
-  bekannte = new Set(ids);
   zeichne();
 }
 
@@ -369,8 +337,6 @@ function zeichne() {
   $('liste-linie').hidden = beamer;
   $('liste-titel').hidden = beamer;
   $('legende').hidden = !beamer || !liste.length;
-  $('fuss').textContent = beamer && leitung && liste.length ? 'Punkt anklicken: erledigt' : '';
-  $('fuss').hidden = !$('fuss').textContent;
   if (beamer) zeigeQrEcke(qrEcke);
 }
 
@@ -378,8 +344,6 @@ function strahlZeichnen(still) {
   zeichneStrahl($('strahl-box'), meldungListe(daten), {
     richtung: beamer ? 'quer' : 'hoch',
     ich: beamer ? null : ich,
-    abnehmen: beamer && leitung ? erledigt : null,
-    klickbar: true,
     still,
     leer: beamer ? 'Wer eine Frage hat, scannt den QR-Code.' : 'Niemand wartet.'
   });
@@ -395,7 +359,6 @@ function zeichneBeamerKopf(liste) {
   const w = erste ? wartezeit(erste[1].t) : '';
   $('jetzt-info').textContent = erste ? ART[art].name + ' · ' + (w === 'jetzt' ? 'gerade gemeldet' : 'wartet ' + w.replace('seit ', '')) : '';
   $('jetzt-info').hidden = !erste;
-  $('jetzt-erledigt').hidden = !(erste && leitung);
 }
 
 function zeichneNamen(namen) {
@@ -443,11 +406,6 @@ function zurueckziehen() {
 }
 
 /* ── Beamer ───────────────────────────────────────────────── */
-function zeigeTon() {
-  $('ton-btn').hidden = !(beamer && leitung);
-  $('ton-btn').setAttribute('aria-pressed', tonAn);
-  $('ton-btn').firstElementChild.className = 'ic ' + (tonAn ? 'ic-glocke' : 'ic-glocke-aus');
-}
 
 /* Alles so gross wie möglich, ohne Scrollen */
 function einpassen() {

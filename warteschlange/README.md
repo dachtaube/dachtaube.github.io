@@ -3,15 +3,15 @@
 Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich per Link, QR-Code oder Code, wenn sie eine Frage haben oder fertig sind. Auf dem Beamer (hell in Dunkelblau, wie die Vorbereitung) steht gross, wer als Nächstes dran ist, darunter die ganze Reihenfolge als Zeitstrahl. Die Lehrperson markiert erledigte Meldungen, die nächste Person rückt nach.
 
 - `index.html` – Vorbereitung und Kontrollzentrum: Titel, Klassenliste (freiwillig), Auswahl («Ich bin fertig», «Dringende Frage»), Warteschlange erstellen, QR-Code, Code, Link, Beamer, «Als Nächstes» mit «Erledigt», alle entfernen, Anmelden offen/geschlossen, Signalton, Hell/Dunkel, automatisch löschen, Kursleitungs-Link, «Meine Warteschlangen»
-- `schlange.html?s=<id>` – Seite für die Schüler:innen (`&beamer=1`: Ansicht für den Beamer, ohne Bedienelemente, mit QR-Code und Code in der Ecke, passt sich der Fenstergrösse an)
+- `schlange.html?s=<id>` – Seite für die Schüler:innen (`&beamer=1`: reine Anzeige für den Beamer, ohne Bedienelemente, mit QR-Code und Code in der Ecke, passt sich der Fenstergrösse an)
 - `strahl.js`, `strahl.css` – der Zeitstrahl (für alle Ansichten gleich: quer auf dem Beamer, untereinander auf dem Handy und im Kontrollzentrum)
 - `sync.js` – Datenbankadresse und Echtzeit-Abgleich
 
 ## Bedienung
 - **Schüler:innen:** Namen antippen (mit Klassenliste) oder eingeben, dann «Ich habe eine Frage», «Dringende Frage» oder «Ich bin fertig». Die Seite zeigt die eigene Position («Nr. 3 von 7»). «Frage zurückziehen» meldet wieder ab. Pro Gerät gibt es höchstens eine Meldung.
 - **Zeitstrahl:** Jede Meldung ist ein Kreis mit der Nummer in der Reihenfolge; der erste ist gefüllt. Dringende Fragen zeigen ein rotes Warnzeichen, fertige Arbeiten einen grünen Haken. Dringende Fragen rutschen nach vorne: vor alle anderen, untereinander in der Reihenfolge der Meldung.
-- **Lehrperson:** Im Kontrollzentrum «Erledigt» drücken oder im Beamer-Fenster den Kreis anklicken. Die Person bekommt auf dem Handy eine Meldung. Neben jedem Namen steht die Wartezeit.
-- **Signalton:** Leiser Doppelton bei jeder neuen Meldung, dreifach bei dringenden Fragen. Nur auf dem Gerät der Lehrperson (Kontrollzentrum und Beamer-Fenster, klingt nur einmal). Browser spielen Töne erst ab, nachdem man einmal auf die Seite geklickt hat.
+- **Lehrperson:** Das Kontrollzentrum bleibt auf dem eigenen Bildschirm, das Beamer-Fenster ist reine Anzeige. «Erledigt» drückt man im Kontrollzentrum. Die Person bekommt auf dem Handy eine Meldung. Neben jedem Namen steht die Wartezeit.
+- **Signalton:** Leiser Doppelton bei jeder neuen Meldung, dreifach bei dringenden Fragen. Nur im Kontrollzentrum. Browser spielen Töne erst ab, nachdem man einmal auf die Seite geklickt hat.
 - **Neue Lektion:** «Alle entfernen». Link, QR-Code, Code, Titel und Klassenliste bleiben; die Warteschlange lässt sich also immer wieder verwenden.
 - **Geschlossen:** Niemand kann sich neu melden (z. B. im Klassengespräch). Zurückziehen geht weiterhin.
 
