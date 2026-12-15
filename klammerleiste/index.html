@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6b9cf0">
+<title>Klammerleiste vorbereiten</title>
+<link rel="stylesheet" href="stab.css">
+<style>
+  :root{
+    --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
+    --bg:#6b9cf0;--fg:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --line:color-mix(in srgb,var(--fg) 28%,transparent);
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+    counter-reset:karte;
+  }
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+  a{color:inherit}
+
+  .kopf{width:100%;max-width:72rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .kicker a{text-decoration:none}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+
+  main{
+    flex:1 0 auto;width:100%;max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+    display:grid;grid-template-columns:1.35fr 1fr;gap:1.6rem 2.2rem;align-items:start;
+  }
+  .spalte{display:flex;flex-direction:column;gap:2.2rem;min-width:0}
+
+  .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+  .hint code,.tipp code{font-family:var(--sans);font-style:normal;font-size:.85em;background:var(--soft);padding:.05em .35em;border-radius:.3em}
+
+  input[type=text],textarea{
+    width:100%;font-size:var(--fs-text);color:var(--fg);background:var(--soft);min-height:2.8rem;
+    border:.14em solid var(--fg);border-radius:.45em;padding:0 .85em;outline:none;
+  }
+  textarea{padding:.6em .85em;resize:vertical;line-height:1.35;font-weight:700;font-size:var(--fs-gross);min-height:4.6rem}
+  input[type=text]:focus,textarea:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5;font-weight:400}
+
+  .zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+  .btn{
+    font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
+    background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease;text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none}
+  .btn-link{background:var(--fg);color:var(--bg)}
+  .btn-sec{opacity:.85}
+  .btn-klein{min-height:2.4rem;padding:.3em .7em}
+
+  #qr-box{text-align:center}
+  #qr-box .karten-titel{justify-content:flex-start;text-align:left;flex-wrap:nowrap}
+  #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
+  #qr-bild img{display:block;width:100%;height:auto;max-width:300px;aspect-ratio:1}
+  .link-feld{margin-top:.9rem;font-weight:700;font-size:var(--fs-klein);line-height:1.45;word-break:break-all;text-align:left;
+    background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em}
+  .gespeichert{margin-top:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.75;min-height:1em}
+  .tipp{margin-top:.7rem;font-size:var(--fs-mittel);line-height:1.45;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.7em .85em}
+
+  #liste{display:flex;flex-direction:column;gap:.6rem}
+  .eintrag{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.6rem .8rem;border:2px solid var(--line);border-radius:.45em;background:var(--soft)}
+  .eintrag.aktiv{border-color:var(--fg)}
+  .eintrag .name{flex:1;min-width:8rem;font-weight:800;overflow-wrap:anywhere}
+  .eintrag .datum{font-size:var(--fs-klein);opacity:.75;display:block;font-weight:400;margin-top:.15em}
+
+  .presets{display:flex;gap:.5rem;flex-wrap:wrap}
+  .preset{
+    min-height:2.6rem;padding:.4em 1em;border:.14em solid var(--fg);border-radius:99px;background:transparent;
+    font-weight:800;font-size:var(--fs-mittel);cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s,color .2s;
+  }
+  .preset[aria-pressed=true],.preset:hover{background:var(--fg);color:var(--bg)}
+  .steuer-teil + .steuer-teil{margin-top:1.3rem}
+  .steuer-label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8;margin-bottom:.5rem}
+  .summe{font-weight:800;font-size:var(--fs-mittel);margin-top:.8rem;font-variant-numeric:tabular-nums}
+
+  #overlay{
+    position:fixed;inset:0;z-index:90;display:none;background:var(--bg);color:var(--fg);
+    align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center;
+  }
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
+  #overlay .karte img{display:block;width:min(70vh,84vw);height:auto;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.7}
+
+  .toast{
+    position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:var(--fs-mittel);padding:.75em 1.2em;border-radius:99px;
+    z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+
+  textarea.namen{font-weight:400;font-size:var(--fs-text);min-height:8rem}
+  input.titel-feld{font-weight:700;font-size:var(--fs-gross);min-height:3.2rem}
+  /* Stab im Kontrollzentrum */
+  #stab-box{font-size:1rem;background:#fff;border:.14em solid var(--fg);border-radius:.8rem;padding:.2rem 1rem .2rem .4rem}
+  #stab-box .stab{--grund:#fff;--fg:#1c1c1c}
+  .live-zahl{font-variant-numeric:tabular-nums}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* Schlichte Strichsymbole (folgen der Textfarbe) */
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+  .ic-eimer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5'/%3E%3C/svg%3E")}
+  .ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4'/%3E%3Cpath d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4'/%3E%3C/svg%3E")}
+  .ic-schluessel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='16' r='4.5'/%3E%3Cpath d='M11.2 12.8 20 4M16.5 7.5l2.5 2.5M14.5 9.5l2 2'/%3E%3C/svg%3E")}
+  .ic-beamer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1.5'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E")}
+  .ic-haken{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
+  .ic-mond{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5z'/%3E%3C/svg%3E")}
+  .ic-sonne{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'/%3E%3C/svg%3E")}
+  .ic-vollbild{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}
+  .ic-warnung{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.3v.2'/%3E%3C/svg%3E")}
+  .ic-frage{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4'/%3E%3Cpath d='M12 17.3v.2'/%3E%3C/svg%3E")}
+  .ic-glocke{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'/%3E%3Cpath d='M10 21a2.2 2.2 0 0 0 4 0'/%3E%3C/svg%3E")}
+  .ic-glocke-aus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'/%3E%3Cpath d='M10 21a2.2 2.2 0 0 0 4 0M3 3l18 18'/%3E%3C/svg%3E")}
+  .ic-zuruecksetzen{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <span class="kicker">Vorbereitung</span>
+  <h1 class="title">Klammerleiste</h1>
+  <p class="lead">Wie der Holzstab mit den Wäscheklammern: Wer eine Frage hat, hängt seine Klammer an – auf dem Handy, sichtbar für alle auf dem Beamer.</p>
+</div>
+
+<main>
+  <div class="spalte">
+    <div class="glass" id="live-box" hidden>
+      <div class="karten-titel">Leiste <span class="live-zahl" id="live-zahl"></span></div>
+      <div id="stab-box"></div>
+      <div class="summe" id="summe"></div>
+      <div class="zeile" style="margin-top:.8rem">
+        <button class="btn btn-sec btn-klein" id="alle-weg"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Alle Klammern abnehmen</button>
+      </div>
+      <div class="hint">Die unterste Klammer ist als Nächstes dran. «Erledigt» nimmt sie ab, die nächste rückt nach. Vor der nächsten Lektion alle Klammern abnehmen: Der Link und der QR-Code bleiben gleich.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Titel</div>
+      <input type="text" class="titel-feld" id="titel" maxlength="120" placeholder="z. B. 2b – Mathematik">
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Klassenliste</div>
+      <textarea class="namen" id="namen" maxlength="4000" placeholder="Ein Name pro Zeile (freiwillig)"></textarea>
+      <div class="hint" id="namen-hint">Mit Klassenliste tippen die Schüler:innen ihren Namen an, statt ihn einzugeben. Vornamen genügen. Leer lassen: Alle schreiben ihren Namen selbst.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Auswahl</div>
+      <div class="steuer-teil">
+        <span class="steuer-label">«Ich bin fertig»</span>
+        <div class="presets">
+          <button class="preset" id="fertig-ja">Anbieten</button>
+          <button class="preset" id="fertig-nein">Nicht anbieten</button>
+        </div>
+        <div class="hint">Grüne Klammer: Die Arbeit ist fertig und kann angeschaut werden.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">«Dringende Frage»</span>
+        <div class="presets">
+          <button class="preset" id="dringend-ja">Anbieten</button>
+          <button class="preset" id="dringend-nein">Nicht anbieten</button>
+        </div>
+        <div class="hint">Rote Klammer mit Warnzeichen. Sie reiht sich normal ein, fällt aber sofort auf.</div>
+      </div>
+    </div>
+
+    <div class="glass" id="meine-box">
+      <div class="karten-titel">Meine Leisten</div>
+      <div id="liste"></div>
+      <div class="hint" id="liste-leer">Noch keine Leisten auf diesem Gerät.</div>
+    </div>
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="qr-box">
+      <div class="karten-titel">Teilen</div>
+      <div id="vor-erstellen">
+        <button class="btn btn-link" id="erstellen-btn">Leiste erstellen</button>
+        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Schüler:innen. Die Leiste lässt sich Lektion für Lektion wiederverwenden.</div>
+      </div>
+      <div id="nach-erstellen" hidden>
+        <div id="qr-bild"></div>
+        <div class="zeile" style="margin-top:.9rem;justify-content:center">
+          <button class="btn btn-link" id="gross-btn"><span class="ic ic-vollbild" aria-hidden="true"></span> QR-Code gross</button>
+          <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Leiste öffnen</a>
+          <button class="btn btn-link" id="beamer-btn" title="Leiste in einem zweiten Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+        </div>
+        <div class="link-feld" id="link-feld"></div>
+        <div class="zeile" style="margin-top:12px;justify-content:center">
+          <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
+          <button class="btn btn-sec" id="neue-btn">＋ Neue Leiste</button>
+        </div>
+        <div class="gespeichert" id="gespeichert"></div>
+        <div class="hint">Änderungen an Titel, Klassenliste und Auswahl werden sofort übernommen, auch auf offenen Geräten.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieser Leiste. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="tipp" style="text-align:left">
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
+          Mit diesem Link steuerst du die Leiste auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+        </div>
+      </div>
+      <div class="tipp" id="testmodus" hidden>
+        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Die Leiste funktioniert nur in diesem Browser
+        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+      </div>
+    </div>
+
+    <div class="glass" id="steuerung" hidden>
+      <div class="karten-titel">Live-Steuerung</div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Leiste</span>
+        <div class="presets">
+          <button class="preset" id="offen-btn">Offen</button>
+          <button class="preset" id="zu-btn"><span class="ic ic-schloss" aria-hidden="true"></span> Geschlossen</button>
+        </div>
+        <div class="hint">Geschlossen: Niemand kann eine neue Klammer anhängen, etwa in der Pause oder im Klassengespräch. Hängende Klammern bleiben.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Signalton bei neuer Klammer</span>
+        <div class="presets">
+          <button class="preset" id="ton-an"><span class="ic ic-glocke" aria-hidden="true"></span> An</button>
+          <button class="preset" id="ton-aus"><span class="ic ic-glocke-aus" aria-hidden="true"></span> Aus</button>
+          <button class="btn btn-sec btn-klein" id="ton-test">Probehören</button>
+        </div>
+        <div class="hint">Ein leiser Doppelton auf diesem Gerät (hier und im Beamer-Fenster), bei dringenden Fragen ein dreifacher. Nach dem Neuladen einmal irgendwo auf die Seite klicken, sonst bleibt der Browser stumm.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Darstellung</span>
+        <div class="presets">
+          <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
+          <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
+        </div>
+        <div class="hint">Gilt für alle Schüler:innen und die Beamer-Ansicht.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Automatisch löschen nach</span>
+        <div class="presets" id="fristen"></div>
+        <div class="hint" id="frist-info"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="sync.js"></script>
+<script src="stab.js"></script>
+<script>
+'use strict';
+const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
+const ENTWURF = 'klammer-entwurf';
+const $ = id => document.getElementById(id);
+
+let leisteId = null;         // null: Entwurf, noch nicht erstellt
+let entwurf = null;          // {titel, namen, fertig, dringend}
+let live = null;             // Verbindung zur geladenen Leiste
+let stand = { meta: null, klammern: {} };
+let bekannte = null;         // Klammer-Ids beim letzten Stand (für den Signalton)
+let speicherTimer = null, toastTimer = null;
+let tonAn = localStorage.getItem('klammer-ton-an') !== 'aus';
+
+$('testmodus').hidden = !!DB_URL;
+$('titel').addEventListener('input', () => textGeaendert('titel'));
+$('namen').addEventListener('input', () => textGeaendert('namen'));
+$('fertig-ja').addEventListener('click', () => setze({ fertig: true }));
+$('fertig-nein').addEventListener('click', () => setze({ fertig: false }));
+$('dringend-ja').addEventListener('click', () => setze({ dringend: true }));
+$('dringend-nein').addEventListener('click', () => setze({ dringend: false }));
+$('erstellen-btn').addEventListener('click', erstelle);
+$('kopieren-btn').addEventListener('click', kopiere);
+$('gross-btn').addEventListener('click', zeigeGross);
+$('neue-btn').addEventListener('click', () => { location.hash = ''; });
+$('beamer-btn').addEventListener('click', oeffneBeamer);
+$('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
+$('zu-btn').addEventListener('click', () => setze({ gesperrt: true }));
+$('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
+$('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
+$('ton-an').addEventListener('click', () => setzeTon(true));
+$('ton-aus').addEventListener('click', () => setzeTon(false));
+$('ton-test').addEventListener('click', () => { localStorage.removeItem('klammer-ton'); tonFreigeben(); setTimeout(() => signalton(false), 60); });
+$('alle-weg').addEventListener('click', () => {
+  const n = klammerListe(stand).length;
+  if (!n) return toast('Es hängen keine Klammern.');
+  if (!confirm(n === 1 ? 'Die Klammer abnehmen?' : 'Alle ' + n + ' Klammern abnehmen?')) return;
+  live.schreibe('klammern', null);
+});
+$('leitung-btn').addEventListener('click', kopiereLeitungsLink);
+FRISTEN.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.frist = f.id;
+  b.textContent = f.name;
+  b.addEventListener('click', () => setzeFrist(f));
+  $('fristen').appendChild(b);
+});
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
+window.addEventListener('hashchange', start);
+setInterval(() => leisteId && stand.meta && zeichneStabHier(), 20000);   // Wartezeiten nachführen
+
+async function start() {
+  const m = location.hash.match(/l=([a-z0-9]{12})/);
+  const k = location.hash.match(/k=([a-z0-9]{16,40})/);
+  if (m && k) {
+    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    history.replaceState(null, '', '#l=' + m[1]);
+    try {
+      if (await werdeLeitung(m[1], k[1])) {
+        merkeLeiste(m[1], (meineLeisten().find(u => u.id === m[1]) || {}).titel || '', k[1]);
+        toast('Du bist jetzt Kursleitung dieser Leiste.');
+      } else toast('Dieser Kursleitungs-Link ist ungültig oder die Leiste gibt es nicht mehr.');
+    } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
+  }
+  if (m) ladeLeiste(m[1]); else ladeEntwurf();
+  zeichneListe();
+}
+
+/* ── Entwurf (vor dem Erstellen, nur in diesem Browser) ───── */
+function ladeEntwurf() {
+  trenneLive();
+  leisteId = null;
+  try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
+  if (!entwurf || typeof entwurf !== 'object') entwurf = { titel: '', namen: '', fertig: true, dringend: true };
+  $('titel').value = entwurf.titel || '';
+  $('namen').value = entwurf.namen || '';
+  zeigeTeilen();
+  zeichneEinstellungen();
+}
+const speichereEntwurf = () => localStorage.setItem(ENTWURF, JSON.stringify(entwurf));
+
+function trenneLive() {
+  if (live) live.trenne();
+  live = null;
+  bekannte = null;
+  stand = { meta: null, klammern: {} };
+}
+
+/* ── Leiste laden und live verfolgen (Kontrollzentrum) ───── */
+function ladeLeiste(id) {
+  trenneLive();
+  leisteId = id;
+  let erstes = true;
+  zeigeTeilen();
+  live = verbinde(id, {
+    beiAenderung: baum => {
+      if (leisteId !== id) return;
+      stand = { meta: baum.meta || null, klammern: baum.klammern || {} };
+      if (!stand.meta) {
+        if (erstes) { toast('Diese Leiste gibt es nicht mehr.'); vergissLeiste(id); location.hash = ''; }
+        return;
+      }
+      if (erstes) {
+        erstes = false;
+        meineKennung().then(ich => binLeitung(id, stand.meta, ich)).then(ok => {
+          if (leisteId !== id) return;
+          $('keine-leitung').hidden = ok;
+          if (ok) { verlaengere(); if (!meineLeisten().some(u => u.id === id && u.titel)) { merkeLeiste(id, stand.meta.titel); zeichneListe(); } }
+        }).catch(() => {});
+      }
+      if (document.activeElement !== $('titel')) $('titel').value = stand.meta.titel || '';
+      if (document.activeElement !== $('namen')) $('namen').value = stand.meta.namen || '';
+      /* Signalton bei neuen Klammern */
+      const ids = klammerListe(stand).map(([kid]) => kid);
+      if (bekannte && tonAn) {
+        const neu = ids.filter(kid => !bekannte.has(kid));
+        if (neu.length) signalton(neu.some(kid => stand.klammern[kid].dringend));
+      }
+      bekannte = new Set(ids);
+      zeichneEinstellungen();
+      zeichneStabHier();
+    },
+    beiStatus: (text, ok) => { if (!ok) { $('gespeichert').innerHTML = '<span class="ic ic-warnung" aria-hidden="true"></span> '; $('gespeichert').append(text); } }
+  });
+}
+
+/* Aktuelle Einstellungen, egal ob Entwurf oder live */
+const einst = () => leisteId ? (stand.meta || {}) : entwurf;
+
+async function setze(werte) {
+  if (!leisteId) { Object.assign(entwurf, werte); speichereEntwurf(); zeichneEinstellungen(); return; }
+  if (!live || !stand.meta) return;
+  const ok = await live.ergaenze('meta', werte);
+  $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
+}
+
+function textGeaendert(feld) {
+  const roh = $(feld).value;
+  if (!leisteId) { entwurf[feld] = roh; speichereEntwurf(); if (feld === 'namen') zeichneNamenHinweis(); return; }
+  $('gespeichert').textContent = '…';
+  clearTimeout(speicherTimer);
+  speicherTimer = setTimeout(async () => {
+    if (!live) return;
+    const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
+    const namen = namenListe($('namen').value).join('\n');
+    await setze({ titel: titel || 'Klammerleiste', namen });
+    merkeLeiste(leisteId, titel);
+    zeichneListe();
+  }, 600);
+  if (feld === 'namen') zeichneNamenHinweis();
+}
+
+function zeichneNamenHinweis() {
+  const n = namenListe($('namen').value).length;
+  $('namen-hint').textContent = n
+    ? n + (n === 1 ? ' Name' : ' Namen') + '. Die Schüler:innen tippen ihren Namen an, statt ihn einzugeben.'
+    : 'Mit Klassenliste tippen die Schüler:innen ihren Namen an, statt ihn einzugeben. Vornamen genügen. Leer lassen: Alle schreiben ihren Namen selbst.';
+}
+
+function zeichneEinstellungen() {
+  const m = einst();
+  $('fertig-ja').setAttribute('aria-pressed', m.fertig === true);
+  $('fertig-nein').setAttribute('aria-pressed', m.fertig !== true);
+  $('dringend-ja').setAttribute('aria-pressed', m.dringend === true);
+  $('dringend-nein').setAttribute('aria-pressed', m.dringend !== true);
+  zeichneNamenHinweis();
+  if (!leisteId) return;
+  $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
+  $('zu-btn').setAttribute('aria-pressed', !!m.gesperrt);
+  $('ton-an').setAttribute('aria-pressed', tonAn);
+  $('ton-aus').setAttribute('aria-pressed', !tonAn);
+  $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
+  $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
+  $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
+  const f = FRISTEN.find(x => x.id === m.frist);
+  $('frist-info').textContent = m.ablauf && f
+    ? 'Wird gelöscht, wenn du die Leiste ' + f.name + ' lang nicht im Kontrollzentrum öffnest (zurzeit am '
+      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + '). Gelöscht werden auch Titel und Klassenliste.'
+    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Leisten» löschen.';
+}
+
+function setzeTon(an) {
+  tonAn = an;
+  localStorage.setItem('klammer-ton-an', an ? 'an' : 'aus');
+  if (an) tonFreigeben();
+  zeichneEinstellungen();
+}
+
+/* ── Stab mit Erledigt-Knöpfen ────────────────────────────── */
+function zeichneStabHier() {
+  const liste = klammerListe(stand);
+  zeichneStab($('stab-box'), liste, {
+    abnehmen: id => live.schreibe('klammern/' + id, null),
+    knopf: true,
+    leer: 'Noch keine Klammern. Sobald jemand eine Frage hat, hängt die Klammer hier.'
+  });
+  const zahl = { frage: 0, dringend: 0, fertig: 0 };
+  liste.forEach(([, k]) => zahl[artVon(k)]++);
+  $('live-zahl').textContent = liste.length ? '· ' + liste.length : '';
+  $('summe').textContent = liste.length
+    ? [zahl.frage && (zahl.frage + (zahl.frage === 1 ? ' Frage' : ' Fragen')), zahl.dringend && (zahl.dringend + ' dringend'), zahl.fertig && (zahl.fertig + ' fertig')].filter(Boolean).join(' · ')
+    : '';
+  $('alle-weg').disabled = !liste.length;
+}
+
+/* ── Erstellen und Teilen ─────────────────────────────────── */
+async function erstelle() {
+  const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
+  if (!titel) { $('titel').focus(); return toast('Bitte zuerst einen Titel eingeben, z. B. die Klasse.'); }
+  let ich;
+  try { ich = await meineKennung(); } catch (e) { return toast(e.message); }
+  $('erstellen-btn').disabled = true;
+  const id = neueId(12);
+  const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
+  const jetzt = Date.now();
+  const m = {
+    titel, owner: ich, t: jetzt, gesperrt: false, namen: namenListe(entwurf.namen).join('\n'),
+    fertig: entwurf.fertig !== false, dringend: entwurf.dringend !== false, darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
+  };
+  const k = neueId(24);
+  try {
+    await schreibeWurzel({ ['leisten/' + id + '/meta']: m, ['leiste-ablauf/' + id]: m.ablauf, ['leiste-geheim/' + id]: k });
+    merkeLeiste(id, titel, k);
+    localStorage.removeItem(ENTWURF);
+    location.hash = 'l=' + id;
+  } catch (e) {
+    toast('Leiste konnte nicht erstellt werden (' + e.message + ').');
+  }
+  $('erstellen-btn').disabled = false;
+}
+
+const leisteLink = id => new URL('leiste.html?l=' + id, location.href).href;
+
+function zeigeTeilen() {
+  $('vor-erstellen').hidden = !!leisteId;
+  $('nach-erstellen').hidden = !leisteId;
+  $('steuerung').hidden = !leisteId;
+  $('live-box').hidden = !leisteId;
+  $('gespeichert').textContent = '';
+  $('keine-leitung').hidden = true;
+  $('stab-box').innerHTML = '';
+  $('stab-box')._stab = null;
+  if (!leisteId) return;
+  const link = leisteLink(leisteId);
+  $('link-feld').textContent = link;
+  $('oeffnen-btn').href = link;
+  $('qr-bild').innerHTML = '';
+  $('qr-bild').appendChild(qrBild(link, 300));
+}
+
+function qrBild(link, px) {
+  const img = new Image();
+  img.alt = 'QR-Code zur Klammerleiste';
+  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(link);
+  return img;
+}
+
+function zeigeGross() {
+  $('overlay-titel').textContent = $('titel').value.trim() || 'Klammerleiste';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild(leisteLink(leisteId), 800));
+  $('overlay').classList.add('offen');
+}
+
+async function kopiere() {
+  try { await navigator.clipboard.writeText(leisteLink(leisteId)); toast('Link kopiert.'); }
+  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+}
+
+function oeffneBeamer() {
+  const w = window.open(leisteLink(leisteId) + '&beamer=1', 'klammer-beamer-' + leisteId, 'popup,width=1280,height=800');
+  if (!w) toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  else w.focus();
+}
+
+/* Frist ab jetzt neu setzen */
+async function setzeFrist(f, still) {
+  if (!leisteId) return;
+  const ablauf = f.ms ? Date.now() + f.ms : null;
+  try {
+    await schreibeWurzel({ ['leisten/' + leisteId + '/meta/frist']: f.id, ['leisten/' + leisteId + '/meta/ablauf']: ablauf, ['leiste-ablauf/' + leisteId]: ablauf });
+  } catch (e) { if (!still) toast('Nicht gespeichert (' + e.message + ').'); }
+}
+
+/* Beim Öffnen im Kontrollzentrum beginnt die Frist neu (höchstens einmal am Tag) */
+function verlaengere() {
+  const m = stand.meta;
+  const f = FRISTEN.find(x => x.id === m.frist);
+  if (f && f.ms && m.ablauf && Date.now() + f.ms - m.ablauf > 864e5) setzeFrist(f, true);
+}
+
+async function kopiereLeitungsLink() {
+  let k = schluesselVon(leisteId);
+  if (!k) {
+    k = neueId(24);
+    try { await schreibeWurzel({ ['leiste-geheim/' + leisteId]: k }); }
+    catch (e) { return toast('Für diese Leiste lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    merkeLeiste(leisteId, stand.meta && stand.meta.titel, k);
+  }
+  const link = new URL('./#l=' + leisteId + '&k=' + k, location.href).href;
+  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+}
+
+/* ── Meine Leisten ────────────────────────────────────────── */
+function zeichneListe() {
+  const liste = meineLeisten();
+  $('liste').innerHTML = '';
+  $('liste-leer').hidden = liste.length > 0;
+  liste.forEach(u => {
+    const el = document.createElement('div');
+    el.className = 'eintrag' + (u.id === leisteId ? ' aktiv' : '');
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = u.titel || 'Klammerleiste';
+    const datum = document.createElement('span');
+    datum.className = 'datum';
+    datum.textContent = 'erstellt ' + new Date(u.t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
+    name.appendChild(datum);
+    const bearb = document.createElement('button');
+    bearb.className = 'btn btn-sec btn-klein';
+    bearb.textContent = 'Steuern';
+    bearb.onclick = () => { location.hash = 'l=' + u.id; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    const oeff = document.createElement('a');
+    oeff.className = 'btn btn-sec btn-klein';
+    oeff.textContent = 'Öffnen';
+    oeff.href = leisteLink(u.id);
+    oeff.target = '_blank';
+    const weg = document.createElement('button');
+    weg.className = 'btn btn-sec btn-klein';
+    weg.textContent = 'Löschen';
+    weg.onclick = async () => {
+      if (!confirm('Leiste «' + (u.titel || 'Klammerleiste') + '» mit Klassenliste und allen Klammern endgültig löschen? Link und QR-Code funktionieren danach nicht mehr.')) return;
+      try {
+        await loescheLeiste(u.id);
+        vergissLeiste(u.id);
+        if (u.id === leisteId) location.hash = ''; else zeichneListe();
+        toast('Leiste gelöscht.');
+      } catch (e) { toast('Löschen fehlgeschlagen (' + e.message + ').'); }
+    };
+    el.append(name, bearb, oeff, weg);
+    $('liste').appendChild(el);
+  });
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+
+start();
+raeumeAuf().then(ids => { ids.forEach(vergissLeiste); if (ids.length) zeichneListe(); }).catch(() => {});
+</script>
+</body>
+</html>
