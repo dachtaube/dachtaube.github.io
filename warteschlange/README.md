@@ -1,6 +1,6 @@
 # Warteschlange
 
-Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich per Link, QR-Code oder Code, wenn sie eine Frage haben oder fertig sind. Auf dem Beamer (hell in Blau, wie die Vorbereitung) steht gross, wer als Nächstes dran ist, darunter die ganze Reihenfolge als Zeitstrahl. Die Lehrperson markiert erledigte Meldungen, die nächste Person rückt nach.
+Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich per Link, QR-Code oder Code, wenn sie eine Frage haben oder fertig sind. Auf dem Beamer (hell in Dunkelblau, wie die Vorbereitung) steht gross, wer als Nächstes dran ist, darunter die ganze Reihenfolge als Zeitstrahl. Die Lehrperson markiert erledigte Meldungen, die nächste Person rückt nach.
 
 - `index.html` – Vorbereitung und Kontrollzentrum: Titel, Klassenliste (freiwillig), Auswahl («Ich bin fertig», «Dringende Frage»), Warteschlange erstellen, QR-Code, Code, Link, Beamer, «Als Nächstes» mit «Erledigt», alle entfernen, Anmelden offen/geschlossen, Signalton, Hell/Dunkel, automatisch löschen, Kursleitungs-Link, «Meine Warteschlangen»
 - `schlange.html?s=<id>` – Seite für die Schüler:innen (`&beamer=1`: Ansicht für den Beamer, ohne Bedienelemente, mit QR-Code und Code in der Ecke, passt sich der Fenstergrösse an)

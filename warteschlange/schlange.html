@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0027a9">
 <title>Warteschlange</title>
 <link rel="stylesheet" href="strahl.css">
 <style>
@@ -15,14 +15,8 @@
     --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
   }
   /* Dunkelmodus (stellt die Kursleitung pro Warteschlange ein) */
-  /* Beamer hell: Hintergrund in der Kachelfarbe, wie bei den anderen Webtools */
-  body.beamer:not(.dunkel){--grund:#6b9cf0;--karte:#6b9cf0;--linie:rgba(28,28,28,.22);--rot:#b3260c;--gruen:#0f6b2c}
-  body.beamer:not(.dunkel) .strahl .punkt:not(.erste).art-dringend .kreis{background:var(--rot);border-color:var(--rot);color:#fff}
-  body.beamer:not(.dunkel) .strahl .punkt:not(.erste).art-fertig .kreis{background:var(--gruen);border-color:var(--gruen);color:#fff}
-  body.beamer:not(.dunkel) .legende span{color:var(--fg);opacity:1}
-  body.beamer:not(.dunkel) .legende :is(.l-dringend,.l-fertig) .ic{display:none}
-  body.beamer:not(.dunkel) .legende :is(.l-dringend,.l-fertig)::before{content:'';width:1em;height:1em;border-radius:50%;background:var(--rot)}
-  body.beamer:not(.dunkel) .legende .l-fertig::before{background:var(--gruen)}
+  /* Hell: Grund in der Kachelfarbe (dunkles Blau), weisse Schrift, helle Signalfarben */
+  body:not(.dunkel){--fg:#ffffff;--grund:#0027a9;--karte:#0027a9;--feld:#1a3db3;--linie:rgba(255,255,255,.28);--rot:#ff8f75;--gruen:#6fdc8c;--akzent:#ffffff;color-scheme:dark}
   body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--rot:#f07a62;--gruen:#5cc27a;color-scheme:dark}
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -316,7 +310,7 @@ function beiAenderung(baum) {
   $('meldung').hidden = true;
   $('inhalt').hidden = false;
   document.body.classList.toggle('dunkel', m.darstellung === 'dunkel');
-  document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#ffffff';
+  document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#0027a9';
   document.title = (m.titel || 'Warteschlange') + ' · Warteschlange';
 
   /* Die Lehrperson hat meine Meldung als erledigt markiert */

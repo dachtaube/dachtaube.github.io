@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#6b9cf0">
+<meta name="theme-color" content="#0027a9">
 <title>Warteschlange vorbereiten</title>
 <link rel="stylesheet" href="strahl.css">
 <style>
   :root{
     --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
-    --bg:#6b9cf0;--fg:#1c1c1c;
+    --bg:#0027a9;--fg:#ffffff;
     --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
     --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
     --line:color-mix(in srgb,var(--fg) 28%,transparent);
@@ -117,7 +117,7 @@
   textarea.namen{font-weight:400;font-size:var(--fs-text);min-height:8rem}
   input.titel-feld{font-weight:700;font-size:var(--fs-gross);min-height:3.2rem}
   /* Zeitstrahl im Kontrollzentrum */
-  .live-weiss{--grund:#fff;background:#fff;border:.14em solid var(--fg);border-radius:.8rem;padding:1.1rem 1.2rem 1.2rem}
+  .live-weiss{--grund:#fff;--bg:#fff;--fg:#1c1c1c;color:#1c1c1c;background:#fff;border:.14em solid var(--fg);border-radius:.8rem;padding:1.1rem 1.2rem 1.2rem}
   .jetzt{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;padding-bottom:1rem;margin-bottom:1rem;border-bottom:2px solid var(--fg)}
   .jetzt .steuer-label{margin:0;width:100%}
   .jetzt-name{flex:1;min-width:8rem;font-weight:800;font-size:2.2rem;line-height:1.05;overflow-wrap:anywhere}
@@ -206,7 +206,7 @@
           <button class="preset" id="dringend-ja">Anbieten</button>
           <button class="preset" id="dringend-nein">Nicht anbieten</button>
         </div>
-        <div class="hint">Rotes Warnzeichen. Die Meldung reiht sich normal ein, fällt aber sofort auf.</div>
+        <div class="hint">Rotes Warnzeichen. Die Meldung rutscht vor alle anderen.</div>
       </div>
     </div>
 
