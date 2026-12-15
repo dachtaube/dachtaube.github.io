@@ -26,7 +26,8 @@
   }
   .lead{font-family:var(--serif);font-style:italic;font-size:1.25rem;line-height:1.3;max-width:46rem;text-wrap:balance}
 
-  .beitritt{margin-top:1.1rem;display:flex;flex-direction:column;gap:.5rem;align-self:flex-start;max-width:100%}
+  .beitritt-bereich{flex:1 0 auto;width:100%;max-width:84rem;margin:0 auto;padding:0 1.2rem 3rem}
+  .beitritt{display:flex;flex-direction:column;gap:.5rem;align-self:flex-start;max-width:100%}
   .beitritt-zeile{display:flex;gap:.6rem;flex-wrap:wrap}
   .beitritt input{
     width:9.5em;height:3rem;padding:0 .6em;font:800 1.35rem var(--sans);letter-spacing:.2em;text-transform:uppercase;
@@ -46,7 +47,7 @@
   .beitritt-meldung{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.4;min-height:1.4em}
 
   main{
-    flex:1 0 auto;width:100%;max-width:84rem;margin:0 auto;padding:2.2rem 1.2rem 3rem;
+    width:100%;max-width:84rem;margin:0 auto;padding:2.2rem 1.2rem 2.2rem;
     display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));gap:1.2rem;align-content:start;
   }
   .kachel{
@@ -84,14 +85,6 @@
   <span class="kicker">Schule</span>
   <h1 class="title">Webtools</h1>
   <p class="lead">Einfache Werkzeuge für den Schulalltag – direkt im Browser, ohne Login.</p>
-  <form class="beitritt" id="beitritt" autocomplete="off" novalidate>
-    <label class="kicker" for="code-eingabe">Code eingeben</label>
-    <div class="beitritt-zeile">
-      <input type="text" id="code-eingabe" maxlength="9" placeholder="z. B. K7M3P" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="code-meldung">
-      <button type="submit" id="code-btn">Beitreten <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-    </div>
-    <p class="beitritt-meldung" id="code-meldung" aria-live="polite"></p>
-  </form>
 </div>
 
 <main>
@@ -135,6 +128,17 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 </main>
+
+<div class="beitritt-bereich">
+  <form class="beitritt" id="beitritt" autocomplete="off" novalidate>
+    <label class="kicker" for="code-eingabe">Code eingeben</label>
+    <div class="beitritt-zeile">
+      <input type="text" id="code-eingabe" maxlength="9" placeholder="z. B. K7M3P" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="code-meldung">
+      <button type="submit" id="code-btn">Beitreten <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+    </div>
+    <p class="beitritt-meldung" id="code-meldung" aria-live="polite"></p>
+  </form>
+</div>
 
 <footer>dachtaube.github.io</footer>
 
