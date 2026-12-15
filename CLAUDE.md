@@ -1,0 +1,29 @@
+# Webtools für die Schule: Stilregeln
+
+Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo.
+
+## Symbole: schlicht, schwarz-weiss, keine Emojis
+
+- Keine Emojis und keine emoji-artigen Unicode-Zeichen als Symbole (z.B. 🔗 📂 👁 ⚠ ⛶ ▣ ☀ ☾ ⭳ ⎙ ✎ ▶ ■). Sie sehen je nach Gerät bunt und uneinheitlich aus.
+- Stattdessen schlichte Strichsymbole als Inline-SVG, die der Textfarbe folgen (`currentColor`), damit sie in hellen, dunklen und farbigen Ansichten passen.
+- Mechanismus (in jedem Tool im `<style>` am Ende): eine Basisklasse `.ic` plus pro Symbol eine Klasse `.ic-<name>`, die das SVG als Data-URL in `--i` setzt. Die Farbe kommt über `background:currentColor` und `mask`.
+
+```css
+/* Schlichte Strichsymbole (folgen der Textfarbe) */
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E ... %3C/svg%3E")}
+```
+
+```html
+<button class="btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
+```
+
+- SVG-Vorgaben: `viewBox='0 0 24 24'`, `fill='none'`, `stroke='black'`, `stroke-width='2'`, runde Enden und Ecken. Nur für Start, Pause und Stopp gefüllte Formen.
+- Vorhandene Symbole aus einem anderen Tool kopieren, statt neue zu zeichnen, damit alles gleich aussieht. Bestehende Namen: `link`, `schluessel`, `schloss`, `eimer`, `auge`, `auge-zu`, `beamer`, `vollbild`, `download`, `drucker`, `sonne`, `mond`, `warnung`, `haken`, `stift`, `ordner`, `neu-laden`, `zuruecksetzen`, `start`, `pause`, `stopp`.
+- Symbol-Spans immer mit `aria-hidden="true"`; der Text daneben trägt die Bedeutung (bei reinen Symbolknöpfen `title` und `aria-label` setzen).
+- Erlaubt bleiben typografische Zeichen im Text: Pfeile (← → ↑ ↓), ✓, ✕, ＋, −.
+
+## Texte
+
+- Schweizer Rechtschreibung: kein ß, immer ss.
+- Anführungszeichen: Guillemets «…».
