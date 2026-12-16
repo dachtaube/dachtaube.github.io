@@ -126,10 +126,10 @@ function karteFrage(fid, f, opt) {
 }
 
 /* Alle Fragen mit Punkten und Antworten als Textdatei sichern (Kontrollzentrum und Handy) */
-function sichereFragen(meta, fragen) {
+function sichereFragen(meta, fragen, nurAntworten) {
   const m = meta || {};
-  const l = fragenListe(fragen, 'beliebt');
-  const zeilen = [(m.titel || 'Fragenwand') + ' – Fragen vom ' + new Date().toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }), ''];
+  const l = fragenListe(fragen, 'beliebt').filter(([, f]) => !nurAntworten || f.antwort);
+  const zeilen = [(m.titel || 'Fragenwand') + (nurAntworten ? ' – Antworten vom ' : ' – Fragen vom ') + new Date().toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }), ''];
   l.forEach(([, f], i) => {
     const p = punkte(f);
     zeilen.push((i + 1) + '. ' + f.text.replace(/\n+/g, ' '));
@@ -140,7 +140,7 @@ function sichereFragen(meta, fragen) {
   const blob = new Blob([zeilen.join('\r\n')], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'fragen-' + (String(m.titel || 'fragenwand').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'fragenwand') + '.txt';
+  a.download = (nurAntworten ? 'antworten-' : 'fragen-') + (String(m.titel || 'fragenwand').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'fragenwand') + '.txt';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

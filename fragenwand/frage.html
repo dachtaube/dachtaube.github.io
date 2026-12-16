@@ -187,7 +187,7 @@
     </div>
     <ol class="fragen" id="fragen"></ol>
     <div class="fragen-leer" id="leer"></div>
-    <div class="zeile-unten"><button class="btn" id="herunter-btn"><span class="ic ic-export" aria-hidden="true"></span> Fragen und Antworten herunterladen</button></div>
+    <div class="zeile-unten"><button class="btn" id="herunter-btn"><span class="ic ic-export" aria-hidden="true"></span> Beantwortete Fragen herunterladen</button></div>
   </section>
 </main>
 
@@ -235,7 +235,7 @@ $('frage-text').addEventListener('input', () => { $('zaehler').textContent = $('
 $('frage-text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); stelle(); } });
 $('name-feld').value = localStorage.getItem(NAME_KEY) || '';
 ['beliebt', 'neu'].forEach(s => $('sort-' + s).addEventListener('click', () => { sortierung = s; localStorage.setItem('wand-sortierung', s); zeichne(); }));
-$('herunter-btn').addEventListener('click', () => sichereFragen(daten.meta, daten.fragen));
+$('herunter-btn').addEventListener('click', () => sichereFragen(daten.meta, daten.fragen, true));
 $('filter-alle').addEventListener('click', () => { nurOffen = false; localStorage.setItem('wand-filter', 'alle'); zeichne(); });
 $('filter-offen').addEventListener('click', () => { nurOffen = true; localStorage.setItem('wand-filter', 'offen'); zeichne(); });
 addEventListener('resize', () => beamer && einpassen());
@@ -298,7 +298,7 @@ function zeichne() {
   $('leer').textContent = alle.length ? 'Keine offenen Fragen mehr.' : (geschlossen() ? 'Es gibt noch keine Fragen.' : 'Noch keine Fragen. Stell die erste!');
   $('liste-titel').textContent = alle.length ? mz(alle.length, 'Frage', 'Fragen') : 'Fragen';
   $('werkzeug').hidden = alle.length < 2;
-  $('herunter-btn').parentElement.hidden = !alle.length;
+  $('herunter-btn').parentElement.hidden = !alle.some(([, f]) => f.antwort);
   ['beliebt', 'neu'].forEach(s => $('sort-' + s).setAttribute('aria-pressed', sortierung === s));
   $('filter-alle').setAttribute('aria-pressed', !nurOffen);
   $('filter-offen').setAttribute('aria-pressed', nurOffen);
