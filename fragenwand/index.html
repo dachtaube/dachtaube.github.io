@@ -653,24 +653,7 @@ async function freigeben(fid) {
 }
 
 /* Fragen als Textdatei sichern */
-function exportiere() {
-  const m = stand.meta || {};
-  const l = fragenListe(stand.fragen, 'beliebt');
-  const zeilen = [(m.titel || 'Fragenwand') + ' – Fragen vom ' + new Date().toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }), ''];
-  l.forEach(([, f], i) => {
-    const p = punkte(f);
-    zeilen.push((i + 1) + '. ' + f.text.replace(/\n+/g, ' '));
-    zeilen.push('   ' + (p > 0 ? '+' + p : p) + ' Punkte' + (f.beantwortet ? ' · beantwortet' : '') + (f.stern ? ' · wichtig' : '') + (f.name ? ' · ' + f.name : ''));
-    if (f.antwort) zeilen.push('   Antwort: ' + f.antwort.replace(/\n+/g, ' '));
-    zeilen.push('');
-  });
-  const blob = new Blob([zeilen.join('\r\n')], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'fragen-' + (String(m.titel || 'fragenwand').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'fragenwand') + '.txt';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
+function exportiere() { sichereFragen(stand.meta, stand.fragen); }
 
 /* ── Erstellen und Teilen ─────────────────────────────────── */
 async function erstelle() {

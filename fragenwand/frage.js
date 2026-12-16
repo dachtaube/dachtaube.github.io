@@ -124,3 +124,23 @@ function karteFrage(fid, f, opt) {
   li.append(w, inhalt);
   return li;
 }
+
+/* Alle Fragen mit Punkten und Antworten als Textdatei sichern (Kontrollzentrum und Handy) */
+function sichereFragen(meta, fragen) {
+  const m = meta || {};
+  const l = fragenListe(fragen, 'beliebt');
+  const zeilen = [(m.titel || 'Fragenwand') + ' – Fragen vom ' + new Date().toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }), ''];
+  l.forEach(([, f], i) => {
+    const p = punkte(f);
+    zeilen.push((i + 1) + '. ' + f.text.replace(/\n+/g, ' '));
+    zeilen.push('   ' + (p > 0 ? '+' + p : p) + (Math.abs(p) === 1 ? ' Punkt' : ' Punkte') + (f.beantwortet ? ' · beantwortet' : '') + (f.stern ? ' · wichtig' : '') + (f.name ? ' · ' + f.name : ''));
+    if (f.antwort) zeilen.push('   Antwort: ' + f.antwort.replace(/\n+/g, ' '));
+    zeilen.push('');
+  });
+  const blob = new Blob([zeilen.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fragen-' + (String(m.titel || 'fragenwand').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'fragenwand') + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
