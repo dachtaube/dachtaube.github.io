@@ -30,7 +30,8 @@ const KURZCODE_ZIELE = {
   board: id => 'feedbackboard/board.html?b=' + id,
   umfrage: id => 'umfrage/umfrage.html?u=' + id,
   schlange: id => 'warteschlange/schlange.html?s=' + id,
-  wand: id => 'fragenwand/frage.html?w=' + id
+  wand: id => 'fragenwand/frage.html?w=' + id,
+  wolke: id => 'wortwolke/wolke.html?w=' + id
 };
 
 /* Startseite = Ordner, in dem diese Datei liegt */

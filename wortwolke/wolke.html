@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e66fa5">
+<title>Wortwolke</title>
+<style>
+  :root{
+    --fg:#1c1c1c;--akzent:#e66fa5;--linie:#ecd3df;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    /* Hell: sehr helles Rosa als Grund, Kopfzeile in Rosa */
+    --grund:#fdf2f7;--karte:#ffffff;--feld:#f3e4ec;--kopf:#e66fa5;
+    --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+  }
+  /* Dunkelmodus (stellt die Kursleitung pro Wortwolke ein) */
+  body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#3f4147;--kopf:#36383d;color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+  button,input,textarea{font-family:inherit;color:inherit}
+
+  /* Kopfzeile */
+  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:2px solid var(--fg);background:var(--kopf);color:#1c1c1c;min-height:3.4rem}
+  body.dunkel .kopf{color:var(--fg);border-bottom-color:var(--linie)}
+  .kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#1e7a35;box-shadow:0 0 0 1.5px currentColor}
+  .status.aus::before{background:#d33}
+  .knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid currentColor;border-radius:.45em;background:transparent;cursor:pointer;
+    font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+  .knopf:hover{background:#1c1c1c;color:var(--kopf)}
+  body.dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
+  .knopf:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+  main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+  h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+  .info{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.9}
+  .sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
+
+  /* Eingabe (Teilnehmende) */
+  #eingabe{display:flex;gap:.5rem;margin-top:.3rem;align-items:flex-start}
+  #eingabe input,#eingabe textarea{flex:1;min-width:0;font-size:1.05rem;border:2px solid var(--fg);border-radius:.55rem;padding:0 .9rem;background:var(--karte);outline:none}
+  #eingabe input{height:3.2rem}
+  #eingabe textarea{padding:.7rem .9rem;min-height:5.2rem;resize:vertical;line-height:1.35}
+  #eingabe input:focus,#eingabe textarea:focus{outline:3px solid var(--akzent);outline-offset:1px}
+  #eingabe ::placeholder{color:var(--fg);opacity:.5}
+  #eingabe button{height:3.2rem;padding:0 1.1rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;
+    text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer;white-space:nowrap}
+  #eingabe button:disabled{opacity:.4;cursor:default}
+  #eingabe.karten{flex-direction:column;align-items:stretch}
+  #eingabe.karten button{align-self:flex-start}
+  .zaehler{font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8;font-variant-numeric:tabular-nums}
+  #meine{display:flex;flex-direction:column;gap:.5rem}
+  .mein{display:flex;align-items:center;gap:.6rem;padding:.55rem .6rem .55rem .9rem;border:2px solid var(--linie);border-radius:.6rem;background:var(--karte);line-height:1.3}
+  .mein .text{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+  .mein .weg{flex:none;width:2.2rem;height:2.2rem;border:2px solid var(--fg);border-radius:.45em;background:transparent;cursor:pointer;font-weight:800;font-size:1rem;display:grid;place-items:center}
+  .mein .weg:hover{background:var(--fg);color:var(--grund)}
+  .danke{font-family:var(--serif);font-style:italic;font-size:1.1rem}
+
+  .fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
+
+  /* Beamer: Wolke oder Karten, so gross wie möglich, ohne Scrollen */
+  body.beamer{height:100vh;overflow:hidden}
+  body.beamer main{max-width:none;min-height:0;overflow:hidden;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
+  body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem))}
+  body.beamer .fuss{font-size:clamp(.85rem,1.4vw,1.2rem)}
+  #flaeche{flex:1;min-height:0;position:relative;overflow:hidden}
+  #wolke{position:absolute;inset:0;overflow:hidden}
+  .wort{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;line-height:1;transform-origin:center center;
+    transition:left .7s cubic-bezier(.3,.7,.3,1),top .7s cubic-bezier(.3,.7,.3,1),font-size .7s cubic-bezier(.3,.7,.3,1),opacity .5s ease}
+  .wort.neu{opacity:0}
+  #karten{display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--s) * .8rem)}
+  .kartchen{background:var(--feld);color:var(--fg);border-radius:.7rem;padding:calc(var(--s) * .8rem) calc(var(--s) * 1rem);
+    font-size:calc(var(--s) * clamp(1rem,1.8vw,1.6rem));line-height:1.3;max-width:min(100%,calc(var(--s) * 34rem));overflow-wrap:anywhere;font-weight:700;animation:rein .5s cubic-bezier(.3,.7,.3,1)}
+  @keyframes rein{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+  .leer{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.3rem);opacity:.75;padding:1rem 0}
+
+  #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+  #qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+  .eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
+  .eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+
+  #meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+  #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+  .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+    padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  #overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);color:#1c1c1c;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+  #overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay.mit-code .karte img{width:min(54vh,84vw)}
+  #overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+  #overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+  #overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:520px){.status span{display:none}}
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+  /* Lizenzhinweis: klein und zurückhaltend */
+  .lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1rem 1.4rem;font-size:.72rem;opacity:.7}
+  .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+  .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+  body.beamer .lizenz{display:none}
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <span class="marke">Wortwolke</span>
+  <span class="status" id="status"><span>verbinde …</span></span>
+  <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen">QR</button>
+</header>
+
+<div id="meldung"><p>Wird geladen …</p></div>
+
+<main id="inhalt" hidden>
+  <h1 id="frage"></h1>
+  <div class="sperre" id="sperre" hidden><span class="ic ic-schloss" aria-hidden="true"></span> Das Einsenden ist beendet.</div>
+  <p class="info" id="info"></p>
+  <form id="eingabe" hidden>
+    <input type="text" id="eingabe-wort" autocomplete="off" autocapitalize="off">
+    <textarea id="eingabe-text" hidden rows="3"></textarea>
+    <button type="submit" id="senden-btn">Senden</button>
+  </form>
+  <div class="zaehler" id="zaehler"></div>
+  <div id="meine"></div>
+  <div id="flaeche" hidden>
+    <div id="wolke"></div>
+    <div id="karten"></div>
+  </div>
+  <div class="fuss" id="fuss"></div>
+</main>
+
+<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
+
+<div id="qr-ecke" hidden title="Gross zeigen"></div>
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
+  <div class="link" id="overlay-link"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="sync.js"></script>
+<script src="../kurzcode.js"></script>
+<script>
+'use strict';
+const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
+const $ = id => document.getElementById(id);
+const param = new URLSearchParams(location.search);
+const wolkeId = (param.get('w') || '').toLowerCase();
+const beamer = param.get('beamer') === '1';
+document.body.classList.toggle('beamer', beamer);
+
+let ich = null, verbindung = null, toastTimer = null;
+let daten = { meta: null, beitraege: {} };
+let qrEcke = beamer && localStorage.getItem('wolke-qr-ecke') !== 'aus';
+const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
+
+/* Farben der Wörter: auf hellem und dunklem Grund gut lesbar (Kontrast mindestens 5:1) */
+const FARBEN_HELL = ['#b3205f', '#8c1f6e', '#6a2a8f', '#a31d63', '#5b2a86', '#c2185b'];
+const FARBEN_DUNKEL = ['#ff9ec7', '#f06fae', '#c995f0', '#a98af5', '#ffc2dc'];
+
+$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-ecke').addEventListener('click', zeigeGross);
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
+$('eingabe').addEventListener('submit', sende);
+$('eingabe-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('eingabe').requestSubmit(); } });
+addEventListener('resize', () => beamer && zeichneBeamer());
+
+starte();
+
+async function starte() {
+  if (!WOLKE_ID.test(wolkeId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
+  try { ich = await meineKennung(); }
+  catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
+  verbindung = verbinde(wolkeId, { beiAenderung, beiStatus });
+}
+
+function beiStatus(text, ok) {
+  $('status').firstElementChild.textContent = text;
+  $('status').classList.toggle('aus', !ok);
+}
+
+function melde(text) {
+  $('meldung').hidden = false;
+  $('inhalt').hidden = true;
+  $('meldung').firstElementChild.textContent = text;
+}
+
+/* ── Einstellungen ────────────────────────────────────────── */
+const verborgen = () => daten.meta.ergebnisse === 'verborgen';
+const beendet = () => !!daten.meta.gesperrt;
+const kartenModus = () => daten.meta.modus === 'karten';
+const anzahl = () => Math.max(1, Math.min(10, daten.meta.anzahl || 3));
+const maxLaenge = () => kartenModus() ? MAX_TEXT : MAX_WORT;
+const meineBeitraege = () => beitragListe(daten, true).filter(([, o]) => o.von === ich);
+const bereinige = t => t.replace(/\s+/g, ' ').trim().slice(0, maxLaenge());
+
+function beiAenderung(baum) {
+  daten = { meta: baum.meta || null, beitraege: baum.beitraege || {} };
+  if (!daten.meta) return melde('Diese Wortwolke gibt es nicht (mehr). Vielleicht wurde sie gelöscht oder ist abgelaufen.');
+  $('meldung').hidden = true;
+  $('inhalt').hidden = false;
+  const m = daten.meta;
+  document.body.classList.toggle('dunkel', m.darstellung === 'dunkel');
+  document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#e66fa5';
+  document.title = (m.frage || 'Wortwolke') + ' · Wortwolke';
+  $('frage').textContent = m.frage || 'Wortwolke';
+  $('sperre').hidden = !beendet();
+  if (beamer) { $('eingabe').hidden = true; $('zaehler').hidden = true; $('meine').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); zeichneBeamer(); }
+  else zeichneTeilnahme();
+}
+
+/* ── Teilnehmende ─────────────────────────────────────────── */
+function zeichneTeilnahme() {
+  const m = daten.meta;
+  const meine = meineBeitraege();
+  const rest = anzahl() - meine.length;
+  const kart = kartenModus();
+  const wort = $('eingabe-wort'), text = $('eingabe-text');
+  wort.hidden = kart;
+  text.hidden = !kart;
+  wort.maxLength = MAX_WORT;
+  text.maxLength = MAX_TEXT;
+  wort.placeholder = 'Ein Wort oder kurzer Ausdruck';
+  text.placeholder = 'Deine Antwort';
+  $('eingabe').classList.toggle('karten', kart);
+  const darf = !beendet() && rest > 0 && !!ich;
+  $('eingabe').hidden = beendet() || rest <= 0;
+  $('senden-btn').disabled = !darf || beitragListe(daten, true).length >= MAX_BEITRAEGE;
+  $('info').textContent = beendet() ? (meine.length ? 'Danke fürs Mitmachen!' : '')
+    : rest <= 0 ? 'Danke! Du hast alles eingesendet.'
+    : kart ? 'Schreib deine Antwort und tippe auf «Senden». Das Ergebnis siehst du auf dem Beamer.'
+    : 'Schreib ein Wort oder einen kurzen Ausdruck. Je öfter ein Wort vorkommt, desto grösser erscheint es.';
+  $('info').hidden = !$('info').textContent;
+  $('zaehler').textContent = !beendet() ? (rest > 0 ? 'Noch ' + mz(rest, 'Beitrag', 'Beiträge') + ' möglich' : '') : '';
+  $('zaehler').hidden = !$('zaehler').textContent;
+  const box = $('meine');
+  box.innerHTML = '';
+  meine.forEach(([id, o]) => {
+    const el = document.createElement('div');
+    el.className = 'mein';
+    const t = document.createElement('span');
+    t.className = 'text';
+    t.textContent = o.text;
+    el.appendChild(t);
+    if (!beendet()) {
+      const weg = document.createElement('button');
+      weg.className = 'weg';
+      weg.textContent = '✕';
+      weg.title = 'Beitrag zurückziehen';
+      weg.setAttribute('aria-label', 'Beitrag zurückziehen');
+      weg.addEventListener('click', () => verbindung.schreibe('beitraege/' + id, null));
+      el.appendChild(weg);
+    }
+    box.appendChild(el);
+  });
+  $('fuss').textContent = '';
+}
+
+async function sende(e) {
+  e.preventDefault();
+  if (!ich || !verbindung || !daten.meta || beendet()) return;
+  const feld = kartenModus() ? $('eingabe-text') : $('eingabe-wort');
+  const text = bereinige(feld.value);
+  if (!text) return feld.focus();
+  if (meineBeitraege().length >= anzahl()) return toast('Du hast schon alles eingesendet.');
+  feld.value = '';
+  const ok = await verbindung.schreibe('beitraege/' + neueId(10), { text, von: ich, t: Date.now(), aus: false });
+  if (!ok) toast('Das ging nicht – vielleicht ist das Einsenden beendet.');
+  else feld.focus();
+}
+
+/* ── Beamer ───────────────────────────────────────────────── */
+const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
+const wortEls = new Map();
+let zuletzt = '';
+
+function zeichneBeamer() {
+  const liste = beitragListe(daten, false);
+  const personen = teilnehmende(liste);
+  const zeigen = !verborgen();
+  $('info').textContent = zeigen ? '' : 'Das Ergebnis wird später aufgedeckt.';
+  $('info').hidden = zeigen;
+  $('fuss').textContent = mz(liste.length, 'Beitrag', 'Beiträge') + ' von ' + mz(personen, 'Person', 'Personen');
+  $('wolke').hidden = kartenModus() || !zeigen;
+  $('karten').hidden = !kartenModus() || !zeigen;
+  if (zeigen && kartenModus()) zeichneKarten(liste);
+  einpassen();
+}
+
+/* Karten: einfache Liste der Beiträge in der Reihenfolge des Eintreffens */
+const kartenEls = new Map();
+function zeichneKarten(liste) {
+  const box = $('karten');
+  for (const [id, el] of kartenEls) if (!liste.some(([i]) => i === id)) { el.remove(); kartenEls.delete(id); }
+  liste.forEach(([id, o]) => {
+    let el = kartenEls.get(id);
+    if (!el) { el = document.createElement('div'); el.className = 'kartchen'; kartenEls.set(id, el); }
+    el.textContent = o.text;
+    box.appendChild(el);
+  });
+  let leer = box.querySelector('.leer');
+  if (!liste.length) {
+    if (!leer) { leer = document.createElement('p'); leer.className = 'leer'; box.appendChild(leer); }
+    leer.textContent = 'Noch keine Antworten. Scannt den QR-Code und schreibt etwas!';
+  } else if (leer) leer.remove();
+}
+
+/* Wolke: Schriftgrösse nach Häufigkeit, Platzierung auf einer Spirale ohne Überlappung */
+const canvas = document.createElement('canvas').getContext('2d');
+function berechneWolke(ws, B, H) {
+  const familie = getComputedStyle(document.body).fontFamily;
+  const nmax = ws[0].n, nmin = ws[ws.length - 1].n;
+  for (let s = 1; s > .12; s -= .06) {
+    const maxFs = Math.max(14, Math.min(H * .24, B * .12) * s);
+    const minFs = Math.max(11, maxFs * .3);
+    const platziert = [];
+    let ok = true;
+    for (let i = 0; i < ws.length && ok; i++) {
+      const w = ws[i];
+      const fs = nmax === nmin ? maxFs * .55 : minFs + (maxFs - minFs) * Math.sqrt((w.n - nmin) / (nmax - nmin));
+      canvas.font = '700 ' + fs + 'px ' + familie;
+      const tw = canvas.measureText(w.text).width, th = fs * 1.12;
+      const dreh = i > 0 && hash(w.schluessel) % 3 === 0 && ws.length > 2;
+      const bw = (dreh ? th : tw) + fs * .25, bh = (dreh ? tw : th) + fs * .12;
+      let gefunden = false;
+      const verh = B / H;
+      for (let t = 0; t < 120; t += .08) {
+        const r = 2.2 * t;
+        const x = B / 2 + r * Math.cos(t) * verh, y = H / 2 + r * Math.sin(t);
+        if (x - bw / 2 < 0 || x + bw / 2 > B || y - bh / 2 < 0 || y + bh / 2 > H) { if (r > B + H) break; continue; }
+        if (platziert.every(p => Math.abs(x - p.x) * 2 >= bw + p.bw || Math.abs(y - p.y) * 2 >= bh + p.bh)) {
+          platziert.push({ w, x, y, fs, dreh, bw, bh });
+          gefunden = true;
+          break;
+        }
+      }
+      if (!gefunden) ok = false;
+    }
+    if (ok) return platziert;
+  }
+  return null;
+}
+
+function zeichneWolke(liste) {
+  const box = $('wolke');
+  const dunkel = document.body.classList.contains('dunkel');
+  const ws = woerter(liste);
+  const B = box.clientWidth, H = box.clientHeight;
+  let leer = box.querySelector('.leer');
+  if (!ws.length) {
+    for (const el of wortEls.values()) el.remove();
+    wortEls.clear();
+    if (!leer) { leer = document.createElement('p'); leer.className = 'leer'; box.appendChild(leer); }
+    leer.textContent = 'Noch keine Wörter. Scannt den QR-Code und schreibt etwas!';
+    return;
+  }
+  if (leer) leer.remove();
+  if (!B || !H) return;
+  const pl = berechneWolke(ws, B, H) || [];
+  const jetzt = new Set(pl.map(p => p.w.schluessel));
+  for (const [k, el] of wortEls) if (!jetzt.has(k)) { el.remove(); wortEls.delete(k); }
+  const palette = dunkel ? FARBEN_DUNKEL : FARBEN_HELL;
+  pl.forEach(p => {
+    let el = wortEls.get(p.w.schluessel);
+    if (!el) {
+      el = document.createElement('span');
+      el.className = 'wort neu';
+      el.style.left = p.x + 'px';
+      el.style.top = p.y + 'px';
+      el.style.fontSize = p.fs + 'px';
+      wortEls.set(p.w.schluessel, el);
+      box.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('neu')));
+    }
+    el.textContent = p.w.text;
+    el.style.color = palette[hash(p.w.schluessel) % palette.length];
+    el.style.transform = 'translate(-50%,-50%)' + (p.dreh ? ' rotate(-90deg)' : '');
+    el.style.left = p.x + 'px';
+    el.style.top = p.y + 'px';
+    el.style.fontSize = p.fs + 'px';
+    el.title = p.w.n > 1 ? p.w.n + '×' : '';
+  });
+}
+
+/* Karten so gross wie möglich, ohne Scrollen; die Wolke füllt ihre Fläche selbst */
+function einpassen() {
+  if (!beamer) return;
+  const root = document.documentElement;
+  const main = $('inhalt');
+  if (!kartenModus()) {
+    root.style.setProperty('--s', 1);
+    /* Wolke neu berechnen, sobald die Fläche ihre Grösse kennt */
+    if (!verborgen() && daten.meta) zeichneWolke(beitragListe(daten, false));
+    return;
+  }
+  let s = 1.6;
+  root.style.setProperty('--s', s);
+  const fl = $('flaeche');
+  while (s > .35 && (fl.scrollHeight > fl.clientHeight + 1 || main.scrollHeight > main.clientHeight + 1)) {
+    s -= .05;
+    root.style.setProperty('--s', s.toFixed(2));
+  }
+}
+
+/* ── QR-Code ──────────────────────────────────────────────── */
+const teilnahmeLink = () => new URL('wolke.html?w=' + wolkeId, location.href).href;
+
+function qrBild(px) {
+  const img = new Image();
+  img.alt = 'QR-Code zur Wortwolke';
+  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  return img;
+}
+
+function zeigeQrEcke(an) {
+  qrEcke = an;
+  localStorage.setItem('wolke-qr-ecke', an ? 'an' : 'aus');
+  const e = $('qr-ecke');
+  if (an && !e.firstChild) e.appendChild(qrBild(480));
+  /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */
+  const code = daten.meta && daten.meta.code;
+  let el = e.querySelector('.eck-code');
+  if (code && !el) { el = document.createElement('div'); el.className = 'eck-code'; e.appendChild(el); }
+  if (el && !code) el.remove();
+  if (code && el.dataset.code !== code) {
+    el.dataset.code = code;
+    el.innerHTML = '';
+    el.append(kurzcodeAdresse(), codeFett(code));
+  }
+  e.hidden = !an;
+  document.body.style.setProperty('--qr-platz', an ? (e.offsetWidth + 16) + 'px' : '0px');
+}
+
+function zeigeGross() {
+  $('overlay-titel').textContent = (daten.meta && daten.meta.frage) || 'Wortwolke';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild(800));
+  $('overlay-link').textContent = teilnahmeLink();
+  const code = daten.meta && daten.meta.code;
+  $('overlay').classList.toggle('mit-code', !!code);
+  $('overlay-code').hidden = !code;
+  $('overlay-code').innerHTML = '';
+  if (code) $('overlay-code').append('Code auf ' + kurzcodeAdresse(), codeFett(code));
+  $('overlay').classList.add('offen');
+}
+
+function codeFett(code) {
+  const b = document.createElement('b');
+  b.textContent = code;
+  return b;
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>

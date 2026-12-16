@@ -8,3 +8,4 @@
 - [Warteschlange (Fragen anmelden per Link/QR-Code, Reihenfolge auf dem Beamer)](https://dachtaube.github.io/warteschlange/)
 - [Eile mit Weile (Würfel und Karten zum Brettspiel, Spielfeld zum Drucken)](https://dachtaube.github.io/eilemitweile/)
 - [Fragenwand (Fragen stellen und bewerten per Link/QR-Code, wichtigste Fragen auf dem Beamer)](https://dachtaube.github.io/fragenwand/)
+- [Wortwolke (Wörter oder kurze Antworten sammeln, live als Wolke oder Karten auf dem Beamer)](https://dachtaube.github.io/wortwolke/)
