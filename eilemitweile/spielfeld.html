@@ -29,6 +29,7 @@
   .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
   .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
   .ic-drucker{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9V2h12v7'/%3E%3Cpath d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M6 14h12v8H6z'/%3E%3C/svg%3E")}
+  .ic-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
   @page{size:297mm 297mm;margin:0}
   @media print{
     body{background:#f3f5c7;min-height:0;display:block}
@@ -46,6 +47,8 @@
   <p class="lead">Quadratisches Brett, bereit zum Drucken. Am besten auf A3 oder A4, ohne Seitenränder und mit Hintergrundfarben. Je grösser, desto besser lassen sich die Figuren stellen.</p>
   <div class="zeile">
     <button class="btn btn-voll" id="druck-btn"><span class="ic ic-drucker" aria-hidden="true"></span> Drucken oder als PDF speichern</button>
+    <a class="btn" href="Eile_mit_Weile_Spielfeld.pdf" download><span class="ic ic-download" aria-hidden="true"></span> PDF herunterladen</a>
+    <a class="btn" href="Eile_mit_Weile_Spielfeld.png" download><span class="ic ic-download" aria-hidden="true"></span> PNG herunterladen</a>
     <a class="btn" href="./">← Zum Spiel</a>
   </div>
 </div>
