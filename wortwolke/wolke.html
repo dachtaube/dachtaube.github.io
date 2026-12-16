@@ -13,6 +13,7 @@
     /* Rosa (Standard): Vollfläche wie die anderen Tools */
     --grund:#e66fa5;--kopf:#d9629a;--karte:#fdf2f7;--feld:#fbdcea;
     --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+    --sb-thumb:#1c1c1c;--sb-track:#d9629a;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -69,6 +70,12 @@
     transition:left .8s cubic-bezier(.3,.7,.3,1),top .8s cubic-bezier(.3,.7,.3,1),font-size .8s cubic-bezier(.3,.7,.3,1),transform .8s cubic-bezier(.3,.7,.3,1),color .6s ease,opacity .5s ease}
   .wort.neu{opacity:0}
   #karten{display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--s) * .8rem)}
+  /* Sehr viele Karten: Fläche scrollt langsam von selbst, Rollbalken in der Farbe der Darstellung */
+  #karten.scrollt{position:absolute;inset:0;overflow-y:auto;padding-right:.8rem}
+  @supports not selector(::-webkit-scrollbar){#karten.scrollt{scrollbar-color:var(--sb-thumb) var(--sb-track)}}
+  #karten.scrollt::-webkit-scrollbar{width:16px}
+  #karten.scrollt::-webkit-scrollbar-track{background:var(--sb-track);border-radius:99px}
+  #karten.scrollt::-webkit-scrollbar-thumb{min-height:3rem;background:var(--sb-thumb);border-radius:99px;border:3px solid var(--sb-track)}
   .kartchen[hidden]{display:none}
   .kartchen{background:var(--feld);color:var(--fg);border-radius:.7rem;padding:calc(var(--s) * .8rem) calc(var(--s) * 1rem);
     font-size:calc(var(--s) * clamp(1rem,1.8vw,1.6rem));line-height:1.3;max-width:100%;overflow-wrap:anywhere;font-weight:700;animation:rein .6s ease}
@@ -102,11 +109,11 @@
   .mein{border-color:var(--fg)}
   .kartchen{border:2px solid #1c1c1c}
   /* Weiss: heller Grund, Kopfzeile in Rosa (Kontrollzentrum: «Weiss») */
-  body.m-weiss{--grund:#ffffff;--kopf:#e66fa5;--karte:#fdf2f7;--feld:#f3e4ec;--linie:#ecd3df}
+  body.m-weiss{--sb-thumb:#e66fa5;--sb-track:#f3e4ec;--grund:#ffffff;--kopf:#e66fa5;--karte:#fdf2f7;--feld:#f3e4ec;--linie:#ecd3df}
   body.m-weiss .mein{border-color:var(--linie)}
   body.m-weiss .kartchen{border:0}
   /* Dunkel: wie die Startseite, rosa Akzent */
-  body.m-dunkel{--fg:#f2f2f2;--akzent:#e66fa5;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;color-scheme:dark}
+  body.m-dunkel{--sb-thumb:#e66fa5;--sb-track:#3a3d42;--fg:#f2f2f2;--akzent:#e66fa5;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;color-scheme:dark}
   body.m-dunkel .kopf{color:var(--fg)}
   body.m-dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
   body.m-dunkel h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
@@ -433,19 +440,38 @@ function einpassen() {
   }
   let s = 1.6;
   root.style.setProperty('--s', s);
-  const fl = $('flaeche');
-  const kartenEl = [...$('karten').querySelectorAll('.kartchen')];
-  kartenEl.forEach(k => k.hidden = false);
+  const fl = $('flaeche'), kb = $('karten');
+  const gemerkt = kb.scrollTop;
+  kb.classList.remove('scrollt');
   const zuVoll = () => fl.scrollHeight > fl.clientHeight + 1 || main.scrollHeight > main.clientHeight + 1;
-  while (s > .45 && zuVoll()) {
+  while (s > .75 && zuVoll()) {
     s -= .05;
     root.style.setProperty('--s', s.toFixed(2));
   }
-  /* Immer noch zu voll: die ältesten Karten ausblenden, die neuesten bleiben */
-  let weg = 0;
-  while (zuVoll() && weg < kartenEl.length - 1) { kartenEl[weg++].hidden = true; }
-  zeigeHinweis(weg, weg === 1 ? ' ältere Karte' : ' ältere Karten');
+  /* Passt es auch bei kleinster Schrift nicht: Karten scrollen langsam von selbst, Rollbalken zum Zurückblättern */
+  if (zuVoll()) { kb.classList.add('scrollt'); kb.scrollTop = gemerkt; }
+  zeigeHinweis(0);
 }
+
+/* Automatisches Scrollen: abwärts, am Ende kurz warten, sanft nach oben, weiter. Bedienen pausiert es. */
+let scrollPause = 0, scrollRichtung = 'ab', scrollPos = 0, scrollZeit = 0;
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { scrollPause = performance.now() + 8000; }, { passive: true }));
+function scrollSchritt(t) {
+  const k = $('karten'), dt = Math.min(.1, (t - scrollZeit) / 1000 || 0);
+  scrollZeit = t;
+  if (beamer && k.classList.contains('scrollt') && !k.hidden) {
+    if (t < scrollPause) scrollPos = k.scrollTop;
+    else {
+      const max = k.scrollHeight - k.clientHeight;
+      if (scrollRichtung === 'ab') {
+        if (scrollPos >= max - 1) { scrollRichtung = 'auf'; scrollPause = t + 4000; }
+        else { scrollPos = Math.min(max, scrollPos + 45 * dt); k.scrollTop = scrollPos; }
+      } else { k.scrollTo({ top: 0, behavior: 'smooth' }); scrollRichtung = 'ab'; scrollPause = t + 5500; }
+    }
+  }
+  requestAnimationFrame(scrollSchritt);
+}
+requestAnimationFrame(scrollSchritt);
 
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => new URL('wolke.html?w=' + wolkeId, location.href).href;
