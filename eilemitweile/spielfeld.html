@@ -74,21 +74,20 @@ const el = (name, attrs, inner) => {
 };
 
 /* Symbole (Mittelpunkt cx, cy; Farbe f) */
-function symbol(s, cx, cy, f) {
-  const fs = {fill: f};
-  if (s === '?' || s === '!') return el('text', {x: cx, y: cy + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 38, fill: f}, s);
+function symbol(s, cx, cy, f, k = 1) {
+  if (s === '?' || s === '!') return el('text', {x: cx, y: cy + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 400, 'font-size': 40, fill: f, stroke: f, 'stroke-width': 1.4 * k, 'paint-order': 'stroke'}, s);
   if (s === '*') {
     const p = [];
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 8.5 : 19, a = -Math.PI / 2 + i * Math.PI / 5; p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + 2 + r * Math.sin(a)).toFixed(1)); }
-    return el('polygon', {points: p.join(' '), fill: f, stroke: f, 'stroke-width': 2, 'stroke-linejoin': 'round'});
+    return el('polygon', {points: p.join(' '), fill: 'none', stroke: f, 'stroke-width': 3.4 * k, 'stroke-linejoin': 'round'});
   }
   if (s === '~') {
-    const st = {fill: 'none', stroke: f, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'};
+    const st = {fill: 'none', stroke: f, 'stroke-width': 2.1 * k, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'};
     return el('g', {transform: 'translate(' + (cx - 20) + ',' + (cy - 16) + ') scale(1.67)'},
       el('path', Object.assign({d: 'M8 3 4 7l4 4M4 7h16'}, st)) + el('path', Object.assign({d: 'm16 21 4-4-4-4M20 17H4'}, st)));
   }
   const rot = {v: 0, '<': 90, '^': 180, '>': 270}[s];
-  return el('polygon', {points: '-17,-11 17,-11 0,15', fill: f, stroke: f, 'stroke-width': 3, 'stroke-linejoin': 'round', transform: 'translate(' + cx + ',' + (cy + 1) + ') rotate(' + rot + ')'});
+  return el('polygon', {points: '-17,-11 17,-11 0,15', fill: 'none', stroke: f, 'stroke-width': 3.4 * k, 'stroke-linejoin': 'round', transform: 'translate(' + cx + ',' + (cy + 1) + ') rotate(' + rot + ')'});
 }
 
 /* Textumbruch nach gemessener Breite */
@@ -158,7 +157,7 @@ function zeichne() {
   leg.forEach(([sy, name], i) => {
     const y = ly + i * 42, dunkel = sy === '~' || sy === 'v';
     s += el('rect', {x: 32, y: y, width: 32, height: 32, rx: 4, fill: dunkel ? DARK : '#fff', stroke: DARK, 'stroke-width': 2.5});
-    s += el('g', {transform: 'translate(' + (48) + ',' + (y + 16) + ') scale(.42)'}, symbol(sy, 0, 0, dunkel ? '#fff' : DARK).replace(/y="13"/, 'y="13"'));
+    s += el('g', {transform: 'translate(' + (48) + ',' + (y + 16) + ') scale(.42)'}, symbol(sy, 0, 0, dunkel ? '#fff' : DARK, 2.2));
     s += el('text', {x: 78, y: y + 21, 'font-family': SANS, 'font-weight': 800, 'font-size': 11, 'letter-spacing': 1.8, fill: DARK}, name);
   });
 
