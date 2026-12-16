@@ -346,7 +346,8 @@ $('alle-weg').addEventListener('click', () => {
   const ids = Object.keys(stand.beitraege);
   if (!ids.length) return toast('Es gibt keine Beiträge.');
   if (!confirm('Alle ' + ids.length + ' Beiträge endgültig löschen?')) return;
-  live.schreibe('beitraege', null);
+  /* Einzeln auf null setzen: Die Regeln erlauben das Löschen pro Beitrag, nicht das des ganzen Zweigs. */
+  live.ergaenze('beitraege', Object.fromEntries(ids.map(i => [i, null])));
 });
 $('leitung-btn').addEventListener('click', kopiereLeitungsLink);
 FRISTEN.forEach(f => {
