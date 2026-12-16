@@ -316,7 +316,7 @@
   <div class="code" id="overlay-code" hidden></div>
   <div class="schliessen">Klicken zum Schliessen</div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
 <script src="../kurzcode.js"></script>
@@ -540,6 +540,7 @@ async function start() {
 /* ── Entwurf (vor dem Erstellen, nur in diesem Browser) ───── */
 function ladeEntwurf() {
   trenneLive();
+  $('erstellen-btn').disabled = false;
   schlangeId = null;
   try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
   if (!entwurf || typeof entwurf !== 'object') entwurf = { titel: '', namen: '', fertig: true, dringend: true };
@@ -549,7 +550,7 @@ function ladeEntwurf() {
   zeigeTeilen();
   zeichneEinstellungen();
 }
-const speichereEntwurf = () => localStorage.setItem(ENTWURF, JSON.stringify(entwurf));
+const speichereEntwurf = () => { try { localStorage.setItem(ENTWURF, JSON.stringify(entwurf)); } catch (e) {} };
 
 function trenneLive() {
   if (live) live.trenne();
@@ -614,12 +615,13 @@ function textGeaendert(feld) {
   if (!schlangeId) { entwurf[feld] = roh; speichereEntwurf(); if (feld === 'namen') zeichneNamenHinweis(); return; }
   $('gespeichert').textContent = '…';
   clearTimeout(speicherTimer);
+  const id = schlangeId;
   speicherTimer = setTimeout(async () => {
-    if (!live) return;
+    if (!live || schlangeId !== id) return;   // inzwischen andere Warteschlange geöffnet
     const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
     const namen = namenListe($('namen').value).join('\n');
     await setze({ titel: titel || 'Warteschlange', namen });
-    merkeSchlange(schlangeId, titel);
+    merkeSchlange(id, titel);
     zeichneListe();
   }, 600);
   if (feld === 'namen') zeichneNamenHinweis();
@@ -662,7 +664,14 @@ function setzeTon(an) {
 }
 
 /* ── Zeitstrahl mit Erledigt-Knöpfen ─────────────────────── */
-const erledigt = id => live.schreibe('meldungen/' + id, null);
+/* Doppelklick: Nach dem Entfernen rückt die nächste Person sofort nach und
+   würde mit dem zweiten Klick gleich mit entfernt. Deshalb kurz sperren. */
+let letztesErledigt = 0;
+function erledigt(id) {
+  if (!live || Date.now() - letztesErledigt < 700) return;
+  letztesErledigt = Date.now();
+  live.schreibe('meldungen/' + id, null);
+}
 function zeichneStrahlHier() {
   const liste = meldungListe(stand);
   const erste = liste[0];
@@ -692,9 +701,10 @@ function zeichneStrahlHier() {
 async function erstelle() {
   const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
   if (!titel) { $('titel').focus(); return toast('Bitte zuerst einen Titel eingeben, z. B. die Klasse.'); }
-  let ich;
-  try { ich = await meineKennung(); } catch (e) { return toast(e.message); }
+  if ($('erstellen-btn').disabled) return;   // Doppelklick: nur eine Warteschlange anlegen
   $('erstellen-btn').disabled = true;
+  let ich;
+  try { ich = await meineKennung(); } catch (e) { $('erstellen-btn').disabled = false; return toast(e.message); }
   const id = neueId(12);
   const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
   const jetzt = Date.now();
@@ -721,8 +731,9 @@ async function erstelle() {
     location.hash = 's=' + id;
   } catch (e) {
     toast('Warteschlange konnte nicht erstellt werden (' + e.message + ').');
+    $('erstellen-btn').disabled = false;
   }
-  $('erstellen-btn').disabled = false;
+  /* Bei Erfolg bleibt der Knopf gesperrt, bis wieder ein Entwurf geladen wird */
 }
 
 const schlangeLink = id => new URL('schlange.html?s=' + id, location.href).href;

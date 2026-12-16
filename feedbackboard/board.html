@@ -215,7 +215,7 @@
   <div class="link" id="overlay-link"></div>
   <div class="schliessen">Klicken zum Schliessen</div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
 <script src="../kurzcode.js"></script>
@@ -637,7 +637,8 @@ function zettelDruck(e, id) {
   const ab = { x: start.x - n.x, y: start.y - n.y };
   const spalte = spalten() ? spalteVon(daten.meta, n) : -1;
   let bewegt = false, letzt = 0, pos = { x: n.x, y: n.y };
-  const sende = () => verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y });
+  /* Wurde der Zettel inzwischen gelöscht, nichts mehr senden (sonst entstünde ein halber Zettel) */
+  const sende = () => daten.notes[id] && verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y });
   const bewege = ev => {
     if (!darfVerschieben()) return;
     const w = zuWelt(ev.clientX, ev.clientY);
@@ -662,7 +663,7 @@ function zettelDruck(e, id) {
     el.classList.remove('gezogen');
     if (bewegt) {
       gezogen = null;
-      verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y, z: Date.now() });
+      if (daten.notes[id]) verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y, z: Date.now() });
       waehle(id);
       zeichneZettel();
     } else if (gewaehlt === id && darfAendern(n) && e.pointerType !== 'mouse') {
@@ -737,7 +738,7 @@ function schreibe(id) {
   ta.addEventListener('input', () => {
     passeAn();
     clearTimeout(timer);
-    timer = setTimeout(() => verbindung.ergaenze('notes/' + id, { text: ta.value }), 400);
+    timer = setTimeout(() => { if (daten.notes[id]) verbindung.ergaenze('notes/' + id, { text: ta.value }); }, 400);
   });
   ta.addEventListener('keydown', e => {
     if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); ta.blur(); }
@@ -779,9 +780,9 @@ function loesche(id) {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'TEXTAREA') return;
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
   if ((e.key === 'Delete' || e.key === 'Backspace') && gewaehlt) { e.preventDefault(); loesche(gewaehlt); }
-  if (e.key === 'Enter' && gewaehlt) { e.preventDefault(); schreibe(gewaehlt); }
+  if (e.key === 'Enter' && gewaehlt && !e.target.closest('button,a')) { e.preventDefault(); schreibe(gewaehlt); }
   if (e.key === 'Escape') { waehle(null); $('overlay').classList.remove('offen'); }
   if (e.key === '+') zoomUm(1.2);
   if (e.key === '-') zoomUm(1 / 1.2);
@@ -896,7 +897,9 @@ $('zoom-wert').addEventListener('click', () => { automatisch = beamer; einpassen
 window.addEventListener('resize', () => {
   if (daten.meta) passeTitelAn();
   /* Handy: Bildschirmtastatur verkleinert die Fläche – Zettel beim Schreiben sichtbar halten */
-  if (bearbeitet && daten.notes[bearbeitet]) setTimeout(() => bearbeitet && daten.notes[bearbeitet] && zeigeBereich(daten.notes[bearbeitet]), 50); if (automatisch && daten.meta) einpassen(false); else wendeAn(); });
+  if (bearbeitet && daten.notes[bearbeitet]) setTimeout(() => bearbeitet && daten.notes[bearbeitet] && zeigeBereich(daten.notes[bearbeitet]), 50);
+  if (automatisch && daten.meta) einpassen(false); else wendeAn();
+});
 
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => new URL('board.html?b=' + boardId, location.href).href;

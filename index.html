@@ -185,8 +185,13 @@ async function tritBei() {
 document.getElementById('beitritt').addEventListener('submit', e => { e.preventDefault(); tritBei(); });
 eingabe.addEventListener('input', () => { meldung.textContent = ''; });
 
+/* Zurück-Taste nach dem Beitritt: Seite kommt aus dem Zwischenspeicher, Knopf wieder freigeben */
+addEventListener('pageshow', e => { if (e.persisted) { knopf.disabled = false; meldung.textContent = ''; } });
+
 /* Direkt mit Code in der Adresse, z. B. dachtaube.github.io/#K7M3P */
-const ausAdresse = kurzcodeNormal(decodeURIComponent(location.hash.slice(1)));
+let hash = location.hash.slice(1);
+try { hash = decodeURIComponent(hash); } catch (e) { /* ungültige Kodierung: so lassen */ }
+const ausAdresse = kurzcodeNormal(hash);
 if (istKurzcode(ausAdresse)) { eingabe.value = ausAdresse; tritBei(); }
 </script>
 </body>

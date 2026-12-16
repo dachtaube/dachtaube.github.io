@@ -52,6 +52,9 @@ async function holeToken() {
       anmeldung = { uid: d.user_id, idToken: d.id_token, refreshToken: d.refresh_token, ablauf: Date.now() + d.expires_in * 1000 };
     }
   }
+  /* Server kurz gestört: nicht gleich eine neue Kennung anlegen, sonst gehen
+     Kursleitung und eigene Beiträge verloren. Neu nur bei ungültiger Kennung (400). */
+  if (r && !r.ok && r.status !== 400) throw new Error('Anmeldung fehlgeschlagen (' + r.status + ')');
   if (!r || !r.ok) {
     r = await fetch(AUTH_BASIS + '/v1/accounts:signUp?key=' + API_KEY, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
@@ -60,7 +63,7 @@ async function holeToken() {
     d = await r.json();
     anmeldung = { uid: d.localId, idToken: d.idToken, refreshToken: d.refreshToken, ablauf: Date.now() + d.expiresIn * 1000 };
   }
-  localStorage.setItem(ANMELDUNG, JSON.stringify(anmeldung));
+  try { localStorage.setItem(ANMELDUNG, JSON.stringify(anmeldung)); } catch (e) {}   // privater Modus: nur für diese Sitzung
   return anmeldung.idToken;
 }
 
@@ -143,11 +146,16 @@ function firebaseVerbindung(id, cb) {
     let t = null;
     try { t = await token(); } catch (e) { cb.beiStatus && cb.beiStatus('Anmeldung fehlgeschlagen', false); }
     if (!aktiv) return;
+    /* Lief oeffne() inzwischen ein zweites Mal, dessen Datenstrom schliessen */
+    if (quelle) quelle.close();
+    clearTimeout(erneuern);
     if (t) erneuern = setTimeout(oeffne, Math.max(60000, anmeldung.ablauf - Date.now() - 4 * 60000));
     quelle = new EventSource(umfrageUrl(id, '', t));
     quelle.addEventListener('open', () => { warte = 1000; cb.beiStatus && cb.beiStatus('verbunden', true); });
     const anwenden = art => e => {
-      const d = JSON.parse(e.data);
+      let d;
+      try { d = JSON.parse(e.data); } catch (f) { return; }
+      if (!d || typeof d.path !== 'string') return;
       if (art === 'put') baum = setzeIn(baum, d.path, d.data) || {};
       else for (const k in d.data) baum = setzeIn(baum, d.path + '/' + k, d.data[k]);
       ueberlagere();

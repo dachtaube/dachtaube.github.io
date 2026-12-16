@@ -216,10 +216,11 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="fragen.js"></script>
 <script>
+'use strict';
 const $ = id => document.getElementById(id);
 const SPEICHER = 'checkin-v1';
 const FOKUS = [
@@ -233,6 +234,12 @@ const ARTEN = [['in', 'Check-in'], ['out', 'Check-out']];
 
 let zustand = { art: 'in', fokus: 'alle', eigeneIn: '', eigeneOut: '', nurEigene: false };
 try { Object.assign(zustand, JSON.parse(localStorage.getItem(SPEICHER)) || {}); } catch (e) {}
+/* Beschädigte oder veraltete Werte aus dem Speicher auf Standard zurücksetzen */
+if (!ARTEN.some(([k]) => k === zustand.art)) zustand.art = 'in';
+if (!FOKUS.some(([k]) => k === zustand.fokus)) zustand.fokus = 'alle';
+if (typeof zustand.eigeneIn !== 'string') zustand.eigeneIn = '';
+if (typeof zustand.eigeneOut !== 'string') zustand.eigeneOut = '';
+zustand.nurEigene = zustand.nurEigene === true;
 function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(zustand)); } catch (e) {} }
 
 // ---------- Fragen zusammenstellen ----------
@@ -480,10 +487,15 @@ if (BEAMER_FENSTER) {
   if (kanal) kanal.postMessage({ typ: 'hallo' });
   else $('b-frage').textContent = 'Dieser Browser unterstützt kein separates Beamer-Fenster.';
 } else {
-const geteilt = ausHash();
-if (geteilt) { zustand.art = geteilt.art; zustand.nurEigene = false; $('nur-eigene').checked = false; if (!geteilt.eigen && zustand.fokus !== 'alle' && zustand.fokus !== geteilt.fokus) zustand.fokus = 'alle'; }
-knoepfe();
-neuMischen(geteilt);
+  const geteilt = ausHash();
+  if (geteilt) {
+    zustand.art = geteilt.art;
+    zustand.nurEigene = false;
+    $('nur-eigene').checked = false;
+    if (!geteilt.eigen && zustand.fokus !== 'alle' && zustand.fokus !== geteilt.fokus) zustand.fokus = 'alle';
+  }
+  knoepfe();
+  neuMischen(geteilt);
 }
 </script>
 </body>

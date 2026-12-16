@@ -222,7 +222,7 @@
   <div class="info">So sehen es die Teilnehmenden. Deine Eingaben bleiben erhalten.</div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -257,6 +257,7 @@ let vorlagen      = {};      // slug → Fragensatz, für den Abgleich
 let neuZeichnen   = null;
 let toastTimer    = null;
 let vorschauZaehler = 0;
+let qrLauf        = 0;       // nur das Ergebnis der jüngsten Eingabe zeichnen
 
 PRESETS.forEach(m => {
   const b = document.createElement('button');
@@ -505,13 +506,17 @@ async function baueLink(s) {
 async function zeichneQR(s) {
   const st = $('status');
   if (!s.fragen.length) {
+    qrLauf++;
     aktuellerLink = '';
     $('qr-bild').innerHTML = '';
     $('link-feld').textContent = 'Trag mindestens eine Frage ein, dann entsteht hier der Link.';
     st.hidden = true;
     return;
   }
-  aktuellerLink = await baueLink(s);
+  const lauf = ++qrLauf;
+  const link = await baueLink(s);
+  if (lauf !== qrLauf) return;   // inzwischen weitergetippt
+  aktuellerLink = link;
   $('qr-bild').innerHTML = qrBild(aktuellerLink, 800);
   $('link-feld').textContent = aktuellerLink;
 
@@ -602,7 +607,7 @@ function ladeJsonHerunter() {
   const url = URL.createObjectURL(new Blob([inhalt], { type: 'application/json;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url; a.download = slug + '.json'; a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);   // sofort freigeben bricht den Download in manchen Browsern ab
   toast('Datei unter saetze/ ablegen und in index.json eintragen – dann steht sie in der Auswahlliste.');
 }
 

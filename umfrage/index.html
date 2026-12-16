@@ -293,7 +293,7 @@
   <div class="code" id="overlay-code" hidden></div>
   <div class="schliessen">Klicken zum Schliessen</div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
 <script src="../kurzcode.js"></script>
@@ -376,6 +376,7 @@ async function start() {
 /* ── Entwurf (vor dem Erstellen, nur in diesem Browser) ───── */
 function ladeEntwurf() {
   trenneLive();
+  $('erstellen-btn').disabled = false;
   umfrageId = null;
   try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
   if (!entwurf || !Array.isArray(entwurf.antworten)) entwurf = { frage: '', antworten: ['', ''], punkte: 1, vorschlaege: true, ergebnisse: 'live' };
@@ -384,7 +385,7 @@ function ladeEntwurf() {
   zeichneEinstellungen();
   zeichneAntworten();
 }
-const speichereEntwurf = () => localStorage.setItem(ENTWURF, JSON.stringify(entwurf));
+const speichereEntwurf = () => { try { localStorage.setItem(ENTWURF, JSON.stringify(entwurf)); } catch (e) {} };
 
 function trenneLive() {
   if (live) live.trenne();
@@ -444,10 +445,11 @@ function frageGeaendert() {
   if (!umfrageId) { entwurf.frage = $('frage').value; speichereEntwurf(); return; }
   $('gespeichert').textContent = '…';
   clearTimeout(speicherTimer);
+  const id = umfrageId;
   speicherTimer = setTimeout(async () => {
-    if (!live) return;
+    if (!live || umfrageId !== id) return;   // inzwischen andere Umfrage geöffnet
     await setze({ frage: frage || 'Umfrage', t: Date.now() });
-    merkeUmfrage(umfrageId, frage);
+    merkeUmfrage(id, frage);
     zeichneListe();
   }, 500);
 }
@@ -481,7 +483,9 @@ function neueAntwort() {
     zeichneAntworten();
   } else {
     if (antwortListe(stand, true).length >= MAX_ANTWORTEN) return toast('Höchstens ' + MAX_ANTWORTEN + ' Antworten.');
-    meineKennung().then(ich => live.schreibe('antworten/' + neueId(10), { text, von: ich, t: Date.now(), aus: false }));
+    const verbindung = live;
+    meineKennung().then(ich => verbindung.schreibe('antworten/' + neueId(10), { text, von: ich, t: Date.now(), aus: false }))
+      .catch(() => toast('Antwort nicht gespeichert – keine Verbindung.'));
   }
   $('neu-text').value = '';
   $('neu-text').focus();
@@ -542,12 +546,13 @@ function zeichneAntworten() {
       z.className = 'antwort';
       z.innerHTML = '<span class="balken"></span><span class="nr"></span><input type="text" maxlength="140"><span class="zahl"></span><div class="aktionen"></div>';
       const inp = z.querySelector('input');
+      const verbindung = live;   // auch nach einem Wechsel der Umfrage in die richtige schreiben
       let t = null;
       inp.addEventListener('input', () => {
         clearTimeout(t);
         t = setTimeout(() => {
           const text = inp.value.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT);
-          if (text) live.ergaenze('antworten/' + id, { text });
+          if (text) verbindung.ergaenze('antworten/' + id, { text });
         }, 500);
       });
       inp.addEventListener('blur', () => { if (!inp.value.trim()) inp.value = (stand.antworten[id] || {}).text || ''; });
@@ -609,9 +614,10 @@ async function erstelle() {
   if (!frage) { $('frage').focus(); return toast('Bitte zuerst eine Frage eingeben.'); }
   const texte = entwurf.antworten.map(a => a.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT)).filter(Boolean);
   if (!texte.length && !entwurf.vorschlaege) return toast('Gib Antworten vor oder erlaube eigene Vorschläge.');
-  let ich;
-  try { ich = await meineKennung(); } catch (e) { return toast(e.message); }
+  if ($('erstellen-btn').disabled) return;   // Doppelklick: nur eine Umfrage anlegen
   $('erstellen-btn').disabled = true;
+  let ich;
+  try { ich = await meineKennung(); } catch (e) { $('erstellen-btn').disabled = false; return toast(e.message); }
   const id = neueId(12);
   const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
   const jetzt = Date.now();
@@ -637,8 +643,9 @@ async function erstelle() {
     location.hash = 'u=' + id;
   } catch (e) {
     toast('Umfrage konnte nicht erstellt werden (' + e.message + ').');
+    $('erstellen-btn').disabled = false;
   }
-  $('erstellen-btn').disabled = false;
+  /* Bei Erfolg bleibt der Knopf gesperrt, bis wieder ein Entwurf geladen wird */
 }
 
 const umfrageLink = id => new URL('umfrage.html?u=' + id, location.href).href;

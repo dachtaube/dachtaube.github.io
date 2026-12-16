@@ -285,7 +285,7 @@
   <div class="code" id="overlay-code" hidden></div>
   <div class="schliessen">Klicken zum Schliessen</div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
 <script src="../kurzcode.js"></script>
@@ -374,13 +374,15 @@ async function start() {
 
 function ladeEntwurf() {
   trenneLive();
+  $('erstellen-btn').disabled = false;
   boardId = null;
   let e = null;
   try { e = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
-  $('titel').value = e ? e.titel : '';
+  $('titel').value = (e && e.titel) || '';
   layout = (e && e.layout) || 'frei';
   zeigeLayout();
-  bloecke = e && e.bloecke && e.bloecke.length ? e.bloecke
+  bloecke = e && Array.isArray(e.bloecke) && e.bloecke.length
+    ? e.bloecke.map(b => ({ id: b.id || neueId(6), farbe: b.farbe, text: String(b.text || '') }))
     : [{ id: neueId(6), farbe: 'gruen', text: 'Das nehme ich mit' }, { id: neueId(6), farbe: 'rosa', text: 'Das hat mir gefehlt' }];
   zeichneBloecke();
   zeigeTeilen();
@@ -447,21 +449,23 @@ function meta() {
 
 function geaendert() {
   if (!boardId) {
-    localStorage.setItem(ENTWURF, JSON.stringify({ titel: $('titel').value, bloecke, layout }));
+    try { localStorage.setItem(ENTWURF, JSON.stringify({ titel: $('titel').value, bloecke, layout })); } catch (e) {}
     return;
   }
   $('gespeichert').textContent = '…';
   clearTimeout(speicherTimer);
+  const id = boardId;
   speicherTimer = setTimeout(async () => {
-    if (!live) return;
+    if (!live || boardId !== id) return;   // inzwischen anderes Board geöffnet
+    const verbindung = live;
     const m = meta();
-    const ok = await live.ergaenze('meta', m);
+    const ok = await verbindung.ergaenze('meta', m);
     /* Spalten: Zettel nach jeder Änderung an Blöcken oder Anordnung einordnen */
     if (ok && m.layout === 'spalten') {
       const neu = einordnen(m, stand.notes);
-      Object.entries(neu).forEach(([id, p]) => live.ergaenze('notes/' + id, p));
+      Object.entries(neu).forEach(([nid, p]) => verbindung.ergaenze('notes/' + nid, p));
     }
-    merkeBoard(boardId, meta().titel);
+    merkeBoard(id, m.titel);
     zeichneListe();
     $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
   }, 500);
@@ -475,7 +479,7 @@ function zeichneBloecke(fokus) {
     const el = document.createElement('div');
     el.className = 'block';
     el.innerHTML = '<div class="block-muster"></div><input type="text" maxlength="80" placeholder="Beschriftung des Blocks">'
-      + '<div class="block-aktionen"><button title="Nach oben">↑</button><button title="Nach unten">↓</button><button title="Block entfernen">✕</button></div>'
+      + '<div class="block-aktionen"><button title="Nach oben" aria-label="Nach oben">↑</button><button title="Nach unten" aria-label="Nach unten">↓</button><button title="Block entfernen" aria-label="Block entfernen">✕</button></div>'
       + '<div class="farben"></div>';
     el.querySelector('.block-muster').style.background = farbe(b.farbe);
     const inp = el.querySelector('input');
@@ -512,9 +516,10 @@ async function erstelle() {
   if (!m.titel) m.titel = 'Feedbackboard';
   m.gesperrt = false;
   m.punkte = 0;
-  try { m.owner = await meineKennung(); }
-  catch (e) { return toast(e.message); }
+  if ($('erstellen-btn').disabled) return;   // Doppelklick: nur ein Board anlegen
   $('erstellen-btn').disabled = true;
+  try { m.owner = await meineKennung(); }
+  catch (e) { $('erstellen-btn').disabled = false; return toast(e.message); }
   const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
   m.frist = frist.id;
   m.ablauf = Date.now() + frist.ms;
@@ -534,8 +539,9 @@ async function erstelle() {
     location.hash = 'b=' + id;
   } catch (e) {
     toast('Board konnte nicht erstellt werden (' + e.message + ').');
+    $('erstellen-btn').disabled = false;
   }
-  $('erstellen-btn').disabled = false;
+  /* Bei Erfolg bleibt der Knopf gesperrt, bis wieder ein Entwurf geladen wird */
 }
 
 const boardLink = id => new URL('board.html?b=' + id, location.href).href;
@@ -816,6 +822,7 @@ function exportiereBild() {
   const c = stand.meta && boardBild(3200);
   if (!c) return toast('Es gibt noch keine beschrifteten Zettel.');
   c.toBlob(blob => {
+    if (!blob) return toast('Das Bild ist zu gross für diesen Browser. Bitte als PDF exportieren.');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = dateiname('png');

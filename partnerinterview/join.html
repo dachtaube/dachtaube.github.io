@@ -186,7 +186,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -291,7 +291,7 @@ function fehler(slug, zusatz) {
   faerbe('fehler');
   $('intro').hidden = true;
   $('liste').innerHTML =
-    '<li class="hinweis"><strong>Diesen Fragensatz gibt es nicht.</strong>' +
+    '<li class="hinweis"><strong>Diesen Fragensatz gibt es nicht.</strong> ' +
     (zusatz ? esc(zusatz) + ' ' : '') +
     (slug ? 'Der Link verweist auf «' + esc(slug) + '», dazu ist hier nichts hinterlegt. ' : '') +
     'Bitte prüfe den QR-Code oder frag die Kursleitung nach dem richtigen Link.</li>';
@@ -351,8 +351,11 @@ $('eigene-text').addEventListener('keydown', ev => {
 
 function streiche(i) {
   gestrichen.has(i) ? gestrichen.delete(i) : gestrichen.add(i);
+  const hatteFokus = $('liste').contains(document.activeElement);
   zeichneListe();
   zeichneFooter();
+  /* Die Liste wird neu gezeichnet: Tastaturfokus auf derselben Frage halten */
+  if (hatteFokus && $('liste').children[i]) $('liste').children[i].focus();
 }
 
 function fixiere() {

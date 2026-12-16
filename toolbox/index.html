@@ -546,7 +546,7 @@
   <button class="btn nur-fenster" id="beamer-vollbild" title="Vollbild ein/aus (Taste F)"><span data-ic="einpassen"></span>Vollbild</button>
   <button class="btn btn-voll" id="beamer-zu" title="Beamer-Ansicht schliessen (Esc)" aria-label="Schliessen"><span data-ic="x"></span></button>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -901,6 +901,7 @@ function berechne() {
 }
 
 function mischeJetzt() {
+  if ($('raster').classList.contains('mischt')) return;   // Doppelklick: Animation läuft schon
   if (bearbeiten) schalteBearbeiten(false);
   merkeEingaben();
   const k = kl();
