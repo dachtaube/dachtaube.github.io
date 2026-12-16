@@ -141,6 +141,23 @@
   .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
   .ic-beamer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1.5'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E")}
   .ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4'/%3E%3Cpath d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4'/%3E%3C/svg%3E")}
+  .btn-icon{width:2.8rem;padding:0;flex:none}
+  .btn-icon .ic{width:1.25em;height:1.25em}
+  .zeile:has(> .btn-icon){gap:.4rem}
+  .hint .ic{vertical-align:-.2em}
+  select{
+    height:2.8rem;font-size:var(--fs-text);font-weight:700;cursor:pointer;color:var(--fg);background-color:var(--soft);
+    border:.14em solid var(--fg);border-radius:.45em;padding:0 2.4em 0 .7em;outline:none;appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
+    background-position:calc(100% - 1.2em) 55%,calc(100% - .85em) 55%;background-size:.38em .38em;background-repeat:no-repeat;
+  }
+  select:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  select option{color:#000}
+  .ic-plus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+  .ic-stift{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E")}
+  .ic-papierkorb{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E")}
+  .ic-export{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E")}
+  .ic-import{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'/%3E%3C/svg%3E")}
   /* Lizenzhinweis: klein und zurückhaltend */
   .lizenz{width:100%;max-width:84rem;margin:0 auto;padding:0 1.2rem 1.4rem;font-size:.72rem;opacity:.7}
   .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
@@ -190,12 +207,21 @@
 
     <div class="glass">
       <div class="karten-titel">Eigene Fragen</div>
-      <label for="eigene-in">Check-in · eine Frage pro Zeile</label>
+      <div class="zeile">
+        <select id="satz" style="flex:1;min-width:7rem" aria-label="Fragensatz"></select>
+        <button class="btn btn-icon" id="satz-neu" title="Neuer Fragensatz" aria-label="Neuer Fragensatz"><span class="ic ic-plus" aria-hidden="true"></span></button>
+        <button class="btn btn-icon" id="satz-name" title="Fragensatz umbenennen" aria-label="Fragensatz umbenennen"><span class="ic ic-stift" aria-hidden="true"></span></button>
+        <button class="btn btn-icon" id="satz-weg" title="Fragensatz löschen" aria-label="Fragensatz löschen"><span class="ic ic-papierkorb" aria-hidden="true"></span></button>
+        <button class="btn btn-icon" id="satz-export" title="Fragensatz exportieren" aria-label="Fragensatz exportieren"><span class="ic ic-export" aria-hidden="true"></span></button>
+        <button class="btn btn-icon" id="satz-import" title="Fragensatz importieren" aria-label="Fragensatz importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
+        <input type="file" id="satz-datei" accept=".json,application/json" hidden>
+      </div>
+      <label for="eigene-in" class="mit-abstand">Check-in · eine Frage pro Zeile</label>
       <textarea id="eigene-in" placeholder="Was hast du heute schon erledigt?&#10;…"></textarea>
       <label for="eigene-out" class="mit-abstand">Check-out · eine Frage pro Zeile</label>
       <textarea id="eigene-out" placeholder="Was war heute dein Aha-Moment?&#10;…"></textarea>
       <label class="schalter"><input type="checkbox" id="nur-eigene"> Nur eigene Fragen ziehen</label>
-      <div class="hint">Eigene Fragen erscheinen unter «Alle» und bleiben in diesem Browser gespeichert.</div>
+      <div class="hint">Eigene Fragen erscheinen unter «Alle». Die Fragensätze werden nur in diesem Browser gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du einen Fragensatz als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du ihn wieder.</div>
     </div>
 
     <div class="glass">
@@ -239,19 +265,35 @@ const FOKUS = [
 ];
 const ARTEN = [['in', 'Check-in'], ['out', 'Check-out']];
 
-let zustand = { art: 'in', fokus: 'alle', eigeneIn: '', eigeneOut: '', nurEigene: false };
+let zustand = { art: 'in', fokus: 'alle', saetze: {}, aktiv: '', eigeneIn: '', eigeneOut: '', nurEigene: false };
 try { Object.assign(zustand, JSON.parse(localStorage.getItem(SPEICHER)) || {}); } catch (e) {}
 /* Beschädigte oder veraltete Werte aus dem Speicher auf Standard zurücksetzen */
 if (!ARTEN.some(([k]) => k === zustand.art)) zustand.art = 'in';
 if (!FOKUS.some(([k]) => k === zustand.fokus)) zustand.fokus = 'alle';
 if (typeof zustand.eigeneIn !== 'string') zustand.eigeneIn = '';
 if (typeof zustand.eigeneOut !== 'string') zustand.eigeneOut = '';
+/* Fragensätze: Name plus je eine Fragenliste für Check-in (ein) und Check-out (aus) */
+const neueSatzId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+if (!zustand.saetze || typeof zustand.saetze !== 'object' || Array.isArray(zustand.saetze)) zustand.saetze = {};
+for (const id of Object.keys(zustand.saetze)) {
+  const x = zustand.saetze[id];
+  if (!x || typeof x !== 'object') { delete zustand.saetze[id]; continue; }
+  x.name = String(x.name || 'Fragensatz'); x.ein = typeof x.ein === 'string' ? x.ein : ''; x.aus = typeof x.aus === 'string' ? x.aus : '';
+}
+if (!Object.keys(zustand.saetze).length) {   // bisherige eigene Fragen übernehmen
+  const id = neueSatzId();
+  zustand.saetze[id] = { name: 'Mein Fragensatz', ein: zustand.eigeneIn, aus: zustand.eigeneOut };
+  zustand.aktiv = id;
+}
+if (!zustand.saetze[zustand.aktiv]) zustand.aktiv = Object.keys(zustand.saetze)[0];
+delete zustand.eigeneIn; delete zustand.eigeneOut;
+const satz = () => zustand.saetze[zustand.aktiv];
 zustand.nurEigene = zustand.nurEigene === true;
 function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(zustand)); } catch (e) {} }
 
 // ---------- Fragen zusammenstellen ----------
 function eigeneListe(art) {
-  const roh = art === 'in' ? zustand.eigeneIn : zustand.eigeneOut;
+  const roh = art === 'in' ? satz().ein : satz().aus;
   return roh.split('\n').map(s => s.trim()).filter(Boolean)
     .map((text, i) => ({ id: 'e' + art + i, art, fokus: 'eigen', text, eigen: true }));
 }
@@ -444,13 +486,72 @@ $('fokus').addEventListener('click', e => {
   zustand.fokus = b.dataset.fokus; speichern(); knoepfe(); neuMischen();
 });
 let tippTimer;
-for (const [id, key] of [['eigene-in', 'eigeneIn'], ['eigene-out', 'eigeneOut']]) {
-  $(id).value = zustand[key];
+for (const [id, key] of [['eigene-in', 'ein'], ['eigene-out', 'aus']]) {
   $(id).addEventListener('input', () => {
-    zustand[key] = $(id).value; speichern(); knoepfe();
+    satz()[key] = $(id).value; speichern(); knoepfe();
     clearTimeout(tippTimer); tippTimer = setTimeout(() => { if (zustand.nurEigene || zustand.fokus === 'alle') neuMischen(); }, 700);
   });
 }
+// ---------- Fragensätze verwalten, exportieren, importieren ----------
+function fuelleSaetze() {
+  $('satz').innerHTML = Object.entries(zustand.saetze).map(([id, x]) =>
+    `<option value="${id}"${id === zustand.aktiv ? ' selected' : ''}>${x.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('');
+  $('eigene-in').value = satz().ein;
+  $('eigene-out').value = satz().aus;
+}
+function satzGewechselt() { speichern(); fuelleSaetze(); knoepfe(); neuMischen(); }
+$('satz').addEventListener('change', () => { zustand.aktiv = $('satz').value; satzGewechselt(); });
+$('satz-neu').addEventListener('click', () => {
+  const name = (prompt('Name des neuen Fragensatzes:', '') || '').trim();
+  if (!name) return;
+  const id = neueSatzId();
+  zustand.saetze[id] = { name, ein: '', aus: '' };
+  zustand.aktiv = id; satzGewechselt();
+  $(zustand.art === 'in' ? 'eigene-in' : 'eigene-out').focus();
+});
+$('satz-name').addEventListener('click', () => {
+  const name = (prompt('Neuer Name des Fragensatzes:', satz().name) || '').trim();
+  if (!name) return;
+  satz().name = name; speichern(); fuelleSaetze();
+});
+$('satz-weg').addEventListener('click', () => {
+  if (!confirm('Fragensatz «' + satz().name + '» mit allen Fragen löschen?')) return;
+  delete zustand.saetze[zustand.aktiv];
+  const ids = Object.keys(zustand.saetze);
+  if (ids.length) zustand.aktiv = ids[0];
+  else { const id = neueSatzId(); zustand.saetze[id] = { name: 'Mein Fragensatz', ein: '', aus: '' }; zustand.aktiv = id; }
+  satzGewechselt();
+});
+const zeilen = t => t.split('\n').map(x => x.trim()).filter(Boolean);
+function dateiname(n) { return n.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export'; }
+$('satz-export').addEventListener('click', () => {
+  const x = satz();
+  const blob = new Blob([JSON.stringify({ format: 'checkin-fragen-v1', name: x.name, checkin: zeilen(x.ein), checkout: zeilen(x.aus) }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'fragensatz-' + dateiname(x.name) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('satz-import').addEventListener('click', () => $('satz-datei').click());
+$('satz-datei').addEventListener('change', ev => {
+  const datei = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!datei) return;
+  const leser = new FileReader();
+  leser.onload = () => {
+    try {
+      const x = JSON.parse(leser.result);
+      if (!x || !Array.isArray(x.checkin) || !Array.isArray(x.checkout)) throw new Error('kein Fragensatz');
+      const liste = a => a.filter(t => typeof t === 'string').map(t => t.trim()).filter(Boolean).join('\n');
+      const id = neueSatzId();
+      zustand.saetze[id] = { name: String(x.name || datei.name.replace(/\.json$/i, '')).trim() || 'Fragensatz', ein: liste(x.checkin), aus: liste(x.checkout) };
+      zustand.aktiv = id; satzGewechselt();
+      toast('«' + zustand.saetze[id].name + '» importiert.');
+    } catch (e) { toast('Diese Datei ist kein gültiger Fragensatz.'); }
+  };
+  leser.readAsText(datei);
+});
+
 $('nur-eigene').checked = zustand.nurEigene;
 $('nur-eigene').addEventListener('change', () => { zustand.nurEigene = $('nur-eigene').checked; speichern(); knoepfe(); neuMischen(); });
 
@@ -501,6 +602,7 @@ if (BEAMER_FENSTER) {
     $('nur-eigene').checked = false;
     if (!geteilt.eigen && zustand.fokus !== 'alle' && zustand.fokus !== geteilt.fokus) zustand.fokus = 'alle';
   }
+  fuelleSaetze();
   knoepfe();
   neuMischen(geteilt);
 }
