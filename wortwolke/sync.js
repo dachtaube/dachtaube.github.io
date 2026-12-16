@@ -18,6 +18,12 @@ const TOKEN_BASIS = 'https://securetoken.googleapis.com';
 const WOLKE_ID = /^[a-z0-9]{12}$/;
 const MAX_FRAGE = 200, MAX_WORT = 30, MAX_TEXT = 200, MAX_BEITRAEGE = 600;
 
+/* Text für die Anzeige säubern: Steuerzeichen, unsichtbare Zeichen und Umkehrzeichen
+   (Bidi) entfernen, Leerraum zusammenfassen. Gilt für Eingabe und fremde Beiträge,
+   denn die Datenbank prüft nur Länge und Typ. (Emoji-Verbinder bleiben erhalten.) */
+const UNSICHTBAR = /[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+const bereinigeText = t => String(t == null ? '' : t).replace(UNSICHTBAR, ' ').replace(/\s+/g, ' ').trim();
+
 /* Adresse eines Pfads ab der Wurzel (ein ?ns=… am Ende bleibt erhalten) */
 function wurzelUrl(pfad, token, query) {
   const [b, q] = DB_URL.split('?');
@@ -157,7 +163,7 @@ function firebaseVerbindung(id, cb) {
       try { d = JSON.parse(e.data); } catch (f) { return; }
       if (!d || typeof d.path !== 'string') return;
       if (art === 'put') baum = setzeIn(baum, d.path, d.data) || {};
-      else for (const k in d.data) baum = setzeIn(baum, d.path + '/' + k, d.data[k]);
+      else if (d.data && typeof d.data === 'object') for (const k in d.data) baum = setzeIn(baum, d.path + '/' + k, d.data[k]);
       ueberlagere();
       cb.beiAenderung(baum, d.path);
     };
@@ -352,6 +358,8 @@ async function werdeLeitung(id, schluessel) {
 function beitragListe(baum, mitAusgeblendeten) {
   return Object.entries((baum && baum.beitraege) || {})
     .filter(([, o]) => o && typeof o.text === 'string' && (mitAusgeblendeten || !o.aus))
+    .map(([id, o]) => [id, Object.assign({}, o, { text: bereinigeText(o.text) })])
+    .filter(([, o]) => o.text)
     .sort((a, b) => (a[1].t || 0) - (b[1].t || 0) || (a[0] < b[0] ? -1 : 1));
 }
 

@@ -197,7 +197,7 @@ $('overlay').addEventListener('click', () => $('overlay').classList.remove('offe
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
 $('eingabe').addEventListener('submit', sende);
 $('eingabe-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('eingabe').requestSubmit(); } });
-addEventListener('resize', () => beamer && zeichneBeamer());
+addEventListener('resize', () => beamer && planeBeamer());
 
 starte();
 
@@ -226,7 +226,7 @@ const kartenModus = () => daten.meta.modus === 'karten';
 const anzahl = () => Math.max(1, Math.min(10, daten.meta.anzahl || 3));
 const maxLaenge = () => kartenModus() ? MAX_TEXT : MAX_WORT;
 const meineBeitraege = () => beitragListe(daten, true).filter(([, o]) => o.von === ich);
-const bereinige = t => t.replace(/\s+/g, ' ').trim().slice(0, maxLaenge());
+const bereinige = t => bereinigeText(t).slice(0, maxLaenge()).trim();
 
 function beiAenderung(baum) {
   daten = { meta: baum.meta || null, beitraege: baum.beitraege || {} };
@@ -240,8 +240,15 @@ function beiAenderung(baum) {
   document.title = (m.frage || 'Wortwolke') + ' · Wortwolke';
   $('frage').textContent = m.frage || 'Wortwolke';
   $('sperre').hidden = !beendet();
-  if (beamer) { $('eingabe').hidden = true; $('zaehler').hidden = true; $('meine').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); zeichneBeamer(); }
+  if (beamer) { $('eingabe').hidden = true; $('zaehler').hidden = true; $('meine').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); planeBeamer(); }
   else zeichneTeilnahme();
+}
+
+/* Viele Beiträge in kurzer Zeit (Klasse sendet gleichzeitig): nur einmal pro Moment neu zeichnen */
+let beamerTimer = null;
+function planeBeamer() {
+  if (beamerTimer) return;
+  beamerTimer = setTimeout(() => { beamerTimer = null; if (daten.meta) zeichneBeamer(); }, 120);
 }
 
 /* ── Teilnehmende ─────────────────────────────────────────── */
@@ -260,7 +267,7 @@ function zeichneTeilnahme() {
   $('eingabe').classList.toggle('karten', kart);
   const darf = !beendet() && rest > 0 && !!ich;
   $('eingabe').hidden = beendet() || rest <= 0;
-  $('senden-btn').disabled = !darf || beitragListe(daten, true).length >= MAX_BEITRAEGE;
+  $('senden-btn').disabled = !darf || Object.keys(daten.beitraege).length >= MAX_BEITRAEGE;
   $('info').textContent = beendet() ? (meine.length ? 'Danke fürs Mitmachen!' : '')
     : rest <= 0 ? 'Danke! Du hast alles eingesendet.'
     : kart ? 'Schreib deine Antwort und tippe auf «Senden». Das Ergebnis siehst du auf dem Beamer.'
@@ -298,10 +305,15 @@ async function sende(e) {
   const text = bereinige(feld.value);
   if (!text) return feld.focus();
   if (meineBeitraege().length >= anzahl()) return toast('Du hast schon alles eingesendet.');
+  if (Object.keys(daten.beitraege).length >= MAX_BEITRAEGE) return toast('Es sind schon sehr viele Beiträge eingegangen.');
+  const alt = feld.value;
   feld.value = '';
   const ok = await verbindung.schreibe('beitraege/' + neueId(10), { text, von: ich, t: Date.now(), aus: false });
-  if (!ok) toast('Das ging nicht – vielleicht ist das Einsenden beendet.');
-  else feld.focus();
+  if (!ok) {
+    /* Eingabe nicht verlieren, falls niemand inzwischen etwas Neues getippt hat */
+    if (!feld.value) feld.value = alt;
+    toast('Das ging nicht – vielleicht ist das Einsenden beendet oder die Verbindung unterbrochen.');
+  } else feld.focus();
 }
 
 /* ── Beamer ───────────────────────────────────────────────── */

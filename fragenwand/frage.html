@@ -224,7 +224,7 @@ let letzteFrage = 0;
 
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 const wartend = () => { try { return JSON.parse(localStorage.getItem(WARTEND)) || {}; } catch (e) { return {}; } };
-const speichereWartend = w => localStorage.setItem(WARTEND, JSON.stringify(w));
+const speichereWartend = w => { try { localStorage.setItem(WARTEND, JSON.stringify(w)); } catch (e) {} };
 
 $('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
 $('qr-ecke').addEventListener('click', zeigeGross);
@@ -272,7 +272,14 @@ function beiAenderung(baum) {
   document.body.classList.toggle('dunkel', m.darstellung === 'dunkel');
   document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#f08a24';
   document.title = (m.titel || 'Fragenwand') + ' · Fragenwand';
-  zeichne();
+  planeZeichnen();
+}
+
+/* Viele Änderungen in kurzer Zeit (Klasse stimmt gleichzeitig ab): nur einmal pro Moment neu zeichnen */
+let zeichenTimer = null;
+function planeZeichnen() {
+  if (zeichenTimer) return;
+  zeichenTimer = setTimeout(() => { zeichenTimer = null; if (daten.meta) zeichne(); }, 100);
 }
 
 function zeichne() {
@@ -359,7 +366,7 @@ async function stelle() {
   const m = daten.meta, fid = neueId(12);
   const f = { text, von: ich, t: SERVERZEIT };
   const name = m.anonym === false ? text1($('name-feld').value, MAX_NAME).replace(/\n/g, ' ') : '';
-  if (name) { f.name = name; localStorage.setItem(NAME_KEY, name); }
+  if (name) { f.name = name; try { localStorage.setItem(NAME_KEY, name); } catch (e) {} }
   $('senden-btn').disabled = true;
   let ok;
   if (m.moderation) {
@@ -384,7 +391,7 @@ function stimme(fid, wert) {
 /* ── Beamer ───────────────────────────────────────────────── */
 function zeichneBeamer(alle) {
   const m = daten.meta;
-  const fk = m.fokus && daten.fragen[m.fokus];
+  const fk = m.fokus && (alle.find(([fid]) => fid === m.fokus) || [])[1];
   document.body.classList.toggle('fokus', !!fk);
   const ol = $('fragen');
   ol.textContent = '';

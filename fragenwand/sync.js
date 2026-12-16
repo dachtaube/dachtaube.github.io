@@ -172,7 +172,7 @@ function firebaseVerbindung(basis, cb) {
       try { d = JSON.parse(e.data); } catch (f) { return; }
       if (!d || typeof d.path !== 'string') return;
       if (art === 'put') baum = setzeIn(baum, d.path, d.data) || {};
-      else for (const k in d.data) baum = setzeIn(baum, d.path + '/' + k, d.data[k]);
+      else if (d.data && typeof d.data === 'object') for (const k in d.data) baum = setzeIn(baum, d.path + '/' + k, d.data[k]);
       ueberlagere();
       cb.beiAenderung(baum, d.path);
     };
@@ -385,9 +385,22 @@ function punkte(f) {
 }
 const gueltig = f => f && typeof f.text === 'string' && typeof f.t === 'number';
 
+/* Fremde Texte säubern: Steuerzeichen (ausser Zeilenumbruch), unsichtbare Zeichen und
+   Umkehrzeichen (Bidi) entfernen; die Datenbank prüft nur Länge und Typ.
+   Emoji-Verbinder (U+200D) und U+200C bleiben erhalten. */
+const UNSICHTBAR = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+const sauber = t => String(t == null ? '' : t).replace(UNSICHTBAR, ' ');
+
 /* sortierung: 'beliebt' (Punkte, dann älteste zuerst) oder 'neu' (neueste zuerst) */
 function fragenListe(fragen, sortierung) {
-  const l = Object.entries(fragen || {}).filter(([fid, f]) => FRAGE_ID.test(fid) && gueltig(f));
+  const l = Object.entries(fragen || {}).filter(([fid, f]) => FRAGE_ID.test(fid) && gueltig(f))
+    .map(([fid, f]) => {
+      const k = Object.assign({}, f, { text: sauber(f.text).trim() });
+      if (typeof f.name === 'string') k.name = sauber(f.name).replace(/\s+/g, ' ').trim();
+      if (typeof f.antwort === 'string') k.antwort = sauber(f.antwort).trim();
+      return [fid, k];
+    })
+    .filter(([, f]) => f.text);
   if (sortierung === 'neu') l.sort((a, b) => b[1].t - a[1].t || (a[0] < b[0] ? -1 : 1));
   else l.sort((a, b) => punkte(b[1]) - punkte(a[1]) || a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1));
   return l;
@@ -403,7 +416,7 @@ function vorZeit(t, jetzt) {
   return new Date(t).toLocaleDateString('de-CH', { day: 'numeric', month: 'short' });
 }
 
-const text1 = (s, max) => String(s || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+const text1 = (s, max) => sauber(s).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
 /* ── Leiser Signalton (Web Audio, ohne Tondatei) ─────────── */
 let tonKontext = null;

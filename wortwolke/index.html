@@ -430,7 +430,7 @@ function ladeWolke(id) {
       if (document.activeElement !== $('frage')) $('frage').value = stand.meta.frage || '';
       zeigeCode();
       zeichneEinstellungen();
-      zeichneBeitraege();
+      planeBeitraege();
     },
     beiStatus: (text, ok) => { if (!ok) { $('gespeichert').innerHTML = '<span class="ic ic-warnung" aria-hidden="true"></span> '; $('gespeichert').append(text); } }
   });
@@ -447,7 +447,7 @@ async function setze(werte) {
 }
 
 function frageGeaendert() {
-  const frage = $('frage').value.replace(/\s+/g, ' ').trim().slice(0, MAX_FRAGE);
+  const frage = bereinigeText($('frage').value).slice(0, MAX_FRAGE).trim();
   if (!wolkeId) { entwurf.frage = $('frage').value; speichereEntwurf(); return; }
   $('gespeichert').textContent = '…';
   clearTimeout(speicherTimer);
@@ -509,6 +509,10 @@ function zeichneBeitraege() {
     box.appendChild(el);
     el.classList.toggle('aus', !!o.aus);
     el.querySelector('.txt').textContent = o.text;
+    /* Knöpfe nur neu bauen, wenn sich der Zustand geändert hat (spart bei vielen Beiträgen Arbeit) */
+    const zustand = o.aus ? 'aus' : 'an';
+    if (el.dataset.zustand === zustand) return;
+    el.dataset.zustand = zustand;
     const ak = el.querySelector('.aktionen');
     ak.innerHTML = '';
     ak.append(
@@ -522,11 +526,17 @@ function zeichneBeitraege() {
   const personen = teilnehmende(sichtbar);
   $('summe').textContent = mzahl(sichtbar.length, 'Beitrag', 'Beiträge') + ' von ' + mzahl(personen, 'Person', 'Personen');
 }
+/* Viele Beiträge in kurzer Zeit: nur einmal pro Moment neu zeichnen */
+let beitraegeTimer = null;
+function planeBeitraege() {
+  if (beitraegeTimer) return;
+  beitraegeTimer = setTimeout(() => { beitraegeTimer = null; zeichneBeitraege(); }, 100);
+}
 const mzahl = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
 /* ── Erstellen und Teilen ─────────────────────────────────── */
 async function erstelle() {
-  const frage = $('frage').value.replace(/\s+/g, ' ').trim().slice(0, MAX_FRAGE);
+  const frage = bereinigeText($('frage').value).slice(0, MAX_FRAGE).trim();
   if (!frage) { $('frage').focus(); return toast('Bitte zuerst eine Frage eingeben.'); }
   if ($('erstellen-btn').disabled) return;   // Doppelklick: nur eine Wortwolke anlegen
   $('erstellen-btn').disabled = true;
@@ -536,7 +546,7 @@ async function erstelle() {
   const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
   const jetzt = Date.now();
   const m = {
-    frage, owner: ich, t: jetzt, gesperrt: false, modus: entwurf.modus === 'karten' ? 'karten' : 'wolke', anzahl: entwurf.anzahl || 3,
+    frage, owner: ich, t: jetzt, gesperrt: false, modus: entwurf.modus === 'karten' ? 'karten' : 'wolke', anzahl: ANZAHLEN.includes(entwurf.anzahl) ? entwurf.anzahl : 3,
     ergebnisse: entwurf.ergebnisse === 'verborgen' ? 'verborgen' : 'live', darstellung: 'rosa', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);
@@ -660,7 +670,8 @@ function exportiereCsv() {
   if (!stand.meta) return;
   const { zeilen, kart } = ergebnis();
   if (!zeilen.length) return toast('Es gibt noch keine Beiträge.');
-  const feld = t => '"' + String(t).replace(/"/g, '""') + '"';
+  /* Beiträge sind fremde Eingaben: Beginnt ein Feld mit = + - @ (oder Tab/Zeilenumbruch), würde Excel es als Formel auslesen. Ein vorangestelltes ' verhindert das. */
+  const feld = t => { let s = String(t); if (/^[=+\-@\t\r\n]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const kopf = kart ? [feld('Beitrag')] : [feld('Wort'), feld('Anzahl')];
   const rows = [kopf.join(';')].concat(zeilen.map(z => kart ? feld(z.text) : [feld(z.text), z.n].join(';')));
   const blob = new Blob(['﻿' + feld(stand.meta.frage) + '\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });

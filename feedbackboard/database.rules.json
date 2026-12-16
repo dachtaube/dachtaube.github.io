@@ -381,7 +381,7 @@
             "stimmen": {
               "$uid": {
                 ".write": "auth != null && $uid === auth.uid && data.parent().parent().exists() && root.child('waende').child($w).child('meta').child('abstimmen').val() !== false && data.parent().parent().child('von').val() !== auth.uid",
-                ".validate": "$uid === auth.uid && newData.isNumber() && (newData.val() === 1 || (newData.val() === -1 && root.child('waende').child($w).child('meta').child('minus').val() === true))"
+                ".validate": "$uid === auth.uid && newData.isNumber() && (newData.val() === 1 || (newData.val() === -1 && root.child('waende').child($w).child('meta').child('minus').val() === true)) && newData.parent().parent().child('von').val() !== auth.uid"
               }
             },
             "$andere": { ".validate": false }

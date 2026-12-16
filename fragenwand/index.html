@@ -503,7 +503,7 @@ function ladeWand(id) {
       bekannte = new Set(ids);
       zeigeCode();
       zeichneEinstellungen();
-      zeichneFragen();
+      planeFragen();
     },
     beiStatus: (text, ok) => { if (!ok) { $('gespeichert').innerHTML = '<span class="ic ic-warnung" aria-hidden="true"></span> '; $('gespeichert').append(text); } }
   });
@@ -591,6 +591,13 @@ function antwortFeld(fid, f) {
   return form;
 }
 
+/* Viele Änderungen in kurzer Zeit: nur einmal pro Moment neu zeichnen */
+let fragenTimer = null;
+function planeFragen() {
+  if (fragenTimer) return;
+  fragenTimer = setTimeout(() => { fragenTimer = null; if (stand.meta) zeichneFragen(); }, 100);
+}
+
 function zeichneFragen() {
   const liste = $('fragen-liste');
   /* Beim Tippen einer Antwort nicht dazwischenfunken */
@@ -617,7 +624,7 @@ function zeichneFragen() {
   $('summe').textContent = alle.length ? offen + (offen === 1 ? ' offene Frage' : ' offene Fragen') + ' · ' + (alle.length - offen) + ' beantwortet' : '';
   $('alle-weg').disabled = !alle.length;
   $('export-btn').disabled = !alle.length;
-  const fk = m.fokus && stand.fragen[m.fokus];
+  const fk = m.fokus && (alle.find(([id]) => id === m.fokus) || [])[1];
   $('fokus-leiste').hidden = !fk;
   if (fk) $('fokus-text').textContent = 'Auf dem Beamer: ' + fk.text;
   ['beliebt', 'neu'].forEach(s => $('sort-' + s).setAttribute('aria-pressed', sortierung === s));
