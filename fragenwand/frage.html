@@ -392,7 +392,7 @@ function zeichneBeamer(alle) {
     $('leer').hidden = true;
   } else {
     /* Die beliebtesten offenen Fragen; was nicht passt, lässt einpassen() weg */
-    offen.slice(0, 12).forEach(([fid, f]) => ol.appendChild(karteFrage(fid, f, { namen: m.anonym === false })));
+    alle.filter(([, f]) => !f.beantwortet || f.antwort).slice(0, 12).forEach(([fid, f]) => ol.appendChild(karteFrage(fid, f, { namen: m.anonym === false })));
     const erledigt = alle.length - offen.length;
     $('beamer-zeile').textContent = alle.length
       ? mz(offen.length, 'offene Frage', 'offene Fragen') + (erledigt ? ' · ' + erledigt + ' beantwortet' : '') + (m.gesperrt ? ' · geschlossen' : '')
