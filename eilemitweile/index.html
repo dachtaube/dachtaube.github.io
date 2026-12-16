@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c7d200" id="theme-color">
+<title>Eile mit Weile</title>
+<style>
+  :root{
+    --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
+    --bg:#c7d200;--fg:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+    /* Farben der Spielfelder */
+    --c-wahrheit:#23b2c6;--c-pflicht:#ed6a69;--c-wahl:#1c1c1c;--c-wechsel:#616bb0;--c-begegnung:#fbb800;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;-webkit-text-size-adjust:100%;
+    transition:background .25s,color .25s;
+  }
+  button{font-family:inherit;color:inherit}
+  button:focus-visible,a:focus-visible{outline:.2em solid currentColor;outline-offset:.15em}
+
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(2.2rem,9vw,4.6rem);border-bottom:.07em solid currentColor;padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:40rem;text-wrap:balance}
+
+  .seite{flex:1 0 auto;width:100%;max-width:46rem;margin:0 auto;padding:1.8rem 1.2rem 2.4rem;display:flex;flex-direction:column;gap:1.6rem}
+  .kopf{display:flex;flex-direction:column;gap:.7rem}
+  .untertitel{font-family:var(--serif);font-style:italic;font-size:clamp(1.3rem,4.5vw,1.9rem);margin-top:-.2rem}
+
+  .glass{padding-top:1.1rem;border-top:3px solid currentColor;counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9}
+  #start{counter-reset:karte}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.5em;text-decoration:none;
+    font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1.1em;border:.14em solid currentColor;border-radius:.45em;
+    background:transparent;color:inherit;cursor:pointer;transition:transform .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.35;cursor:default;transform:none}
+  .btn-voll{background:var(--fg);color:var(--bg)}
+  .btn-gross{min-height:3.4rem;font-size:var(--fs-text)}
+  .zeile{display:flex;gap:.6rem;flex-wrap:wrap}
+  .zeile .btn-voll{flex:1 1 100%}
+
+  /* Szenario-Auswahl */
+  .szenarien{display:flex;flex-direction:column;gap:.6rem}
+  .szenario{
+    display:flex;align-items:center;gap:.9rem;text-align:left;width:100%;padding:.8rem 1rem;cursor:pointer;
+    border:.14em solid var(--fg);border-radius:.6rem;background:transparent;transition:background .2s,color .2s;
+  }
+  .szenario:hover{background:var(--soft)}
+  .szenario .nr{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em;background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;font-size:var(--fs-mittel)}
+  .szenario .name{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:var(--fs-text)}
+  .szenario .sub{display:block;font-family:var(--serif);font-style:italic;font-size:var(--fs-mittel);line-height:1.35;opacity:.85;margin-top:.15em}
+  .szenario[aria-checked="true"]{background:var(--fg);color:var(--bg)}
+  .szenario[aria-checked="true"] .nr{background:var(--bg);color:var(--fg)}
+
+  /* Spielansicht */
+  .leiste{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  .leiste .links{display:flex;align-items:center;gap:.7rem;min-width:0}
+  .marke{display:inline-flex;align-items:center;justify-content:center;min-width:2.4rem;height:2rem;padding:0 .5em;border:.14em solid currentColor;border-radius:.4em;font-weight:800;font-size:var(--fs-text)}
+  .marke .ic{width:1.2em;height:1.2em;vertical-align:0}
+  .leiste .was{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:var(--fs-mittel)}
+  .leiste .rechts{display:flex;align-items:center;gap:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein)}
+  .leiste .rechts .gedaempft{opacity:.7}
+  .iconbtn{width:2.8rem;height:2.8rem;display:grid;place-items:center;border:.14em solid currentColor;border-radius:.45em;background:transparent;cursor:pointer;transition:transform .12s}
+  .iconbtn:hover{transform:translateY(-2px)}
+  .iconbtn .ic{width:1.25rem;height:1.25rem;vertical-align:0}
+
+  .wuerfelbereich{display:flex;flex-direction:column;align-items:center;gap:1rem;margin-top:.6rem}
+  .wuerfel{display:flex;gap:clamp(1rem,5vw,2rem)}
+  .wuerfel button{
+    width:clamp(6.4rem,28vw,9.5rem);aspect-ratio:1;padding:0;cursor:pointer;
+    background:#fff;color:var(--fg);border:.2em solid var(--fg);border-radius:1.1rem;transition:transform .12s,background .15s,color .15s;
+    box-shadow:0 .35rem 0 color-mix(in srgb,var(--fg) 30%,transparent);
+  }
+  .wuerfel button:hover{transform:translateY(-2px)}
+  .wuerfel button svg{display:block;width:100%;height:100%}
+  .wuerfel button svg circle{fill:currentColor}
+  .wuerfel button[aria-pressed="true"]{background:var(--fg);color:#fff}
+  .wuerfel.rollt button{animation:wackeln .12s infinite alternate}
+  @keyframes wackeln{from{transform:rotate(-6deg) translateY(-3px)}to{transform:rotate(6deg) translateY(0)}}
+  .wurfhinweis{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;text-align:center;min-height:2.6em;text-wrap:balance}
+  .frage-landen{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:var(--fs-klein);opacity:.8;margin-top:.4rem}
+
+  .felder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+  .feld{
+    display:flex;align-items:center;gap:.7rem;min-height:4.2rem;padding:.4rem .9rem;cursor:pointer;text-align:left;
+    font:800 .9rem var(--sans);text-transform:uppercase;letter-spacing:.06em;overflow-wrap:anywhere;hyphens:auto;
+    border:.14em solid var(--fg);border-radius:.6rem;color:var(--fg);transition:transform .12s;
+  }
+  .feld:hover{transform:translateY(-2px)}
+  .feld:active{transform:translateY(1px)}
+  .feld .sym{width:1.6rem;display:grid;place-items:center;font-size:1.6rem;line-height:1;flex:none}
+  .feld .sym .ic{width:1.5rem;height:1.5rem;vertical-align:0}
+  .feld.wahrheit{background:var(--c-wahrheit)}
+  .feld.pflicht{background:var(--c-pflicht)}
+  .feld.wahl{background:var(--c-wahl);color:#fff}
+  .feld.wechsel{background:var(--c-wechsel);color:#fff}
+  .feld.begegnung{background:var(--c-begegnung)}
+  .feld.zone{background:var(--c-begegnung)}
+  .fuss-links{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:auto}
+
+  /* Regeln */
+  .regeln{list-style:none;display:flex;flex-direction:column;gap:1rem;counter-reset:regel}
+  .regeln li{display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:start;font-size:var(--fs-text);line-height:1.5}
+  .regeln li::before{counter-increment:regel;content:counter(regel,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em 0;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+  .regeln b{font-weight:800}
+  .sym-i{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:0 .2em;border:.12em solid currentColor;border-radius:.3em;font-weight:800;line-height:1;vertical-align:-.2em;font-size:.9em}
+  .sym-i .ic{width:1em;height:1em;vertical-align:0}
+
+  /* Karte: ganzflächig in der Farbe des Felds */
+  #karte{
+    position:fixed;inset:0;z-index:50;display:none;flex-direction:column;
+    padding:clamp(1rem,4vw,2rem);gap:1rem;background:var(--k-bg);color:var(--k-fg);
+  }
+  #karte.offen{display:flex}
+  #karte .inhalt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1rem;width:100%;max-width:60rem;margin:0 auto}
+  #karte .balken{width:5rem;height:.7rem;border-radius:99px;background:currentColor}
+  #karte .art{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:var(--fs-mittel);opacity:.85}
+  #karte .text{font-weight:800;font-size:clamp(1.7rem,5.2vw,3.2rem);line-height:1.15;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word}
+  #karte .text.rein{animation:rein .3s cubic-bezier(.2,.8,.3,1)}
+  @keyframes rein{from{opacity:0;transform:translateX(2rem)}to{opacity:1;transform:none}}
+  #karte .erklaerung{font-family:var(--serif);font-style:italic;font-size:clamp(1.05rem,2.6vw,1.4rem);line-height:1.4;max-width:38rem}
+  #karte .tasten{display:flex;gap:.6rem;flex-wrap:wrap;width:100%;max-width:60rem;margin:0 auto}
+  #karte .tasten .btn{flex:1;min-width:10rem;min-height:3.4rem;font-size:var(--fs-text)}
+  #karte .tasten .btn-voll{background:var(--k-fg);color:var(--k-bg);border-color:var(--k-fg)}
+  #karte .tasten .btn-wahl{flex:1 1 100%;min-height:5rem}
+  #karte .tasten .btn-wahl.w{background:var(--c-wahrheit);color:#1c1c1c;border-color:var(--c-wahrheit)}
+  #karte .tasten .btn-wahl.p{background:var(--c-pflicht);color:#1c1c1c;border-color:var(--c-pflicht)}
+
+  .lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1.2rem 1.4rem;font-size:.72rem;opacity:.7}
+  .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+
+  @media (max-width:26rem){.felder{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  /* Schlichte Strichsymbole (folgen der Textfarbe) */
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-vollbild{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H5a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 8V5a2 2 0 0 0-2-2h-3'/%3E%3Cpath d='M3 16v3a2 2 0 0 0 2 2h3'/%3E%3Cpath d='M16 21h3a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E")}
+  .ic-drucker{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9V2h12v7'/%3E%3Cpath d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M6 14h12v8H6z'/%3E%3C/svg%3E")}
+  .ic-wuerfel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Cpath d='M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'/%3E%3C/svg%3E")}
+  .ic-stern{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'/%3E%3C/svg%3E")}
+  .ic-wechsel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3 4 7l4 4'/%3E%3Cpath d='M4 7h16'/%3E%3Cpath d='m16 21 4-4-4-4'/%3E%3Cpath d='M20 17H4'/%3E%3C/svg%3E")}
+  .ic-herz{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E")}
+  .ic-zone{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+
+<!-- 1. Einleitung -->
+<div class="seite" id="start">
+  <div class="kopf">
+    <span class="kicker">Ein Spiel für Begegnungen</span>
+    <h1 class="title">Eile mit Weile</h1>
+    <p class="untertitel">– bloss andersrum.</p>
+    <p class="lead">Wer auf eine Figur trifft, schickt sie nicht nach Hause, sondern verhilft ihr zu einem Punkt. Und damit auch sich selbst.</p>
+  </div>
+
+  <section class="glass" aria-labelledby="sz-titel">
+    <h2 class="karten-titel" id="sz-titel">Szenario</h2>
+    <div class="szenarien" id="szenarien" role="radiogroup" aria-labelledby="sz-titel"></div>
+    <p class="hint" id="sz-intro" style="margin-top:.9rem"></p>
+  </section>
+
+  <section class="glass" aria-labelledby="los-titel">
+    <h2 class="karten-titel" id="los-titel">Spielen</h2>
+    <div class="zeile">
+      <button class="btn btn-voll btn-gross" id="los-btn">Spiel starten →</button>
+      <button class="btn btn-gross" id="regeln-btn">Spielregeln</button>
+      <a class="btn btn-gross" href="spielfeld.html" target="_blank" rel="noopener"><span class="ic ic-drucker" aria-hidden="true"></span> Spielfeld drucken</a>
+    </div>
+    <p class="hint" style="margin-top:.9rem">Ein Handy pro Tisch genügt. Das Brett liegt auf dem Tisch, hier gibt es Würfel und Karten.</p>
+  </section>
+</div>
+
+<!-- 2. Am Zug -->
+<div class="seite" id="zug" hidden>
+  <div class="leiste">
+    <div class="links"><span class="marke"><span class="ic ic-wuerfel" aria-hidden="true"></span></span><span class="was">Am Zug</span></div>
+    <div class="rechts"><span class="gedaempft" id="zug-szenario"></span><button class="iconbtn vollbild-btn" title="Vollbild" aria-label="Vollbild"><span class="ic ic-vollbild" aria-hidden="true"></span></button></div>
+  </div>
+
+  <div class="wuerfelbereich">
+    <div class="wuerfel" id="wuerfel">
+      <button id="w1" aria-pressed="false" aria-label="Würfel"></button>
+      <button id="w2" aria-pressed="false" aria-label="Würfel"></button>
+    </div>
+    <button class="btn btn-voll btn-gross" id="wuerfeln-btn" style="min-width:min(100%,22rem)">Würfeln</button>
+    <p class="wurfhinweis" id="wurfhinweis" aria-live="polite">Würfle mit beiden Würfeln und wähle einen davon.</p>
+  </div>
+
+  <div>
+    <div class="frage-landen">Wo bist du gelandet?</div>
+    <div class="felder" id="felder" style="margin-top:.6rem"></div>
+  </div>
+
+  <div class="fuss-links">
+    <button class="btn" id="zug-regeln-btn">Regeln</button>
+    <button class="btn" id="einleitung-btn">← Einleitung</button>
+  </div>
+</div>
+
+<!-- 3. Regeln -->
+<div class="seite" id="regeln" hidden>
+  <div class="leiste">
+    <div class="links"><span class="marke">§</span><span class="was">Spielregeln</span></div>
+    <div class="rechts"><button class="iconbtn vollbild-btn" title="Vollbild" aria-label="Vollbild"><span class="ic ic-vollbild" aria-hidden="true"></span></button></div>
+  </div>
+  <ol class="regeln" id="regeln-liste"></ol>
+  <div class="fuss-links"><button class="btn btn-voll" id="regeln-zurueck-btn">← Zurück</button></div>
+</div>
+
+<!-- Karte -->
+<div id="karte" role="dialog" aria-modal="true" aria-label="Karte">
+  <div class="leiste">
+    <div class="links"><span class="marke" id="k-marke"></span><span class="was" id="k-was"></span></div>
+    <div class="rechts"><span class="gedaempft" id="k-zaehler"></span><button class="iconbtn vollbild-btn" title="Vollbild" aria-label="Vollbild"><span class="ic ic-vollbild" aria-hidden="true"></span></button></div>
+  </div>
+  <div class="inhalt">
+    <div class="balken"></div>
+    <div class="art" id="k-art"></div>
+    <div class="text" id="k-text" aria-live="polite"></div>
+    <p class="erklaerung" id="k-erklaerung"></p>
+  </div>
+  <div class="tasten" id="k-tasten"></div>
+</div>
+
+<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · Spielidee: «Eile mit Weile – andersrum» von spechtur, nachgebaut mit Erlaubnis.</footer>
+
+<script src="szenarien.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SPEICHER = 'eilemitweile.szenario';
+
+/* Felder und ihre Farben */
+const FELDER = {
+  wahrheit: { label: 'Wahrheit', sym: '?', farbe: 'var(--c-wahrheit)', fg: '#1c1c1c' },
+  pflicht:  { label: 'Pflicht',  sym: '!', farbe: 'var(--c-pflicht)',  fg: '#1c1c1c' },
+  wahl:     { label: 'Wahl',     ic: 'stern',   farbe: 'var(--c-wahl)',    fg: '#ffffff' },
+  wechsel:  { label: 'Wechsel',  ic: 'wechsel', farbe: 'var(--c-wechsel)', fg: '#ffffff' },
+  begegnung:{ label: 'Begegnung', ic: 'herz',   farbe: 'var(--c-begegnung)', fg: '#1c1c1c' },
+  zone:     { label: 'Begegnungszone', ic: 'zone', farbe: 'var(--c-begegnung)', fg: '#1c1c1c' }
+};
+
+let szenario = SZENARIEN[0];
+try {
+  const gemerkt = localStorage.getItem(SPEICHER);
+  szenario = SZENARIEN.find(s => s.id === gemerkt) || SZENARIEN[0];
+} catch (e) { /* Speicher nicht verfügbar */ }
+
+/* Zufall */
+function zufall(n) {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % n;
+}
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = zufall(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* Stapel: jede Karte kommt einmal, dann wird neu gemischt */
+const stapel = {};
+function ziehe(art) {
+  const quelle = art === 'wahrheit' ? szenario.wahrheit
+    : art === 'pflicht' ? szenario.pflicht
+    : art === 'begegnung' ? szenario.begegnung.saetze
+    : szenario.zone.saetze;
+  const schluessel = szenario.id + ':' + art;
+  let s = stapel[schluessel];
+  if (!s || s.rest.length === 0) s = stapel[schluessel] = { rest: mischen(quelle), n: 0, gesamt: quelle.length };
+  s.n = s.n % s.gesamt + 1;
+  return { text: s.rest.pop(), n: s.n, gesamt: s.gesamt };
+}
+
+/* Ansichten */
+function zeige(id) {
+  for (const v of ['start', 'zug', 'regeln']) $(v).hidden = v !== id;
+  $('karte').classList.remove('offen');
+  setzeFarbe();
+  window.scrollTo(0, 0);
+}
+function setzeFarbe() { $('theme-color').content = '#c7d200'; }
+
+/* Szenario-Auswahl */
+function baueAuswahl() {
+  const box = $('szenarien');
+  box.innerHTML = '';
+  SZENARIEN.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'szenario';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(s === szenario));
+    b.innerHTML = '<span class="nr"></span><span><span class="name"></span><span class="sub"></span></span>';
+    b.querySelector('.nr').textContent = String(i + 1).padStart(2, '0');
+    b.querySelector('.name').textContent = s.name;
+    b.querySelector('.sub').textContent = s.sub;
+    b.addEventListener('click', () => {
+      szenario = s;
+      try { localStorage.setItem(SPEICHER, s.id); } catch (e) { /* ignorieren */ }
+      baueAuswahl();
+    });
+    box.appendChild(b);
+  });
+  $('sz-intro').textContent = szenario.intro;
+}
+
+/* Spielfelder-Knöpfe (die Beschriftung der Begegnung hängt vom Szenario ab) */
+function baueFelder() {
+  const box = $('felder');
+  box.innerHTML = '';
+  for (const art of ['wahrheit', 'pflicht', 'wahl', 'wechsel', 'begegnung', 'zone']) {
+    const f = FELDER[art];
+    const b = document.createElement('button');
+    b.className = 'feld ' + art;
+    const label = art === 'begegnung' ? szenario.begegnung.label : f.label;
+    b.innerHTML = '<span class="sym"></span><span></span>';
+    const sym = b.firstChild;
+    if (f.sym) sym.textContent = f.sym; else sym.innerHTML = '<span class="ic ic-' + f.ic + '" aria-hidden="true"></span>';
+    b.lastChild.textContent = label;
+    b.addEventListener('click', () => oeffneKarte(art));
+    box.appendChild(b);
+  }
+  $('zug-szenario').textContent = szenario.name;
+}
+
+/* Würfel */
+const PUNKTE = {
+  1: [[50, 50]],
+  2: [[28, 28], [72, 72]],
+  3: [[28, 28], [50, 50], [72, 72]],
+  4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+  5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]],
+  6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]]
+};
+let augen = [0, 0];
+function zeichneWuerfel(el, n) {
+  el.innerHTML = n
+    ? '<svg viewBox="0 0 100 100" aria-hidden="true">' + PUNKTE[n].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>').join('') + '</svg>'
+    : '';
+  el.setAttribute('aria-label', n ? 'Würfel: ' + n : 'Würfel');
+}
+let rollt = false;
+function wuerfeln() {
+  if (rollt) return;
+  rollt = true;
+  $('wuerfel').classList.add('rollt');
+  for (const id of ['w1', 'w2']) $(id).setAttribute('aria-pressed', 'false');
+  $('wurfhinweis').textContent = '…';
+  const reduziert = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let schritte = reduziert ? 1 : 9;
+  const takt = setInterval(() => {
+    augen = [1 + zufall(6), 1 + zufall(6)];
+    zeichneWuerfel($('w1'), augen[0]);
+    zeichneWuerfel($('w2'), augen[1]);
+    if (--schritte <= 0) {
+      clearInterval(takt);
+      rollt = false;
+      $('wuerfel').classList.remove('rollt');
+      $('wurfhinweis').textContent = 'Wähle einen Würfel und ziehe im Uhrzeigersinn.';
+    }
+  }, 75);
+}
+function waehleWuerfel(i) {
+  if (rollt || !augen[i]) return;
+  $('w1').setAttribute('aria-pressed', String(i === 0));
+  $('w2').setAttribute('aria-pressed', String(i === 1));
+  const n = augen[i];
+  $('wurfhinweis').textContent = 'Ziehe ' + n + (n === 1 ? ' Feld' : ' Felder') + ' im Uhrzeigersinn.';
+}
+
+/* Karten */
+let aktuelleArt = null;
+function kartenKopf(art, zaehler) {
+  const f = FELDER[art];
+  const k = $('karte');
+  k.style.setProperty('--k-bg', f.farbe);
+  k.style.setProperty('--k-fg', f.fg);
+  const marke = $('k-marke');
+  if (f.sym) marke.textContent = f.sym; else marke.innerHTML = '<span class="ic ic-' + f.ic + '" aria-hidden="true"></span>';
+  $('k-was').textContent = art === 'begegnung' ? szenario.begegnung.label : f.label;
+  $('k-zaehler').textContent = zaehler || '';
+  const meta = $('theme-color');
+  meta.content = ({ wahrheit: '#23b2c6', pflicht: '#ed6a69', wahl: '#1c1c1c', wechsel: '#616bb0', begegnung: '#fbb800', zone: '#fbb800' })[art];
+  k.classList.add('offen');
+}
+function taste(text, klasse, fn) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + klasse;
+  b.textContent = text;
+  b.addEventListener('click', fn);
+  $('k-tasten').appendChild(b);
+  return b;
+}
+function schliesseKarte() {
+  aktuelleArt = null;
+  $('karte').classList.remove('offen');
+  setzeFarbe();
+}
+function setzeText(text, art, erklaerung) {
+  const t = $('k-text');
+  t.textContent = text;
+  t.classList.remove('rein'); void t.offsetWidth; t.classList.add('rein');
+  $('k-art').textContent = art || '';
+  $('k-art').hidden = !art;
+  $('k-erklaerung').textContent = erklaerung || '';
+  $('k-erklaerung').hidden = !erklaerung;
+}
+function oeffneKarte(art) {
+  aktuelleArt = art;
+  $('k-tasten').innerHTML = '';
+  if (art === 'wahrheit' || art === 'pflicht') {
+    const z = ziehe(art);
+    kartenKopf(art, z.n + ' / ' + z.gesamt);
+    setzeText(z.text);
+    taste('Fertig →', 'btn-voll', schliesseKarte);
+    taste('Andere Karte', '', () => oeffneKarte(art));
+  } else if (art === 'wahl') {
+    kartenKopf(art);
+    setzeText('Du hast die Wahl.', '', 'Wahrheit oder Pflicht: Was passt dir gerade besser?');
+    const w = taste('Wahrheit', 'btn-wahl w', () => oeffneKarte('wahrheit'));
+    taste('Pflicht', 'btn-wahl p', () => oeffneKarte('pflicht'));
+    w.focus();
+  } else if (art === 'wechsel') {
+    kartenKopf(art);
+    setzeText('Wechsel!', '', 'Nimm Figur und Punktekarte und gehe im Uhrzeigersinn an den nächsten Tisch, aufs gleiche Feld. Stehen dort schon fünf Figuren, dann einen Tisch weiter.');
+    taste('Fertig →', 'btn-voll', schliesseKarte);
+  } else { /* begegnung oder zone */
+    const b = art === 'begegnung' ? szenario.begegnung : szenario.zone;
+    const z = ziehe(art);
+    kartenKopf(art, z.n + ' / ' + z.gesamt);
+    const titel = art === 'begegnung' ? szenario.begegnung.label + ' – ein Satzanfang' : 'Begegnungszone – ein Satzanfang';
+    setzeText(z.text, titel, b.hinweis);
+    taste('Fertig →', 'btn-voll', schliesseKarte);
+    taste('Anderer Satzanfang', '', () => oeffneKarte(art));
+  }
+}
+
+/* Regeln */
+function baueRegeln() {
+  const sym = (t) => '<span class="sym-i">' + t + '</span>';
+  const ic = (n) => sym('<span class="ic ic-' + n + '" aria-hidden="true"></span>');
+  const b = szenario.begegnung.label;
+  const teile = [
+    'Alle stellen ihre Figur auf ein <b>freies weisses Feld</b>. Es gibt keinen Start und kein Ziel.',
+    'Würfle mit <b>zwei Würfeln</b> und wähle einen davon. Gezogen wird im Uhrzeigersinn.',
+    'Landest du auf einem Feld, auf dem schon jemand steht: <b>Begegnung!</b> Tippe ' + ic('herz') + ' an: Die App zeigt einen Satzanfang (' + b + '). Beide bekommen einen Punkt. Das Symbol des Feldes entfällt.',
+    'Sonst gilt das <b>Symbol des Feldes</b>: ' + sym('?') + ' Wahrheit, ' + sym('!') + ' Pflicht, ' + ic('stern') + ' Wahl (Wahrheit oder Pflicht) oder ' + ic('wechsel') + ' Wechsel. Tippe das Symbol in der App an.',
+    '<b>Treppe:</b> Am dunklen Feld mit dem Pfeil am Ende eines Arms darfst du die Treppe zur Begegnungszone in der Mitte nehmen.',
+    '<b>Begegnungszone:</b> Sag etwas zur ganzen Gruppe (' + ic('zone') + '). Im nächsten Zug verlässt du die Mitte über eine beliebige Treppe.',
+    '<b>Wechsel:</b> Nimm Figur und Punktekarte und gehe im Uhrzeigersinn an den nächsten Tisch, aufs gleiche Feld.',
+    'Gespielt wird, bis die Zeit um ist. Ein Handy pro Tisch reicht.'
+  ];
+  $('regeln-liste').innerHTML = teile.map(t => '<li><span>' + t + '</span></li>').join('');
+}
+
+/* Vollbild */
+const vb = document.documentElement.requestFullscreen ? true : false;
+document.querySelectorAll('.vollbild-btn').forEach(b => {
+  if (!vb) { b.hidden = true; return; }
+  b.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  });
+});
+
+/* Verdrahtung */
+let vorherige = 'start';
+$('los-btn').addEventListener('click', () => { baueFelder(); zeige('zug'); });
+$('regeln-btn').addEventListener('click', () => { vorherige = 'start'; baueRegeln(); zeige('regeln'); });
+$('zug-regeln-btn').addEventListener('click', () => { vorherige = 'zug'; baueRegeln(); zeige('regeln'); });
+$('regeln-zurueck-btn').addEventListener('click', () => zeige(vorherige));
+$('einleitung-btn').addEventListener('click', () => zeige('start'));
+$('wuerfeln-btn').addEventListener('click', wuerfeln);
+$('w1').addEventListener('click', () => waehleWuerfel(0));
+$('w2').addEventListener('click', () => waehleWuerfel(1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && aktuelleArt) { schliesseKarte(); return; }
+  if (e.key === ' ' && !$('zug').hidden && !aktuelleArt && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); wuerfeln(); }
+});
+
+baueAuswahl();
+</script>
+</body>
+</html>
