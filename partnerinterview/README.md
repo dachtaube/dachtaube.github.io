@@ -13,4 +13,4 @@ Ordner auf einen beliebigen statischen Webserver laden (z. B. GitHub Pages). Kei
 - `PUBLIC_BASE` – öffentliche Adresse, falls die Vorbereitung lokal (file://) geöffnet wird
 - `GITHUB_REPO` – `besitzer/repo`; dann liest die Auswahlliste `saetze/` direkt über die GitHub-API (index.json wird nicht mehr nötig)
 
-Der QR-Code wird über api.qrserver.com erzeugt.
+Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.

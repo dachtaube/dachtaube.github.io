@@ -53,4 +53,4 @@ Ohne `DB_URL` läuft alles im **Testmodus**: Das Board lebt nur im eigenen Brows
 - Boards ohne Kursleitung (Browserdaten gelöscht, kein Kursleitungs-Link aufbewahrt) sind nach Ablauf nicht mehr lesbar, bleiben aber als Daten liegen, bis man sie in der Firebase-Konsole löscht (`boards`, `ablauf`, `geheim`, `leiter`).
 - Boards in «Meine Boards» nach Gebrauch löschen. Die Daten liegen bei Google (Standort wie in Schritt 2 gewählt).
 
-Der QR-Code wird über api.qrserver.com erzeugt (wie beim Partnerinterview).
+Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.

@@ -315,7 +315,7 @@
   </div>
 </main>
 
-<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
+<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
 <div id="overlay">
   <div class="titel" id="overlay-titel"></div>
@@ -326,11 +326,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
+<script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script src="strahl.js"></script>
 <script>
 'use strict';
-const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
 const ENTWURF = 'schlange-entwurf';
 const $ = id => document.getElementById(id);
 
@@ -504,11 +504,11 @@ $('ton-an').addEventListener('click', () => setzeTon(true));
 $('ton-aus').addEventListener('click', () => setzeTon(false));
 $('ton-test').addEventListener('click', () => { localStorage.removeItem('schlange-ton'); tonFreigeben(); setTimeout(() => signalton(false), 60); });
 $('jetzt-erledigt').addEventListener('click', () => {
-  const erste = meldungListe(stand)[0];
+  const erste = meldungListe(stand, schlangeId)[0];
   if (erste) erledigt(erste[0]);
 });
 $('alle-weg').addEventListener('click', () => {
-  const n = meldungListe(stand).length;
+  const n = meldungListe(stand, schlangeId).length;
   if (!n) return toast('Es wartet niemand.');
   if (!confirm(n === 1 ? 'Die eine Meldung entfernen?' : 'Alle ' + n + ' Meldungen entfernen?')) return;
   live.schreibe('meldungen', null);
@@ -591,9 +591,15 @@ function ladeSchlange(id) {
         }).catch(() => {});
       }
       if (document.activeElement !== $('titel')) $('titel').value = stand.meta.titel || '';
-      if (document.activeElement !== $('namen')) { $('namen').value = stand.meta.namen || ''; zeichneKlassen(); }
+      /* Namen liegen nur in diesem Browser; in der Datenbank stehen Nummern. Alte Warteschlangen mit Klarnamen werden hier umgestellt. */
+      const dbNamen = namenListe(stand.meta.namen);
+      if (!lokaleNamen(schlangeId).length && dbNamen.length && dbNamen.some(n => !/^\d+$/.test(n))) {
+        speichereLokaleNamen(schlangeId, dbNamen);
+        setze({ namen: nummernListe(dbNamen.length) });
+      }
+      if (document.activeElement !== $('namen')) { $('namen').value = lokaleNamen(schlangeId).join('\n'); zeichneKlassen(); }
       /* Signalton bei neuen Meldungen */
-      const ids = meldungListe(stand).map(([kid]) => kid);
+      const ids = meldungListe(stand, schlangeId).map(([kid]) => kid);
       if (bekannte && tonAn) {
         const neu = ids.filter(kid => !bekannte.has(kid));
         if (neu.length) signalton(neu.some(kid => stand.meldungen[kid].dringend));
@@ -626,8 +632,9 @@ function textGeaendert(feld) {
   speicherTimer = setTimeout(async () => {
     if (!live || schlangeId !== id) return;   // inzwischen andere Warteschlange geöffnet
     const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
-    const namen = namenListe($('namen').value).join('\n');
-    await setze({ titel: titel || 'Warteschlange', namen });
+    const liste = namenListe($('namen').value);
+    speichereLokaleNamen(id, liste);
+    await setze({ titel: titel || 'Warteschlange', namen: nummernListe(liste.length) });
     merkeSchlange(id, titel);
     zeichneListe();
   }, 600);
@@ -637,8 +644,8 @@ function textGeaendert(feld) {
 function zeichneNamenHinweis() {
   const n = namenListe($('namen').value).length;
   $('namen-hint').textContent = n
-    ? n + (n === 1 ? ' Name' : ' Namen') + '. Die Schüler:innen tippen ihren Namen an, statt ihn einzugeben.'
-    : 'Mit Klassenliste tippen die Schüler:innen ihren Namen an, statt ihn einzugeben. Vornamen genügen. Leer lassen: Alle schreiben ihren Namen selbst.';
+    ? n + (n === 1 ? ' Name' : ' Namen') + '. Die Schüler:innen tippen ihre Nummer an (Zeile in der Liste). Die Namen bleiben in diesem Browser.'
+    : 'Mit Klassenliste tippen die Schüler:innen ihre Nummer an (Zeile in der Liste); die Namen bleiben in diesem Browser. Leer lassen: Alle schreiben ihren Namen selbst.';
 }
 
 function zeichneEinstellungen() {
@@ -680,7 +687,7 @@ function erledigt(id) {
   live.schreibe('meldungen/' + id, null);
 }
 function zeichneStrahlHier() {
-  const liste = meldungListe(stand);
+  const liste = meldungListe(stand, schlangeId);
   const erste = liste[0];
   $('jetzt').hidden = !erste;
   if (erste) {
@@ -716,7 +723,7 @@ async function erstelle() {
   const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
   const jetzt = Date.now();
   const m = {
-    titel, owner: ich, t: jetzt, gesperrt: false, namen: namenListe(entwurf.namen).join('\n'),
+    titel, owner: ich, t: jetzt, gesperrt: false, namen: nummernListe(namenListe(entwurf.namen).length),
     fertig: entwurf.fertig !== false, dringend: entwurf.dringend !== false, darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);
@@ -730,6 +737,7 @@ async function erstelle() {
       try { await schreibeWurzel(aenderungen); break; }
       catch (e) { if (versuch >= 4) throw e; }
     }
+    speichereLokaleNamen(id, namenListe(entwurf.namen));
     merkeSchlange(id, titel, k);
     merkeSchlangeCode(id, m.code);
     localStorage.setItem('schlange-klasse-' + id, localStorage.getItem('schlange-klasse-entwurf') || '');
@@ -787,7 +795,7 @@ function zeigeOverlayCode(code) {
 function qrBild(link, px) {
   const img = new Image();
   img.alt = 'QR-Code zur Warteschlange';
-  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(link);
+  img.src = qrDatenUrl(link);
   return img;
 }
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<title>Datenschutz · Webtools für die Schule</title>
+<style>
+  :root{--bg:#26282b;--fg:#f2f2f2;--sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;--serif:'DejaVu Serif',Georgia,'Times New Roman',serif;--soft:color-mix(in srgb,var(--fg) 7%,transparent)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;line-height:1.5}
+  main{max-width:52rem;margin:0 auto;padding:1.8rem 1.2rem 3rem}
+  a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.15em}
+  a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+  .zurueck{font-size:.8rem;opacity:.8}
+  h1{font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.8rem,7vw,3rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;display:inline-block;margin:1rem 0 1.2rem}
+  h2{font-size:1rem;text-transform:uppercase;letter-spacing:.12em;margin:2rem 0 .6rem}
+  p,li{font-family:var(--serif);font-size:1.02rem;margin-bottom:.6rem}
+  ul{padding-left:1.3rem}
+  .tabelle{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{text-align:left;vertical-align:top;padding:.5rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--fg) 25%,transparent)}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
+  footer{max-width:52rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+  <a class="zurueck" href="index.html">← Alle Webtools</a>
+  <h1>Datenschutz</h1>
+  <p>Diese Webtools sind für den Unterricht gedacht. Sie kommen ohne Login, ohne Cookies, ohne Werbung und ohne Statistik aus. Auf dieser Seite steht, welche Daten dabei wo liegen.</p>
+
+  <h2>Verantwortlich</h2>
+  <p>Die Lehrperson, die ein Tool im Unterricht einsetzt, entscheidet über dessen Einsatz. Betrieben wird die Webseite von «dachtaube» (<a href="https://github.com/dachtaube" rel="noopener" target="_blank">github.com/dachtaube</a>).</p>
+
+  <h2>Was die Webseite selbst tut</h2>
+  <ul>
+    <li>Die Seiten werden über GitHub Pages ausgeliefert. Dabei sieht GitHub die IP-Adresse der aufrufenden Geräte.</li>
+    <li>Es werden keine Cookies gesetzt und keine externen Skripte, Schriften oder Dienste eingebunden. QR-Codes entstehen lokal im Browser; Links werden an keinen Drittdienst gesendet.</li>
+    <li>Einstellungen und Entwürfe liegen im Speicher des eigenen Browsers (localStorage) und lassen sich dort über die Browserdaten löschen.</li>
+  </ul>
+
+  <h2>Tools mit gemeinsamer Datenbank</h2>
+  <p>Feedbackboard, Umfrage, Wortwolke, Fragenwand und Warteschlange synchronisieren über eine Firebase Realtime Database (Google). Der Datenbankstandort ist Europa (Belgien, europe-west1). Jedes Gerät meldet sich anonym an (zufällige Kennung, kein Name, kein Passwort); dabei ist die IP-Adresse für Google sichtbar. Wer den Link oder den Kurzcode einer Sitzung kennt, kann sie lesen und mitmachen.</p>
+  <div class="tabelle">
+  <table>
+    <tr><th>Tool</th><th>Gespeichert in der Datenbank</th></tr>
+    <tr><td>Feedbackboard</td><td>Titel, Zettel (Text, Farbe, Position), Gerätekennung</td></tr>
+    <tr><td>Umfrage</td><td>Frage, Antworten, Stimmen mit Gerätekennung</td></tr>
+    <tr><td>Wortwolke</td><td>Frage, Beiträge, Gerätekennung</td></tr>
+    <tr><td>Fragenwand</td><td>Titel, Fragen (Text, optional ein Name, wenn die Lehrperson das erlaubt), Stimmen, Gerätekennung</td></tr>
+    <tr><td>Warteschlange</td><td>Titel, Meldungen mit Nummer, Art und Zeitpunkt, Gerätekennung. Mit Klassenliste liegen die Namen nur im Browser der Lehrperson; ohne Klassenliste liegt der selbst eingegebene Name in der Datenbank.</td></tr>
+  </table>
+  </div>
+  <p style="margin-top:.8rem">Freitext kann Angaben über Personen enthalten. Was eingegeben wird, ist für alle mit dem Link sichtbar.</p>
+
+  <h2>Löschung</h2>
+  <ul>
+    <li>Die Kursleitung wählt eine Frist (1 Tag bis 3 Monate, Standard 1 Monat) oder löscht die Sitzung jederzeit selbst unter «Meine …».</li>
+    <li>Nach Ablauf der Frist ist eine Sitzung nicht mehr lesbar. Die Daten werden endgültig entfernt, sobald die Kursleitung die Vorbereitung im selben Browser wieder öffnet.</li>
+  </ul>
+
+  <h2>Tools nur im Browser</h2>
+  <p>Toolbox (Klassenlisten, Sitzplan, Timer), Check-in, Eile mit Weile und Partnerinterview übertragen keine Eingaben an eine Datenbank. Klassenlisten der Toolbox liegen nur im Browser der Lehrperson; Exportdateien sind sorgfältig aufzubewahren.</p>
+</main>
+<footer>dachtaube.github.io · © dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
+</body>
+</html>

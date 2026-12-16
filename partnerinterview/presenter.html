@@ -212,7 +212,7 @@
   </div>
 </main>
 
-<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
+<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
 <div id="overlay">
   <div class="titel" id="overlay-titel"></div>
@@ -231,10 +231,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../qr.js"></script>
 <script>
 'use strict';
 
-const QR_API   = 'https://api.qrserver.com/v1/create-qr-code/';
 const PRESETS  = [3, 5, 7, 10, 15];
 const SPEICHER = 'partnerinterview-vorbereitung';
 
@@ -476,8 +476,7 @@ function aktualisiere() {
 
 /* ── Link und QR-Code ────────────────────────────────────── */
 function qrBild(link, pixel) {
-  return '<img src="' + QR_API + '?size=' + pixel + 'x' + pixel + '&qzone=4&data=' + encodeURIComponent(link) +
-    '" alt="QR-Code zum Fragensatz">';
+  return '<img src="' + qrDatenUrl(link, 4) + '" alt="QR-Code zum Fragensatz">';
 }
 
 function basis() {

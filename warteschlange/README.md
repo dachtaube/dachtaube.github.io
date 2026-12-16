@@ -9,7 +9,7 @@ Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich per Link, 
 
 ## Bedienung
 - **Klassenliste:** Wie in der Toolbox unter «Klasse»: Klasse wählen, neu, umbenennen, löschen, exportieren, importieren (Toolbox-Export .json, oder .txt/.csv mit einem Namen pro Zeile). Es sind dieselben Klassen wie in der Toolbox (localStorage `sitzplan-v1`, gleicher Browser); Änderungen an den Namen gelten in beiden Tools. «Ohne Klassenliste»: Alle schreiben ihren Namen selbst.
-- **Schüler:innen:** Namen antippen (mit Klassenliste) oder eingeben, dann «Ich habe eine Frage», «Dringende Frage» oder «Ich bin fertig». Die Seite zeigt die eigene Position («Nr. 3 von 7»). «Frage zurückziehen» meldet wieder ab. Pro Gerät gibt es höchstens eine Meldung.
+- **Schüler:innen:** Die eigene Nummer antippen (mit Klassenliste; Nummer = Zeile in der Liste) oder einen Namen eingeben (ohne Klassenliste), dann «Ich habe eine Frage», «Dringende Frage» oder «Ich bin fertig». Die Seite zeigt die eigene Position («Nr. 3 von 7»). «Frage zurückziehen» meldet wieder ab. Pro Gerät gibt es höchstens eine Meldung.
 - **Zeitstrahl:** Jede Meldung ist ein Kreis mit der Nummer in der Reihenfolge; der erste ist gefüllt. Dringende Fragen zeigen ein rotes Warnzeichen, fertige Arbeiten einen grünen Haken. Dringende Fragen rutschen nach vorne: vor alle anderen, untereinander in der Reihenfolge der Meldung.
 - **Lehrperson:** Das Kontrollzentrum bleibt auf dem eigenen Bildschirm, das Beamer-Fenster ist reine Anzeige. «Erledigt» drückt man im Kontrollzentrum. Die Person bekommt auf dem Handy eine Meldung. Nur im Kontrollzentrum steht neben jedem Namen die Wartezeit; Beamer und Handy zeigen sie nicht.
 - **Signalton:** Leiser Doppelton bei jeder neuen Meldung, dreifach bei dringenden Fragen. Nur im Kontrollzentrum. Browser spielen Töne erst ab, nachdem man einmal auf die Seite geklickt hat.
@@ -22,8 +22,9 @@ Die Warteschlange nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldu
 Gespeichert wird unter `schlangen/<id>` (Titel, Klassenliste, Einstellungen, Meldungen), dazu `schlange-ablauf`, `schlange-geheim` und `schlange-leiter` wie beim Feedbackboard sowie der Kurzcode unter `kurzcodes/` (Typ `schlange`, siehe `kurzcode.js`).
 
 ## Datenschutz und Sicherheit
-- Kein Login. Gespeichert werden Titel, Klassenliste und die Meldungen (Name, Art, Zeitpunkt, die zufällige Gerätekennung). Vornamen genügen; wer den Link kennt, kann die Namen sehen.
+- Kein Login. Mit Klassenliste liegen die Namen nur im Browser der Lehrperson (localStorage `schlange-namenliste-<id>`). In der Datenbank stehen nur Nummern (1, 2, 3 …), die Meldungen (Nummer, Art, Zeitpunkt, die zufällige Gerätekennung) und der Titel. Kontrollzentrum und Beamer-Fenster (gleicher Browser) lösen die Nummern lokal in Namen auf; in einem anderen Browser erscheinen nur die Nummern. Ohne Klassenliste tippen die Schüler:innen selbst einen Namen ein; dieser liegt dann in der Datenbank.
+- Ältere Warteschlangen mit Namen in der Datenbank werden beim ersten Öffnen im Kontrollzentrum auf Nummern umgestellt.
 - Die Datenbankregeln prüfen: Titel, Klassenliste und Einstellungen nur durch die Kursleitung; melden, ändern und zurückziehen nur für das eigene Gerät; erledigen auch die Kursleitung. Die Zeit einer Meldung setzt die Datenbank selbst, niemand kann vordrängeln.
 - Automatisches Löschen nach 1 Tag bis 3 Monaten (Standard 1 Monat) oder nie. Die Frist beginnt jedes Mal neu, wenn die Kursleitung die Warteschlange im Kontrollzentrum öffnet.
 
-Der QR-Code wird über api.qrserver.com erzeugt (wie bei den anderen Tools).
+Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.

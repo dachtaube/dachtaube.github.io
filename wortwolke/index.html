@@ -293,7 +293,7 @@
   </div>
 </main>
 
-<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
+<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
 <div id="overlay">
   <div class="titel" id="overlay-titel"></div>
@@ -304,10 +304,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
+<script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script>
 'use strict';
-const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
 const ENTWURF = 'wolke-entwurf';
 const ANZAHLEN = [1, 2, 3, 5, 10];
 const $ = id => document.getElementById(id);
@@ -612,7 +612,7 @@ function zeigeOverlayCode(code) {
 function qrBild(link, px) {
   const img = new Image();
   img.alt = 'QR-Code zur Wortwolke';
-  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(link);
+  img.src = qrDatenUrl(link);
   return img;
 }
 

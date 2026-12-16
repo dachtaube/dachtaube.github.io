@@ -158,7 +158,7 @@
   <div class="fuss" id="fuss"></div>
 </main>
 
-<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
+<footer class="lizenz">© dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
 <div id="qr-ecke" hidden title="Gross zeigen"></div>
 <div id="overlay">
@@ -171,10 +171,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
+<script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script>
 'use strict';
-const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
 const $ = id => document.getElementById(id);
 const param = new URLSearchParams(location.search);
 const wolkeId = (param.get('w') || '').toLowerCase();
@@ -491,7 +491,7 @@ const teilnahmeLink = () => new URL('wolke.html?w=' + wolkeId, location.href).hr
 function qrBild(px) {
   const img = new Image();
   img.alt = 'QR-Code zur Wortwolke';
-  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  img.src = qrDatenUrl(teilnahmeLink());
   return img;
 }
 

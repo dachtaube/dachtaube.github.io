@@ -115,7 +115,22 @@ function merkeSchlangeCode(id, code) {
   u.c = code;
   localStorage.setItem(MEINE, JSON.stringify(liste));
 }
+/* Klassenliste: nur lokal im Browser der Lehrperson. In der Datenbank stehen nur Nummern (1, 2, 3 …). */
+const NAMENLISTE = id => 'schlange-namenliste-' + id;
+function lokaleNamen(id) {
+  try { const l = JSON.parse(localStorage.getItem(NAMENLISTE(id))); return Array.isArray(l) ? l.map(String) : []; } catch (e) { return []; }
+}
+function speichereLokaleNamen(id, liste) {
+  try { localStorage.setItem(NAMENLISTE(id), JSON.stringify(liste)); } catch (e) {}
+}
+const nummernListe = n => Array.from({ length: n }, (_, i) => String(i + 1)).join('\n');
+/* Nummer in den lokal gespeicherten Namen auflösen; ohne lokale Liste bleibt die Nummer stehen */
+function aufloesen(id, name) {
+  const l = id ? lokaleNamen(id) : [];
+  return /^\d+$/.test(name) && l[Number(name) - 1] ? l[Number(name) - 1] : name;
+}
 function vergissSchlange(id) {
+  localStorage.removeItem(NAMENLISTE(id));
   localStorage.setItem(MEINE, JSON.stringify(meineSchlangen().filter(u => u.id !== id)));
   localStorage.removeItem('schlange-klasse-' + id);
 }
@@ -364,12 +379,13 @@ async function werdeLeitung(id, schluessel) {
 /* ── Meldungen ────────────────────────────────────────────
    meldungen/<Gerätekennung>: {name, art: 'frage'|'fertig', dringend, t}
    Eine Meldung pro Gerät. Reihenfolge nach Zeit: die älteste ist als Nächstes dran. */
-function meldungListe(baum) {
+function meldungListe(baum, id) {
   // Dringende Fragen rutschen nach vorne (untereinander nach Zeit), dann alle übrigen nach Zeit
   const dringend = k => k.dringend === true && k.art !== 'fertig' ? 0 : 1;
   return Object.entries((baum && baum.meldungen) || {})
     .filter(([, k]) => k && typeof k.name === 'string' && typeof k.t === 'number')
-    .sort((a, b) => dringend(a[1]) - dringend(b[1]) || a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1));
+    .sort((a, b) => dringend(a[1]) - dringend(b[1]) || a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1))
+    .map(([kid, k]) => [kid, id ? Object.assign({}, k, { name: aufloesen(id, k.name) }) : k]);
 }
 
 /* Wartezeit in Worten */

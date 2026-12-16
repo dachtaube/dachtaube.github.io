@@ -27,4 +27,4 @@ Gespeichert wird unter `wolken/<id>` (Frage, Einstellungen, Beiträge), dazu `wo
 - Die Höchstzahl Beiträge pro Person prüft nur die Seite. «Verborgen» blendet das Ergebnis nur in der Anzeige aus; wer Entwicklerwerkzeuge bedienen kann, könnte die Beiträge trotzdem lesen.
 - Automatisches Löschen nach 1 Tag bis 3 Monaten (Standard 1 Monat) oder nie. Wortwolken nach Gebrauch unter «Meine Wortwolken» löschen.
 
-Der QR-Code wird über api.qrserver.com erzeugt (wie bei den anderen Tools).
+Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.

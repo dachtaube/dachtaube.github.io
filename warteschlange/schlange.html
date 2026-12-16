@@ -164,7 +164,7 @@
 
   <!-- Name wählen -->
   <section id="wer" hidden>
-    <span class="kicker">Wer bist du?</span>
+    <span class="kicker">Wer bist du? Tippe deine Nummer.</span>
     <div id="namen"></div>
     <form id="name-form">
       <input type="text" id="name-text" maxlength="30" placeholder="Dein Name" autocomplete="off" autocapitalize="words">
@@ -216,11 +216,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
+<script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script src="strahl.js"></script>
 <script>
 'use strict';
-const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
 const $ = id => document.getElementById(id);
 const param = new URLSearchParams(location.search);
 const schlangeId = (param.get('s') || '').toLowerCase();
@@ -302,7 +302,7 @@ function beiAenderung(baum) {
 
 function zeichne() {
   const m = daten.meta;
-  const liste = meldungListe(daten);
+  const liste = meldungListe(daten, beamer ? schlangeId : null);
   $('titel').textContent = m.titel || 'Warteschlange';
   $('sperre').hidden = !geschlossen();
 
@@ -315,7 +315,7 @@ function zeichne() {
     $('melden').hidden = ohneName || !!meine;
     $('position').hidden = !meine || ohneName;
     if (ohneName) zeichneNamen(namen);
-    $('mein-name').textContent = meinName;
+    $('mein-name').textContent = namen.length ? 'Nr. ' + meinName : meinName;
     $('melde-dringend').hidden = m.dringend !== true;
     $('melde-fertig').hidden = m.fertig !== true;
     $('wahl').querySelectorAll('.melden').forEach(b => { b.disabled = geschlossen() || !ich; });
@@ -341,7 +341,7 @@ function zeichne() {
 }
 
 function strahlZeichnen(still) {
-  zeichneStrahl($('strahl-box'), meldungListe(daten), {
+  zeichneStrahl($('strahl-box'), meldungListe(daten, beamer ? schlangeId : null), {
     richtung: beamer ? 'quer' : 'hoch',
     zeit: false,
     ich: beamer ? null : ich,
@@ -430,7 +430,7 @@ const teilnahmeLink = () => new URL('schlange.html?s=' + schlangeId, location.hr
 function qrBild(px) {
   const img = new Image();
   img.alt = 'QR-Code zur Warteschlange';
-  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  img.src = qrDatenUrl(teilnahmeLink());
   return img;
 }
 
