@@ -1,0 +1,46 @@
+/* Fragenwand – eine Frage als Karte (Handy, Kontrollzentrum, Beamer)
+   Farben kommen vom umgebenden Element: --fg (Schrift, Rahmen), --karte (Grund),
+   --linie (feine Linien), --akzent (Markierung), --gruen. */
+.fragen{display:flex;flex-direction:column;gap:.7em;list-style:none}
+.frage{display:flex;gap:.9em;align-items:flex-start;padding:.85em 1em .9em .7em;border:.14em solid var(--fg);border-radius:.7em;background:var(--karte);color:var(--fg);position:relative}
+.frage.stern{box-shadow:inset .45em 0 0 var(--akzent)}
+.frage.beantwortet .f-text{opacity:.7}
+.frage.fokus{outline:.25em solid var(--akzent);outline-offset:.15em}
+.frage.wartet{border-style:dashed}
+
+.f-wertung{display:flex;flex-direction:column;align-items:center;min-width:2.6em;gap:.05em;flex:none}
+.f-pfeil{width:2.3em;height:2.1em;border:0;border-radius:.45em;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center;opacity:.55;transition:opacity .15s,background .15s}
+.f-pfeil .ic{width:1.35em;height:1.35em}
+.f-pfeil:hover:not(:disabled){opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
+.f-pfeil[aria-pressed=true]{opacity:1;background:var(--fg);color:var(--karte)}
+.f-pfeil:disabled{cursor:default;opacity:.25}
+.f-pfeil:focus-visible{outline:.15em solid currentColor;outline-offset:.1em}
+.f-punkte{font-weight:800;font-size:1.15em;line-height:1.1;font-variant-numeric:tabular-nums;min-height:1.1em}
+.f-wertung.nur-zahl .f-punkte{font-size:1.4em;margin-top:.25em}
+.f-wertung.nur-zahl small{font-size:.62em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+
+.f-inhalt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.45em}
+.f-text{font-weight:700;font-size:1.08em;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;hyphens:auto}
+.f-info{display:flex;flex-wrap:wrap;gap:.25em .8em;align-items:center;font-size:.8em;opacity:.75}
+.f-info b{font-weight:800}
+.f-marke{display:inline-flex;align-items:center;gap:.3em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.92em;opacity:1}
+.f-marke.gruen{color:var(--gruen)}
+.f-antwort{border-left:.25em solid var(--fg);padding:.35em 0 .35em .8em;font-family:var(--serif);font-style:italic;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.f-antwort span{display:block;font-family:var(--sans);font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.7em;opacity:.7;margin-bottom:.2em}
+
+.f-aktionen{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.2em}
+.f-knopf{font:800 .72rem var(--sans);text-transform:uppercase;letter-spacing:.07em;min-height:2.2rem;padding:.3em .7em;border:.14em solid var(--fg);border-radius:.45em;
+  background:transparent;color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;gap:.4em;transition:transform .12s ease}
+.f-knopf:hover{transform:translateY(-2px)}
+.f-knopf:active{transform:translateY(1px)}
+.f-knopf[aria-pressed=true],.f-knopf.voll{background:var(--fg);color:var(--karte)}
+.f-knopf:focus-visible{outline:.15em solid var(--fg);outline-offset:.15em}
+.f-knopf.leise{border-color:transparent;opacity:.75}
+.f-knopf.leise:hover{opacity:1;border-color:var(--fg)}
+
+.f-antwort-form{display:flex;flex-direction:column;gap:.45em}
+.f-antwort-form textarea{width:100%;min-height:5rem;font:400 1rem var(--sans);color:var(--fg);background:transparent;border:.14em solid var(--fg);border-radius:.45em;padding:.55em .75em;resize:vertical;line-height:1.4}
+.f-antwort-form textarea:focus{outline:.15em solid var(--fg);outline-offset:.1em}
+.fragen-leer{font-family:var(--serif);font-style:italic;line-height:1.45;opacity:.8;padding:.6em 0}
+
+@media (prefers-reduced-motion:reduce){.f-knopf,.f-pfeil{transition:none}}
