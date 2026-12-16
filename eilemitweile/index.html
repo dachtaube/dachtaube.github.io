@@ -52,10 +52,13 @@
   .btn:hover{transform:translateY(-2px)}
   .btn:active{transform:translateY(1px)}
   .btn:disabled{opacity:.35;cursor:default;transform:none}
-  .btn-voll{background:var(--fg);color:var(--bg)}
+  .btn-voll{background:var(--fg);color:var(--bg);border-color:var(--fg)}
   .btn-gross{min-height:3.4rem;font-size:var(--fs-text)}
   .zeile{display:flex;gap:.6rem;flex-wrap:wrap}
   .zeile .btn-voll{flex:1 1 100%}
+  #start .zeile{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
+  #start .zeile .btn{width:100%;justify-content:center;white-space:nowrap;padding-inline:.6em;letter-spacing:.05em}
+  #start .zeile .btn-voll{grid-column:1/-1}
 
   /* Szenario-Auswahl */
   .szenarien{display:flex;flex-direction:column;gap:.6rem}
@@ -185,10 +188,10 @@
     <div class="zeile">
       <button class="btn btn-voll btn-gross" id="los-btn">Spiel starten →</button>
       <button class="btn btn-gross" id="regeln-btn">Spielregeln</button>
-      <a class="btn btn-gross" href="spielfeld.html" target="_blank" rel="noopener"><span class="ic ic-drucker" aria-hidden="true"></span> Spielfeld drucken</a>
-      <a class="btn btn-gross" href="Eile_mit_Weile_Spielfeld.pdf" download><span class="ic ic-download" aria-hidden="true"></span> Spielfeld als PDF</a>
+      <a class="btn btn-gross" href="spielfeld.html" target="_blank" rel="noopener"><span class="ic ic-drucker" aria-hidden="true"></span> Spielfeld</a>
+      <a class="btn btn-gross" href="Eile_mit_Weile_Spielfeld.pdf" download><span class="ic ic-download" aria-hidden="true"></span> Als PDF</a>
     </div>
-    <p class="hint" style="margin-top:.9rem">Ein Handy pro Tisch genügt. Das Brett liegt auf dem Tisch, hier gibt es Würfel und Karten.</p>
+    <p class="hint" style="margin-top:.9rem">Ein Handy pro Tisch genügt. Das Brett liegt auf dem Tisch, hier gibt es Würfel und Karten. Das Spielfeld lässt sich drucken oder als PDF laden.</p>
   </section>
 </div>
 
