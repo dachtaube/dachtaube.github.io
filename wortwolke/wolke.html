@@ -21,7 +21,7 @@
   button,input,textarea{font-family:inherit;color:inherit}
 
   /* Kopfzeile */
-  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid rgba(255,255,255,.55);background:var(--kopf);color:#1c1c1c;min-height:3.4rem}
+  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;background:var(--kopf);color:#1c1c1c;min-height:3.4rem}
   .kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
   .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#1e7a35;box-shadow:0 0 0 1.5px currentColor}
@@ -32,7 +32,7 @@
   .knopf:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
   main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
-  h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+  h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
   .info{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.9}
   .sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
 
@@ -69,8 +69,9 @@
     transition:left .8s cubic-bezier(.3,.7,.3,1),top .8s cubic-bezier(.3,.7,.3,1),font-size .8s cubic-bezier(.3,.7,.3,1),transform .8s cubic-bezier(.3,.7,.3,1),color .6s ease,opacity .5s ease}
   .wort.neu{opacity:0}
   #karten{display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--s) * .8rem)}
+  .kartchen[hidden]{display:none}
   .kartchen{background:var(--feld);color:var(--fg);border-radius:.7rem;padding:calc(var(--s) * .8rem) calc(var(--s) * 1rem);
-    font-size:calc(var(--s) * clamp(1rem,1.8vw,1.6rem));line-height:1.3;max-width:min(100%,calc(var(--s) * 34rem));overflow-wrap:anywhere;font-weight:700;animation:rein .6s ease}
+    font-size:calc(var(--s) * clamp(1rem,1.8vw,1.6rem));line-height:1.3;max-width:100%;overflow-wrap:anywhere;font-weight:700;animation:rein .6s ease}
   @keyframes rein{from{opacity:0}to{opacity:1}}
   .leer{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.3rem);opacity:.75;padding:1rem 0}
 
@@ -102,12 +103,11 @@
   .kartchen{border:2px solid #1c1c1c}
   /* Weiss: heller Grund, Kopfzeile in Rosa (Kontrollzentrum: «Weiss») */
   body.m-weiss{--grund:#ffffff;--kopf:#e66fa5;--karte:#fdf2f7;--feld:#f3e4ec;--linie:#ecd3df}
-  body.m-weiss .kopf{border-bottom:2px solid #1c1c1c}
   body.m-weiss .mein{border-color:var(--linie)}
   body.m-weiss .kartchen{border:0}
   /* Dunkel: wie die Startseite, rosa Akzent */
   body.m-dunkel{--fg:#f2f2f2;--akzent:#e66fa5;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;color-scheme:dark}
-  body.m-dunkel .kopf{color:var(--fg);border-bottom:1px solid var(--linie)}
+  body.m-dunkel .kopf{color:var(--fg)}
   body.m-dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
   body.m-dunkel h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
   body.m-dunkel #eingabe button{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
@@ -302,13 +302,20 @@ const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)
 const wortEls = new Map();
 let zuletzt = '';
 
+let fussText = '';
+/* Zeigt unten, wenn nicht alles auf die Fläche passt */
+function zeigeHinweis(n, was) {
+  $('fuss').textContent = fussText + (n ? ' · ' + n + (was || ' Wörter') + ' nicht gezeigt' : '');
+}
+
 function zeichneBeamer() {
   const liste = beitragListe(daten, false);
   const personen = teilnehmende(liste);
   const zeigen = !verborgen();
   $('info').textContent = zeigen ? '' : 'Das Ergebnis wird später aufgedeckt.';
   $('info').hidden = zeigen;
-  $('fuss').textContent = mz(liste.length, 'Beitrag', 'Beiträge') + ' von ' + mz(personen, 'Person', 'Personen');
+  fussText = mz(liste.length, 'Beitrag', 'Beiträge') + ' von ' + mz(personen, 'Person', 'Personen');
+  $('fuss').textContent = fussText;
   $('wolke').hidden = kartenModus() || !zeigen;
   $('karten').hidden = !kartenModus() || !zeigen;
   if (zeigen && kartenModus()) zeichneKarten(liste);
@@ -335,15 +342,17 @@ function zeichneKarten(liste) {
 
 /* Wolke: Schriftgrösse nach Häufigkeit, Platzierung auf einer Spirale ohne Überlappung */
 const canvas = document.createElement('canvas').getContext('2d');
+const MAX_WOERTER = 60;   // mehr Wörter lassen sich nicht lesbar zeigen; es erscheinen die häufigsten
 function berechneWolke(ws, B, H) {
   const familie = getComputedStyle(document.body).fontFamily;
   const nmax = ws[0].n, nmin = ws[ws.length - 1].n;
   for (let s = 1; s > .12; s -= .06) {
+    const letzter = s - .06 <= .12;   // kleinste Stufe: Wörter, die nicht mehr passen, weglassen
     const maxFs = Math.max(14, Math.min(H * .24, B * .12) * s);
     const minFs = Math.max(16, maxFs * .3);
     const platziert = [];
     let ok = true;
-    for (let i = 0; i < ws.length && ok; i++) {
+    for (let i = 0; i < ws.length && (ok || letzter); i++) {
       const w = ws[i];
       const fs = nmax === nmin ? maxFs * .55 : minFs + (maxFs - minFs) * Math.sqrt((w.n - nmin) / (nmax - nmin));
       canvas.font = '700 ' + fs + 'px ' + familie;
@@ -364,14 +373,15 @@ function berechneWolke(ws, B, H) {
       }
       if (!gefunden) ok = false;
     }
-    if (ok) return platziert;
+    if (ok || (letzter && platziert.length)) return platziert;
   }
   return null;
 }
 
 function zeichneWolke(liste) {
   const box = $('wolke');
-  const ws = woerter(liste);
+  const alle = woerter(liste);
+  const ws = alle.slice(0, MAX_WOERTER);
   const B = box.clientWidth, H = box.clientHeight;
   let leer = box.querySelector('.leer');
   if (!ws.length) {
@@ -384,6 +394,7 @@ function zeichneWolke(liste) {
   if (leer) leer.remove();
   if (!B || !H) return;
   const pl = berechneWolke(ws, B, H) || [];
+  zeigeHinweis(alle.length > pl.length ? alle.length - pl.length : 0);
   const jetzt = new Set(pl.map(p => p.w.schluessel));
   for (const [k, el] of wortEls) if (!jetzt.has(k)) { el.remove(); wortEls.delete(k); }
   const palette = document.body.classList.contains('m-dunkel') ? FARBEN_DUNKEL : document.body.classList.contains('m-weiss') ? FARBEN_WEISS : FARBEN_ROSA;
@@ -423,10 +434,17 @@ function einpassen() {
   let s = 1.6;
   root.style.setProperty('--s', s);
   const fl = $('flaeche');
-  while (s > .35 && (fl.scrollHeight > fl.clientHeight + 1 || main.scrollHeight > main.clientHeight + 1)) {
+  const kartenEl = [...$('karten').querySelectorAll('.kartchen')];
+  kartenEl.forEach(k => k.hidden = false);
+  const zuVoll = () => fl.scrollHeight > fl.clientHeight + 1 || main.scrollHeight > main.clientHeight + 1;
+  while (s > .45 && zuVoll()) {
     s -= .05;
     root.style.setProperty('--s', s.toFixed(2));
   }
+  /* Immer noch zu voll: die ältesten Karten ausblenden, die neuesten bleiben */
+  let weg = 0;
+  while (zuVoll() && weg < kartenEl.length - 1) { kartenEl[weg++].hidden = true; }
+  zeigeHinweis(weg, weg === 1 ? ' ältere Karte' : ' ältere Karten');
 }
 
 /* ── QR-Code ──────────────────────────────────────────────── */
