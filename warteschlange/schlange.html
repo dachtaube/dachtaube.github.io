@@ -311,7 +311,8 @@ function zeichne() {
 
   if (beamer) zeichneBeamerKopf(liste);
   else {
-    const namen = namenListe(m.namen);
+    /* Ohne Namensliste auf diesem Gerät (z. B. Beitritt per Kurzcode): Name selbst eintippen */
+    const namen = lokaleNamen(schlangeId).length ? namenListe(m.namen) : [];
     const meine = meineMeldung();
     const ohneName = !meinName || nameWaehlen || (namen.length && !namen.includes(meinName) && !meine);
     $('wer').hidden = !ohneName;
