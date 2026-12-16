@@ -26,4 +26,4 @@ Gespeichert wird unter `waende/<id>` (Titel, Regeln, Fragen mit Stimmen), `wand-
 - Die Datenbankregeln prüfen: Titel und Regeln nur durch die Kursleitung; Fragen stellen und zurückziehen nur für das eigene Gerät; «beantwortet», «wichtig» und die Antwort nur durch die Kursleitung; eine Stimme pro Gerät, nicht für die eigene Frage; wartende Fragen sind nur für die Kursleitung und die fragende Person lesbar. Die Zeit einer Frage setzt die Datenbank selbst.
 - Automatisches Löschen nach 1 Tag bis 3 Monaten (Standard 1 Monat) oder nie. Die Frist beginnt jedes Mal neu, wenn die Kursleitung die Fragenwand im Kontrollzentrum öffnet.
 
-Der QR-Code wird über api.qrserver.com erzeugt (wie bei den anderen Tools).
+Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.

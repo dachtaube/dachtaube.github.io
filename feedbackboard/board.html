@@ -218,10 +218,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
+<script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script>
 'use strict';
-const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
 const W = ZETTEL_B, H = ZETTEL_H;      // Zettelgrösse in Board-Einheiten
 const HEIM = { x: 0, y: 0, w: 1600, h: 1000 };
 const $ = id => document.getElementById(id);
@@ -906,7 +906,7 @@ const teilnahmeLink = () => new URL('board.html?b=' + boardId, location.href).hr
 function qrBild(px) {
   const img = new Image();
   img.alt = 'QR-Code zum Board';
-  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  img.src = qrDatenUrl(teilnahmeLink());
   return img;
 }
 function zeigeQrGross() {

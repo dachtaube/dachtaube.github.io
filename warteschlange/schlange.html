@@ -216,15 +216,18 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
+<script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script src="strahl.js"></script>
 <script>
 'use strict';
-const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
 const $ = id => document.getElementById(id);
 const param = new URLSearchParams(location.search);
 const schlangeId = (param.get('s') || '').toLowerCase();
 const beamer = param.get('beamer') === '1';
+/* Namen aus dem Link (hinter dem «#») nur auf diesem Gerät merken */
+{ const m = location.hash.match(/n=([A-Za-z0-9_-]+)/); const l = m ? entpackeNamen(m[1]) : [];
+  if (l.length && /^[a-z0-9]{12}$/.test(schlangeId)) speichereLokaleNamen(schlangeId, l); }
 const NAME_KEY = 'schlange-name-' + schlangeId;
 document.body.classList.toggle('beamer', beamer);
 
@@ -302,20 +305,21 @@ function beiAenderung(baum) {
 
 function zeichne() {
   const m = daten.meta;
-  const liste = meldungListe(daten);
+  const liste = meldungListe(daten, beamer ? schlangeId : null);
   $('titel').textContent = m.titel || 'Warteschlange';
   $('sperre').hidden = !geschlossen();
 
   if (beamer) zeichneBeamerKopf(liste);
   else {
-    const namen = namenListe(m.namen);
+    /* Ohne Namensliste auf diesem Gerät (z. B. Beitritt per Kurzcode): Name selbst eintippen */
+    const namen = lokaleNamen(schlangeId).length ? namenListe(m.namen) : [];
     const meine = meineMeldung();
     const ohneName = !meinName || nameWaehlen || (namen.length && !namen.includes(meinName) && !meine);
     $('wer').hidden = !ohneName;
     $('melden').hidden = ohneName || !!meine;
     $('position').hidden = !meine || ohneName;
     if (ohneName) zeichneNamen(namen);
-    $('mein-name').textContent = meinName;
+    $('mein-name').textContent = aufloesen(schlangeId, meinName);
     $('melde-dringend').hidden = m.dringend !== true;
     $('melde-fertig').hidden = m.fertig !== true;
     $('wahl').querySelectorAll('.melden').forEach(b => { b.disabled = geschlossen() || !ich; });
@@ -341,7 +345,7 @@ function zeichne() {
 }
 
 function strahlZeichnen(still) {
-  zeichneStrahl($('strahl-box'), meldungListe(daten), {
+  zeichneStrahl($('strahl-box'), meldungListe(daten, beamer ? schlangeId : null), {
     richtung: beamer ? 'quer' : 'hoch',
     zeit: false,
     ich: beamer ? null : ich,
@@ -371,7 +375,7 @@ function zeichneNamen(namen) {
     namen.forEach(n => {
       const b = document.createElement('button');
       b.className = 'chip';
-      b.textContent = n;
+      b.textContent = aufloesen(schlangeId, n);
       b.addEventListener('click', () => waehleName(n));
       box.appendChild(b);
     });
@@ -425,12 +429,12 @@ function einpassen() {
 }
 
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
-const teilnahmeLink = () => new URL('schlange.html?s=' + schlangeId, location.href).href;
+const teilnahmeLink = () => new URL('schlange.html?s=' + schlangeId, location.href).href + namenFragment(schlangeId);
 
 function qrBild(px) {
   const img = new Image();
   img.alt = 'QR-Code zur Warteschlange';
-  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  img.src = qrDatenUrl(teilnahmeLink());
   return img;
 }
 

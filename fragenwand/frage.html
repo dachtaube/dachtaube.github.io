@@ -202,11 +202,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="sync.js"></script>
+<script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script src="frage.js"></script>
 <script>
 'use strict';
-const QR_API = 'https://api.qrserver.com/v1/create-qr-code/';
 const $ = id => document.getElementById(id);
 const param = new URLSearchParams(location.search);
 const wandId = (param.get('w') || '').toLowerCase();
@@ -442,7 +442,7 @@ const teilnahmeLink = () => new URL('frage.html?w=' + wandId, location.href).hre
 function qrBild(px) {
   const img = new Image();
   img.alt = 'QR-Code zur Fragenwand';
-  img.src = QR_API + '?size=' + px + 'x' + px + '&margin=0&data=' + encodeURIComponent(teilnahmeLink());
+  img.src = qrDatenUrl(teilnahmeLink());
   return img;
 }
 
