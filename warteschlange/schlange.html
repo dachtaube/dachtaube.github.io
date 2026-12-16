@@ -164,7 +164,7 @@
 
   <!-- Name wählen -->
   <section id="wer" hidden>
-    <span class="kicker">Wer bist du? Tippe deine Nummer.</span>
+    <span class="kicker">Wer bist du?</span>
     <div id="namen"></div>
     <form id="name-form">
       <input type="text" id="name-text" maxlength="30" placeholder="Dein Name" autocomplete="off" autocapitalize="words">
@@ -225,6 +225,9 @@ const $ = id => document.getElementById(id);
 const param = new URLSearchParams(location.search);
 const schlangeId = (param.get('s') || '').toLowerCase();
 const beamer = param.get('beamer') === '1';
+/* Namen aus dem Link (hinter dem «#») nur auf diesem Gerät merken */
+{ const m = location.hash.match(/n=([A-Za-z0-9_-]+)/); const l = m ? entpackeNamen(m[1]) : [];
+  if (l.length && /^[a-z0-9]{12}$/.test(schlangeId)) speichereLokaleNamen(schlangeId, l); }
 const NAME_KEY = 'schlange-name-' + schlangeId;
 document.body.classList.toggle('beamer', beamer);
 
@@ -315,7 +318,7 @@ function zeichne() {
     $('melden').hidden = ohneName || !!meine;
     $('position').hidden = !meine || ohneName;
     if (ohneName) zeichneNamen(namen);
-    $('mein-name').textContent = namen.length ? 'Nr. ' + meinName : meinName;
+    $('mein-name').textContent = aufloesen(schlangeId, meinName);
     $('melde-dringend').hidden = m.dringend !== true;
     $('melde-fertig').hidden = m.fertig !== true;
     $('wahl').querySelectorAll('.melden').forEach(b => { b.disabled = geschlossen() || !ich; });
@@ -371,7 +374,7 @@ function zeichneNamen(namen) {
     namen.forEach(n => {
       const b = document.createElement('button');
       b.className = 'chip';
-      b.textContent = n;
+      b.textContent = aufloesen(schlangeId, n);
       b.addEventListener('click', () => waehleName(n));
       box.appendChild(b);
     });
@@ -425,7 +428,7 @@ function einpassen() {
 }
 
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
-const teilnahmeLink = () => new URL('schlange.html?s=' + schlangeId, location.href).href;
+const teilnahmeLink = () => new URL('schlange.html?s=' + schlangeId, location.href).href + namenFragment(schlangeId);
 
 function qrBild(px) {
   const img = new Image();

@@ -129,6 +129,18 @@ function aufloesen(id, name) {
   const l = id ? lokaleNamen(id) : [];
   return /^\d+$/.test(name) && l[Number(name) - 1] ? l[Number(name) - 1] : name;
 }
+/* Namen im Link: hinter dem «#» (wird von Browsern nie an einen Server gesendet). So können die Schüler:innen
+   ihren Namen antippen, ohne dass die Namen in der Datenbank stehen. */
+function packeNamen(liste) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(liste)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function entpackeNamen(text) {
+  try {
+    const l = JSON.parse(decodeURIComponent(escape(atob(String(text).replace(/-/g, '+').replace(/_/g, '/')))));
+    return Array.isArray(l) ? l.map(n => String(n).slice(0, 30)).slice(0, 200) : [];
+  } catch (e) { return []; }
+}
+const namenFragment = id => { const l = lokaleNamen(id); return l.length ? '#n=' + packeNamen(l) : ''; };
 function vergissSchlange(id) {
   localStorage.removeItem(NAMENLISTE(id));
   localStorage.setItem(MEINE, JSON.stringify(meineSchlangen().filter(u => u.id !== id)));

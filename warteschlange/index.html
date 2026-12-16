@@ -644,8 +644,8 @@ function textGeaendert(feld) {
 function zeichneNamenHinweis() {
   const n = namenListe($('namen').value).length;
   $('namen-hint').textContent = n
-    ? n + (n === 1 ? ' Name' : ' Namen') + '. Die Schüler:innen tippen ihre Nummer an (Zeile in der Liste). Die Namen bleiben in diesem Browser.'
-    : 'Mit Klassenliste tippen die Schüler:innen ihre Nummer an (Zeile in der Liste); die Namen bleiben in diesem Browser. Leer lassen: Alle schreiben ihren Namen selbst.';
+    ? n + (n === 1 ? ' Name' : ' Namen') + '. Die Schüler:innen tippen ihren Namen an. Die Namen stehen nur im Link bzw. QR-Code, nicht in der Datenbank.'
+    : 'Mit Klassenliste tippen die Schüler:innen ihren Namen an; die Namen stehen nur im Link bzw. QR-Code, nicht in der Datenbank. Leer lassen: Alle schreiben ihren Namen selbst.';
 }
 
 function zeichneEinstellungen() {
@@ -751,7 +751,8 @@ async function erstelle() {
   /* Bei Erfolg bleibt der Knopf gesperrt, bis wieder ein Entwurf geladen wird */
 }
 
-const schlangeLink = id => new URL('schlange.html?s=' + id, location.href).href;
+const schlangeBasis = id => new URL('schlange.html?s=' + id, location.href).href;
+const schlangeLink = id => schlangeBasis(id) + namenFragment(id);   // mit Klassenliste: Namen hinter dem «#»
 
 function zeigeTeilen() {
   $('vor-erstellen').hidden = !!schlangeId;
@@ -813,7 +814,7 @@ async function kopiere() {
 }
 
 function oeffneBeamer() {
-  const w = window.open(schlangeLink(schlangeId) + '&beamer=1', 'schlange-beamer-' + schlangeId, 'popup,width=1280,height=800');
+  const w = window.open(schlangeBasis(schlangeId) + '&beamer=1', 'schlange-beamer-' + schlangeId, 'popup,width=1280,height=800');
   if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
   w.focus();
   toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer – «Erledigt» drückst du hier.');
