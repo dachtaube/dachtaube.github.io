@@ -14,10 +14,10 @@
 */
 const SZENARIEN = [
   {
-    id: 'klasse',
-    name: 'Klasse',
-    sub: 'Schulklasse, Sek I: Klassenstunde, Crew-Zeit',
-    intro: 'Eine Runde für die Klassenstunde: Schulalltag, Lernen und viel Anerkennung füreinander.',
+    id: 'sek2',
+    name: 'Sekundarstufe II',
+    sub: 'Gymnasium, Berufs- und Fachmittelschule: Klassenstunde, Lager',
+    intro: 'Eine Runde für Klassen der Sekundarstufe II: Lernen, Zukunft und Anerkennung füreinander.',
     begegnung: {
       label: 'Kompliment',
       hinweis: 'Sag der Person, auf deren Feld du gelandet bist, ein ehrliches Kompliment. Beide erhalten einen Punkt.',
@@ -48,6 +48,7 @@ const SZENARIEN = [
       'Welche Hausaufgabe würdest du sofort abschaffen, und was käme dafür?',
       'Was hast du in der Schule zuletzt über dich selbst gelernt?',
       'Was hilft dir, wenn du dich vor einer Prüfung nicht konzentrieren kannst?',
+      'Was möchtest du in den nächsten zwei Jahren unbedingt gelernt haben?',
       'Welchen Lerntipp einer Mitschülerin oder eines Mitschülers hast du behalten?',
       'Welches Wort hörst du in der Schule viel zu oft?',
       'An welchem Ort im Schulhaus fühlst du dich am wohlsten?',
@@ -56,12 +57,12 @@ const SZENARIEN = [
       'Was wünschst du dir von dieser Klasse für das nächste Semester?',
       'Welche Lernmethode funktioniert bei dir wirklich, und welche nicht?',
       'Wann hast du in der Schule zuletzt laut gelacht?',
-      'Worauf bist du in diesem Schuljahr stolz?'
+      'Welche Fähigkeit aus der Schule brauchst du schon ausserhalb des Unterrichts?'
     ],
     pflicht: [
       'Nenne drei Stärken der Person rechts von dir.',
       'Erkläre ein Schulfach in 20 Sekunden, ohne dessen Namen zu sagen. Die anderen raten.',
-      'Zeige pantomimisch, wie du am Montagmorgen im Schulzimmer ankommst.',
+      'Zeige pantomimisch, wie du am Montagmorgen im Klassenzimmer ankommst.',
       'Erfinde in 30 Sekunden eine neue Schulregel, die allen gefallen würde.',
       'Gib einer Person am Tisch ein ehrliches Lob für etwas, das sie im Unterricht gut macht.',
       'Erkläre dem Tisch in einem Satz, was du gestern gelernt hast.',
@@ -71,8 +72,9 @@ const SZENARIEN = [
       'Zeige nur mit Gesten deinen Lieblingsort im Schulhaus. Die anderen raten.',
       'Nennt reihum fünf Dinge, die in dieser Klasse gut laufen.',
       'Sage deinen Vornamen mit einem passenden Adjektiv, das gleich anfängt. Alle wiederholen es.',
-      'Gib dem Tisch einen Tipp, wie man vor einem Test Ruhe findet.',
-      'Beschreibe die Klasse in genau drei Wörtern.'
+      'Gib dem Tisch einen Tipp, wie man vor einer Prüfung Ruhe findet.',
+      'Beschreibe die Klasse in genau drei Wörtern.',
+      'Erkläre ein Fachwort aus deinem Lieblingsfach so, dass es alle am Tisch verstehen.'
     ]
   },
 
@@ -114,6 +116,10 @@ const SZENARIEN = [
       'Was würdest du dir selbst als Berufseinsteiger:in raten?',
       'Welche digitale Anwendung nutzt du im Unterricht am liebsten?',
       'Wobei wünschst du dir im Team mehr Austausch?',
+      'Wofür setzt du KI im Schulalltag schon ein, ohne dass es viele wissen?',
+      'Was braucht ein Kollegium, damit es Neues wirklich ausprobiert?',
+      'Welche Prognose wagst du: Wie sieht Unterricht in fünf Jahren aus?',
+      'Woran erkennst du, dass eine Veränderung an der Schule wirklich angekommen ist?',
       'Welche Routine in deinem Unterricht würdest du nie mehr ändern?',
       'Welchen Fehler im Unterricht hast du später als Chance erkannt?',
       'Was hat dich im Schulalltag zuletzt zum Schmunzeln gebracht?',
@@ -131,6 +137,8 @@ const SZENARIEN = [
       'Ersetze einen Satz, den du im Unterricht nicht mehr sagen möchtest, durch eine bessere Formulierung.',
       'Beschreibe deinen Dienstag in genau drei Wörtern.',
       'Zeige ohne Worte, wie sich ein Korrekturstapel anfühlt.',
+      'Gib in 20 Sekunden eine Wetterprognose ab, was KI für die Schulen bedeutet.',
+      'Halte eine kurze Dankesrede an ein digitales Werkzeug, das du nicht mehr missen möchtest.',
       'Alle am Tisch nennen reihum ein Wort, das ihre Woche beschreibt.',
       'Verrate dem Tisch einen Tipp, der dir im Schulalltag Zeit spart.',
       'Lobe die Person gegenüber für etwas, das sie vermutlich nicht erwartet.',
@@ -181,6 +189,7 @@ const SZENARIEN = [
       'Welche Methode hast du zuletzt ausprobiert und behalten?',
       'Wie gehst du mit Fehlern um, wenn du etwas Neues lernst?',
       'Wer hat dir zuletzt etwas beigebracht, und was?',
+      'Welche Frage zu Digitalität und KI beschäftigt dich nach diesem Kurs am meisten?',
       'Was würdest du gern sofort in deinen Alltag mitnehmen?',
       'Welches Thema könntest du morgen eine Stunde lang erklären?'
     ],
@@ -199,69 +208,6 @@ const SZENARIEN = [
       'Erkläre dem Tisch ein Fachwort, das du kürzlich gelernt hast.',
       'Alle am Tisch sagen reihum einen Satz, der mit «Ich lerne gerade …» beginnt.',
       'Beschreibe deine Lernbiografie in drei Sätzen.'
-    ]
-  },
-
-  {
-    id: 'schulentwicklung',
-    name: 'Schulentwicklung',
-    sub: 'Abschlussrunde: Rückblick, Prognosen, Digitalität und KI',
-    intro: 'Eine Abschlussrunde für Entwicklungsteams und Schulleitungen: zurückschauen, voraussagen und herausfinden, was ihr voneinander in eure Schule mitnehmt.',
-    begegnung: {
-      label: 'Mitnahme',
-      hinweis: 'Sag der Person, auf deren Feld du gelandet bist, was du von ihr in deine Schule mitnimmst. Beide erhalten einen Punkt.',
-      saetze: [
-        'Von dir nehme ich mit, dass …',
-        'Dein Beispiel aus deiner Schule gibt mir die Idee, …',
-        'Dank deiner Frage werde ich in meiner Schule …',
-        'Als Erstes probiere ich aus, was du …',
-        'Du hast mich überzeugt, dass …',
-        'Deinen Mut, … , nehme ich mit.',
-        'Was du über … erzählt hast, bringe ich in mein Team.',
-        'Mir ist durch dich klar geworden, dass …'
-      ]
-    },
-    zone: {
-      hinweis: 'Sag der ganzen Gruppe, was du von ihr in deine Schule mitnimmst. Im nächsten Zug verlässt du die Zone über eine beliebige Treppe.',
-      saetze: [
-        'Aus dieser Gruppe nehme ich mit, dass …',
-        'In meine Schule bringe ich von hier mit, …',
-        'Gemeinsam haben wir gezeigt, dass …',
-        'Mein wichtigster Gedanke aus diesem Kurs ist …',
-        'Ich lade euch ein, in einem halben Jahr …'
-      ]
-    },
-    wahrheit: [
-      'Welche Entwicklung an deiner Schule hat in diesem Jahr am meisten bewegt?',
-      'Welches Vorhaben ist an deiner Schule im Sand verlaufen, und was hast du daraus gelernt?',
-      'Wofür setzt du KI im Schulalltag schon ein, ohne dass es viele wissen?',
-      'Wo hat dich ein digitales Werkzeug zuletzt wirklich entlastet?',
-      'Welche Frage zu Digitalität und KI beschäftigt dich nach diesen Tagen am meisten?',
-      'Was braucht ein Kollegium, damit es Neues wirklich ausprobiert?',
-      'Welche Idee würdest du morgen starten, wenn niemand widersprechen würde?',
-      'Was hast du in diesem Studienjahr über dich als Entwicklerin oder Entwickler von Schule gelernt?',
-      'Welcher Widerstand im Kollegium war berechtigt, obwohl er unbequem war?',
-      'Welche Prognose wagst du: Wie sieht Unterricht in fünf Jahren aus?',
-      'Was würdest du an deiner Schule abschaffen, damit Neues Platz hat?',
-      'Woran erkennst du, dass eine Veränderung an der Schule wirklich angekommen ist?',
-      'Wer in deiner Schule hat dich in diesem Jahr überrascht?',
-      'Was möchtest du nach diesem Abschluss auf keinen Fall vergessen?'
-    ],
-    pflicht: [
-      'Gib in 20 Sekunden eine Wetterprognose ab, was KI für die Schulen bedeutet.',
-      'Verfasst in einer Minute zusammen eine Schlagzeile für den Jahresrückblick einer Schule.',
-      'Erkläre einer Person am Tisch ein digitales Werkzeug, als wäre sie neu im Kollegium.',
-      'Spiele mit Humor die typische Reaktion auf die Ankündigung eines neuen Schulprojekts.',
-      'Nenne drei Dinge, die du morgen an deiner Schule anders machen wirst.',
-      'Gib einer Person am Tisch ein konkretes Lob für ihren Beitrag in diesen Tagen.',
-      'Erfinde den Namen für ein Entwicklungsprojekt, bei dem alle begeistert mitmachen.',
-      'Beschreibe deine Schule in drei Jahren in genau fünf Wörtern.',
-      'Stelle dem Tisch eine Frage, die dich seit Wochen beschäftigt.',
-      'Halte eine kurze Dankesrede an ein digitales Werkzeug, das du nicht mehr missen möchtest.',
-      'Zeige ohne Worte, wie sich ein Elternabend zum Thema KI anfühlt.',
-      'Fasse die letzten Tage in einem Satz mit höchstens zehn Wörtern zusammen.',
-      'Bedanke dich bei jemandem am Tisch für eine Idee, die du übernehmen wirst.',
-      'Schlage vor, wie ihr die Ergebnisse dieser Weiterbildung in drei Monaten überprüft.'
     ]
   },
 

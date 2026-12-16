@@ -56,7 +56,7 @@
 'use strict';
 /* Das Brett wird aus einer kleinen Tabelle gezeichnet. */
 const C = 74, OFF = 14, W = 842;
-const DARK = '#1c1c1c', PAPIER = '#f3f5c7', ROT = '#ed6a69', TUERKIS = '#23b2c6', INDIGO = '#616bb0', LIMETTE = '#c7d200', ORANGE = '#fbb800';
+const DARK = '#1c1c1c', PAPIER = '#f3f5c7', ROT = '#c7d200', TUERKIS = '#8d9800', INDIGO = '#5d6500', LIMETTE = '#e0ea4e', ORANGE = '#1c1c1c';
 const SANS = "'DejaVu Sans','Verdana','Tahoma',sans-serif", SERIF = "'DejaVu Serif',Georgia,'Times New Roman',serif";
 const X = col => OFF + col * C, MITTE = OFF + 5.5 * C;
 
@@ -133,8 +133,8 @@ function zeichne() {
 
   /* Begegnungszone */
   s += el('circle', {cx: MITTE, cy: MITTE, r: R, fill: ORANGE, stroke: DARK, 'stroke-width': 3});
-  s += el('text', {x: MITTE, y: MITTE - 2, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: DARK}, 'BEGEGNUNGS-');
-  s += el('text', {x: MITTE, y: MITTE + 20, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: DARK}, 'ZONE');
+  s += el('text', {x: MITTE, y: MITTE - 2, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: LIMETTE}, 'BEGEGNUNGS-');
+  s += el('text', {x: MITTE, y: MITTE + 20, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: LIMETTE}, 'ZONE');
 
   /* Titel (oben links) */
   const tx = 32;

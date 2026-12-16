@@ -13,7 +13,7 @@
     --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
     --soft:color-mix(in srgb,var(--fg) 7%,transparent);
     /* Farben der Spielfelder */
-    --c-wahrheit:#23b2c6;--c-pflicht:#ed6a69;--c-wahl:#1c1c1c;--c-wechsel:#616bb0;--c-begegnung:#fbb800;
+    --c-wahrheit:#f3f7b5;--c-pflicht:#e0ea4e;--c-wahl:#1c1c1c;--c-wechsel:#8d9800;--c-begegnung:#ffffff;--c-zone:#5d6500;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -100,20 +100,21 @@
 
   .felder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
   .feld{
-    display:flex;align-items:center;gap:.7rem;min-height:4.2rem;padding:.4rem .9rem;cursor:pointer;text-align:left;
-    font:800 .9rem var(--sans);text-transform:uppercase;letter-spacing:.06em;overflow-wrap:anywhere;hyphens:auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:5.6rem;padding:.7rem .5rem;cursor:pointer;text-align:center;
+    font:800 .9rem var(--sans);text-transform:uppercase;letter-spacing:.06em;
     border:.14em solid var(--fg);border-radius:.6rem;color:var(--fg);transition:transform .12s;
   }
   .feld:hover{transform:translateY(-2px)}
   .feld:active{transform:translateY(1px)}
-  .feld .sym{width:1.6rem;display:grid;place-items:center;font-size:1.6rem;line-height:1;flex:none}
-  .feld .sym .ic{width:1.5rem;height:1.5rem;vertical-align:0}
+  .feld .sym{height:1.9rem;display:grid;place-items:center;font-size:1.9rem;line-height:1;flex:none}
+  .feld .sym .ic{width:1.8rem;height:1.8rem;vertical-align:0}
+  .feld .txt{display:block;max-width:100%;font-size:.8rem;letter-spacing:.08em;line-height:1.2}
   .feld.wahrheit{background:var(--c-wahrheit)}
   .feld.pflicht{background:var(--c-pflicht)}
   .feld.wahl{background:var(--c-wahl);color:#fff}
-  .feld.wechsel{background:var(--c-wechsel);color:#fff}
+  .feld.wechsel{background:var(--c-wechsel)}
   .feld.begegnung{background:var(--c-begegnung)}
-  .feld.zone{background:var(--c-begegnung)}
+  .feld.zone{background:var(--c-zone);color:#fff}
   .fuss-links{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:auto}
 
   /* Regeln */
@@ -147,7 +148,7 @@
   .lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1.2rem 1.4rem;font-size:.72rem;opacity:.7}
   .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 
-  @media (max-width:26rem){.felder{grid-template-columns:1fr}}
+  @media (max-width:20rem){.felder{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
   /* Schlichte Strichsymbole (folgen der Textfarbe) */
@@ -251,12 +252,12 @@ const SPEICHER = 'eilemitweile.szenario';
 
 /* Felder und ihre Farben */
 const FELDER = {
-  wahrheit: { label: 'Wahrheit', sym: '?', farbe: 'var(--c-wahrheit)', fg: '#1c1c1c' },
-  pflicht:  { label: 'Pflicht',  sym: '!', farbe: 'var(--c-pflicht)',  fg: '#1c1c1c' },
-  wahl:     { label: 'Wahl',     ic: 'stern',   farbe: 'var(--c-wahl)',    fg: '#ffffff' },
-  wechsel:  { label: 'Wechsel',  ic: 'wechsel', farbe: 'var(--c-wechsel)', fg: '#ffffff' },
-  begegnung:{ label: 'Begegnung', ic: 'herz',   farbe: 'var(--c-begegnung)', fg: '#1c1c1c' },
-  zone:     { label: 'Begegnungszone', ic: 'zone', farbe: 'var(--c-begegnung)', fg: '#1c1c1c' }
+  wahrheit: { label: 'Wahrheit', sym: '?', farbe: 'var(--c-wahrheit)', fg: '#1c1c1c', hex: '#f3f7b5' },
+  pflicht:  { label: 'Pflicht',  sym: '!', farbe: 'var(--c-pflicht)',  fg: '#1c1c1c', hex: '#e0ea4e' },
+  wahl:     { label: 'Wahl',     ic: 'stern',   farbe: 'var(--c-wahl)',    fg: '#c7d200', hex: '#1c1c1c' },
+  wechsel:  { label: 'Wechsel',  ic: 'wechsel', farbe: 'var(--c-wechsel)', fg: '#1c1c1c', hex: '#8d9800' },
+  begegnung:{ label: 'Begegnung', ic: 'herz',   farbe: 'var(--c-begegnung)', fg: '#1c1c1c', hex: '#ffffff' },
+  zone:     { label: 'Zone', ic: 'zone', farbe: 'var(--c-zone)', fg: '#ffffff', hex: '#5d6500' }
 };
 
 let szenario = SZENARIEN[0];
@@ -331,8 +332,8 @@ function baueFelder() {
     const f = FELDER[art];
     const b = document.createElement('button');
     b.className = 'feld ' + art;
-    const label = art === 'begegnung' ? szenario.begegnung.label : f.label;
-    b.innerHTML = '<span class="sym"></span><span></span>';
+    const label = art === 'begegnung' ? szenario.begegnung.label : art === 'zone' ? 'Begegnungs\u00ADzone' : f.label;
+    b.innerHTML = '<span class="sym"></span><span class="txt"></span>';
     const sym = b.firstChild;
     if (f.sym) sym.textContent = f.sym; else sym.innerHTML = '<span class="ic ic-' + f.ic + '" aria-hidden="true"></span>';
     b.lastChild.textContent = label;
@@ -396,10 +397,10 @@ function kartenKopf(art, zaehler) {
   k.style.setProperty('--k-fg', f.fg);
   const marke = $('k-marke');
   if (f.sym) marke.textContent = f.sym; else marke.innerHTML = '<span class="ic ic-' + f.ic + '" aria-hidden="true"></span>';
-  $('k-was').textContent = art === 'begegnung' ? szenario.begegnung.label : f.label;
+  $('k-was').textContent = art === 'begegnung' ? szenario.begegnung.label : art === 'zone' ? 'Begegnungszone' : f.label;
   $('k-zaehler').textContent = zaehler || '';
   const meta = $('theme-color');
-  meta.content = ({ wahrheit: '#23b2c6', pflicht: '#ed6a69', wahl: '#1c1c1c', wechsel: '#616bb0', begegnung: '#fbb800', zone: '#fbb800' })[art];
+  meta.content = f.hex;
   k.classList.add('offen');
 }
 function taste(text, klasse, fn) {
