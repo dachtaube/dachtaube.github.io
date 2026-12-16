@@ -70,12 +70,12 @@
   #flaeche{flex:1;min-height:0;position:relative;overflow:hidden}
   #wolke{position:absolute;inset:0;overflow:hidden}
   .wort{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;line-height:1;transform-origin:center center;
-    transition:left .7s cubic-bezier(.3,.7,.3,1),top .7s cubic-bezier(.3,.7,.3,1),font-size .7s cubic-bezier(.3,.7,.3,1),opacity .5s ease}
+    transition:left .8s cubic-bezier(.3,.7,.3,1),top .8s cubic-bezier(.3,.7,.3,1),font-size .8s cubic-bezier(.3,.7,.3,1),transform .8s cubic-bezier(.3,.7,.3,1),color .6s ease,opacity .5s ease}
   .wort.neu{opacity:0}
   #karten{display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--s) * .8rem)}
   .kartchen{background:var(--feld);color:var(--fg);border-radius:.7rem;padding:calc(var(--s) * .8rem) calc(var(--s) * 1rem);
-    font-size:calc(var(--s) * clamp(1rem,1.8vw,1.6rem));line-height:1.3;max-width:min(100%,calc(var(--s) * 34rem));overflow-wrap:anywhere;font-weight:700;animation:rein .5s cubic-bezier(.3,.7,.3,1)}
-  @keyframes rein{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+    font-size:calc(var(--s) * clamp(1rem,1.8vw,1.6rem));line-height:1.3;max-width:min(100%,calc(var(--s) * 34rem));overflow-wrap:anywhere;font-weight:700;animation:rein .6s ease}
+  @keyframes rein{from{opacity:0}to{opacity:1}}
   .leer{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.3rem);opacity:.75;padding:1rem 0}
 
   #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;
@@ -101,6 +101,27 @@
   #overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
   #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
 
+
+  /* ── Gestaltungsvorschläge (Vorschau mit ?stil=a|b|c|d) ── */
+  body.stil-a,body.stil-b,body.stil-d{--grund:#e66fa5;--kopf:#d9629a;--karte:#fdf2f7;--feld:#fbdcea;--linie:#1c1c1c}
+  body.stil-a .kopf,body.stil-b .kopf,body.stil-d .kopf{border-bottom:1px solid rgba(255,255,255,.55)}
+  body.stil-a .mein,body.stil-b .mein,body.stil-d .mein,body.stil-c .mein{border-color:var(--fg)}
+  body.stil-a .kartchen,body.stil-d .kartchen{border:2px solid #1c1c1c}
+  /* B: weisse Fläche mit schwarzem Rand auf rosa Grund */
+  body.stil-b.beamer #flaeche{background:#fff;border:.25rem solid #1c1c1c;border-radius:1.2rem;color:#1c1c1c}
+  body.stil-b.beamer #wolke{inset:.6rem}
+  body.stil-b.beamer #karten{padding:1.2rem}
+  body.stil-b .kartchen{background:#fbdcea}
+  /* C: dunkel wie die Startseite, rosa Akzent */
+  body.stil-c{--fg:#f2f2f2;--akzent:#e66fa5;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;color-scheme:dark}
+  body.stil-c .kopf{color:var(--fg);border-bottom:1px solid var(--linie)}
+  body.stil-c .knopf:hover{background:var(--fg);color:var(--grund)}
+  body.stil-c h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
+  body.stil-c #eingabe button{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
+  body.stil-c .kartchen{border:2px solid var(--linie)}
+  body.stil-c .wahl{border-color:var(--linie)}
+  /* D: Wörter als Etiketten */
+  .wort.etikett{padding:.22em .5em;border:2px solid #1c1c1c;border-radius:99px;font-weight:800}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   @media (max-width:520px){.status span{display:none}}
   .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
@@ -162,6 +183,8 @@ const param = new URLSearchParams(location.search);
 const wolkeId = (param.get('w') || '').toLowerCase();
 const beamer = param.get('beamer') === '1';
 document.body.classList.toggle('beamer', beamer);
+const stil = ['a', 'b', 'c', 'd'].includes(param.get('stil')) ? param.get('stil') : '';
+if (stil) document.body.classList.add('stil-' + stil);
 
 let ich = null, verbindung = null, toastTimer = null;
 let daten = { meta: null, beitraege: {} };
@@ -171,6 +194,11 @@ const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 /* Farben der Wörter: auf hellem und dunklem Grund gut lesbar (Kontrast mindestens 5:1) */
 const FARBEN_HELL = ['#b3205f', '#8c1f6e', '#6a2a8f', '#a31d63', '#5b2a86', '#c2185b'];
 const FARBEN_DUNKEL = ['#ff9ec7', '#f06fae', '#c995f0', '#a98af5', '#ffc2dc'];
+const FARBEN_A = ['#1c1c1c', '#ffffff', '#4a0f35', '#fff0f6'];
+const FARBEN_B = ['#b3205f', '#8c1f6e', '#6a2a8f', '#a31d63', '#5b2a86', '#1c1c1c'];
+const FARBEN_C = ['#ff9ec7', '#f06fae', '#c995f0', '#ffffff', '#ffc2dc'];
+/* Etiketten (D): [Füllung, Schrift] */
+const ETIKETTEN = [['#ffffff', '#1c1c1c'], ['#1c1c1c', '#ffffff'], ['#fbdcea', '#1c1c1c'], ['#4a0f35', '#ffffff']];
 
 $('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
 $('qr-ecke').addEventListener('click', zeigeGross);
@@ -327,7 +355,7 @@ function berechneWolke(ws, B, H) {
   const nmax = ws[0].n, nmin = ws[ws.length - 1].n;
   for (let s = 1; s > .12; s -= .06) {
     const maxFs = Math.max(14, Math.min(H * .24, B * .12) * s);
-    const minFs = Math.max(11, maxFs * .3);
+    const minFs = Math.max(stil ? 18 : 11, maxFs * .3);
     const platziert = [];
     let ok = true;
     for (let i = 0; i < ws.length && ok; i++) {
@@ -335,8 +363,9 @@ function berechneWolke(ws, B, H) {
       const fs = nmax === nmin ? maxFs * .55 : minFs + (maxFs - minFs) * Math.sqrt((w.n - nmin) / (nmax - nmin));
       canvas.font = '700 ' + fs + 'px ' + familie;
       const tw = canvas.measureText(w.text).width, th = fs * 1.12;
-      const dreh = i > 0 && hash(w.schluessel) % 3 === 0 && ws.length > 2;
-      const bw = (dreh ? th : tw) + fs * .25, bh = (dreh ? tw : th) + fs * .12;
+      const dreh = stil !== 'd' && i > 0 && hash(w.schluessel) % 3 === 0 && ws.length > 2;
+      const ex = stil === 'd' ? fs * 1.0 + 4 : 0, ey = stil === 'd' ? fs * .44 + 4 : 0;
+      const bw = (dreh ? th : tw + ex) + fs * .25, bh = (dreh ? tw : th + ey) + fs * .12 + (dreh ? 0 : 0);
       let gefunden = false;
       const verh = B / H;
       for (let t = 0; t < 120; t += .08) {
@@ -374,7 +403,7 @@ function zeichneWolke(liste) {
   const pl = berechneWolke(ws, B, H) || [];
   const jetzt = new Set(pl.map(p => p.w.schluessel));
   for (const [k, el] of wortEls) if (!jetzt.has(k)) { el.remove(); wortEls.delete(k); }
-  const palette = dunkel ? FARBEN_DUNKEL : FARBEN_HELL;
+  const palette = stil === 'a' ? FARBEN_A : stil === 'b' ? FARBEN_B : stil === 'c' ? FARBEN_C : dunkel ? FARBEN_DUNKEL : FARBEN_HELL;
   pl.forEach(p => {
     let el = wortEls.get(p.w.schluessel);
     if (!el) {
@@ -388,8 +417,13 @@ function zeichneWolke(liste) {
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('neu')));
     }
     el.textContent = p.w.text;
-    el.style.color = palette[hash(p.w.schluessel) % palette.length];
-    el.style.transform = 'translate(-50%,-50%)' + (p.dreh ? ' rotate(-90deg)' : '');
+    if (stil === 'd') {
+      const [f, t] = ETIKETTEN[hash(p.w.schluessel) % ETIKETTEN.length];
+      el.classList.add('etikett');
+      el.style.background = f;
+      el.style.color = t;
+    } else el.style.color = palette[hash(p.w.schluessel) % palette.length];
+    el.style.transform = 'translate(-50%,-50%) rotate(' + (p.dreh ? -90 : 0) + 'deg)';
     el.style.left = p.x + 'px';
     el.style.top = p.y + 'px';
     el.style.fontSize = p.fs + 'px';
