@@ -270,10 +270,11 @@
       <div class="steuer-teil">
         <span class="steuer-label">Darstellung</span>
         <div class="presets">
-          <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
+          <button class="preset" id="rosa-btn">Rosa</button>
           <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
+          <button class="preset" id="weiss-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Weiss</button>
         </div>
-        <div class="hint">Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
+        <div class="hint">Rosa, dunkel oder weiss. Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Automatisch löschen nach</span>
@@ -338,7 +339,8 @@ $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
 $('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
 $('beendet-btn').addEventListener('click', () => setze({ gesperrt: true }));
-$('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
+$('rosa-btn').addEventListener('click', () => setze({ darstellung: 'rosa' }));
+$('weiss-btn').addEventListener('click', () => setze({ darstellung: 'weiss' }));
 $('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
 $('alle-weg').addEventListener('click', () => {
   const ids = Object.keys(stand.beitraege);
@@ -467,8 +469,9 @@ function zeichneEinstellungen() {
   if (!wolkeId) return;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('beendet-btn').setAttribute('aria-pressed', !!m.gesperrt);
-  $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
+  $('rosa-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel' && m.darstellung !== 'weiss');
   $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
+  $('weiss-btn').setAttribute('aria-pressed', m.darstellung === 'weiss');
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   $('frist-info').textContent = m.ablauf
     ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Beiträgen. Vorher exportieren, falls du das Ergebnis aufbewahren willst.'
@@ -533,7 +536,7 @@ async function erstelle() {
   const jetzt = Date.now();
   const m = {
     frage, owner: ich, t: jetzt, gesperrt: false, modus: entwurf.modus === 'karten' ? 'karten' : 'wolke', anzahl: entwurf.anzahl || 3,
-    ergebnisse: entwurf.ergebnisse === 'verborgen' ? 'verborgen' : 'live', darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
+    ergebnisse: entwurf.ergebnisse === 'verborgen' ? 'verborgen' : 'live', darstellung: 'rosa', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);
   const aenderungen = { ['wolken/' + id + '/meta']: m, ['wolke-ablauf/' + id]: m.ablauf, ['wolke-geheim/' + id]: k };

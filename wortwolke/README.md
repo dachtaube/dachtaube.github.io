@@ -2,7 +2,7 @@
 
 Eine Frage, ein Link oder QR-Code: Die Teilnehmenden schicken Wörter oder kurze Antworten vom eigenen Gerät. Auf dem Beamer erscheinen sie live, entweder als Wortwolke (gleiche Wörter wachsen) oder als Karten. Die Kursleitung steuert alles vom Kontrollzentrum aus.
 
-- `index.html` – Vorbereitung und Kontrollzentrum: Frage, Anzeige (Wortwolke oder Karten), Beiträge pro Person (1 bis 10), Ergebnis live oder verborgen, Wortwolke erstellen, QR-Code, Code, Link, Beamer, Beiträge ausblenden oder löschen, Einsenden beenden, Hell/Dunkel, automatisch löschen, Export (PDF, CSV), Kursleitungs-Link, «Meine Wortwolken»
+- `index.html` – Vorbereitung und Kontrollzentrum: Frage, Anzeige (Wortwolke oder Karten), Beiträge pro Person (1 bis 10), Ergebnis live oder verborgen, Wortwolke erstellen, QR-Code, Code, Link, Beamer, Beiträge ausblenden oder löschen, Einsenden beenden, Rosa, Dunkel oder Weiss, automatisch löschen, Export (PDF, CSV), Kursleitungs-Link, «Meine Wortwolken»
 - `wolke.html?w=<id>` – Seite für die Teilnehmenden (`&beamer=1`: Ergebnis für den Beamer, ohne Bedienelemente, mit QR-Code und Code in der Ecke, passt sich der Fenstergrösse an)
 - `sync.js` – Datenbankadresse und Echtzeit-Abgleich
 - `../kurzcode.js` – Kurzcode für den Beitritt ohne QR-Code (gemeinsam mit den anderen Tools, Typ `wolke`)

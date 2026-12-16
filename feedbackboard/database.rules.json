@@ -195,7 +195,7 @@
           "modus": { ".validate": "newData.val() === 'wolke' || newData.val() === 'karten'" },
           "anzahl": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
           "ergebnisse": { ".validate": "newData.val() === 'live' || newData.val() === 'verborgen'" },
-          "darstellung": { ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'" },
+          "darstellung": { ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel' || newData.val() === 'rosa' || newData.val() === 'weiss'" },
           "frist": { ".validate": "newData.isString() && newData.val().length <= 10" },
           "ablauf": { ".validate": "newData.isNumber()" },
           "code": { ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)" },

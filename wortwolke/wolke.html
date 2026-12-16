@@ -7,15 +7,13 @@
 <title>Wortwolke</title>
 <style>
   :root{
-    --fg:#1c1c1c;--akzent:#e66fa5;--linie:#ecd3df;
+    --fg:#1c1c1c;--akzent:#e66fa5;--linie:#1c1c1c;
     --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
     --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
-    /* Hell: sehr helles Rosa als Grund, Kopfzeile in Rosa */
-    --grund:#fdf2f7;--karte:#ffffff;--feld:#f3e4ec;--kopf:#e66fa5;
+    /* Rosa (Standard): Vollfläche wie die anderen Tools */
+    --grund:#e66fa5;--kopf:#d9629a;--karte:#fdf2f7;--feld:#fbdcea;
     --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
   }
-  /* Dunkelmodus (stellt die Kursleitung pro Wortwolke ein) */
-  body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#3f4147;--kopf:#36383d;color-scheme:dark}
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
   html,body{min-height:100%}
@@ -23,8 +21,7 @@
   button,input,textarea{font-family:inherit;color:inherit}
 
   /* Kopfzeile */
-  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:2px solid var(--fg);background:var(--kopf);color:#1c1c1c;min-height:3.4rem}
-  body.dunkel .kopf{color:var(--fg);border-bottom-color:var(--linie)}
+  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid rgba(255,255,255,.55);background:var(--kopf);color:#1c1c1c;min-height:3.4rem}
   .kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
   .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#1e7a35;box-shadow:0 0 0 1.5px currentColor}
@@ -32,7 +29,6 @@
   .knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid currentColor;border-radius:.45em;background:transparent;cursor:pointer;
     font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
   .knopf:hover{background:#1c1c1c;color:var(--kopf)}
-  body.dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
   .knopf:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
   main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
@@ -102,26 +98,20 @@
   #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
 
 
-  /* ── Gestaltungsvorschläge (Vorschau mit ?stil=a|b|c|d) ── */
-  body.stil-a,body.stil-b,body.stil-d{--grund:#e66fa5;--kopf:#d9629a;--karte:#fdf2f7;--feld:#fbdcea;--linie:#1c1c1c}
-  body.stil-a .kopf,body.stil-b .kopf,body.stil-d .kopf{border-bottom:1px solid rgba(255,255,255,.55)}
-  body.stil-a .mein,body.stil-b .mein,body.stil-d .mein,body.stil-c .mein{border-color:var(--fg)}
-  body.stil-a .kartchen,body.stil-d .kartchen{border:2px solid #1c1c1c}
-  /* B: weisse Fläche mit schwarzem Rand auf rosa Grund */
-  body.stil-b.beamer #flaeche{background:#fff;border:.25rem solid #1c1c1c;border-radius:1.2rem;color:#1c1c1c}
-  body.stil-b.beamer #wolke{inset:.6rem}
-  body.stil-b.beamer #karten{padding:1.2rem}
-  body.stil-b .kartchen{background:#fbdcea}
-  /* C: dunkel wie die Startseite, rosa Akzent */
-  body.stil-c{--fg:#f2f2f2;--akzent:#e66fa5;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;color-scheme:dark}
-  body.stil-c .kopf{color:var(--fg);border-bottom:1px solid var(--linie)}
-  body.stil-c .knopf:hover{background:var(--fg);color:var(--grund)}
-  body.stil-c h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
-  body.stil-c #eingabe button{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
-  body.stil-c .kartchen{border:2px solid var(--linie)}
-  body.stil-c .wahl{border-color:var(--linie)}
-  /* D: Wörter als Etiketten */
-  .wort.etikett{padding:.22em .5em;border:2px solid #1c1c1c;border-radius:99px;font-weight:800}
+  .mein{border-color:var(--fg)}
+  .kartchen{border:2px solid #1c1c1c}
+  /* Weiss: heller Grund, Kopfzeile in Rosa (Kontrollzentrum: «Weiss») */
+  body.m-weiss{--grund:#ffffff;--kopf:#e66fa5;--karte:#fdf2f7;--feld:#f3e4ec;--linie:#ecd3df}
+  body.m-weiss .kopf{border-bottom:2px solid #1c1c1c}
+  body.m-weiss .mein{border-color:var(--linie)}
+  body.m-weiss .kartchen{border:0}
+  /* Dunkel: wie die Startseite, rosa Akzent */
+  body.m-dunkel{--fg:#f2f2f2;--akzent:#e66fa5;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;color-scheme:dark}
+  body.m-dunkel .kopf{color:var(--fg);border-bottom:1px solid var(--linie)}
+  body.m-dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
+  body.m-dunkel h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
+  body.m-dunkel #eingabe button{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
+  body.m-dunkel .kartchen,body.m-dunkel .mein{border:2px solid var(--linie)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   @media (max-width:520px){.status span{display:none}}
   .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
@@ -183,8 +173,6 @@ const param = new URLSearchParams(location.search);
 const wolkeId = (param.get('w') || '').toLowerCase();
 const beamer = param.get('beamer') === '1';
 document.body.classList.toggle('beamer', beamer);
-const stil = ['a', 'b', 'c', 'd'].includes(param.get('stil')) ? param.get('stil') : '';
-if (stil) document.body.classList.add('stil-' + stil);
 
 let ich = null, verbindung = null, toastTimer = null;
 let daten = { meta: null, beitraege: {} };
@@ -192,13 +180,9 @@ let qrEcke = beamer && localStorage.getItem('wolke-qr-ecke') !== 'aus';
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
 /* Farben der Wörter: auf hellem und dunklem Grund gut lesbar (Kontrast mindestens 5:1) */
-const FARBEN_HELL = ['#b3205f', '#8c1f6e', '#6a2a8f', '#a31d63', '#5b2a86', '#c2185b'];
-const FARBEN_DUNKEL = ['#ff9ec7', '#f06fae', '#c995f0', '#a98af5', '#ffc2dc'];
-const FARBEN_A = ['#1c1c1c', '#ffffff', '#4a0f35', '#fff0f6'];
-const FARBEN_B = ['#b3205f', '#8c1f6e', '#6a2a8f', '#a31d63', '#5b2a86', '#1c1c1c'];
-const FARBEN_C = ['#ff9ec7', '#f06fae', '#c995f0', '#ffffff', '#ffc2dc'];
-/* Etiketten (D): [Füllung, Schrift] */
-const ETIKETTEN = [['#ffffff', '#1c1c1c'], ['#1c1c1c', '#ffffff'], ['#fbdcea', '#1c1c1c'], ['#4a0f35', '#ffffff']];
+const FARBEN_WEISS = ['#b3205f', '#8c1f6e', '#6a2a8f', '#a31d63', '#5b2a86', '#c2185b'];
+const FARBEN_ROSA = ['#1c1c1c', '#ffffff', '#4a0f35', '#fff0f6'];
+const FARBEN_DUNKEL = ['#ff9ec7', '#f06fae', '#c995f0', '#ffffff', '#ffc2dc'];
 
 $('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
 $('qr-ecke').addEventListener('click', zeigeGross);
@@ -243,8 +227,9 @@ function beiAenderung(baum) {
   $('meldung').hidden = true;
   $('inhalt').hidden = false;
   const m = daten.meta;
-  document.body.classList.toggle('dunkel', m.darstellung === 'dunkel');
-  document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#e66fa5';
+  const look = m.darstellung === 'dunkel' ? 'dunkel' : m.darstellung === 'weiss' ? 'weiss' : 'rosa';   // «hell» (früher) gilt als Rosa
+  ['rosa', 'weiss', 'dunkel'].forEach(k => document.body.classList.toggle('m-' + k, k === look));
+  document.querySelector('meta[name=theme-color]').content = { rosa: '#d9629a', weiss: '#e66fa5', dunkel: '#2f3236' }[look];
   document.title = (m.frage || 'Wortwolke') + ' · Wortwolke';
   $('frage').textContent = m.frage || 'Wortwolke';
   $('sperre').hidden = !beendet();
@@ -355,7 +340,7 @@ function berechneWolke(ws, B, H) {
   const nmax = ws[0].n, nmin = ws[ws.length - 1].n;
   for (let s = 1; s > .12; s -= .06) {
     const maxFs = Math.max(14, Math.min(H * .24, B * .12) * s);
-    const minFs = Math.max(stil ? 18 : 11, maxFs * .3);
+    const minFs = Math.max(16, maxFs * .3);
     const platziert = [];
     let ok = true;
     for (let i = 0; i < ws.length && ok; i++) {
@@ -363,9 +348,8 @@ function berechneWolke(ws, B, H) {
       const fs = nmax === nmin ? maxFs * .55 : minFs + (maxFs - minFs) * Math.sqrt((w.n - nmin) / (nmax - nmin));
       canvas.font = '700 ' + fs + 'px ' + familie;
       const tw = canvas.measureText(w.text).width, th = fs * 1.12;
-      const dreh = stil !== 'd' && i > 0 && hash(w.schluessel) % 3 === 0 && ws.length > 2;
-      const ex = stil === 'd' ? fs * 1.0 + 4 : 0, ey = stil === 'd' ? fs * .44 + 4 : 0;
-      const bw = (dreh ? th : tw + ex) + fs * .25, bh = (dreh ? tw : th + ey) + fs * .12 + (dreh ? 0 : 0);
+      const dreh = i > 0 && hash(w.schluessel) % 3 === 0 && ws.length > 2;
+      const bw = (dreh ? th : tw) + fs * .25, bh = (dreh ? tw : th) + fs * .12;
       let gefunden = false;
       const verh = B / H;
       for (let t = 0; t < 120; t += .08) {
@@ -387,7 +371,6 @@ function berechneWolke(ws, B, H) {
 
 function zeichneWolke(liste) {
   const box = $('wolke');
-  const dunkel = document.body.classList.contains('dunkel');
   const ws = woerter(liste);
   const B = box.clientWidth, H = box.clientHeight;
   let leer = box.querySelector('.leer');
@@ -403,7 +386,7 @@ function zeichneWolke(liste) {
   const pl = berechneWolke(ws, B, H) || [];
   const jetzt = new Set(pl.map(p => p.w.schluessel));
   for (const [k, el] of wortEls) if (!jetzt.has(k)) { el.remove(); wortEls.delete(k); }
-  const palette = stil === 'a' ? FARBEN_A : stil === 'b' ? FARBEN_B : stil === 'c' ? FARBEN_C : dunkel ? FARBEN_DUNKEL : FARBEN_HELL;
+  const palette = document.body.classList.contains('m-dunkel') ? FARBEN_DUNKEL : document.body.classList.contains('m-weiss') ? FARBEN_WEISS : FARBEN_ROSA;
   pl.forEach(p => {
     let el = wortEls.get(p.w.schluessel);
     if (!el) {
@@ -417,12 +400,7 @@ function zeichneWolke(liste) {
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('neu')));
     }
     el.textContent = p.w.text;
-    if (stil === 'd') {
-      const [f, t] = ETIKETTEN[hash(p.w.schluessel) % ETIKETTEN.length];
-      el.classList.add('etikett');
-      el.style.background = f;
-      el.style.color = t;
-    } else el.style.color = palette[hash(p.w.schluessel) % palette.length];
+    el.style.color = palette[hash(p.w.schluessel) % palette.length];
     el.style.transform = 'translate(-50%,-50%) rotate(' + (p.dreh ? -90 : 0) + 'deg)';
     el.style.left = p.x + 'px';
     el.style.top = p.y + 'px';
