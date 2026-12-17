@@ -83,7 +83,7 @@
   #qr-box{text-align:center}
   #qr-box .karten-titel{justify-content:flex-start;text-align:left;flex-wrap:nowrap}
   #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
-  #qr-bild img{display:block;width:100%;height:auto;max-width:340px}
+  #qr-bild img{display:block;width:min(340px,calc(100vw - 6rem));height:auto;aspect-ratio:1}
   #qr-gross{margin-top:.9rem}
   .link-feld{margin-top:.9rem;font-weight:700;font-size:var(--fs-klein);line-height:1.45;word-break:break-all;text-align:left;
     background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em;max-height:6rem;overflow:auto}
