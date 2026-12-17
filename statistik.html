@@ -13,8 +13,9 @@
   main{max-width:60rem;margin:0 auto;padding:1.8rem 1.2rem 3rem}
   a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.15em}
   a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
-  .zurueck{font-size:.8rem;opacity:.8}
-  h1{font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.8rem,7vw,3rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;display:inline-block;margin:1rem 0 1.2rem}
+  .kicker{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.85;margin-bottom:.7rem}
+  .kicker a{text-decoration:none}
+  h1{font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.8rem,7vw,3rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;display:inline-block;margin:0 0 1.2rem}
   p{font-family:var(--serif);font-size:1.02rem;margin-bottom:.6rem}
   .tabelle{overflow-x:auto;margin:1.2rem 0}
   table{border-collapse:collapse;width:100%;font-size:.9rem}
@@ -37,7 +38,7 @@
 </head>
 <body>
 <main>
-  <a class="zurueck" href="index.html">← Alle Webtools</a>
+  <span class="kicker"><a href="index.html">← Alle Webtools</a></span>
   <h1>Nutzung</h1>
   <p>Wie oft die Tools geöffnet wurden. Gezählt wird einmal pro Browser-Tab und Tag, ohne Kennung und ohne Inhalte, also nicht pro Person. Teilnahmeseiten (per Link oder Kurzcode) zählen nicht mit.</p>
   <div class="tabelle">
