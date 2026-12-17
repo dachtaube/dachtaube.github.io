@@ -438,11 +438,11 @@ function klemmeAufBrett(brett, x, y) {
 }
 
 /* Aufräumen: alle Zettel (auch ausgeblendete) neu in Reihen oder Spalten anordnen.
-   Liefert {id: {x, y}}; Reihenfolge: nach Block, dann nach Alter. */
+   Liefert {id: {x, y}}; Reihenfolge: nach Block, dann nach Alter; ausgeblendete Zettel ganz am Ende. */
 function aufraeumen(meta, notes, mindest) {
   const brett = brettMass(meta, notes, mindest);
   const eintraege = Object.entries(notes || {});
-  const aelter = (a, b) => (a[1].z || 0) - (b[1].z || 0) || (a[0] < b[0] ? -1 : 1);
+  const aelter = (a, b) => (!!a[1].aus - !!b[1].aus) || (a[1].z || 0) - (b[1].z || 0) || (a[0] < b[0] ? -1 : 1);   // ausgeblendete zuletzt
   const neu = {};
   if (meta && meta.layout === 'spalten') {
     const kopie = {};
@@ -456,7 +456,7 @@ function aufraeumen(meta, notes, mindest) {
   }
   const dx = ZETTEL_B + 20, dy = ZETTEL_H + 20, rand = 30;
   const spalten = Math.max(1, Math.floor((brett.w - 2 * rand + 20) / dx));
-  eintraege.sort((a, b) => (spalteVon(meta, a[1]) - spalteVon(meta, b[1])) || aelter(a, b)).forEach(([id], i) => {
+  eintraege.sort((a, b) => (!!a[1].aus - !!b[1].aus) || (spalteVon(meta, a[1]) - spalteVon(meta, b[1])) || aelter(a, b)).forEach(([id], i) => {
     neu[id] = klemmeAufBrett(brett, rand + (i % spalten) * dx, rand + Math.floor(i / spalten) * dy);
   });
   return neu;
