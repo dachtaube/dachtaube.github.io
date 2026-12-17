@@ -28,7 +28,7 @@
 <main>
   <a class="zurueck" href="index.html">← Alle Webtools</a>
   <h1>Datenschutz</h1>
-  <p>Diese Webtools sind für den Unterricht gedacht. Sie kommen ohne Login, ohne Cookies, ohne Werbung und ohne Statistik aus. Auf dieser Seite steht, welche Daten dabei wo liegen.</p>
+  <p>Diese Webtools sind für den Unterricht gedacht. Sie kommen ohne Login, ohne Cookies, ohne Werbung und ohne Personenstatistik aus. Gezählt wird nur, wie oft ein Tool geöffnet wird (siehe «Anonyme Nutzungszähler»). Auf dieser Seite steht, welche Daten dabei wo liegen.</p>
 
   <h2>Verantwortlich</h2>
   <p>Die Lehrperson, die ein Tool im Unterricht einsetzt, entscheidet über dessen Einsatz. Betrieben wird die Webseite von «dachtaube» (<a href="https://github.com/dachtaube" rel="noopener" target="_blank">github.com/dachtaube</a>).</p>
@@ -60,8 +60,18 @@
     <li>Nach Ablauf der Frist ist eine Sitzung nicht mehr lesbar. Die Daten werden endgültig entfernt, sobald die Kursleitung die Vorbereitung im selben Browser wieder öffnet.</li>
   </ul>
 
+  <h2>Anonyme Nutzungszähler</h2>
+  <p>Damit ersichtlich ist, welche Tools gebraucht werden, meldet jedes Tool beim Öffnen einen anonymen Zähler an dieselbe Firebase-Datenbank (Europa, Belgien). Das gilt auch für die Tools, die sonst nur im Browser laufen (Toolbox, Check-in, Eile mit Weile, Partnerinterview).</p>
+  <ul>
+    <li>Übertragen werden nur der Name des Tools und das Datum. In der Datenbank steht pro Tool und Tag eine Zahl, die um 1 erhöht wird.</li>
+    <li>Keine Kennung, keine Anmeldung, keine Cookies, keine Inhalte, keine Namen. Die Meldung ist nicht mit einer Person oder einem Gerät verknüpft.</li>
+    <li>Gezählt wird einmal pro Browser-Tab. Beim Aufruf sieht Google die IP-Adresse des Geräts, speichert sie aber nicht in den Zählerdaten.</li>
+    <li>Die Zahlen dienen nur dazu, die Tools zu verbessern. Die Teilnahmeseiten der Schülerinnen und Schüler zählen nicht mit.</li>
+    <li>Schlägt die Meldung fehl, etwa weil sie blockiert wird, läuft das Tool unverändert weiter.</li>
+  </ul>
+
   <h2>Tools nur im Browser</h2>
-  <p>Toolbox (Klassenlisten, Sitzplan, Timer), Check-in, Eile mit Weile und Partnerinterview übertragen keine Eingaben an eine Datenbank. Klassenlisten der Toolbox liegen nur im Browser der Lehrperson; Exportdateien sind sorgfältig aufzubewahren.</p>
+  <p>Toolbox (Klassenlisten, Sitzplan, Timer), Check-in, Eile mit Weile und Partnerinterview übertragen ausser dem anonymen Zähler keine Eingaben an eine Datenbank. Klassenlisten der Toolbox liegen nur im Browser der Lehrperson; Exportdateien sind sorgfältig aufzubewahren.</p>
 </main>
 <footer>dachtaube.github.io · © dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
 </body>

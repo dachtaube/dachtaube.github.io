@@ -2,6 +2,16 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "statistik": {
+      ".read": true,
+      "$tool": {
+        ".validate": "$tool.matches(/^(startseite|toolbox|partnerinterview|feedbackboard|checkin|umfrage|warteschlange|eilemitweile|fragenwand|wortwolke)$/)",
+        "$tag": {
+          ".write": "$tag.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
     "boards": {
       "$board": {
         ".read": "$board.matches(/^[a-z0-9]{12}$/) && (!root.child('ablauf').child($board).exists() || root.child('ablauf').child($board).val() > now)",

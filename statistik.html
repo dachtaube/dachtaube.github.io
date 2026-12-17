@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<meta name="robots" content="noindex,nofollow">
+<title>Nutzung · Webtools für die Schule</title>
+<style>
+  :root{--bg:#26282b;--fg:#f2f2f2;--sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;--serif:'DejaVu Serif',Georgia,'Times New Roman',serif;--soft:color-mix(in srgb,var(--fg) 7%,transparent)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;line-height:1.5}
+  main{max-width:60rem;margin:0 auto;padding:1.8rem 1.2rem 3rem}
+  a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.15em}
+  a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+  .zurueck{font-size:.8rem;opacity:.8}
+  h1{font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.8rem,7vw,3rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;display:inline-block;margin:1rem 0 1.2rem}
+  p{font-family:var(--serif);font-size:1.02rem;margin-bottom:.6rem}
+  .tabelle{overflow-x:auto;margin:1.2rem 0}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--fg) 25%,transparent);white-space:nowrap}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
+  th.z,td.z{text-align:right;font-variant-numeric:tabular-nums}
+  tfoot td{font-weight:800;border-bottom:0;border-top:.14em solid var(--fg)}
+  td.verlauf{width:30%;min-width:9rem}
+  .balken{display:flex;align-items:flex-end;gap:1px;height:1.6rem}
+  .balken i{flex:1;background:var(--fg);min-height:1px;opacity:.85}
+  .balken i.null{opacity:.25}
+  .meldung{font-style:italic;min-height:1.5em}
+  .zeitraum{display:flex;gap:.5rem;margin-top:.6rem}
+  button{display:inline-flex;align-items:center;gap:.45em;height:2.4rem;padding:0 1em;cursor:pointer;font:800 .75rem var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--bg);background:var(--fg);border:.14em solid var(--fg);border-radius:.45em}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-neu-laden{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3Cpath d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'/%3E%3Cpath d='M8 16H3v5'/%3E%3C/svg%3E")}
+  footer{max-width:60rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+  <a class="zurueck" href="index.html">← Alle Webtools</a>
+  <h1>Nutzung</h1>
+  <p>Wie oft die Tools geöffnet wurden. Gezählt wird einmal pro Browser-Tab und Tag, ohne Kennung und ohne Inhalte, also nicht pro Person. Teilnahmeseiten (per Link oder Kurzcode) zählen nicht mit.</p>
+  <div class="tabelle">
+  <table>
+    <thead><tr><th>Tool</th><th class="z">Heute</th><th class="z">7 Tage</th><th class="z">30 Tage</th><th class="z">Total</th><th>Letzte 30 Tage</th></tr></thead>
+    <tbody id="zeilen"></tbody>
+    <tfoot id="summe"></tfoot>
+  </table>
+  </div>
+  <p class="meldung" id="meldung" aria-live="polite">Lade …</p>
+  <button type="button" id="neu"><span class="ic ic-neu-laden" aria-hidden="true"></span> Aktualisieren</button>
+</main>
+<footer>dachtaube.github.io · © dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="datenschutz.html">Datenschutz</a></footer>
+<script>
+'use strict';
+const DB = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
+const TOOLS = [
+  ['startseite', 'Startseite'], ['toolbox', 'Toolbox'], ['partnerinterview', 'Partnerinterview'],
+  ['feedbackboard', 'Feedbackboard'], ['checkin', 'Check-in'], ['umfrage', 'Umfrage'],
+  ['warteschlange', 'Warteschlange'], ['eilemitweile', 'Eile mit Weile'],
+  ['fragenwand', 'Fragenwand'], ['wortwolke', 'Wortwolke']
+];
+const zeilen = document.getElementById('zeilen');
+const summe = document.getElementById('summe');
+const meldung = document.getElementById('meldung');
+
+/* Die letzten n Tage als JJJJ-MM-TT (Schweizer Zeit), heute zuletzt */
+function letzteTage(n) {
+  const f = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' });
+  const t = [];
+  for (let i = n - 1; i >= 0; i--) t.push(f.format(new Date(Date.now() - i * 864e5)));
+  return t;
+}
+const zelle = (text, klasse) => { const td = document.createElement('td'); td.textContent = text; if (klasse) td.className = klasse; return td; };
+const zahl = n => n.toLocaleString('de-CH');
+
+function verlauf(werte) {
+  const td = document.createElement('td');
+  td.className = 'verlauf';
+  const box = document.createElement('div');
+  box.className = 'balken';
+  const max = Math.max(1, ...werte);
+  for (const w of werte) {
+    const i = document.createElement('i');
+    i.style.height = Math.max(w ? 6 : 0, w / max * 100) + '%';
+    if (!w) i.className = 'null';
+    box.appendChild(i);
+  }
+  td.appendChild(box);
+  return td;
+}
+
+async function laden() {
+  meldung.textContent = 'Lade …';
+  try {
+    const r = await fetch(DB + 'statistik.json', { cache: 'no-store', credentials: 'omit' });
+    if (!r.ok) throw new Error(r.status);
+    const daten = (await r.json()) || {};
+    const tage = letzteTage(30);
+    const gesamt = { heute: 0, w7: 0, w30: 0, total: 0 };
+    zeilen.textContent = '';
+    for (const [id, name] of TOOLS) {
+      const d = daten[id] || {};
+      const werte = tage.map(t => d[t] || 0);
+      const heute = werte[29];
+      const w7 = werte.slice(23).reduce((a, b) => a + b, 0);
+      const w30 = werte.reduce((a, b) => a + b, 0);
+      const total = Object.values(d).reduce((a, b) => a + (typeof b === 'number' ? b : 0), 0);
+      gesamt.heute += heute; gesamt.w7 += w7; gesamt.w30 += w30; gesamt.total += total;
+      const tr = document.createElement('tr');
+      tr.append(zelle(name), zelle(zahl(heute), 'z'), zelle(zahl(w7), 'z'), zelle(zahl(w30), 'z'), zelle(zahl(total), 'z'), verlauf(werte));
+      zeilen.appendChild(tr);
+    }
+    summe.textContent = '';
+    const tr = document.createElement('tr');
+    tr.append(zelle('Alle'), zelle(zahl(gesamt.heute), 'z'), zelle(zahl(gesamt.w7), 'z'), zelle(zahl(gesamt.w30), 'z'), zelle(zahl(gesamt.total), 'z'), zelle(''));
+    summe.appendChild(tr);
+    meldung.textContent = 'Stand: ' + new Date().toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }) + '.';
+  } catch (e) {
+    meldung.textContent = 'Die Zahlen konnten nicht geladen werden. Sind die Datenbankregeln für «statistik» veröffentlicht?';
+  }
+}
+document.getElementById('neu').addEventListener('click', laden);
+laden();
+</script>
+</body>
+</html>

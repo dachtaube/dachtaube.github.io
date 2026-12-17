@@ -6,6 +6,7 @@ Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und 
 - `board.html?b=<id>` – das Board (`&beamer=1`: ruhige Ansicht für den Beamer)
 - `sync.js` – Datenbankadresse (`DB_URL`) und Echtzeit-Abgleich
 - `database.rules.json` – Regeln für die Firebase-Datenbank (gilt auch für die Umfrage, die Kurzcodes und die Warteschlange)
+- `../statistik.js` und `../statistik.html` – anonyme Nutzungszähler pro Tool und Tag; Anzeige unter `/statistik.html` (nicht verlinkt). Regeln unter «statistik» in `database.rules.json`
 - `../kurzcode.js` – Kurzcode für den Beitritt ohne QR-Code (gemeinsam mit der Umfrage)
 
 ## Beitritt mit Code (z. B. am Laptop)
