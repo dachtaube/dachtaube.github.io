@@ -28,6 +28,10 @@
 
   .kopf{width:100%;max-width:72rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
   .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .kopfzeile{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem 1rem}
+  .zur-start{margin-left:auto;color:inherit;text-decoration:none}
+  .zur-start:hover{text-decoration:underline}
+  @media print{.zur-start{display:none}}
   .kicker a{text-decoration:none}
   .title{
     font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
@@ -165,7 +169,10 @@
 <body>
 
 <div class="kopf">
-  <span class="kicker">Vorbereitung</span>
+  <div class="kopfzeile">
+    <span class="kicker">Vorbereitung</span>
+    <a class="kicker zur-start" href="../">← Alle Webtools</a>
+  </div>
   <h1 class="title">Feedbackboard</h1>
   <p class="lead">Ein weisses Board mit Post-it-Blöcken: Die Teilnehmenden ziehen Zettel ab, kleben sie aufs Board und beschriften sie – alle gleichzeitig.</p>
 </div>

@@ -27,6 +27,10 @@
   button:focus-visible,a:focus-visible{outline:.2em solid currentColor;outline-offset:.15em}
 
   .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .kopfzeile{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem 1rem}
+  .zur-start{margin-left:auto;color:inherit;text-decoration:none}
+  .zur-start:hover{text-decoration:underline}
+  @media print{.zur-start{display:none}}
   .title{
     font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
     font-size:clamp(2.2rem,9vw,4.6rem);border-bottom:.07em solid currentColor;padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
@@ -172,7 +176,10 @@
 <!-- 1. Einleitung -->
 <div class="seite" id="start">
   <div class="kopf">
-    <span class="kicker">Ein Spiel für Begegnungen</span>
+    <div class="kopfzeile">
+      <span class="kicker">Ein Spiel für Begegnungen</span>
+      <a class="kicker zur-start" href="../">← Alle Webtools</a>
+    </div>
     <h1 class="title">Eile mit Weile</h1>
     <p class="untertitel">– bloss andersrum.</p>
     <p class="lead">Wer auf eine Figur trifft, schickt sie nicht nach Hause, sondern verhilft ihr zu einem Punkt. Und damit auch sich selbst.</p>
