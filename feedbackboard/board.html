@@ -43,6 +43,8 @@
     background-color:var(--grund);background-image:radial-gradient(circle,var(--raster) 1.2px,transparent 1.4px)}
   #flaeche.ziehen{cursor:grabbing}
   #welt{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  #brett{position:absolute;left:0;top:0;pointer-events:none;background:var(--grund);box-shadow:0 0 0 .35rem var(--linie),0 0 0 100000px rgba(128,128,128,.18)}
+  body.dunkel #brett{box-shadow:0 0 0 .35rem var(--linie),0 0 0 100000px rgba(0,0,0,.28)}
 
   .zettel{position:absolute;width:var(--zettel-w);height:var(--zettel-h);padding:12px;display:flex;align-items:center;justify-content:center;
     text-align:center;line-height:1.22;color:#1c1c1c;cursor:grab;touch-action:none;
@@ -196,7 +198,7 @@
 </header>
 
 <div id="flaeche">
-  <div id="welt"></div>
+  <div id="welt"><div id="brett"></div></div>
   <div id="werkzeug" hidden>
     <button class="knopf" id="w-bearbeiten"><span class="ic ic-stift" aria-hidden="true"></span> Schreiben</button>
     <button class="knopf" id="w-ausblenden" hidden><span class="ic ic-auge-zu" aria-hidden="true"></span> Ausblenden</button>
@@ -236,7 +238,8 @@ let ich = null;
 let ansicht = { x: 0, y: 0, z: 1 };   // Bildschirm = Welt * z + (x, y)
 let daten = { meta: null, notes: {} };
 let erstesBild = true;
-let automatisch = beamer;             // Beamer: Ansicht folgt dem Inhalt, bis man selbst zoomt
+let automatisch = true;               // Ansicht passt sich der Boardfläche an, bis man selbst zoomt oder verschiebt
+let maxAnzahl = 0, brettSig = '';     // Fläche schrumpft während der Sitzung nicht
 const elemente = new Map();           // Zettel-Id → Element
 let gewaehlt = null;                  // Id des gewählten Zettels
 let bearbeitet = null;                // Id des Zettels im Schreibmodus
@@ -249,7 +252,10 @@ const kursleitung = () => !beamer && !!daten.meta && (leitung === null ? daten.m
 const gesperrt = () => !!(daten.meta && daten.meta.gesperrt) && !kursleitung();
 const spalten = () => !!(daten.meta && daten.meta.layout === 'spalten');
 const darfAendern = n => n && !beamer && (kursleitung() || (n.von === ich && !gesperrt()));
-const darfVerschieben = () => !beamer && !gesperrt();
+const verschiebeModus = () => (daten.meta && daten.meta.verschieben) || 'alle';
+const darfVerschieben = n => !beamer && !gesperrt() && (kursleitung() || (verschiebeModus() === 'alle') || (verschiebeModus() === 'eigene' && !!n && n.von === ich));
+const brett = () => { maxAnzahl = Math.max(maxAnzahl, Object.keys(daten.notes).length); return brettMass(daten.meta, daten.notes, maxAnzahl); };
+const klemme = (x, y) => klemmeAufBrett(brett(), x, y);
 const sichtbar = n => !n.aus || kursleitung();
 const stimmen = n => n.stimmen ? Object.keys(n.stimmen).length : 0;
 
@@ -292,7 +298,17 @@ function beiAenderung(baum, pfad) {
   const sig = JSON.stringify(daten.meta) + kursleitung();
   if (sig !== metaSig) { metaSig = sig; zeichneMeta(); }
   zeichneZettel();
-  if (erstesBild || (automatisch && !gezogen)) { erstesBild = false; einpassen(true); }
+  const b = brett();
+  const bs = b.w + 'x' + b.h;
+  const neuesBrett = bs !== brettSig;
+  brettSig = bs;
+  zeichneBrett(b);
+  if (erstesBild || (automatisch && neuesBrett && !gezogen)) { erstesBild = false; einpassen(true); }
+}
+
+function zeichneBrett(b) {
+  $('brett').style.width = b.w + 'px';
+  $('brett').style.height = b.h + 'px';
 }
 
 function zeichneMeta() {
@@ -436,7 +452,7 @@ function zeichneZettel() {
     el.style.background = farbe(n.farbe);
     el.classList.toggle('aus', !!n.aus);
     el.title = n.aus ? 'Ausgeblendet: nur du siehst diesen Zettel' : '';
-    if (gezogen !== id) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
+    if (gezogen !== id) { const k = klemme(n.x, n.y); el.style.left = k.x + 'px'; el.style.top = k.y + 'px'; }
     if (bearbeitet !== id) {
       const tx = el.querySelector('.text');
       if (tx && tx.textContent !== (n.text || '')) { tx.textContent = n.text || ''; passeSchriftAn(el); }
@@ -492,8 +508,8 @@ function passeSchriftAn(el) {
 /* ── Zettel anlegen ───────────────────────────────────────── */
 /* Zielort (linke obere Ecke in Board-Einheiten); pos = Mitte, wo losgelassen wurde */
 function zielVon(i, pos) {
-  if (spalten()) return pos ? inSpalte(i, pos.x - W / 2, pos.y - H / 2) : freierPlatz(i, daten.notes);
-  if (pos) return { x: Math.round(pos.x - W / 2), y: Math.round(pos.y - H / 2) };
+  if (spalten()) { const p = pos ? inSpalte(i, pos.x - W / 2, pos.y - H / 2) : freierPlatz(i, daten.notes); return klemme(p.x, p.y); }
+  if (pos) return klemme(pos.x - W / 2, pos.y - H / 2);
   return freieStelle(mitteDerAnsicht(false));
 }
 
@@ -553,16 +569,17 @@ function nachwachsen(blockEl) {
 function freieStelle(m) {
   const belegt = Object.values(daten.notes).filter(sichtbar);
   const frei = (x, y) => !belegt.some(n => Math.abs(n.x - x) < W * .8 && Math.abs(n.y - y) < H * .8);
-  for (let ring = 0; ring < 12; ring++) {
+  for (let ring = 0; ring < 40; ring++) {
     for (let dy = -ring; dy <= ring; dy++) {
       for (let dx = -ring; dx <= ring; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
         const x = Math.round(m.x - W / 2 + dx * (W + 20)), y = Math.round(m.y - H / 2 + dy * (H + 20));
-        if (frei(x, y)) return { x, y };
+        const k = klemme(x, y);
+        if (k.x === x && k.y === y && frei(x, y)) return { x, y };   // nur Stellen auf der Fläche
       }
     }
   }
-  return { x: Math.round(m.x - W / 2), y: Math.round(m.y - H / 2) };
+  return klemme(m.x - W / 2, m.y - H / 2);
 }
 
 /* Sorgt dafür, dass ein Punkt der Welt sichtbar ist */
@@ -636,11 +653,14 @@ function zettelDruck(e, id) {
   const start = zuWelt(e.clientX, e.clientY);
   const ab = { x: start.x - n.x, y: start.y - n.y };
   const spalte = spalten() ? spalteVon(daten.meta, n) : -1;
-  let bewegt = false, letzt = 0, pos = { x: n.x, y: n.y };
+  let bewegt = false, gemeldet = false, letzt = 0, pos = { x: n.x, y: n.y };
   /* Wurde der Zettel inzwischen gelöscht, nichts mehr senden (sonst entstünde ein halber Zettel) */
   const sende = () => daten.notes[id] && verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y });
   const bewege = ev => {
-    if (!darfVerschieben()) return;
+    if (!darfVerschieben(n)) {
+      if (!gemeldet && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 6) { gemeldet = true; toast(gesperrt() ? 'Das Board ist eingefroren.' : 'Verschieben ist gesperrt.'); }
+      return;
+    }
     const w = zuWelt(ev.clientX, ev.clientY);
     if (!bewegt && Math.hypot(w.x - start.x, w.y - start.y) * ansicht.z < 4) return;
     if (!bewegt) {
@@ -651,6 +671,7 @@ function zettelDruck(e, id) {
     }
     pos = { x: Math.round(w.x - ab.x), y: Math.round(w.y - ab.y) };
     if (spalte >= 0) pos = inSpalte(spalte, pos.x, pos.y);
+    pos = klemme(pos.x, pos.y);           // am Rand der Fläche bleibt der Zettel hängen
     el.style.left = pos.x + 'px';
     el.style.top = pos.y + 'px';
     const jetzt = performance.now();
@@ -818,20 +839,11 @@ function zoomBei(faktor, sx, sy) {
 function zoomUm(f) { automatisch = false; zoomBei(f, flaeche.clientWidth / 2, flaeche.clientHeight / 2); }
 
 function einpassen(start) {
-  const liste = Object.values(daten.notes).filter(sichtbar);
-  let b;
-  if (spalten()) {
-    b = { x1: 0, y1: 0, x2: spaltenAnzahl(daten.meta, daten.notes) * SP_B, y2: Math.max(SP_KOPF + 2 * SP_ZEILE, ...liste.map(n => n.y + H + 30)) };
-  } else if (liste.length) {
-    b = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
-    liste.forEach(n => { b.x1 = Math.min(b.x1, n.x); b.y1 = Math.min(b.y1, n.y); b.x2 = Math.max(b.x2, n.x + W); b.y2 = Math.max(b.y2, n.y + H); });
-  } else {
-    const breite = Math.max(600, Math.min(HEIM.w, flaeche.clientWidth));
-    b = { x1: HEIM.w / 2 - breite / 2, y1: HEIM.h / 2 - breite * .3, x2: HEIM.w / 2 + breite / 2, y2: HEIM.h / 2 + breite * .3 };
-  }
+  const f = brett();
+  const b = { x1: 0, y1: 0, x2: f.w, y2: f.h };
   const rand = 40;
   const fw = flaeche.clientWidth, fh = flaeche.clientHeight;
-  let z = Math.min((fw - 2 * rand) / (b.x2 - b.x1), (fh - 2 * rand) / (b.y2 - b.y1), beamer ? 1.6 : 1);
+  let z = Math.min((fw - 2 * rand) / (b.x2 - b.x1), (fh - 2 * rand) / (b.y2 - b.y1), 1.6);
   z = Math.max(z, start && fw < 700 && !beamer ? 0.45 : 0.1);
   ansicht = { z, x: fw / 2 - (b.x1 + b.x2) / 2 * z, y: fh / 2 - (b.y1 + b.y2) / 2 * z };
   /* Spalten auf dem Handy: oben links beginnen statt alles winzig zeigen */
@@ -893,7 +905,7 @@ flaeche.addEventListener('gesturestart', e => e.preventDefault());
 
 $('zoom-ein').addEventListener('click', () => zoomUm(1.25));
 $('zoom-aus').addEventListener('click', () => zoomUm(1 / 1.25));
-$('zoom-wert').addEventListener('click', () => { automatisch = beamer; einpassen(false); });
+$('zoom-wert').addEventListener('click', () => { automatisch = true; einpassen(false); });
 window.addEventListener('resize', () => {
   if (daten.meta) passeTitelAn();
   /* Handy: Bildschirmtastatur verkleinert die Fläche – Zettel beim Schreiben sichtbar halten */

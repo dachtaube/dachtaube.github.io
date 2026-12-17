@@ -254,6 +254,17 @@
         <div class="hint">Eingefroren: Die Teilnehmenden sehen das Board, können aber nichts mehr hinzufügen, verschieben, ändern oder bepunkten.</div>
       </div>
       <div class="steuer-teil">
+        <span class="steuer-label">Zettel verschieben</span>
+        <div class="presets" id="verschieben">
+          <button class="preset" data-v="alle">Alle</button>
+          <button class="preset" data-v="eigene">Nur eigene</button>
+          <button class="preset" data-v="aus">Niemand</button>
+        </div>
+        <div class="hint">«Nur eigene»: Jede Person kann nur die eigenen Zettel verschieben. «Niemand»: Zettel bleiben, wo sie abgelegt wurden (du kannst sie weiterhin verschieben). Zettel lassen sich nur auf der Boardfläche ablegen; sie wächst automatisch mit der Zahl der Zettel.</div>
+        <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="aufraeumen-btn">Aufräumen</button></div>
+        <div class="hint">«Aufräumen» ordnet alle Zettel (auch ausgeblendete) neu an: geordnet nach Block, in Reihen bzw. in den Spalten.</div>
+      </div>
+      <div class="steuer-teil">
         <span class="steuer-label">Darstellung</span>
         <div class="presets">
           <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
@@ -330,6 +341,13 @@ $('neu-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
 $('offen-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: false }));
 $('frieren-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: true }));
+document.querySelectorAll('#verschieben [data-v]').forEach(b => b.addEventListener('click', () => live && live.ergaenze('meta', { verschieben: b.dataset.v })));
+$('aufraeumen-btn').addEventListener('click', () => {
+  if (!live || !stand.meta) return;
+  if (!confirm('Alle Zettel neu anordnen? Die bisherige Anordnung geht verloren.')) return;
+  const neu = aufraeumen(stand.meta, stand.notes);
+  Object.entries(neu).forEach(([nid, p]) => live.ergaenze('notes/' + nid, p));
+});
 $('hell-btn').addEventListener('click', () => live && live.ergaenze('meta', { darstellung: 'hell' }));
 $('dunkel-btn').addEventListener('click', () => live && live.ergaenze('meta', { darstellung: 'dunkel' }));
 PUNKTE.forEach(n => {
@@ -624,6 +642,7 @@ function zeichneSteuerung() {
   $('frist-info').textContent = m.ablauf
     ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Zetteln. Vorher exportieren, falls du es aufbewahren willst.'
     : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Boards» löschen.';
+  $('verschieben').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (m.verschieben || 'alle')));
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('frieren-btn').setAttribute('aria-pressed', !!m.gesperrt);
   $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');

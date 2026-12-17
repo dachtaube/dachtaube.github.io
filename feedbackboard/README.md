@@ -15,6 +15,7 @@ Jedes Board bekommt zusätzlich zum Link einen Code aus 5 Zeichen (ohne 0/O, 1/I
 - Zettel vom Block ziehen und loslassen, dann schreiben. Klick daneben speichert, leere Zettel verschwinden.
 - Doppelklick (Handy: gewählten Zettel nochmals antippen) zum Ändern; Entf löscht den gewählten Zettel.
 - Alle dürfen Zettel verschieben. Ändern und Löschen darf nur, wer den Zettel geschrieben hat, sowie die Kursleitung (der Browser, in dem das Board erstellt wurde).
+- Zettel lassen sich nur auf der Boardfläche (weisse Fläche) ablegen; am Rand bleiben sie hängen. Die Fläche wächst automatisch in Halbschritten mit der Zahl der Zettel und schrumpft nicht.
 - Leere Stelle ziehen verschiebt das Board; zoomen mit −/＋, Ctrl + Mausrad oder zwei Fingern; die Prozentzahl passt alles ein.
 - Die Kursleitung hat auf dem Board zusätzlich den Knopf «QR» sowie «Ausblenden» bei jedem Zettel; ausgeblendete Zettel sieht nur sie (blass).
 
@@ -23,6 +24,9 @@ Nach «Board erstellen» (oder «Bearbeiten» unter «Meine Boards») steuert di
 - **Beamer:** öffnet das Board in einem zweiten Fenster, ohne Werkzeuge, automatisch eingepasst, mit QR-Code in der Ecke (Knopf «QR» blendet ihn aus). Zoomt oder verschiebt man selbst, bleibt die Ansicht stehen, bis man auf die Prozentzahl klickt.
 - **Blöcke und Titel** lassen sich jederzeit ändern oder ergänzen.
 - **Anordnung:** «Frei» oder «Spalten pro Block». In Spalten bleiben Zettel in der Spalte ihres Blocks; beim Umstellen und nach Änderungen an den Blöcken werden sie eingeordnet.
+- **Zettel verschieben:** «Alle» (Standard), «Nur eigene» oder «Niemand» (die Kursleitung darf immer). «Nur eigene» wird auch von den Datenbankregeln erzwungen, «Niemand» nur von der Seite.
+- **Aufräumen:** ordnet alle Zettel neu an (nach Block, in Reihen oder Spalten).
+- **Ansicht:** Zoom und Ausschnitt richten sich nach der Boardfläche, nicht nach der Lage der Zettel; auch der Beamer springt nur, wenn die Fläche wächst.
 - **Einfrieren:** Teilnehmende sehen das Board, können aber nichts mehr ändern.
 - **Darstellung:** Hell oder Dunkel (anthrazit). Gilt für alle Teilnehmenden und die Beamer-Ansicht; Export und PDF bleiben hell.
 - **Punkte:** jede Person verteilt 1–5 Punkte, höchstens einen pro Zettel. «Aus» beendet die Abstimmung, das Ergebnis bleibt sichtbar.

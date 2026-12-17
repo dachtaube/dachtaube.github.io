@@ -15,6 +15,7 @@
           "gesperrt": { ".validate": "newData.isBoolean()" },
           "punkte": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
           "layout": { ".validate": "newData.val() === 'frei' || newData.val() === 'spalten'" },
+          "verschieben": { ".validate": "newData.val() === 'alle' || newData.val() === 'eigene' || newData.val() === 'aus'" },
           "frist": { ".validate": "newData.isString() && newData.val().length <= 10" },
           "ablauf": { ".validate": "newData.isNumber()" },
           "darstellung": { ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'" },
@@ -35,11 +36,11 @@
             ".write": "auth != null && $note.matches(/^[a-z0-9]{8,24}$/) && root.child('boards').child($board).child('meta').exists() && (root.child('boards').child($board).child('meta/owner').val() === auth.uid || root.child('leiter').child($board).child(auth.uid).exists() || (root.child('boards').child($board).child('meta/gesperrt').val() !== true && (data.exists() ? data.child('von').val() === auth.uid : newData.child('von').val() === auth.uid)))",
             ".validate": "newData.hasChildren(['x', 'y', 'farbe', 'von'])",
             "x": {
-              ".write": "auth != null && data.exists() && root.child('boards').child($board).child('meta/gesperrt').val() !== true",
+              ".write": "auth != null && data.exists() && root.child('boards').child($board).child('meta/gesperrt').val() !== true && (root.child('boards').child($board).child('meta/verschieben').val() === null || root.child('boards').child($board).child('meta/verschieben').val() === 'alle')",
               ".validate": "newData.isNumber() && newData.val() > -100000 && newData.val() < 100000"
             },
             "y": {
-              ".write": "auth != null && data.exists() && root.child('boards').child($board).child('meta/gesperrt').val() !== true",
+              ".write": "auth != null && data.exists() && root.child('boards').child($board).child('meta/gesperrt').val() !== true && (root.child('boards').child($board).child('meta/verschieben').val() === null || root.child('boards').child($board).child('meta/verschieben').val() === 'alle')",
               ".validate": "newData.isNumber() && newData.val() > -100000 && newData.val() < 100000"
             },
             "z": {

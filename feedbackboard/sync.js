@@ -409,6 +409,59 @@ function einordnen(meta, notes) {
   return aenderungen;
 }
 
+/* ── Boardfläche ──────────────────────────────────────────
+   Zettel bleiben innerhalb der Fläche. Die Fläche wächst in Halbschritten mit der
+   Zettelzahl (Grundfläche 1600 × 1000) und hängt nur von Anzahl und Anordnung ab,
+   nie von der Lage der Zettel. `mindest`: bisher grösste Zettelzahl (Fläche schrumpft nicht). */
+const BRETT_GRUND = { w: 1600, h: 1000 };
+
+function brettMass(meta, notes, mindest) {
+  const liste = Object.values(notes || {});
+  const anzahl = Math.max(liste.length, mindest || 0);
+  if (meta && meta.layout === 'spalten') {
+    const proSpalte = {};
+    liste.forEach(n => { const s = spalteVon(meta, n); proSpalte[s] = (proSpalte[s] || 0) + 1; });
+    const voll = Math.max(0, ...Object.values(proSpalte));
+    const zeilen = Math.max(Math.ceil(Math.max(voll, Math.ceil(anzahl / 3)) / 2) + 2, 0);
+    return { w: spaltenAnzahl(meta, notes) * SP_B, h: Math.max(SP_MIN_H, SP_KOPF + zeilen * SP_ZEILE) };
+  }
+  const s = Math.max(1, Math.ceil(Math.sqrt(anzahl * (ZETTEL_B + 30) * (ZETTEL_H + 30) * 1.8 / (BRETT_GRUND.w * BRETT_GRUND.h)) * 2) / 2);
+  return { w: BRETT_GRUND.w * s, h: BRETT_GRUND.h * s };
+}
+
+/* x/y so begrenzen, dass der ganze Zettel auf der Fläche liegt */
+function klemmeAufBrett(brett, x, y) {
+  return {
+    x: Math.round(Math.min(Math.max(0, brett.w - ZETTEL_B), Math.max(0, x))),
+    y: Math.round(Math.min(Math.max(0, brett.h - ZETTEL_H), Math.max(0, y)))
+  };
+}
+
+/* Aufräumen: alle Zettel (auch ausgeblendete) neu in Reihen oder Spalten anordnen.
+   Liefert {id: {x, y}}; Reihenfolge: nach Block, dann nach Alter. */
+function aufraeumen(meta, notes, mindest) {
+  const brett = brettMass(meta, notes, mindest);
+  const eintraege = Object.entries(notes || {});
+  const aelter = (a, b) => (a[1].z || 0) - (b[1].z || 0) || (a[0] < b[0] ? -1 : 1);
+  const neu = {};
+  if (meta && meta.layout === 'spalten') {
+    const kopie = {};
+    eintraege.sort(aelter).forEach(([id, n]) => {
+      const sp = spalteVon(meta, n);
+      const p = freierPlatz(sp, kopie);
+      kopie[id] = { x: p.x, y: p.y };
+      neu[id] = klemmeAufBrett(brett, p.x, p.y);
+    });
+    return neu;
+  }
+  const dx = ZETTEL_B + 20, dy = ZETTEL_H + 20, rand = 30;
+  const spalten = Math.max(1, Math.floor((brett.w - 2 * rand + 20) / dx));
+  eintraege.sort((a, b) => (spalteVon(meta, a[1]) - spalteVon(meta, b[1])) || aelter(a, b)).forEach(([id], i) => {
+    neu[id] = klemmeAufBrett(brett, rand + (i % spalten) * dx, rand + Math.floor(i / spalten) * dy);
+  });
+  return neu;
+}
+
 /* ── Mehrere Stellen auf einmal ändern (Board, Ablauf, Schlüssel, Kursleitungen) ──
    aenderungen: {'boards/<id>/meta': {...}, 'ablauf/<id>': 123, …}; null löscht. */
 async function schreibeWurzel(aenderungen) {
