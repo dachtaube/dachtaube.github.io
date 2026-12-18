@@ -70,9 +70,7 @@
     transition:left .8s cubic-bezier(.3,.7,.3,1),top .8s cubic-bezier(.3,.7,.3,1),font-size .8s cubic-bezier(.3,.7,.3,1),transform .8s cubic-bezier(.3,.7,.3,1),color .6s ease,opacity .5s ease}
   .wort.neu{opacity:0}
   /* Statistik neben der Wolke (nur Beamer) */
-  #flaeche{--stat-b:calc(clamp(120px,18vmin,240px) + 26px)}
-  #flaeche.mit-stat #wolke{right:calc(var(--stat-b) + 1rem)}
-  #stat{position:absolute;top:0;right:0;bottom:0;width:var(--stat-b);display:flex;flex-direction:column;gap:.6rem;overflow:hidden}
+  #stat{position:fixed;z-index:11;right:16px;bottom:calc(16px + var(--qr-h,0px));top:4.6rem;width:calc(clamp(120px,18vmin,240px) + 26px);justify-content:flex-end;display:flex;flex-direction:column;gap:.6rem;overflow:hidden}
   .stat-titel{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(.6rem,1.5vmin,.8rem);opacity:.85}
   #stat-liste{display:flex;flex-direction:column;gap:clamp(.35rem,1.2vh,.6rem)}
   .stat-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:.45rem;row-gap:.15rem;font-weight:800;font-size:clamp(.72rem,2vmin,1rem);line-height:1.15}
@@ -165,7 +163,6 @@
   <div id="flaeche" hidden>
     <div id="wolke"></div>
     <div id="karten"></div>
-    <aside id="stat" hidden aria-label="Statistik"><div class="stat-titel" id="stat-titel"></div><div id="stat-liste"></div></aside>
   </div>
   <div class="fuss" id="fuss"></div>
 </main>
@@ -173,6 +170,7 @@
 <footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
 <div id="qr-ecke" hidden title="Gross zeigen"></div>
+<aside id="stat" hidden aria-label="Statistik"><div class="stat-titel" id="stat-titel"></div><div id="stat-liste"></div></aside>
 <div id="overlay">
   <div class="titel" id="overlay-titel"></div>
   <div class="karte" id="overlay-bild"></div>
@@ -343,7 +341,6 @@ const STAT_ZEILEN = 8;
 function zeichneStatistik(liste, zeigen) {
   const art = daten.meta.statistik === 'aus' || daten.meta.statistik === 'klein' ? daten.meta.statistik : 'gross';
   const an = beamer && zeigen && !kartenModus() && art !== 'aus';
-  $('flaeche').classList.toggle('mit-stat', an);
   $('stat').hidden = !an;
   if (!an) return;
   let ws = woerter(liste);
@@ -553,6 +550,7 @@ function zeigeQrEcke(an) {
     el.append(kurzcodeAdresse(), codeFett(code));
   }
   e.hidden = !an;
+  document.body.style.setProperty('--qr-h', an ? (e.offsetHeight + 14) + 'px' : '0px');
   document.body.style.setProperty('--qr-platz', an ? (e.offsetWidth + 16) + 'px' : '0px');
 }
 
