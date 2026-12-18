@@ -9,3 +9,10 @@
 - [Eile mit Weile (Würfel und Karten zum Brettspiel, Spielfeld zum Drucken)](https://dachtaube.github.io/eilemitweile/)
 - [Fragenwand (Fragen stellen und bewerten per Link/QR-Code, wichtigste Fragen auf dem Beamer)](https://dachtaube.github.io/fragenwand/)
 - [Wortwolke (Wörter oder kurze Antworten sammeln, live als Wolke oder Karten auf dem Beamer)](https://dachtaube.github.io/wortwolke/)
+
+## Lizenz
+© dachtaube (ZoF). Alle Tools stehen unter CC BY-NC-SA 4.0, ausser:
+- Partnerinterview: nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/)
+- Eile mit Weile: Spielidee von David Halser
+
+Diese beiden sind nicht unter Creative-Commons-Lizenz.

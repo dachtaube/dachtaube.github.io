@@ -14,3 +14,7 @@ Ordner auf einen beliebigen statischen Webserver laden (z. B. GitHub Pages). Kei
 - `GITHUB_REPO` – `besitzer/repo`; dann liest die Auswahlliste `saetze/` direkt über die GitHub-API (index.json wird nicht mehr nötig)
 
 Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.
+
+## Herkunft und Lizenz
+Nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/).
+© dachtaube (ZoF) · nicht unter Creative-Commons-Lizenz.

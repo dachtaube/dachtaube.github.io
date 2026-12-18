@@ -84,6 +84,10 @@
   footer a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
   footer a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* Tools mit eigener Herkunft: feine weisse Linie mit Abstand */
+  .kachel.fremd{outline:1px solid rgba(255,255,255,.85);outline-offset:9px}
+  .legende{width:100%;max-width:84rem;margin:-.6rem auto 0;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7;display:flex;align-items:center;gap:.6rem}
+  .legende i{flex:none;width:1.5rem;height:.9rem;border-radius:.2rem;outline:1px solid rgba(255,255,255,.85);outline-offset:2px;background:var(--fg);opacity:.35;margin:0 .2rem}
 </style>
 <script src="statistik.js" data-tool="startseite" defer></script>
 </head>
@@ -104,13 +108,6 @@
   </a>
 
 
-  <a class="kachel violett" href="partnerinterview/">
-    <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg></span>
-    <span class="kicker">Gespräch</span>
-    <h2>Partnerinterview</h2>
-    <p>Zu zweit, mit wechselnden Rollen: Fragen auf dem Handy auswählen und den Timer starten.</p>
-    <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-  </a>
 
   <a class="kachel gelb" href="feedbackboard/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9l7-7V5a2 2 0 0 0-2-2z"/><path d="M14 21v-5a2 2 0 0 1 2-2h5"/><path d="M7 8h8"/><path d="M7 12h5"/></svg></span>
@@ -141,13 +138,6 @@
     <p>Fragen anmelden. Wer als Nächstes dran ist, sehen alle via Beamer.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel limette" href="eilemitweile/">
-    <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg></span>
-    <span class="kicker">Spiel für Begegnungen</span>
-    <h2>Eile mit Weile</h2>
-    <p>Brettspiel mit Würfeln und Karten: Wahrheit, Pflicht und viel Anerkennung, für Klasse, Team und Weiterbildung.</p>
-    <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-  </a>
   <a class="kachel orange" href="fragenwand/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></span>
     <span class="kicker">Rückfragen im Unterricht</span>
@@ -162,7 +152,24 @@
     <p>Wörter oder kurze Antworten vom eigenen Gerät aus sammeln als Wortwolke oder Karte auf dem Beamer zeigen.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
+
+  <a class="kachel violett fremd" href="partnerinterview/">
+    <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg></span>
+    <span class="kicker">Gespräch</span>
+    <h2>Partnerinterview</h2>
+    <p>Zu zweit, mit wechselnden Rollen: Fragen auf dem Handy auswählen und den Timer starten.</p>
+    <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+  </a>
+  <a class="kachel limette fremd" href="eilemitweile/">
+    <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg></span>
+    <span class="kicker">Spiel für Begegnungen</span>
+    <h2>Eile mit Weile</h2>
+    <p>Brettspiel mit Würfeln und Karten: Wahrheit, Pflicht und viel Anerkennung, für Klasse, Team und Weiterbildung.</p>
+    <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+  </a>
 </main>
+
+<p class="legende"><i aria-hidden="true"></i><span>Weiss umrandet: nicht unter Creative-Commons-Lizenz, nach Vorlage von David Halser. Quellen in der Fusszeile des Tools.</span></p>
 
 <div class="beitritt-bereich">
   <form class="beitritt" id="beitritt" autocomplete="off" novalidate>
@@ -175,7 +182,7 @@
   </form>
 </div>
 
-<footer>dachtaube.github.io · © dachtaube · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="datenschutz.html">Datenschutz</a></footer>
+<footer>dachtaube.github.io · © dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> (ausser den weiss umrandeten Tools) · <a href="datenschutz.html">Datenschutz</a></footer>
 
 <script src="kurzcode.js"></script>
 <script>
