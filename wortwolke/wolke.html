@@ -69,6 +69,17 @@
   .wort{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;line-height:1;transform-origin:center center;
     transition:left .8s cubic-bezier(.3,.7,.3,1),top .8s cubic-bezier(.3,.7,.3,1),font-size .8s cubic-bezier(.3,.7,.3,1),transform .8s cubic-bezier(.3,.7,.3,1),color .6s ease,opacity .5s ease}
   .wort.neu{opacity:0}
+  /* Statistik neben der Wolke (nur Beamer) */
+  #flaeche{--stat-b:clamp(15rem,27vw,28rem)}
+  #flaeche.mit-stat #wolke{right:calc(var(--stat-b) + 1.5rem)}
+  #stat{position:absolute;top:0;right:0;bottom:0;width:var(--stat-b);display:flex;flex-direction:column;gap:.9rem;overflow:hidden}
+  .stat-titel{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(.8rem,1.3vw,1.1rem);opacity:.85}
+  #stat-liste{display:flex;flex-direction:column;gap:clamp(.5rem,1.6vh,1rem)}
+  .stat-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:.7rem;row-gap:.25rem;font-weight:800;font-size:clamp(1rem,1.9vw,1.6rem);line-height:1.15}
+  .stat-zeile i{width:.8em;height:.8em;border-radius:.2em;background:currentColor;flex:none}
+  .stat-zeile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stat-zeile b{font-variant-numeric:tabular-nums;opacity:.85}
+  .stat-zeile em{grid-column:2 / 4;height:.45em;border-radius:99px;background:currentColor;opacity:.9;transform-origin:left center;transition:width .6s cubic-bezier(.3,.7,.3,1)}
   #karten{display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--s) * .8rem)}
   /* Sehr viele Karten: Fläche scrollt langsam von selbst, Rollbalken in der Farbe der Darstellung */
   #karten.scrollt{position:absolute;inset:0;overflow-y:auto;padding-right:.8rem}
@@ -154,6 +165,7 @@
   <div id="flaeche" hidden>
     <div id="wolke"></div>
     <div id="karten"></div>
+    <aside id="stat" hidden aria-label="Statistik"><div class="stat-titel" id="stat-titel"></div><div id="stat-liste"></div></aside>
   </div>
   <div class="fuss" id="fuss"></div>
 </main>
@@ -327,6 +339,35 @@ function zeigeHinweis(n, was) {
   $('fuss').textContent = fussText + (n ? ' · ' + n + (was || ' Wörter') + ' nicht gezeigt' : '');
 }
 
+const STAT_ZEILEN = 8;
+function zeichneStatistik(liste, zeigen) {
+  const art = daten.meta.statistik === 'aus' || daten.meta.statistik === 'klein' ? daten.meta.statistik : 'gross';
+  const an = beamer && zeigen && !kartenModus() && art !== 'aus';
+  $('flaeche').classList.toggle('mit-stat', an);
+  $('stat').hidden = !an;
+  if (!an) return;
+  let ws = woerter(liste);
+  if (art === 'klein') ws = ws.slice().reverse();
+  ws = ws.slice(0, STAT_ZEILEN);
+  const nmax = Math.max(1, ...ws.map(w => w.n));
+  const palette = document.body.classList.contains('m-dunkel') ? FARBEN_DUNKEL : document.body.classList.contains('m-weiss') ? FARBEN_WEISS : FARBEN_ROSA;
+  $('stat-titel').textContent = art === 'klein' ? 'Seltenste Begriffe' : 'Top-Begriffe';
+  const box = $('stat-liste');
+  box.textContent = '';
+  ws.forEach(w => {
+    const z = document.createElement('div');
+    z.className = 'stat-zeile';
+    z.style.color = palette[hash(w.schluessel) % palette.length];
+    const sw = document.createElement('i'), t = document.createElement('span'), n = document.createElement('b'), bar = document.createElement('em');
+    t.textContent = w.text;
+    t.title = w.text;
+    n.textContent = w.n;
+    bar.style.width = Math.max(6, Math.round(w.n / nmax * 100)) + '%';
+    z.append(sw, t, n, bar);
+    box.appendChild(z);
+  });
+}
+
 function zeichneBeamer() {
   const liste = beitragListe(daten, false);
   const personen = teilnehmende(liste);
@@ -335,6 +376,7 @@ function zeichneBeamer() {
   $('info').hidden = zeigen;
   fussText = mz(liste.length, 'Beitrag', 'Beiträge') + ' von ' + mz(personen, 'Person', 'Personen');
   $('fuss').textContent = fussText;
+  zeichneStatistik(liste, zeigen);
   $('wolke').hidden = kartenModus() || !zeigen;
   $('karten').hidden = !kartenModus() || !zeigen;
   if (zeigen && kartenModus()) zeichneKarten(liste);

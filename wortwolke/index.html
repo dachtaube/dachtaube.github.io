@@ -284,6 +284,15 @@
         </div>
         <div class="hint">Rosa, dunkel oder weiss. Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
       </div>
+      <div class="steuer-teil" id="stat-teil">
+        <span class="steuer-label">Statistik auf dem Beamer</span>
+        <div class="presets">
+          <button class="preset" id="stat-gross">Häufigste zuerst ↓</button>
+          <button class="preset" id="stat-klein">Seltenste zuerst ↑</button>
+          <button class="preset" id="stat-aus">Aus</button>
+        </div>
+        <div class="hint">Rangliste der Begriffe mit Balken und Anzahl neben der Wolke. Nur in der Wortwolke, nicht bei Karten.</div>
+      </div>
       <div class="steuer-teil">
         <span class="steuer-label">Automatisch löschen nach</span>
         <div class="presets" id="fristen"></div>
@@ -350,6 +359,9 @@ $('beendet-btn').addEventListener('click', () => setze({ gesperrt: true }));
 $('rosa-btn').addEventListener('click', () => setze({ darstellung: 'rosa' }));
 $('weiss-btn').addEventListener('click', () => setze({ darstellung: 'weiss' }));
 $('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
+$('stat-gross').addEventListener('click', () => setze({ statistik: 'gross' }));
+$('stat-klein').addEventListener('click', () => setze({ statistik: 'klein' }));
+$('stat-aus').addEventListener('click', () => setze({ statistik: 'aus' }));
 $('alle-weg').addEventListener('click', () => {
   const ids = Object.keys(stand.beitraege);
   if (!ids.length) return toast('Es gibt keine Beiträge.');
@@ -481,6 +493,11 @@ function zeichneEinstellungen() {
   $('rosa-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel' && m.darstellung !== 'weiss');
   $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
   $('weiss-btn').setAttribute('aria-pressed', m.darstellung === 'weiss');
+  const st = m.statistik === 'aus' || m.statistik === 'klein' ? m.statistik : 'gross';
+  $('stat-gross').setAttribute('aria-pressed', st === 'gross');
+  $('stat-klein').setAttribute('aria-pressed', st === 'klein');
+  $('stat-aus').setAttribute('aria-pressed', st === 'aus');
+  $('stat-teil').hidden = m.modus === 'karten';
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   $('frist-info').textContent = m.ablauf
     ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Beiträgen. Vorher exportieren, falls du das Ergebnis aufbewahren willst.'
