@@ -133,14 +133,16 @@ function zeichne() {
     const ecke = [0, 0];
     g += symbol(sym, x + C / 2 + ecke[0], y + C / 2 + 4 + ecke[1], dunkel ? '#fff' : DARK);
   }
-  const ZX = X(4), ZY = X(5), ZB = 3 * C;
-  s += el('clipPath', {id: 'aussen'}, el('path', {'clip-rule': 'evenodd', d: 'M0 0H' + W + 'V' + W + 'H0Z M' + ZX + ' ' + ZY + 'h' + ZB + 'v' + C + 'h' + (-ZB) + 'Z'}));
+  /* Begegnungszone: Kreuz aus den drei mittleren Zeilen und Spalten, so bleibt kein Feld verdeckt */
+  const KREUZ = [[5, 4], [6, 4], [6, 5], [7, 5], [7, 6], [6, 6], [6, 7], [5, 7], [5, 6], [4, 6], [4, 5], [5, 5]].map(p => X(p[0]) + ',' + X(p[1]));
+  s += el('clipPath', {id: 'aussen'}, el('path', {'clip-rule': 'evenodd', d: 'M0 0H' + W + 'V' + W + 'H0Z M' + KREUZ.join('L') + 'Z'}));
   s += el('g', {'clip-path': 'url(#aussen)'}, g);
-
-  /* Begegnungszone: liegt nur auf der mittleren Zeile, so bleibt kein Feld verdeckt */
-  s += el('rect', {x: ZX, y: ZY, width: ZB, height: C, rx: 16, fill: ORANGE, stroke: DARK, 'stroke-width': 3});
-  s += el('text', {x: MITTE, y: MITTE - 2, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: LIMETTE}, 'BEGEGNUNGS-');
-  s += el('text', {x: MITTE, y: MITTE + 20, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: LIMETTE}, 'ZONE');
+  s += el('polygon', {points: KREUZ.join(' '), fill: ORANGE, stroke: DARK, 'stroke-width': 3, 'stroke-linejoin': 'miter'});
+  /* Beschriftung in der senkrechten Spalte */
+  const zt = {'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 14, 'letter-spacing': 1, fill: LIMETTE};
+  s += el('text', Object.assign({x: MITTE, y: MITTE - 15}, zt), 'BEGEG-');
+  s += el('text', Object.assign({x: MITTE, y: MITTE + 3}, zt), 'NUNGS-');
+  s += el('text', Object.assign({x: MITTE, y: MITTE + 21}, zt), 'ZONE');
 
   /* Titel (oben links) */
   const tx = 32;
