@@ -13,7 +13,7 @@
     --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
     --soft:color-mix(in srgb,var(--fg) 7%,transparent);
     /* Farben der Spielfelder */
-    --c-wahrheit:#f3f7b5;--c-pflicht:#e0ea4e;--c-wahl:#1c1c1c;--c-wechsel:#8d9800;--c-begegnung:#ffffff;--c-zone:#5d6500;
+    --c-wahrheit:#f3f7b5;--c-pflicht:#e0ea4e;--c-wahl:#1c1c1c;--c-wechsel:#c2410c;--c-begegnung:#ffffff;--c-zone:#5d6500;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -268,7 +268,7 @@ const FELDER = {
   wahrheit: { label: 'Wahrheit', sym: '?', farbe: 'var(--c-wahrheit)', fg: '#1c1c1c', hex: '#f3f7b5' },
   pflicht:  { label: 'Pflicht',  sym: '!', farbe: 'var(--c-pflicht)',  fg: '#1c1c1c', hex: '#e0ea4e' },
   wahl:     { label: 'Wahl',     ic: 'stern',   farbe: 'var(--c-wahl)',    fg: '#c7d200', hex: '#1c1c1c' },
-  wechsel:  { label: 'Wechsel',  ic: 'wechsel', farbe: 'var(--c-wechsel)', fg: '#1c1c1c', hex: '#8d9800' },
+  wechsel:  { label: 'Wechsel',  ic: 'wechsel', farbe: 'var(--c-wechsel)', fg: '#ffffff', hex: '#c2410c' },
   begegnung:{ label: 'Begegnung', ic: 'herz',   farbe: 'var(--c-begegnung)', fg: '#1c1c1c', hex: '#ffffff' },
   zone:     { label: 'Zone', ic: 'zone', farbe: 'var(--c-zone)', fg: '#ffffff', hex: '#5d6500' }
 };

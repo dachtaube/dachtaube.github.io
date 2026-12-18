@@ -59,7 +59,7 @@
 'use strict';
 /* Das Brett wird aus einer kleinen Tabelle gezeichnet. */
 const C = 74, OFF = 14, W = 842;
-const DARK = '#1c1c1c', PAPIER = '#f3f5c7', ROT = '#c7d200', TUERKIS = '#8d9800', INDIGO = '#5d6500', LIMETTE = '#e0ea4e', ORANGE = '#1c1c1c';
+const DARK = '#1c1c1c', PAPIER = '#f3f5c7', ROT = '#c7d200', TUERKIS = '#8d9800', INDIGO = '#5d6500', LIMETTE = '#e0ea4e', ORANGE = '#1c1c1c', WECHSEL = '#c2410c';
 const SANS = "'DejaVu Sans','Verdana','Tahoma',sans-serif", SERIF = "'DejaVu Serif',Georgia,'Times New Roman',serif";
 const X = col => OFF + col * C, MITTE = OFF + 5.5 * C;
 
@@ -129,7 +129,7 @@ function zeichne() {
   /* Felder */
   for (const [nr, [c, r, sym]] of Object.entries(FELDER)) {
     const x = X(c), y = X(r), dunkel = 'v<^>'.includes(sym) || sym === '~';
-    g += el('rect', {x, y, width: C, height: C, fill: dunkel ? DARK : '#fff', stroke: DARK, 'stroke-width': 3});
+    g += el('rect', {x, y, width: C, height: C, fill: sym === '~' ? WECHSEL : dunkel ? DARK : '#fff', stroke: DARK, 'stroke-width': 3});
     g += el('text', {x: x + 7, y: y + 15, 'font-family': SANS, 'font-weight': 700, 'font-size': 11, fill: dunkel ? '#fff' : DARK}, nr);
     const ecke = {10: [8, -8], 20: [8, 8], 30: [-8, 8], 40: [-8, -8]}[nr] || [0, 0];
     g += symbol(sym, x + C / 2 + ecke[0], y + C / 2 + 4 + ecke[1], dunkel ? '#fff' : DARK);
@@ -149,8 +149,6 @@ function zeichne() {
   s += el('text', {x: tx, y: 156, 'font-family': SANS, 'font-weight': 800, 'font-size': 41, fill: DARK}, 'MIT WEILE');
   s += el('rect', {x: tx, y: 168, width: 262, height: 5, fill: DARK});
   s += el('text', {x: tx, y: 204, 'font-family': SERIF, 'font-style': 'italic', 'font-size': 20, fill: DARK}, '– bloss andersrum.');
-  const lead = umbruch('Wer auf eine Figur trifft oder diese überholt, schickt sie nicht nach Hause, sondern verhilft ihr zu einem Punkt. Und damit auch sich selbst.', "italic 13px " + SERIF, 262);
-  s += lead.map((z, i) => el('text', {x: tx, y: 236 + i * 18, 'font-family': SERIF, 'font-style': 'italic', 'font-size': 13, fill: DARK}, z)).join('');
 
   /* QR-Code (oben rechts) */
   const q = 4.5, qs = 29 * q, bx = 678 - (qs + 28) / 2, by = 46;
@@ -163,7 +161,7 @@ function zeichne() {
   const ly = 548;
   leg.forEach(([sy, name], i) => {
     const y = ly + i * 40, dunkel = sy === '~' || sy === 'v';
-    s += el('rect', {x: 32, y: y, width: 32, height: 32, rx: 4, fill: dunkel ? DARK : '#fff', stroke: DARK, 'stroke-width': 2.5});
+    s += el('rect', {x: 32, y: y, width: 32, height: 32, rx: 4, fill: sy === '~' ? WECHSEL : dunkel ? DARK : '#fff', stroke: DARK, 'stroke-width': 2.5});
     s += el('g', {transform: 'translate(' + (48) + ',' + (y + 16) + ') scale(.42)'}, symbol(sy, 0, 0, dunkel ? '#fff' : DARK, 2.2));
     s += el('text', {x: 78, y: y + 21, 'font-family': SANS, 'font-weight': 800, 'font-size': 11, 'letter-spacing': 1.8, fill: DARK}, name);
   });
@@ -171,22 +169,22 @@ function zeichne() {
   /* Regeln (unten rechts) */
   const regeln = [
     'Figur auf ein freies weisses Feld stellen.',
-    'Zwei Würfel, einen davon wählen. Im Uhrzeigersinn ziehen.',
-    'Auf einer Figur gelandet: in der App das Herz antippen. Kompliment! Beide 1 Punkt.',
-    'Sonst gilt das Symbol: in der App antippen.',
+    'Zwei Würfel, nur einen davon wählen. Im Uhrzeigersinn ziehen. Wer eine Figur überholt, verhilft ihr zu einem Punkt und sich selbst auch.',
+    'Auf einer Figur gelandet: In der App das Herz antippen. Kompliment! Beide bekommen 1 Punkt.',
+    'Sonst gilt das Symbol: In der App antippen, Anweisung befolgen.',
     'Am dunklen Feld darfst du die Treppe zur Begegnungszone nehmen.',
-    'In der Zone: ein Kompliment an die ganze Gruppe. Nächster Zug über eine beliebige Treppe wieder raus.'
+    'In der Zone: Entsprechenden Button antippen, Anweisung befolgen. Nächster Zug über eine beliebige Treppe wieder raus.'
   ];
-  let ry = 556;
+  let ry = 552;
   s += el('text', {x: 538, y: ry, 'font-family': SANS, 'font-weight': 800, 'font-size': 12.5, 'letter-spacing': 2.4, fill: DARK}, 'DIE REGELN IN KURZFORM');
-  ry += 12;
+  ry += 10;
   regeln.forEach((t, i) => {
-    const zeilen = umbruch(t, '12px ' + SANS, 255);
-    ry += 8;
+    const zeilen = umbruch(t, '11px ' + SANS, 262);
+    ry += 5;
     s += el('rect', {x: 538, y: ry + 1, width: 24, height: 16, rx: 3, fill: DARK});
     s += el('text', {x: 550, y: ry + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 10.5, fill: PAPIER}, String(i + 1).padStart(2, '0'));
-    zeilen.forEach((z, k) => { s += el('text', {x: 572, y: ry + 13 + k * 15, 'font-family': SANS, 'font-size': 12, fill: DARK}, z.replace(/&/g, '&amp;')); });
-    ry += 15 * zeilen.length + 5;
+    zeilen.forEach((z, k) => { s += el('text', {x: 572, y: ry + 12 + k * 13.5, 'font-family': SANS, 'font-size': 11, fill: DARK}, z.replace(/&/g, '&amp;')); });
+    ry += 13.5 * zeilen.length + 3;
   });
 
   s += el('text', {x: W / 2, y: W - 5, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 7, fill: DARK, opacity: .6}, 'Spielidee: David Halser · © dachtaube (ZoF)');
