@@ -422,8 +422,8 @@ function brettMass(meta, notes, mindest) {
     const proSpalte = {};
     liste.forEach(n => { const s = spalteVon(meta, n); proSpalte[s] = (proSpalte[s] || 0) + 1; });
     const voll = Math.max(0, ...Object.values(proSpalte));
-    const zeilen = Math.max(Math.ceil(Math.max(voll, Math.ceil(anzahl / 3)) / 2) + 2, 0);
-    return { w: spaltenAnzahl(meta, notes) * SP_B, h: Math.max(SP_MIN_H, SP_KOPF + zeilen * SP_ZEILE) };
+    const zeilen = Math.ceil(Math.max(voll, Math.ceil(anzahl / 3)) / 2) + 1;   // genutzte Zeilen plus eine Reserve
+    return { w: spaltenAnzahl(meta, notes) * SP_B, h: SP_KOPF + Math.max(zeilen, 4) * SP_ZEILE };
   }
   const s = Math.max(1, Math.ceil(Math.sqrt(anzahl * (ZETTEL_B + 30) * (ZETTEL_H + 30) * 1.8 / (BRETT_GRUND.w * BRETT_GRUND.h)) * 2) / 2);
   return { w: BRETT_GRUND.w * s, h: BRETT_GRUND.h * s };
