@@ -112,7 +112,6 @@ function umbruch(text, font, breite) {
 
 function zeichne() {
   let s = '';
-  const R = 1.2 * C;
 
   /* Farbige Wege und Felder, am Kreis ausgeschnitten */
   let g = '';
@@ -131,14 +130,15 @@ function zeichne() {
     const x = X(c), y = X(r), dunkel = 'v<^>'.includes(sym) || sym === '~';
     g += el('rect', {x, y, width: C, height: C, fill: sym === '~' ? WECHSEL : dunkel ? DARK : '#fff', stroke: DARK, 'stroke-width': 3});
     g += el('text', {x: x + 7, y: y + 15, 'font-family': SANS, 'font-weight': 700, 'font-size': 11, fill: dunkel ? '#fff' : DARK}, nr);
-    const ecke = {10: [8, -8], 20: [8, 8], 30: [-8, 8], 40: [-8, -8]}[nr] || [0, 0];
+    const ecke = [0, 0];
     g += symbol(sym, x + C / 2 + ecke[0], y + C / 2 + 4 + ecke[1], dunkel ? '#fff' : DARK);
   }
-  s += el('clipPath', {id: 'aussen'}, el('path', {'clip-rule': 'evenodd', d: 'M0 0H' + W + 'V' + W + 'H0Z M' + (MITTE - R) + ' ' + MITTE + 'a' + R + ' ' + R + ' 0 1 0 ' + 2 * R + ' 0a' + R + ' ' + R + ' 0 1 0 ' + (-2 * R) + ' 0Z'}));
+  const ZX = X(4), ZY = X(5), ZB = 3 * C;
+  s += el('clipPath', {id: 'aussen'}, el('path', {'clip-rule': 'evenodd', d: 'M0 0H' + W + 'V' + W + 'H0Z M' + ZX + ' ' + ZY + 'h' + ZB + 'v' + C + 'h' + (-ZB) + 'Z'}));
   s += el('g', {'clip-path': 'url(#aussen)'}, g);
 
-  /* Begegnungszone */
-  s += el('circle', {cx: MITTE, cy: MITTE, r: R, fill: ORANGE, stroke: DARK, 'stroke-width': 3});
+  /* Begegnungszone: liegt nur auf der mittleren Zeile, so bleibt kein Feld verdeckt */
+  s += el('rect', {x: ZX, y: ZY, width: ZB, height: C, rx: 16, fill: ORANGE, stroke: DARK, 'stroke-width': 3});
   s += el('text', {x: MITTE, y: MITTE - 2, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: LIMETTE}, 'BEGEGNUNGS-');
   s += el('text', {x: MITTE, y: MITTE + 20, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 2, fill: LIMETTE}, 'ZONE');
 
