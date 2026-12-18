@@ -138,11 +138,8 @@ function zeichne() {
   s += el('clipPath', {id: 'aussen'}, el('path', {'clip-rule': 'evenodd', d: 'M0 0H' + W + 'V' + W + 'H0Z M' + KREUZ.join('L') + 'Z'}));
   s += el('g', {'clip-path': 'url(#aussen)'}, g);
   s += el('polygon', {points: KREUZ.join(' '), fill: ORANGE, stroke: DARK, 'stroke-width': 3, 'stroke-linejoin': 'miter'});
-  /* Beschriftung in der senkrechten Spalte */
-  const zt = {'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 14, 'letter-spacing': 1, fill: LIMETTE};
-  s += el('text', Object.assign({x: MITTE, y: MITTE - 15}, zt), 'BEGEG-');
-  s += el('text', Object.assign({x: MITTE, y: MITTE + 3}, zt), 'NUNGS-');
-  s += el('text', Object.assign({x: MITTE, y: MITTE + 21}, zt), 'ZONE');
+  /* Beschriftung in einer Zeile im waagrechten Arm */
+  s += el('text', {x: MITTE, y: MITTE + 6, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 17, 'letter-spacing': 1, fill: LIMETTE}, 'BEGEGNUNGSZONE');
 
   /* Titel (oben links) */
   const tx = 32;
