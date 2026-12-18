@@ -182,7 +182,7 @@
     </div>
     <h1 class="title">Eile mit Weile</h1>
     <p class="untertitel">– bloss andersrum.</p>
-    <p class="lead">Wer auf eine Figur trifft, schickt sie nicht nach Hause, sondern verhilft ihr zu einem Punkt. Und damit auch sich selbst.</p>
+    <p class="lead">Wer auf eine Figur trifft oder diese überholt, schickt sie nicht nach Hause, sondern verhilft ihr zu einem Punkt. Und damit auch sich selbst.</p>
   </div>
 
   <section class="glass" aria-labelledby="sz-titel">
@@ -481,12 +481,12 @@ function baueRegeln() {
   const ic = (n) => sym('<span class="ic ic-' + n + '" aria-hidden="true"></span>');
   const b = szenario.begegnung.label;
   const teile = [
-    'Alle stellen ihre Figur auf ein <b>freies weisses Feld</b>. Es gibt keinen Start und kein Ziel.',
-    'Würfle mit <b>zwei Würfeln</b> und wähle einen davon. Gezogen wird im Uhrzeigersinn.',
+    'Alle stellen ihre Figur auf ein <b>freies weisses Feld</b>. Es gibt keinen Start und kein Ziel. Die Punkte werden auf der Punktekarte notiert.',
+    'Würfle mit <b>zwei Würfeln</b> und wähle nur einen davon. Gezogen wird im Uhrzeigersinn. <b>Wer eine Figur überholt</b>, verhilft ihr zu einem Punkt und sich selbst auch.',
     'Landest du auf einem Feld, auf dem schon jemand steht: <b>Begegnung!</b> Tippe ' + ic('herz') + ' an: Die App zeigt einen Satzanfang (' + b + '). Beide bekommen einen Punkt. Das Symbol des Feldes entfällt.',
-    'Sonst gilt das <b>Symbol des Feldes</b>: ' + sym('?') + ' Wahrheit, ' + sym('!') + ' Pflicht, ' + ic('stern') + ' Wahl (Wahrheit oder Pflicht) oder ' + ic('wechsel') + ' Wechsel. Tippe das Symbol in der App an.',
+    'Sonst gilt das <b>Symbol des Feldes</b>: ' + sym('?') + ' Wahrheit, ' + sym('!') + ' Pflicht, ' + ic('stern') + ' Wahl (Wahrheit oder Pflicht) oder ' + ic('wechsel') + ' Wechsel. Tippe das Symbol in der App an und befolge die Anweisung.',
     '<b>Treppe:</b> Am dunklen Feld mit dem Pfeil am Ende eines Arms darfst du die Treppe zur Begegnungszone in der Mitte nehmen.',
-    '<b>Begegnungszone:</b> Sag etwas zur ganzen Gruppe (' + ic('zone') + '). Im nächsten Zug verlässt du die Mitte über eine beliebige Treppe.',
+    '<b>Begegnungszone:</b> Tippe den Knopf ' + ic('zone') + ' an und befolge die Anweisung an die ganze Gruppe. Im nächsten Zug verlässt du die Mitte über eine beliebige Treppe.',
     '<b>Wechsel:</b> Nimm Figur und Punktekarte und gehe im Uhrzeigersinn an den nächsten Tisch, aufs gleiche Feld.',
     'Gespielt wird, bis die Zeit um ist. Ein Handy pro Tisch reicht.'
   ];
