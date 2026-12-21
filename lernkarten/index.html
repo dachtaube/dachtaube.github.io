@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8fc1ef">
+<title>Lernkarten-Duell vorbereiten</title>
+<style>
+  :root{
+    --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
+    --bg:#8fc1ef;--fg:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --line:color-mix(in srgb,var(--fg) 28%,transparent);
+    --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+    counter-reset:karte;
+  }
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+  a{color:inherit}
+
+  .kopf{width:100%;max-width:72rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+  .kopfzeile{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem 1rem}
+  .zur-start{margin-left:auto;color:inherit;text-decoration:none}
+  .zur-start:hover{text-decoration:underline}
+  @media print{.zur-start{display:none}}
+  .kicker a{text-decoration:none}
+  .title{
+    font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+    font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+  }
+  .lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+
+  main{
+    flex:1 0 auto;width:100%;max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+    display:grid;grid-template-columns:1.35fr 1fr;gap:1.6rem 2.2rem;align-items:start;
+  }
+  .spalte{display:flex;flex-direction:column;gap:2.2rem;min-width:0}
+
+  .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
+  .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
+  .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+  .hint code,.tipp code{font-family:var(--sans);font-style:normal;font-size:.85em;background:var(--soft);padding:.05em .35em;border-radius:.3em}
+
+  input[type=text],textarea{
+    width:100%;font-size:var(--fs-text);color:var(--fg);background:var(--soft);min-height:2.8rem;
+    border:.14em solid var(--fg);border-radius:.45em;padding:0 .85em;outline:none;
+  }
+  textarea{padding:.6em .85em;resize:vertical;line-height:1.35;font-weight:700;font-size:var(--fs-gross);min-height:4.6rem}
+  input[type=text]:focus,textarea:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5;font-weight:400}
+
+  .zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+  .btn{
+    font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+    min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
+    background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease;text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none}
+  .btn-link{background:var(--fg);color:var(--bg)}
+  .btn-sec{opacity:.85}
+  .btn-klein{min-height:2.4rem;padding:.3em .7em}
+
+  #qr-box{text-align:center}
+  #qr-box .karten-titel{justify-content:flex-start;text-align:left;flex-wrap:nowrap}
+  #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
+  #qr-bild img{display:block;width:min(300px,calc(100vw - 6rem));height:auto;aspect-ratio:1}
+  .link-feld{margin-top:.9rem;font-weight:700;font-size:var(--fs-klein);line-height:1.45;word-break:break-all;text-align:left;
+    background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.6em .75em}
+  .gespeichert{margin-top:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.75;min-height:1em}
+  .tipp{margin-top:.7rem;font-size:var(--fs-mittel);line-height:1.45;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.7em .85em}
+
+  #liste{display:flex;flex-direction:column;gap:.6rem}
+  .eintrag{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.6rem .8rem;border:2px solid var(--line);border-radius:.45em;background:var(--soft)}
+  .eintrag.aktiv{border-color:var(--fg)}
+  .eintrag .name{flex:1;min-width:8rem;font-weight:800;overflow-wrap:anywhere}
+  .eintrag .datum{font-size:var(--fs-klein);opacity:.75;display:block;font-weight:400;margin-top:.15em}
+
+  .presets{display:flex;gap:.5rem;flex-wrap:wrap}
+  .preset{
+    min-height:2.6rem;padding:.4em 1em;border:.14em solid var(--fg);border-radius:99px;background:transparent;
+    font-weight:800;font-size:var(--fs-mittel);cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s,color .2s;
+  }
+  .preset[aria-pressed=true],.preset:hover{background:var(--fg);color:var(--bg)}
+  .steuer-teil + .steuer-teil{margin-top:1.3rem}
+  .steuer-label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8;margin-bottom:.5rem}
+  .summe{font-weight:800;font-size:var(--fs-mittel);margin-top:.8rem;font-variant-numeric:tabular-nums}
+
+  #overlay{
+    position:fixed;inset:0;z-index:90;display:none;background:var(--bg);color:var(--fg);
+    align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center;
+  }
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
+  #overlay .karte img{display:block;width:min(70vh,84vw);height:auto;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.7}
+
+  .toast{
+    position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+    background:var(--fg);color:var(--bg);font-weight:800;font-size:var(--fs-mittel);padding:.75em 1.2em;border-radius:99px;
+    z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+
+  /* Zeitstrahl im Kontrollzentrum */
+  .code-feld{margin-top:.9rem;text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:.5em .75em .55em}
+  .code-feld .steuer-label{margin-bottom:.25rem}
+  .code-feld .adresse{text-transform:none;letter-spacing:.02em;opacity:1}
+  .code-wert{font-weight:800;font-size:1.35rem;line-height:1.2;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+  #overlay.mit-code .karte img{width:min(58vh,84vw)}
+  #overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+  #overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* Lizenzhinweis: klein und zurückhaltend */
+  .lizenz{width:100%;max-width:84rem;margin:0 auto;padding:0 1.2rem 1.4rem;font-size:.72rem;opacity:.7}
+  .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+  .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+  body.beamer .lizenz{display:none}
+
+  .auswahl-zeile select{flex:1;min-width:7rem;height:2.8rem;font:700 var(--fs-text) var(--sans);color:var(--fg);background:var(--soft);border:2px solid var(--line);border-radius:.45em;padding:0 .6em}
+  .auswahl-zeile select option{color:#1c1c1c;background:#fff}
+  .btn-icon{width:2.8rem;min-height:2.8rem;padding:0;flex:none;justify-content:center;font-size:1.15rem}
+  .btn-icon .ic{width:1.1em;height:1.1em;vertical-align:middle}
+  .auswahl-zeile .btn{height:2.8rem}
+  input.titel-feld{font-weight:700;font-size:var(--fs-gross);min-height:3.2rem}
+  textarea.aussagen{font-weight:400;font-size:var(--fs-text);min-height:15rem}
+  textarea.aussagen[readonly]{opacity:.75}
+  .vorlagen{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem}
+  .vorlage{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.6rem .75rem;border:.14em solid var(--fg);border-radius:.6rem;background:transparent;cursor:pointer;transition:background .2s,color .2s}
+  .vorlage b{font-weight:800;font-size:var(--fs-text)}
+  .vorlage small{font-family:var(--serif);font-style:italic;font-size:var(--fs-mittel);line-height:1.3;opacity:.85}
+  .vorlage[aria-pressed=true],.vorlage:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+  .vorlage:disabled{opacity:.5;cursor:default}
+  /* Schlichte Strichsymbole (folgen der Textfarbe) */
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+  .ic-eimer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5'/%3E%3C/svg%3E")}
+  .ic-stift{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 4.5l4 4L8 20H4v-4z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E")}
+  .ic-import{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'/%3E%3C/svg%3E")}
+  .ic-export{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E")}
+  .ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4'/%3E%3Cpath d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4'/%3E%3C/svg%3E")}
+  .ic-schluessel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='16' r='4.5'/%3E%3Cpath d='M11.2 12.8 20 4M16.5 7.5l2.5 2.5M14.5 9.5l2 2'/%3E%3C/svg%3E")}
+  .ic-beamer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1.5'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E")}
+  .ic-haken{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
+  .ic-mond{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5z'/%3E%3C/svg%3E")}
+  .ic-sonne{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'/%3E%3C/svg%3E")}
+  .ic-vollbild{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}
+  .ic-warnung{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.3v.2'/%3E%3C/svg%3E")}
+  .ic-frage{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4'/%3E%3Cpath d='M12 17.3v.2'/%3E%3C/svg%3E")}
+  .ic-glocke{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'/%3E%3Cpath d='M10 21a2.2 2.2 0 0 0 4 0'/%3E%3C/svg%3E")}
+  .ic-glocke-aus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'/%3E%3Cpath d='M10 21a2.2 2.2 0 0 0 4 0M3 3l18 18'/%3E%3C/svg%3E")}
+  .ic-zuruecksetzen{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5'/%3E%3C/svg%3E")}
+  .ic-auge{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+  .ic-auge-zu{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18'/%3E%3C/svg%3E")}
+  .ic-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
+  .ic-drucker{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2'/%3E%3Crect x='7' y='13.5' width='10' height='6.5'/%3E%3C/svg%3E")}
+
+  /* Spielsteuerung im Kontrollzentrum */
+  .status-zeile{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin-bottom:.9rem}
+  .status-gross{font-weight:800;font-size:var(--fs-gross);line-height:1.2}
+  .status-klein{font-weight:800;font-size:var(--fs-mittel);font-variant-numeric:tabular-nums;opacity:.85}
+  .aktuelle-frage{background:var(--soft);border:2px solid var(--line);border-radius:.6rem;padding:.7rem .9rem;margin-bottom:.9rem}
+  .aktuelle-frage .steuer-label{margin-bottom:.25rem}
+  .aktuelle-frage .f{font-weight:800;font-size:var(--fs-gross);line-height:1.25;overflow-wrap:anywhere}
+  .aktuelle-frage .a{margin-top:.4rem;font-weight:700;overflow-wrap:anywhere}
+  .aktuelle-frage .a b{background:var(--fg);color:var(--bg);border-radius:.35em;padding:.05em .45em}
+  .grosse-knoepfe{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem}
+  .btn-haupt{background:var(--fg);color:var(--bg);min-height:3.4rem;padding:.6em 1.5em;font-size:1rem}
+  .btn-haupt:disabled{opacity:.4}
+  .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem;margin:.9rem 0 .2rem}
+  .team-chip{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.1rem .5rem;padding:.5rem .65rem;border:2px solid var(--line);border-radius:.55rem;background:var(--soft)}
+  .team-chip i{width:1.1em;height:1.1em;border-radius:50%;border:2px solid var(--fg);background:var(--c);grid-row:1 / 3}
+  .team-chip b{font-weight:800;font-size:var(--fs-mittel)}
+  .team-chip span{font-size:var(--fs-klein);font-variant-numeric:tabular-nums;opacity:.85}
+  .rangliste{display:flex;flex-direction:column;gap:.55rem;margin-top:.4rem}
+  .rang{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;gap:.15rem .6rem}
+  .rang .platz{font-weight:800;font-size:var(--fs-gross);text-align:center;font-variant-numeric:tabular-nums}
+  .rang .name{font-weight:800;display:flex;align-items:center;gap:.5em}
+  .rang .name i{width:1em;height:1em;border-radius:50%;border:2px solid var(--fg);background:var(--c);flex:none}
+  .rang .wert{font-weight:800;font-size:var(--fs-mittel);font-variant-numeric:tabular-nums;text-align:right}
+  .rang .bahn{grid-column:2 / 4;height:.7rem;border-radius:99px;background:var(--soft);border:1px solid var(--fg);overflow:hidden}
+  .rang .bahn i{display:block;height:100%;background:var(--fg);transition:width .4s ease}
+  .rang .klein{grid-column:2 / 4;font-size:var(--fs-klein);opacity:.8;font-variant-numeric:tabular-nums}
+  .schwer{display:flex;flex-direction:column;gap:.45rem;margin-top:.4rem}
+  .schwer .z{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .6rem;padding:.45rem .65rem;border:2px solid var(--line);border-radius:.5rem;background:var(--soft)}
+  .schwer .z b{font-weight:800;overflow-wrap:anywhere}
+  .schwer .z .n{font-weight:800;font-size:var(--fs-mittel);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .schwer .z small{grid-column:1 / 3;font-size:var(--fs-mittel);opacity:.85;overflow-wrap:anywhere}
+  .modus-info{min-height:2.7em}
+  textarea.aussagen{min-height:16rem;font-family:var(--sans)}
+  .warn{color:inherit;font-weight:700}
+</style>
+<script src="../statistik.js" data-tool="lernkarten" defer></script>
+</head>
+<body>
+
+<div class="kopf">
+  <div class="kopfzeile">
+    <span class="kicker">Üben und wiederholen</span>
+    <a class="kicker zur-start" href="../">← Alle Webtools</a>
+  </div>
+  <h1 class="title">Lernkarten-Duell</h1>
+  <p class="lead">Teams treten mit Lernkarten gegeneinander an: Die Frage erscheint auf dem Beamer, geantwortet wird auf dem Handy. Die Teamwertung zeigt, welche Karten noch sitzen müssen.</p>
+</div>
+
+<main>
+  <div class="spalte">
+    <div class="glass" id="spiel-box" hidden>
+      <div class="karten-titel">Spiel</div>
+      <div class="status-zeile">
+        <div class="status-gross" id="status-gross"></div>
+        <div class="status-klein" id="status-klein"></div>
+      </div>
+      <div class="aktuelle-frage" id="aktuelle" hidden>
+        <span class="steuer-label" id="aktuelle-label">Frage</span>
+        <div class="f" id="aktuelle-f"></div>
+        <div class="a" id="aktuelle-a" hidden></div>
+      </div>
+      <div class="grosse-knoepfe">
+        <button class="btn btn-haupt" id="haupt-btn"></button>
+        <button class="btn btn-sec" id="beenden-btn" hidden>Runde beenden</button>
+      </div>
+      <div class="hint" id="haupt-hint"></div>
+      <div class="teams" id="teams"></div>
+      <div id="wertung" hidden>
+        <span class="steuer-label" style="margin-top:1rem">Teamwertung · Punkte je Person</span>
+        <div class="rangliste" id="rangliste"></div>
+        <span class="steuer-label" style="margin-top:1.1rem" id="schwer-label">Schwierigste Karten</span>
+        <div class="schwer" id="schwer"></div>
+      </div>
+      <div class="zeile" style="margin-top:1rem">
+        <button class="btn btn-sec btn-klein" id="teams-reset"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Teams zurücksetzen</button>
+      </div>
+      <div class="hint">Lass diese Seite während der Runde offen: Sie löst die Frage nach Ablauf der Zeit oder wenn alle geantwortet haben von selbst auf. Mit Leertaste oder → geht es weiter. «Teams zurücksetzen» entfernt alle Zuteilungen, danach wählen alle ihr Team neu.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Duell</div>
+      <div class="zeile auswahl-zeile">
+        <select id="auswahl" aria-label="Duell wählen"></select>
+        <button class="btn btn-sec btn-icon" id="duell-neu" title="Neues Duell" aria-label="Neues Duell">＋</button>
+        <button class="btn btn-sec btn-icon" id="duell-umbenennen" title="Duell umbenennen" aria-label="Duell umbenennen"><span class="ic ic-stift" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="duell-loeschen" title="Duell löschen" aria-label="Duell löschen"><span class="ic ic-eimer" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="duell-export" title="Duell exportieren" aria-label="Duell exportieren"><span class="ic ic-export" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="duell-import" title="Duell importieren" aria-label="Duell importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
+        <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
+      </div>
+      <div class="hint">Mit ＋ beginnst du ein neues Duell mit eigenen Karten. Frühere Duelle findest du in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du Titel, Karten und Einstellungen als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du sie als neuen Entwurf (auch .txt oder .csv mit «Frage; Antwort» pro Zeile).</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Titel</div>
+      <input type="text" class="titel-feld" id="titel" maxlength="120" placeholder="z. B. Hauptstädte Europas, Prüfungsvorbereitung">
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Karten</div>
+      <span class="steuer-label">Vorlage</span>
+      <div class="vorlagen" id="vorlagen"></div>
+      <label class="steuer-label" for="karten" style="margin-top:1.1rem">Karten · <span id="anzahl">0</span></label>
+      <textarea class="aussagen" id="karten" maxlength="20000" placeholder="Eine Karte pro Zeile: Frage; Antwort&#10;Hauptstadt von Frankreich; Paris&#10;6 × 7; 42&#10;…"></textarea>
+      <div class="hint" id="karten-hint"></div>
+      <div class="hint">Frage und Antwort trennst du mit einem Semikolon (Zeilen aus Excel oder Google Tabellen mit zwei Spalten funktionieren auch). Mehrere gültige Antworten trennst du mit |, z. B. «Wien | Vienna». Bei freier Eingabe zählen Gross- und Kleinschreibung, Akzente und ein Tippfehler bei längeren Wörtern nicht.</div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Spielweise</div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Antwortart</span>
+        <div class="presets" id="modi"></div>
+        <div class="hint modus-info" id="modus-info"></div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Anzahl Teams</span>
+        <div class="presets" id="teamzahl"></div>
+        <div class="hint">Alle wählen ihr Team auf dem Handy. Gewertet werden die Punkte je Person, damit ungleich grosse Teams fair verglichen werden.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Fragen je Runde</span>
+        <div class="presets" id="anzahlen"></div>
+        <div class="hint">Die Karten werden für jede Runde neu gemischt. Es gibt nie mehr Fragen als Karten.</div>
+      </div>
+      <div class="steuer-teil" id="zeit-teil">
+        <span class="steuer-label">Zeit je Frage</span>
+        <div class="presets" id="zeiten"></div>
+        <div class="hint">Gilt für Mehrfachauswahl und freie Eingabe. Antwortart, Teamzahl, Fragenzahl und Zeit lassen sich auch während des Spiels ändern, sie gelten ab der nächsten Frage beziehungsweise Runde.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="qr-box">
+      <div class="karten-titel">Teilen</div>
+      <div id="vor-erstellen">
+        <button class="btn btn-link" id="erstellen-btn">Duell erstellen</button>
+        <div class="hint">Danach gibt es einen Link, einen QR-Code und einen Code für die Teilnehmenden. Das Duell lässt sich mit «Neue Runde» wiederverwenden.</div>
+      </div>
+      <div id="nach-erstellen" hidden>
+        <div id="qr-bild"></div>
+        <div class="zeile" style="margin-top:.9rem;justify-content:center">
+          <button class="btn btn-link" id="gross-btn"><span class="ic ic-vollbild" aria-hidden="true"></span> QR-Code gross</button>
+          <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Öffnen</a>
+          <button class="btn btn-link" id="beamer-btn" title="Duell in einem zweiten Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+        </div>
+        <div class="code-feld" id="code-feld" hidden>
+          <span class="steuer-label">Code · auf <span class="adresse" id="code-adresse"></span> eingeben</span>
+          <div class="code-wert" id="code-wert"></div>
+        </div>
+        <div class="link-feld" id="link-feld"></div>
+        <div class="zeile" style="margin-top:12px;justify-content:center">
+          <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
+        </div>
+        <div class="gespeichert" id="gespeichert"></div>
+        <div class="hint">Titel, Karten und Einstellungen werden sofort übernommen, auch auf offenen Geräten. Steuern kannst du das Spiel nur hier, der Beamer zeigt nur an.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieses Duells. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="tipp" style="text-align:left">
+          <strong><span class="ic ic-frage" aria-hidden="true"></span> Übungslink</strong><br>
+          Zum Üben allein, z. B. zu Hause: Die Karten erscheinen ohne Teams, die Antworten werden nirgends gespeichert. Der Link gilt, solange das Duell besteht.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="ueben-btn"><span class="ic ic-link" aria-hidden="true"></span> Übungslink kopieren</button></div>
+        </div>
+        <div class="tipp" style="text-align:left">
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
+          Mit diesem Link steuerst du das Duell auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+        </div>
+      </div>
+      <div class="tipp" id="testmodus" hidden>
+        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Das Duell funktioniert nur in diesem Browser
+        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+      </div>
+    </div>
+
+    <div class="glass" id="steuerung" hidden>
+      <div class="karten-titel">Einstellungen</div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Beitritt</span>
+        <div class="presets">
+          <button class="preset" id="offen-btn">Offen</button>
+          <button class="preset" id="zu-btn"><span class="ic ic-schloss" aria-hidden="true"></span> Geschlossen</button>
+        </div>
+        <div class="hint">Geschlossen: Niemand kann neu beitreten, etwa wenn alle da sind. Wer schon in einem Team ist, spielt weiter.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Darstellung</span>
+        <div class="presets">
+          <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
+          <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
+        </div>
+        <div class="hint">Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Automatisch löschen nach</span>
+        <div class="presets" id="fristen"></div>
+        <div class="hint" id="frist-info"></div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Export</span>
+        <div class="zeile">
+          <button class="btn btn-sec btn-klein" id="liste-btn"><span class="ic ic-download" aria-hidden="true"></span> Karten (CSV)</button>
+          <button class="btn btn-sec btn-klein" id="pdf-btn"><span class="ic ic-drucker" aria-hidden="true"></span> Auswertung (PDF)</button>
+        </div>
+        <div class="hint">Karten: «Frage; Antwort» pro Zeile, für Excel und zum Wiederverwenden. Auswertung: Teamwertung und schwierigste Karten der laufenden oder letzten Runde.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="sync.js"></script>
+<script src="../qr.js"></script>
+<script src="../kurzcode.js"></script>
+<script>
+'use strict';
+const ENTWURF = 'duell-entwurf';
+const $ = id => document.getElementById(id);
+const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
+
+let duellId = null;          // null: Entwurf, noch nicht erstellt
+let entwurf = null;          // {titel, vorlage, karten (Text), modus, teams, anzahl, zeit}
+let live = null;             // Verbindung zum geladenen Duell
+let stand = { meta: null, spieler: {}, lauf: null, antw: {} };
+let istLeitung = false;
+let speicherTimer = null, toastTimer = null, kartenTimer = null;
+const erledigt = new Set();  // Fragen, die diese Seite schon aufgelöst hat
+
+$('testmodus').hidden = !!DB_URL;
+$('titel').addEventListener('input', titelGeaendert);
+$('karten').addEventListener('input', kartenGeaendert);
+$('karten').addEventListener('blur', () => { if (duellId && stand.meta && !$('karten').readOnly) $('karten').value = kartenAlsText(kartenListe(stand.meta).map(([, c]) => c)); });
+$('erstellen-btn').addEventListener('click', erstelle);
+$('kopieren-btn').addEventListener('click', kopiere);
+$('ueben-btn').addEventListener('click', kopiereUeben);
+$('gross-btn').addEventListener('click', zeigeGross);
+$('duell-neu').addEventListener('click', () => { if (!duellId) { $('titel').focus(); return toast('Du bist schon bei einem neuen Duell.'); } location.hash = ''; });
+$('auswahl').addEventListener('change', () => { location.hash = $('auswahl').value ? 'd=' + $('auswahl').value : ''; });
+$('duell-umbenennen').addEventListener('click', () => {
+  if (!duellId) { $('titel').focus(); return; }
+  const titel = (prompt('Neuer Titel des Duells:', $('titel').value) || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
+  if (!titel) return;
+  $('titel').value = titel;
+  titelGeaendert();
+});
+$('duell-export').addEventListener('click', () => {
+  const m = einst();
+  const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
+  const obj = { format: 'lernkarten-v1', titel: $('titel').value.trim(), modus: MODI[m.modus] ? m.modus : STANDARD_MODUS, teams: m.teams || STANDARD_TEAMS, anzahl: ANZAHLEN.includes(m.anzahl) ? m.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(m.zeit) ? m.zeit : STANDARD_ZEIT, karten };
+  lade('lernkarten-' + (obj.titel.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export') + '.json', JSON.stringify(obj, null, 2), 'application/json');
+});
+$('duell-import').addEventListener('click', () => $('import-datei').click());
+$('import-datei').addEventListener('change', ev => {
+  const datei = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!datei) return;
+  const dateiName = datei.name.replace(/\.(json|txt|csv)$/i, '');
+  const leser = new FileReader();
+  leser.onload = () => {
+    const text = String(leser.result || '').replace(/^\uFEFF/, '');
+    let neu = null;
+    try {
+      const x = JSON.parse(text);
+      if (x && Array.isArray(x.karten)) {
+        const liste = x.karten.map(c => c && typeof c === 'object' ? c : {}).map(c => ({ f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT) })).filter(c => c.f && c.a);
+        neu = { titel: String(x.titel || dateiName), vorlage: 'eigene', karten: kartenAlsText(liste.slice(0, MAX_KARTEN)), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT };
+      }
+    } catch (e) {
+      /* Textdatei oder CSV: «Frage; Antwort» pro Zeile */
+      const k = kartenAusText(text);
+      if (k.karten.length) neu = { titel: dateiName, vorlage: 'eigene', karten: kartenAlsText(k.karten), modus: STANDARD_MODUS, teams: STANDARD_TEAMS, anzahl: STANDARD_ANZAHL, zeit: STANDARD_ZEIT };
+    }
+    const n = neu ? kartenAusText(neu.karten).karten.length : 0;
+    if (!n) return toast('In dieser Datei wurden keine Karten gefunden (Frage und Antwort mit Semikolon trennen).');
+    if (!duellId && $('karten').value.trim() !== '' && !confirm('Den aktuellen Entwurf durch die Datei ersetzen?')) return;
+    try { localStorage.setItem(ENTWURF, JSON.stringify(neu)); } catch (e) {}
+    if (duellId) location.hash = ''; else ladeEntwurf();
+    toast('Importiert als neuer Entwurf: ' + mz(n, 'Karte', 'Karten') + '.');
+  };
+  leser.readAsText(datei);
+});
+$('duell-loeschen').addEventListener('click', () => {
+  if (!duellId) {
+    if (confirm('Den Entwurf verwerfen?')) { localStorage.removeItem(ENTWURF); ladeEntwurf(); zeichneListe(); }
+    return;
+  }
+  loescheMit(meineDuelle().find(x => x.id === duellId) || { id: duellId, titel: $('titel').value });
+});
+$('beamer-btn').addEventListener('click', oeffneBeamer);
+$('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
+$('zu-btn').addEventListener('click', () => setze({ gesperrt: true }));
+$('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
+$('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
+$('leitung-btn').addEventListener('click', kopiereLeitungsLink);
+$('liste-btn').addEventListener('click', exportiereKarten);
+$('pdf-btn').addEventListener('click', exportierePdf);
+$('haupt-btn').addEventListener('click', hauptAktion);
+$('beenden-btn').addEventListener('click', () => { if (confirm('Die Runde jetzt beenden und die Auswertung zeigen?')) live.ergaenze('lauf', { phase: 'ende' }); });
+$('teams-reset').addEventListener('click', () => {
+  const n = spielerListe(stand).length;
+  if (!n) return toast('Es hat noch niemand ein Team gewählt.');
+  if (!confirm('Alle ' + n + ' Teamzuteilungen entfernen? Alle wählen danach ihr Team neu.')) return;
+  live.schreibe('spieler', null);
+});
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('overlay').classList.remove('offen');
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (!duellId || /INPUT|TEXTAREA|SELECT|BUTTON/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); hauptAktion(); }
+});
+window.addEventListener('hashchange', start);
+
+/* Auswahlfelder */
+Object.entries(MODI).forEach(([id, m]) => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.modus = id;
+  b.textContent = m.name;
+  b.addEventListener('click', () => setze({ modus: id }));
+  $('modi').appendChild(b);
+});
+for (let n = 2; n <= 6; n++) {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.n = n;
+  b.textContent = n;
+  b.addEventListener('click', () => setze({ teams: n }));
+  $('teamzahl').appendChild(b);
+}
+ANZAHLEN.forEach(n => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.n = n;
+  b.textContent = n || 'Alle';
+  b.addEventListener('click', () => setze({ anzahl: n }));
+  $('anzahlen').appendChild(b);
+});
+ZEITEN.forEach(n => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.n = n;
+  b.textContent = n + ' s';
+  b.addEventListener('click', () => setze({ zeit: n }));
+  $('zeiten').appendChild(b);
+});
+VORLAGEN.forEach(v => {
+  const b = document.createElement('button');
+  b.className = 'vorlage';
+  b.dataset.vorlage = v.id;
+  b.innerHTML = '<b></b><small></small>';
+  b.querySelector('b').textContent = v.name;
+  b.querySelector('small').textContent = v.text;
+  b.addEventListener('click', () => {
+    if (duellId) return;
+    if (entwurf.karten.trim() && entwurf.vorlage === 'eigene' && v.karten && !confirm('Die eigenen Karten durch die Vorlage «' + v.name + '» ersetzen?')) return;
+    entwurf.vorlage = v.id;
+    entwurf.karten = v.karten;
+    if (v.karten && !entwurf.titel.trim()) { entwurf.titel = v.name; $('titel').value = v.name; }
+    speichereEntwurf();
+    $('karten').value = entwurf.karten;
+    if (!v.karten) $('karten').focus();
+    zeichneEinstellungen();
+  });
+  $('vorlagen').appendChild(b);
+});
+FRISTEN.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.frist = f.id;
+  b.textContent = f.name;
+  b.addEventListener('click', () => setzeFrist(f));
+  $('fristen').appendChild(b);
+});
+
+async function start() {
+  const m = location.hash.match(/d=([a-z0-9]{12})/);
+  const k = location.hash.match(/k=([a-z0-9]{16,40})/);
+  if (m && k) {
+    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    history.replaceState(null, '', '#d=' + m[1]);
+    try {
+      if (await werdeLeitung(m[1], k[1])) {
+        merkeDuell(m[1], (meineDuelle().find(u => u.id === m[1]) || {}).titel || '', k[1]);
+        toast('Du bist jetzt Kursleitung dieses Duells.');
+      } else toast('Dieser Kursleitungs-Link ist ungültig oder das Duell gibt es nicht mehr.');
+    } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
+  }
+  if (m) ladeDuell(m[1]); else ladeEntwurf();
+  zeichneListe();
+}
+
+/* ── Entwurf (vor dem Erstellen, nur in diesem Browser) ───── */
+function ladeEntwurf() {
+  trenneLive();
+  $('erstellen-btn').disabled = false;
+  duellId = null;
+  try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
+  if (!entwurf || typeof entwurf !== 'object' || typeof entwurf.karten !== 'string') {
+    const v = VORLAGEN[1];
+    entwurf = { titel: v.name, vorlage: v.id, karten: v.karten, modus: STANDARD_MODUS, teams: STANDARD_TEAMS, anzahl: STANDARD_ANZAHL, zeit: STANDARD_ZEIT };
+  }
+  $('titel').value = entwurf.titel || '';
+  $('karten').value = entwurf.karten || '';
+  zeigeTeilen();
+  zeichneEinstellungen();
+  zeichneSpiel();
+}
+const speichereEntwurf = () => { try { localStorage.setItem(ENTWURF, JSON.stringify(entwurf)); } catch (e) {} };
+
+function trenneLive() {
+  if (live) live.trenne();
+  live = null;
+  istLeitung = false;
+  stand = { meta: null, spieler: {}, lauf: null, antw: {} };
+}
+
+/* ── Duell laden und live verfolgen (Kontrollzentrum) ─────── */
+function ladeDuell(id) {
+  trenneLive();
+  duellId = id;
+  let erstes = true;
+  zeigeTeilen();
+  live = verbinde(id, {
+    beiAenderung: baum => {
+      if (duellId !== id) return;
+      stand = { meta: baum.meta || null, spieler: baum.spieler || {}, lauf: baum.lauf || null, antw: baum.antw || {} };
+      if (!stand.meta) {
+        if (erstes) { toast('Dieses Duell gibt es nicht mehr.'); vergissDuell(id); location.hash = ''; }
+        return;
+      }
+      if (erstes) {
+        erstes = false;
+        meineKennung().then(ich => binLeitung(id, stand.meta, ich)).then(ok => {
+          if (duellId !== id) return;
+          istLeitung = ok;
+          $('keine-leitung').hidden = ok;
+          if (ok) { verlaengere(); if (!meineDuelle().some(u => u.id === id && u.titel)) { merkeDuell(id, stand.meta.titel); zeichneListe(); } }
+          if (ok && stand.meta && !stand.meta.code) vergebeKurzcode('duell', id, 'duelle/' + id, schreibeWurzel).catch(() => {});
+        }).catch(() => {});
+      }
+      if (document.activeElement !== $('titel')) $('titel').value = stand.meta.titel || '';
+      if (document.activeElement !== $('karten')) $('karten').value = kartenAlsText(kartenListe(stand.meta).map(([, c]) => c));
+      zeigeCode();
+      zeichneEinstellungen();
+      zeichneSpiel();
+    },
+    beiStatus: (text, ok) => { if (!ok) { $('gespeichert').innerHTML = '<span class="ic ic-warnung" aria-hidden="true"></span> '; $('gespeichert').append(text); } }
+  });
+}
+
+/* Aktuelle Einstellungen, egal ob Entwurf oder live */
+const einst = () => duellId ? (stand.meta || {}) : entwurf;
+
+async function setze(werte) {
+  if (!duellId) { Object.assign(entwurf, werte); speichereEntwurf(); zeichneEinstellungen(); return; }
+  if (!live || !stand.meta) return;
+  const ok = await live.ergaenze('meta', werte);
+  $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
+}
+
+function titelGeaendert() {
+  if (!duellId) { entwurf.titel = $('titel').value; speichereEntwurf(); return; }
+  $('gespeichert').textContent = '…';
+  clearTimeout(speicherTimer);
+  const id = duellId;
+  speicherTimer = setTimeout(async () => {
+    if (!live || duellId !== id) return;
+    const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
+    await setze({ titel: titel || 'Lernkarten-Duell' });
+    merkeDuell(id, titel);
+    zeichneListe();
+  }, 600);
+}
+
+/* Karten bearbeiten: im Entwurf immer, live solange keine Frage läuft */
+const kartenGesperrt = () => !!duellId && laeuft(laufStand(stand));
+function kartenGeaendert() {
+  if (!duellId) {
+    entwurf.karten = $('karten').value;
+    entwurf.vorlage = 'eigene';
+    speichereEntwurf();
+    zeichneEinstellungen();
+    return;
+  }
+  if (kartenGesperrt()) return;
+  $('gespeichert').textContent = '…';
+  clearTimeout(kartenTimer);
+  const id = duellId;
+  kartenTimer = setTimeout(async () => {
+    if (!live || duellId !== id || kartenGesperrt()) return;
+    const k = kartenAusText($('karten').value);
+    if (!k.karten.length) return zeichneEinstellungen();
+    /* ersetzt den ganzen Zweig, damit gelöschte Karten verschwinden */
+    const ok = await live.schreibe('meta/karten', kartenObjekt(k.karten));
+    $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
+    zeichneEinstellungen();
+  }, 800);
+}
+
+function zeichneEinstellungen() {
+  const m = einst();
+  const modus = MODI[m.modus] ? m.modus : STANDARD_MODUS;
+  const teams = m.teams >= 2 && m.teams <= 6 ? m.teams : STANDARD_TEAMS;
+  const anzahl = ANZAHLEN.includes(m.anzahl) ? m.anzahl : STANDARD_ANZAHL;
+  const zeit = ZEITEN.includes(m.zeit) ? m.zeit : STANDARD_ZEIT;
+  const text = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
+  const gelesen = kartenAusText($('karten').value);
+  $('modi').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.modus === modus));
+  $('modus-info').textContent = MODI[modus].info;
+  $('teamzahl').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === teams));
+  $('anzahlen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === anzahl));
+  $('zeiten').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === zeit));
+  $('zeit-teil').style.opacity = modus === 'selbst' ? .5 : 1;
+  $('karten').readOnly = kartenGesperrt();
+  $('anzahl').textContent = text.length;
+  document.querySelectorAll('.vorlage').forEach(b => {
+    b.setAttribute('aria-pressed', !duellId && m.vorlage === b.dataset.vorlage);
+    b.disabled = !!duellId;
+  });
+  const teile = [];
+  if (kartenGesperrt()) teile.push('Während einer Frage lassen sich die Karten nicht ändern. Nach der Runde geht es wieder.');
+  else if (text.length < MIN_KARTEN) teile.push('Für ein Duell braucht es mindestens ' + MIN_KARTEN + ' Karten (jetzt ' + text.length + '), besser 10 oder mehr (höchstens ' + MAX_KARTEN + ').');
+  else teile.push(mz(text.length, 'Karte', 'Karten') + (text.length < 10 ? ', das reicht für eine kurze Runde' : '') + '.');
+  if (gelesen.uebersprungen) teile.push(mz(gelesen.uebersprungen, 'Zeile ohne', 'Zeilen ohne') + ' Semikolon oder mit leerer Frage oder Antwort wird übersprungen.');
+  if (text.length > MAX_KARTEN) teile.push('Nur die ersten ' + MAX_KARTEN + ' Karten werden verwendet.');
+  $('karten-hint').textContent = teile.join(' ');
+  if (!duellId) return;
+  $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
+  $('zu-btn').setAttribute('aria-pressed', !!m.gesperrt);
+  $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
+  $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
+  $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
+  const f = FRISTEN.find(x => x.id === m.frist);
+  $('frist-info').textContent = m.ablauf && f
+    ? 'Wird gelöscht, wenn du das Duell ' + f.name + ' lang nicht im Kontrollzentrum öffnest (zurzeit am '
+      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + '). Gelöscht werden auch Teams und Antworten.'
+    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Duell» löschen.';
+}
+
+/* ── Spiel steuern ────────────────────────────────────────── */
+const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; };
+
+function zeichneSpiel() {
+  $('spiel-box').hidden = !duellId || !stand.meta;
+  if (!duellId || !stand.meta) return;
+  const l = laufStand(stand);
+  const meta = stand.meta;
+  const karten = new Map(kartenListe(meta));
+  const w = auswerten(stand);
+  const fs = frageStand(stand);
+  const karte = l.k !== null ? karten.get(l.k) : null;
+  $('beenden-btn').hidden = !laeuft(l);
+  $('haupt-btn').disabled = !istLeitung;
+  /* Statuszeile und Hauptknopf je Abschnitt der Runde */
+  let gross = '', klein = '', haupt = '', hint = '';
+  if (l.phase === 'bereit') {
+    gross = 'Bereit zum Start';
+    klein = mz(w.personen, 'Person', 'Personen') + ' in Teams';
+    haupt = 'Runde starten';
+    hint = karten.size < MIN_KARTEN ? 'Es braucht mindestens ' + MIN_KARTEN + ' Karten.' : 'Zeige den Beamer und lass alle Personen ein Team wählen. Dann startest du die Runde.';
+    $('haupt-btn').disabled = !istLeitung || karten.size < MIN_KARTEN;
+  } else if (l.phase === 'frage') {
+    gross = 'Frage ' + (l.nr + 1) + ' von ' + l.n;
+    klein = l.m === 'selbst' ? 'Antwort wird gezeigt, wenn du es sagst' : fs.geantwortet + ' von ' + fs.personen + ' geantwortet';
+    haupt = l.m === 'selbst' ? 'Antwort zeigen' : 'Jetzt auflösen';
+    hint = l.m === 'selbst' ? 'Gib den Teams Zeit zum Überlegen, dann zeigst du die Antwort.' : 'Die Frage wird automatisch aufgelöst, sobald die Zeit abläuft oder alle geantwortet haben.';
+  } else if (l.phase === 'aufloesung') {
+    gross = 'Frage ' + (l.nr + 1) + ' von ' + l.n + ' · aufgelöst';
+    klein = l.m === 'selbst' ? fs.gewusst + ' von ' + fs.personen + ' gewusst' : fs.richtig + ' von ' + fs.personen + ' richtig';
+    haupt = l.nr + 1 < l.n ? 'Nächste Frage' : 'Zur Auswertung';
+    hint = l.m === 'selbst' ? 'Die Teilnehmenden melden jetzt «gewusst» oder «nicht gewusst».' : 'Auf dem Beamer sehen alle die richtige Antwort.';
+  } else {
+    gross = 'Runde beendet';
+    klein = mz(w.fertig, 'Frage', 'Fragen') + ' gespielt';
+    haupt = 'Neue Runde';
+    hint = 'Eine neue Runde behält die Teams und mischt die Karten neu. Die Antworten der letzten Runde werden entfernt: Exportiere die Auswertung vorher, wenn du sie behalten willst.';
+  }
+  $('status-gross').textContent = gross;
+  $('status-klein').textContent = klein;
+  $('haupt-btn').textContent = haupt;
+  $('haupt-hint').textContent = hint;
+  const zeigeFrage = (l.phase === 'frage' || l.phase === 'aufloesung') && karte;
+  $('aktuelle').hidden = !zeigeFrage;
+  if (zeigeFrage) {
+    $('aktuelle-f').textContent = karte.f;
+    $('aktuelle-a').hidden = false;
+    $('aktuelle-a').innerHTML = '';
+    $('aktuelle-a').append('Antwort: ', el('b', null, loesungAnzeige(karte.a)));
+  }
+  /* Teams */
+  const tb = $('teams');
+  tb.innerHTML = '';
+  w.teams.forEach(t => {
+    const c = el('div', 'team-chip');
+    const punkt = el('i');
+    punkt.style.setProperty('--c', t.farbe);
+    c.append(punkt, el('b', null, teamName(t.n)), el('span', null, mz(t.personen, 'Person', 'Personen') + (w.fertig ? ' · Ø ' + zahlText(t.schnitt) : '')));
+    tb.appendChild(c);
+  });
+  /* Wertung */
+  $('wertung').hidden = !w.fertig;
+  const rl = $('rangliste');
+  rl.innerHTML = '';
+  const maxS = Math.max(1, ...w.rang.map(t => t.schnitt));
+  w.rang.forEach(t => {
+    const r = el('div', 'rang');
+    const name = el('span', 'name');
+    const punkt = el('i');
+    punkt.style.setProperty('--c', t.farbe);
+    name.append(punkt, teamName(t.n));
+    const bahn = el('div', 'bahn');
+    const fuell = el('i');
+    fuell.style.width = Math.max(t.schnitt ? 3 : 0, Math.round(t.schnitt / maxS * 100)) + '%';
+    bahn.appendChild(fuell);
+    r.append(el('span', 'platz', t.rang), name, el('span', 'wert', 'Ø ' + zahlText(t.schnitt)), bahn,
+      el('span', 'klein', mz(t.punkte, 'Punkt', 'Punkte') + ' · ' + mz(t.personen, 'Person', 'Personen')));
+    rl.appendChild(r);
+  });
+  const sb = $('schwer');
+  sb.innerHTML = '';
+  $('schwer-label').hidden = !w.schwer.length;
+  w.schwer.slice(0, 5).forEach(c => {
+    const z = el('div', 'z');
+    z.append(el('b', null, c.f), el('span', 'n', c.richtig + ' / ' + c.antworten + ' richtig'), el('small', null, loesungAnzeige(c.a)));
+    sb.appendChild(z);
+  });
+  $('teams-reset').disabled = !w.personen;
+  /* Alle haben geantwortet: kurz warten, dann auflösen */
+  if (istLeitung && l.phase === 'frage' && l.m !== 'selbst' && fs.personen > 0 && fs.geantwortet >= fs.personen) {
+    const schluessel = l.runde + ':' + l.q;
+    if (!erledigt.has(schluessel)) { erledigt.add(schluessel); setTimeout(() => { const j = laufStand(stand); if (j.phase === 'frage' && j.q === l.q) live.ergaenze('lauf', { phase: 'aufloesung' }); }, 900); }
+  }
+}
+
+/* Zeit der laufenden Frage: Anzeige und Auflösung bei Ablauf */
+setInterval(() => {
+  if (!duellId || !stand.meta) return;
+  const l = laufStand(stand);
+  if (l.phase !== 'frage' || l.m === 'selbst' || !l.dauer) { if ($('status-klein').dataset.rest) { delete $('status-klein').dataset.rest; zeichneSpiel(); } return; }
+  const rest = Math.max(0, Math.ceil((l.start + l.dauer * 1000 - Date.now()) / 1000));
+  const fs = frageStand(stand);
+  $('status-klein').dataset.rest = rest;
+  $('status-klein').textContent = 'noch ' + rest + ' s · ' + fs.geantwortet + ' von ' + fs.personen + ' geantwortet';
+  const schluessel = l.runde + ':' + l.q;
+  if (rest <= 0 && istLeitung && !erledigt.has(schluessel)) { erledigt.add(schluessel); live.ergaenze('lauf', { phase: 'aufloesung' }); }
+}, 250);
+
+function hauptAktion() {
+  if (!duellId || !live || !istLeitung || !stand.meta) return;
+  const l = laufStand(stand);
+  if (l.phase === 'bereit') return starteRunde();
+  if (l.phase === 'frage') return void live.ergaenze('lauf', { phase: 'aufloesung' });
+  if (l.phase === 'aufloesung') {
+    if (l.nr + 1 < l.n) return schreibeFrage(l.reihe, l.nr + 1, l.runde);
+    return void live.ergaenze('lauf', { phase: 'ende', nr: l.n });
+  }
+  neueRunde(l);
+}
+
+async function neueRunde(l) {
+  await live.schreibe('antw', null);
+  await live.schreibe('lauf', { phase: 'bereit', runde: l.runde + 1 });
+}
+
+async function starteRunde() {
+  const l = laufStand(stand);
+  const karten = kartenListe(stand.meta);
+  if (karten.length < MIN_KARTEN) return toast('Es braucht mindestens ' + MIN_KARTEN + ' Karten.');
+  const a = stand.meta.anzahl;
+  const n = ANZAHLEN.includes(a) && a > 0 ? Math.min(a, karten.length) : karten.length;
+  const reihe = mischen(karten.map(([i]) => i)).slice(0, n);
+  const runde = l.runde + 1;
+  await live.schreibe('antw', null);
+  schreibeFrage(reihe, 0, runde);
+}
+
+function schreibeFrage(reihe, nr, runde) {
+  const meta = stand.meta;
+  const karten = kartenListe(meta);
+  const modus = MODI[meta.modus] ? meta.modus : STANDARD_MODUS;
+  const k = reihe[nr];
+  const lauf = { runde, phase: 'frage', nr, q: String(nr), reihe: reihe.join(','), k, m: modus, dauer: modus === 'selbst' ? 0 : (ZEITEN.includes(meta.zeit) ? meta.zeit : STANDARD_ZEIT), start: Date.now() };
+  if (modus === 'wahl') lauf.opt = ziehOptionen(karten, k, 4).join(',');
+  live.schreibe('lauf', lauf);
+}
+
+/* ── Erstellen und Teilen ─────────────────────────────────── */
+async function erstelle() {
+  const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
+  if (!titel) { $('titel').focus(); return toast('Bitte zuerst einen Titel eingeben, z. B. das Thema.'); }
+  const liste = kartenAusText(entwurf.karten).karten;
+  if (liste.length < MIN_KARTEN) { $('karten').focus(); return toast('Für ein Duell braucht es mindestens ' + MIN_KARTEN + ' Karten (jetzt ' + liste.length + ').'); }
+  if ($('erstellen-btn').disabled) return;   // Doppelklick: nur ein Duell anlegen
+  $('erstellen-btn').disabled = true;
+  let ich;
+  try { ich = await meineKennung(); } catch (e) { $('erstellen-btn').disabled = false; return toast(e.message); }
+  const id = neueId(12);
+  const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
+  const jetzt = Date.now();
+  const m = {
+    titel, owner: ich, t: jetzt, gesperrt: false, karten: kartenObjekt(liste),
+    modus: MODI[entwurf.modus] ? entwurf.modus : STANDARD_MODUS,
+    teams: entwurf.teams >= 2 && entwurf.teams <= 6 ? entwurf.teams : STANDARD_TEAMS,
+    anzahl: ANZAHLEN.includes(entwurf.anzahl) ? entwurf.anzahl : STANDARD_ANZAHL,
+    zeit: ZEITEN.includes(entwurf.zeit) ? entwurf.zeit : STANDARD_ZEIT,
+    darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
+  };
+  const k = neueId(24);
+  const aenderungen = { ['duelle/' + id + '/meta']: m, ['duell-ablauf/' + id]: m.ablauf, ['duell-geheim/' + id]: k };
+  try {
+    /* Mit Kurzcode; ist der Code schon vergeben, lehnt die Datenbank ab und es gibt einen neuen */
+    for (let versuch = 0; ; versuch++) {
+      delete aenderungen['kurzcodes/' + m.code];
+      m.code = neuerKurzcode();
+      aenderungen['kurzcodes/' + m.code] = { typ: 'duell', id };
+      try { await schreibeWurzel(aenderungen); break; }
+      catch (e) { if (versuch >= 4) throw e; }
+    }
+    merkeDuell(id, titel, k);
+    merkeDuellCode(id, m.code);
+    localStorage.removeItem(ENTWURF);
+    location.hash = 'd=' + id;
+  } catch (e) {
+    toast('Duell konnte nicht erstellt werden (' + e.message + ').');
+    $('erstellen-btn').disabled = false;
+  }
+  /* Bei Erfolg bleibt der Knopf gesperrt, bis wieder ein Entwurf geladen wird */
+}
+
+const duellLink = id => new URL('duell.html?d=' + id, location.href).href;
+const uebenLink = id => new URL('ueben.html?d=' + id, location.href).href;
+
+function zeigeTeilen() {
+  $('vor-erstellen').hidden = !!duellId;
+  $('nach-erstellen').hidden = !duellId;
+  $('steuerung').hidden = !duellId;
+  $('gespeichert').textContent = '';
+  $('keine-leitung').hidden = true;
+  if (!duellId) return;
+  const link = duellLink(duellId);
+  $('link-feld').textContent = link;
+  $('oeffnen-btn').href = link;
+  $('qr-bild').innerHTML = '';
+  $('qr-bild').appendChild(qrBild(link));
+  zeigeCode();
+}
+
+/* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
+function zeigeCode() {
+  const code = duellId && stand.meta && stand.meta.code;
+  $('code-feld').hidden = !code;
+  if (!code) return;
+  $('code-wert').textContent = code;
+  $('code-adresse').textContent = kurzcodeAdresse();
+  merkeDuellCode(duellId, code);
+}
+
+function zeigeOverlayCode(code) {
+  const e = $('overlay-code');
+  e.hidden = !code;
+  $('overlay').classList.toggle('mit-code', !!code);
+  if (!code) return;
+  e.innerHTML = '';
+  const b = document.createElement('b');
+  b.textContent = code;
+  e.append('Code auf ' + kurzcodeAdresse(), b);
+}
+
+function qrBild(link) {
+  const img = new Image();
+  img.alt = 'QR-Code zum Lernkarten-Duell';
+  img.src = qrDatenUrl(link);
+  return img;
+}
+
+function zeigeGross() {
+  $('overlay-titel').textContent = $('titel').value.trim() || 'Lernkarten-Duell';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild(duellLink(duellId)));
+  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
+  $('overlay').classList.add('offen');
+}
+
+async function kopiere() {
+  try { await navigator.clipboard.writeText(duellLink(duellId)); toast('Link kopiert.'); }
+  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+}
+async function kopiereUeben() {
+  try { await navigator.clipboard.writeText(uebenLink(duellId)); toast('Übungslink kopiert.'); }
+  catch (e) { prompt('Übungslink:', uebenLink(duellId)); }
+}
+
+function oeffneBeamer() {
+  const w = window.open(duellLink(duellId) + '&beamer=1', 'duell-beamer-' + duellId, 'popup,width=1280,height=800');
+  if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  w.focus();
+  toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer.');
+}
+
+/* Frist ab jetzt neu setzen */
+async function setzeFrist(f, still) {
+  if (!duellId) return;
+  const ablauf = f.ms ? Date.now() + f.ms : null;
+  try {
+    await schreibeWurzel({ ['duelle/' + duellId + '/meta/frist']: f.id, ['duelle/' + duellId + '/meta/ablauf']: ablauf, ['duell-ablauf/' + duellId]: ablauf });
+  } catch (e) { if (!still) toast('Nicht gespeichert (' + e.message + ').'); }
+}
+
+/* Beim Öffnen im Kontrollzentrum beginnt die Frist neu (höchstens einmal am Tag) */
+function verlaengere() {
+  const m = stand.meta;
+  const f = FRISTEN.find(x => x.id === m.frist);
+  if (f && f.ms && m.ablauf && Date.now() + f.ms - m.ablauf > 864e5) setzeFrist(f, true);
+}
+
+async function kopiereLeitungsLink() {
+  let k = schluesselVon(duellId);
+  if (!k) {
+    k = neueId(24);
+    try { await schreibeWurzel({ ['duell-geheim/' + duellId]: k }); }
+    catch (e) { return toast('Für dieses Duell lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    merkeDuell(duellId, stand.meta && stand.meta.titel, k);
+  }
+  const link = new URL('./#d=' + duellId + '&k=' + k, location.href).href;
+  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+}
+
+/* ── Export ────────────────────────────────────────────────── */
+function lade(name, inhalt, typ) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([inhalt], { type: typ }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const dateiname = endung => (((stand.meta && stand.meta.titel) || $('titel').value || 'Lernkarten').slice(0, 60).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'Lernkarten') + '.' + endung;
+
+function exportiereKarten() {
+  const liste = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
+  if (!liste.length) return toast('Es gibt noch keine Karten.');
+  /* Beginnt ein Feld mit = + - @, würde Excel es als Formel lesen: ein vorangestelltes ' verhindert das. */
+  const feld = t => { let s = String(t); if (/^[=+\-@\t\r\n]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  lade(dateiname('csv'), '﻿' + liste.map(c => feld(c.f) + ';' + feld(c.a)).join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
+}
+
+function exportierePdf() {
+  if (!stand.meta) return;
+  const w = auswerten(stand);
+  if (!w.fertig) return toast('Es gibt noch keine Auswertung. Spiele zuerst eine Frage.');
+  const esc = t => String(t).replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
+  const maxS = Math.max(1, ...w.rang.map(t => t.schnitt));
+  const teams = '<table>' + w.rang.map(t => '<tr><td class="n">' + t.rang + '. ' + esc(teamName(t.n)) + '</td><td class="bar"><span style="width:' + (t.schnitt / maxS * 100) + '%"></span></td><td class="z">Ø ' + zahlText(t.schnitt)
+    + '</td><td class="k">' + mz(t.punkte, 'Punkt', 'Punkte') + ', ' + mz(t.personen, 'Person', 'Personen') + '</td></tr>').join('') + '</table>';
+  const schwer = w.schwer.length ? '<table>' + w.schwer.map(c => '<tr><td class="f">' + esc(c.f) + '<br><small>' + esc(loesungAnzeige(c.a)) + '</small></td><td class="z">' + c.richtig + ' / ' + c.antworten + ' richtig</td></tr>').join('') + '</table>' : '<p>Zu wenige Antworten.</p>';
+  const pw = window.open('', '_blank');
+  if (!pw) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  const titel = esc(stand.meta.titel || 'Lernkarten-Duell');
+  pw.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><style>'
+    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+    + 'h1{font-size:13pt;margin:0 0 .15cm;line-height:1.3}h2{font-size:11pt;margin:.6cm 0 .2cm}p{margin:0 0 .3cm;opacity:.7;font-size:9pt}'
+    + 'table{width:100%;border-collapse:collapse}td{padding:.12cm .15cm;border-bottom:1px solid #ddd;vertical-align:middle}small{opacity:.75}'
+    + 'td.n{width:4cm;font-weight:700}td.z{text-align:right;width:3cm;white-space:nowrap}td.k{width:5cm;font-size:9pt}td.bar span{display:block;height:.35cm;min-width:1px;background:#3a78b8;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + '@page{size:A4;margin:1.5cm 1.8cm}@media screen{body{max-width:19cm;margin:1.5cm auto;padding:0 1cm}}'
+    + '</style></head><body><h1>' + titel + '</h1><p>' + esc(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' })) + ' · ' + mz(w.fertig, 'Frage', 'Fragen') + ' · ' + mz(w.personen, 'Person', 'Personen')
+    + '</p><h2>Teamwertung (Punkte je Person)</h2>' + teams + '<h2>Schwierigste Karten</h2>' + schwer + '</body></html>');
+  pw.document.close();
+  setTimeout(() => { try { pw.focus(); pw.print(); } catch (e) {} }, 500);
+}
+
+/* ── Auswahl «Meine Duelle» ───────────────────────────────── */
+async function loescheMit(u) {
+  if (!confirm('Duell «' + (u.titel || 'Lernkarten-Duell') + '» mit allen Teams und Antworten endgültig löschen? Link, QR-Code und Übungslink funktionieren danach nicht mehr.')) return;
+  try {
+    await loescheDuell(u.id);
+    vergissDuell(u.id);
+    if (u.id === duellId) location.hash = ''; else zeichneListe();
+    toast('Duell gelöscht.');
+  } catch (e) { toast('Löschen fehlgeschlagen (' + e.message + ').'); }
+}
+
+function zeichneListe() {
+  const sel = $('auswahl');
+  sel.textContent = '';
+  sel.add(new Option('＋ Neues Duell', ''));
+  meineDuelle().forEach(u => sel.add(new Option((u.titel || 'Lernkarten-Duell') + ' · ' + new Date(u.t).toLocaleDateString('de-CH', { day: 'numeric', month: 'short' }), u.id)));
+  sel.value = duellId || '';
+  $('duell-umbenennen').disabled = !duellId;
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+
+start();
+raeumeAuf().then(ids => { ids.forEach(vergissDuell); if (ids.length) zeichneListe(); }).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Lernkarten-Duell
+
+Teams treten mit Lernkarten gegeneinander an. Die Frage erscheint auf dem Beamer, geantwortet wird auf dem Handy. Gesteuert wird nur im Kontrollzentrum.
+
+- `index.html` – Kontrollzentrum: Duell wählen, neu, umbenennen, löschen, exportieren, importieren; Karten als Liste «Frage; Antwort»; Spielweise; Runde steuern; Teamwertung und schwierigste Karten; QR-Code, Code, Beamer, Übungslink, Kursleitungs-Link
+- `duell.html?d=<id>` – Teilnahme auf dem Handy (`&beamer=1`: Anzeige für den Beamer, ohne Bedienelemente, mit QR-Code und Code in der Ecke)
+- `ueben.html?d=<id>` – Üben allein, ohne Teams und ohne Speicherung der Antworten
+- `sync.js` – Datenbankadresse, Echtzeit-Abgleich, Karten, Vergleich der Eingabe, Auswertung
+
+## Ablauf
+Alle wählen auf dem Handy ein Team (2 bis 6, keine Namen). Die Lehrperson startet die Runde. Pro Frage gibt es drei Antwortarten:
+- **Mehrfachauswahl:** vier Antworten, drei davon aus anderen Karten (bevorzugt ähnlich lang, Zahlen zu Zahlen, nie doppelt)
+- **Freie Eingabe:** Gross- und Kleinschreibung, Akzente, Satzzeichen und ein vorangestellter Artikel zählen nicht; ab 5 Zeichen ist ein Tippfehler erlaubt (ab 11 zwei), Zahlen müssen stimmen; Alternativen mit `|`
+- **Selbsteinschätzung:** Die Antwort erscheint, alle melden «gewusst» oder «nicht gewusst» (Ehrensache, nicht überprüfbar)
+
+Die Frage wird automatisch aufgelöst, wenn die Zeit abläuft oder alle geantwortet haben. Dafür muss das Kontrollzentrum offen bleiben. Gewertet werden die Punkte je Person (Durchschnitt im Team), damit ungleich grosse Teams fair verglichen werden. Es gibt keine Einzelrangliste.
+
+## Datenbank
+Gespeichert wird unter `duelle/<id>` (`meta` mit Karten und Einstellungen, `spieler` mit dem Team, `lauf` mit dem Stand der Runde, `antw` mit den Antworten), dazu `duell-ablauf`, `duell-geheim`, `duell-leiter` und der Code unter `kurzcodes/<CODE>`. Die Regeln stehen in `feedbackboard/database.rules.json`; nach Änderungen den ganzen Inhalt in der Firebase-Konsole unter Realtime Database › Regeln einfügen und veröffentlichen. **Ohne diese Regeln kann das Lernkarten-Duell nicht speichern.**
+
+Die Datenbank erzwingt: Steuerung und Karten nur durch die Kursleitung; pro Person und Frage nur eine Antwort, nur während die Frage offen ist; Teamwechsel nur zwischen den Runden. Karten und Lösungen sind für alle mit dem Link lesbar (wer Entwicklerwerkzeuge bedient, sieht die Lösungen).

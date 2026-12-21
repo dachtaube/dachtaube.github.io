@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8fc1ef">
+<title>Lernkarten üben</title>
+<style>
+  :root{
+    --fg:#1c1c1c;--linie:rgba(28,28,28,.35);
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --grund:#8fc1ef;--karte:rgba(28,28,28,.07);--feld:rgba(28,28,28,.06);
+    --ok-bg:#1c1c1c;--ok-fg:#ffffff;--rot:#9c2a18;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+  button,input{font-family:inherit;color:inherit}
+  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:var(--karte);min-height:3.4rem}
+  .kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{flex:1;width:100%;max-width:34rem;margin:0 auto;padding:1.3rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+  h1{font-weight:800;font-size:clamp(1.4rem,5vw,2rem);line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;opacity:.75}
+  .hinweis{font-family:var(--serif);font-style:italic;font-size:.95rem;line-height:1.4;opacity:.9}
+  .btn{font:800 .85rem var(--sans);text-transform:uppercase;letter-spacing:.08em;min-height:3rem;padding:.6em 1.1em;border:.14em solid var(--fg);border-radius:.45em;background:transparent;color:var(--fg);cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:.45em;transition:transform .12s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none}
+  .btn:focus-visible,.option:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+  .btn.voll{background:var(--fg);color:var(--grund)}
+  .zeile{display:flex;gap:.5rem;flex-wrap:wrap}
+  .modi{display:flex;flex-direction:column;gap:.5rem}
+  .modus{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.6rem .8rem;border:.14em solid var(--fg);border-radius:.6rem;background:transparent;cursor:pointer;transition:background .2s,color .2s}
+  .modus b{font-weight:800}
+  .modus small{font-family:var(--serif);font-style:italic;font-size:.85rem;line-height:1.3;opacity:.9}
+  .modus[aria-pressed=true]{background:var(--fg);color:var(--grund)}
+  .frage-karte{background:var(--karte);border:2px solid var(--linie);border-radius:.8rem;padding:1rem}
+  .frage-karte .nr{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;opacity:.8;margin-bottom:.4rem;font-variant-numeric:tabular-nums}
+  .frage-karte .text{font-weight:800;font-size:clamp(1.25rem,5.5vw,1.6rem);line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
+  .fortschritt{height:.5rem;border-radius:99px;background:var(--feld);border:2px solid var(--fg);overflow:hidden}
+  .fortschritt i{display:block;height:100%;background:var(--fg);width:0;transition:width .3s ease}
+  .optionen{display:flex;flex-direction:column;gap:.55rem}
+  .option{display:flex;align-items:center;gap:.8rem;min-height:3.6rem;padding:.55rem .9rem;border:.14em solid var(--fg);border-radius:.6rem;background:var(--karte);cursor:pointer;
+    font-weight:700;font-size:1.05rem;text-align:left;line-height:1.25;overflow-wrap:anywhere}
+  .option b{flex:none;width:2rem;height:2rem;display:grid;place-items:center;border-radius:.4rem;background:var(--fg);color:var(--grund);font-size:.95rem}
+  .option:disabled{cursor:default}
+  .option.gewaehlt{background:var(--fg);color:var(--grund)}
+  .option.richtig{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bg)}
+  .option.richtig b{background:var(--ok-fg);color:var(--ok-bg)}
+  .option.falsch{border-style:dashed}
+  .option.falsch.gewaehlt{background:transparent;color:var(--fg)}
+  .option.falsch.gewaehlt b{background:var(--rot);color:#fff}
+  .eingabe-zeile{display:flex;gap:.5rem}
+  .eingabe-zeile input{flex:1;min-width:0;height:3.4rem;padding:0 .9rem;font-size:1.15rem;font-weight:700;border:.14em solid var(--fg);border-radius:.5em;background:var(--feld);outline:none}
+  .eingabe-zeile input:focus{outline:3px solid var(--fg);outline-offset:1px}
+  .eingabe-zeile input::placeholder{color:var(--fg);opacity:.5;font-weight:400}
+  .eingabe-zeile .btn{height:3.4rem}
+  .urteil{font-weight:800;font-size:1.1rem;line-height:1.3;text-align:center;border-radius:.7rem;padding:.7rem .9rem;border:2px solid var(--fg)}
+  .urteil.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bg)}
+  .loesung{background:var(--karte);border:2px solid var(--linie);border-radius:.7rem;padding:.7rem .9rem}
+  .loesung .kicker{margin-bottom:.2rem}
+  .loesung b{font-size:1.3rem;line-height:1.25;overflow-wrap:anywhere}
+  .selbst{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+  .selbst .btn{min-height:3.6rem;font-size:.95rem}
+  .gross-zahl{font-weight:800;font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}
+  .nochmal{display:flex;flex-direction:column;gap:.35rem;margin-top:.2rem}
+  .nochmal .z{padding:.45rem .65rem;border:2px solid var(--linie);border-radius:.5rem;background:var(--karte)}
+  .nochmal .z b{display:block;font-weight:800;overflow-wrap:anywhere}
+  .nochmal .z span{font-size:.9rem;opacity:.85;overflow-wrap:anywhere}
+  #meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+  #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+  .zur{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;color:inherit;text-decoration:none}
+  .zur:hover{text-decoration:underline}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  .lizenz{width:100%;max-width:34rem;margin:0 auto;padding:0 1rem 1.4rem;font-size:.72rem;opacity:.7}
+  .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+</style>
+<script src="../statistik.js" data-tool="lernkarten" defer></script>
+</head>
+<body>
+
+<header class="kopf">
+  <span class="marke">Lernkarten üben</span>
+  <a class="zur" href="../">← Alle Webtools</a>
+</header>
+
+<div id="meldung"><p>Karten werden geladen …</p></div>
+
+<main id="inhalt" hidden>
+  <h1 id="titel"></h1>
+  <section id="start" style="display:flex;flex-direction:column;gap:.9rem">
+    <p class="hinweis">Zum Üben allein: Die Karten kommen in zufälliger Reihenfolge. Es gibt keine Teams, und deine Antworten werden nirgends gespeichert.</p>
+    <div class="kicker">Antwortart</div>
+    <div class="modi" id="modi"></div>
+    <div class="zeile"><button class="btn voll" id="los-btn">Los geht’s</button></div>
+    <p class="hinweis" id="start-info"></p>
+  </section>
+  <section id="spiel" hidden style="display:flex;flex-direction:column;gap:.9rem"></section>
+</main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+
+<script src="sync.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const duellId = (new URLSearchParams(location.search).get('d') || '').toLowerCase();
+const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
+const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; };
+
+let karten = [];             // [[nr, {f, a}]]
+let modus = STANDARD_MODUS;
+let folge = [], pos = 0, richtig = 0, falsch = [], beantwortet = false;
+
+starte();
+
+async function starte() {
+  if (!DUELL_ID.test(duellId)) return melde('Dieser Link ist unvollständig. Bitte den Übungslink der Lehrperson verwenden.');
+  let meta = null;
+  try {
+    if (!DB_URL) { const b = JSON.parse(localStorage.getItem('duell-test-' + duellId)); meta = b && b.meta; }
+    else {
+      /* Nur lesen, ohne Anmeldung: Es wird nichts gespeichert */
+      const r = await fetch(wurzelUrl('duelle/' + duellId + '/meta'));
+      if (r.ok) meta = await r.json();
+    }
+  } catch (e) {}
+  const liste = kartenListe(meta);
+  if (!meta || !liste.length) return melde('Dieses Duell gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
+  karten = liste;
+  if (MODI[meta.modus]) modus = meta.modus;
+  $('meldung').hidden = true;
+  $('inhalt').hidden = false;
+  document.title = (meta.titel || 'Lernkarten') + ' · üben';
+  $('titel').textContent = meta.titel || 'Lernkarten';
+  $('start-info').textContent = mz(karten.length, 'Karte', 'Karten') + '.';
+  Object.entries(MODI).forEach(([id, m]) => {
+    const b = el('button', 'modus');
+    b.type = 'button';
+    b.dataset.id = id;
+    b.append(el('b', null, m.name), el('small', null, m.info));
+    b.addEventListener('click', () => { modus = id; zeichneModi(); });
+    $('modi').appendChild(b);
+  });
+  zeichneModi();
+  $('los-btn').addEventListener('click', () => beginne(karten));
+}
+function zeichneModi() { $('modi').querySelectorAll('.modus').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === modus)); }
+function melde(text) { $('meldung').firstElementChild.textContent = text; }
+
+function beginne(liste) {
+  folge = mischen(liste);
+  pos = 0; richtig = 0; falsch = [];
+  $('start').hidden = true;
+  $('spiel').hidden = false;
+  zeigeFrage();
+}
+
+function zeigeFrage() {
+  const box = $('spiel');
+  box.innerHTML = '';
+  beantwortet = false;
+  if (pos >= folge.length) return zeigeEnde();
+  const [kNr, karte] = folge[pos];
+  const fort = el('div', 'fortschritt');
+  const fi = el('i');
+  fi.style.width = Math.round(pos / folge.length * 100) + '%';
+  fort.appendChild(fi);
+  const fk = el('div', 'frage-karte');
+  fk.append(el('div', 'nr', 'Karte ' + (pos + 1) + ' von ' + folge.length), el('div', 'text', karte.f));
+  box.append(fort, fk);
+  const lieferung = ok => { beantwortet = true; if (ok) richtig++; else falsch.push([kNr, karte]); };
+  const weiter = () => {
+    const b = el('button', 'btn voll', pos + 1 < folge.length ? 'Weiter' : 'Zum Ergebnis');
+    b.type = 'button';
+    b.addEventListener('click', () => { pos++; zeigeFrage(); });
+    box.appendChild(b);
+    b.focus();
+  };
+  const urteil = (ok, text) => box.appendChild(el('div', 'urteil' + (ok ? ' ok' : ''), text));
+  const loesung = () => { const lo = el('div', 'loesung'); lo.append(el('div', 'kicker', 'Richtige Antwort'), el('b', null, loesungAnzeige(karte.a))); box.appendChild(lo); };
+
+  if (modus === 'wahl') {
+    const opt = ziehOptionen(karten, kNr, 4);
+    const op = el('div', 'optionen');
+    box.appendChild(op);
+    opt.forEach((o, i) => {
+      const c = new Map(karten).get(o);
+      const b = el('button', 'option');
+      b.type = 'button';
+      b.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), c.a.split('|')[0].trim());
+      b.addEventListener('click', () => {
+        if (beantwortet) return;
+        const ok = o === kNr;
+        lieferung(ok);
+        op.querySelectorAll('.option').forEach((x, j) => { x.disabled = true; x.classList.add(opt[j] === kNr ? 'richtig' : 'falsch'); if (j === i) x.classList.add('gewaehlt'); });
+        urteil(ok, ok ? 'Richtig' : 'Leider nicht richtig');
+        weiter();
+      });
+      op.appendChild(b);
+    });
+  } else if (modus === 'eingabe') {
+    const f = el('form', 'eingabe-zeile');
+    const inp = el('input');
+    inp.type = 'text'; inp.maxLength = MAX_ANTWORT; inp.placeholder = 'Deine Antwort'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Deine Antwort');
+    inp.setAttribute('autocapitalize', 'off');
+    const b = el('button', 'btn voll', 'Prüfen');
+    b.type = 'submit';
+    f.append(inp, b);
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      if (beantwortet || !bereinigeText(inp.value)) return;
+      const ok = antwortRichtig(inp.value, karte.a);
+      lieferung(ok);
+      inp.disabled = b.disabled = true;
+      urteil(ok, ok ? 'Richtig' : 'Leider nicht richtig');
+      if (!ok) loesung();
+      weiter();
+    });
+    box.appendChild(f);
+    inp.focus();
+  } else {
+    const z = el('button', 'btn voll', 'Antwort zeigen');
+    z.type = 'button';
+    z.addEventListener('click', () => {
+      z.remove();
+      loesung();
+      const s = el('div', 'selbst');
+      const ja = el('button', 'btn voll', 'Gewusst');
+      const nein = el('button', 'btn', 'Nicht gewusst');
+      ja.type = nein.type = 'button';
+      const wahl = ok => { lieferung(ok); s.remove(); weiter(); };
+      ja.addEventListener('click', () => wahl(true));
+      nein.addEventListener('click', () => wahl(false));
+      s.append(ja, nein);
+      box.appendChild(s);
+    });
+    box.appendChild(z);
+    z.focus();
+  }
+}
+
+function zeigeEnde() {
+  const box = $('spiel');
+  box.innerHTML = '';
+  box.append(el('div', 'kicker', 'Geschafft'), el('div', 'gross-zahl', richtig + ' / ' + folge.length),
+    el('p', 'hinweis', falsch.length ? mz(falsch.length, 'Karte sitzt', 'Karten sitzen') + ' noch nicht. Übe sie gleich noch einmal.' : 'Alle Karten sitzen. Stark!'));
+  if (falsch.length) {
+    const l = el('div', 'nochmal');
+    falsch.forEach(([, c]) => { const z = el('div', 'z'); z.append(el('b', null, c.f), el('span', null, loesungAnzeige(c.a))); l.appendChild(z); });
+    box.appendChild(l);
+  }
+  const z = el('div', 'zeile');
+  if (falsch.length) { const b = el('button', 'btn voll', 'Nur die schwierigen üben'); b.type = 'button'; b.addEventListener('click', () => beginne(falsch.slice())); z.appendChild(b); }
+  const alle = el('button', 'btn', 'Alle noch einmal'); alle.type = 'button'; alle.addEventListener('click', () => beginne(karten));
+  const andere = el('button', 'btn', 'Andere Antwortart'); andere.type = 'button'; andere.addEventListener('click', () => { $('spiel').hidden = true; $('start').hidden = false; });
+  z.append(alle, andere);
+  box.appendChild(z);
+}
+</script>
+</body>
+</html>

@@ -34,7 +34,8 @@ const KURZCODE_ZIELE = {
   wolke: id => 'wortwolke/wolke.html?w=' + id,
   speeddating: id => 'gespraechsrunden/speeddating.html?s=' + id,
   ticket: id => 'exitticket/ticket.html?t=' + id,
-  bingo: id => 'bingo/bingo.html?b=' + id
+  bingo: id => 'bingo/bingo.html?b=' + id,
+  duell: id => 'lernkarten/duell.html?d=' + id
 };
 
 /* Startseite = Ordner, in dem diese Datei liegt */
