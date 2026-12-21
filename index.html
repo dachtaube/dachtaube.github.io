@@ -26,8 +26,8 @@
   }
   .lead{font-family:var(--serif);font-style:italic;font-size:1.25rem;line-height:1.3;max-width:46rem;text-wrap:balance}
 
-  .titelzeile{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
-  .beitritt{position:relative;display:flex;flex-direction:column;gap:.5rem;margin-left:auto;max-width:100%;padding-bottom:.45rem}
+  .beitritt-bereich{width:100%;max-width:84rem;margin:0 auto;padding:1.6rem 1.2rem 0}
+  .beitritt{position:relative;display:flex;flex-direction:column;gap:.5rem;width:fit-content;max-width:100%}
   .beitritt-zeile{display:flex;gap:.6rem}
   .beitritt input{
     width:9.5em;min-width:0;flex:1 1 auto;height:3rem;padding:0 .6em;font:800 1.35rem var(--sans);letter-spacing:.2em;text-transform:uppercase;
@@ -44,13 +44,12 @@
   .beitritt button:active{transform:translateY(1px)}
   .beitritt button:disabled{opacity:.6;cursor:default;transform:none}
   .beitritt button .ic{width:1.1em;height:1.1em}
-  .beitritt-meldung{position:absolute;top:100%;left:0;right:0;font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.4}
+  .beitritt-meldung{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.4}
   .beitritt-meldung:empty{display:none}
-  .titelzeile:has(.beitritt-meldung:not(:empty)){margin-bottom:1.6rem}
 
   main{
     flex:1 0 auto;
-    width:100%;max-width:84rem;margin:0 auto;padding:2.2rem 1.2rem 2.2rem;
+    width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 2.2rem;
     display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));gap:1.8rem;align-content:start;
   }
   .kachel{
@@ -98,18 +97,19 @@
 <body>
 <div class="kopf">
   <span class="kicker">Schule</span>
-  <div class="titelzeile">
-    <h1 class="title">Webtools</h1>
-    <form class="beitritt" id="beitritt" autocomplete="off" novalidate>
-      <label class="kicker" for="code-eingabe">Code eingeben</label>
+  <h1 class="title">Webtools</h1>
+  <p class="lead">Einfache Werkzeuge für den Schulalltag – direkt im Browser.</p>
+</div>
+
+<div class="beitritt-bereich">
+  <form class="beitritt" id="beitritt" autocomplete="off" novalidate>
+    <label class="kicker" for="code-eingabe">Code eingeben</label>
       <div class="beitritt-zeile">
         <input type="text" id="code-eingabe" maxlength="9" placeholder="z. B. K7M3P" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="code-meldung">
         <button type="submit" id="code-btn">Beitreten <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
       </div>
       <p class="beitritt-meldung" id="code-meldung" aria-live="polite"></p>
     </form>
-  </div>
-  <p class="lead">Einfache Werkzeuge für den Schulalltag – direkt im Browser.</p>
 </div>
 
 <main>
