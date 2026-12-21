@@ -203,6 +203,7 @@
   .schwer .z .n{font-weight:800;font-size:var(--fs-mittel);font-variant-numeric:tabular-nums;white-space:nowrap}
   .schwer .z small{grid-column:1 / 3;font-size:var(--fs-mittel);opacity:.85;overflow-wrap:anywhere}
   .modus-info{min-height:2.7em}
+  .link-knopf{font:inherit;font-style:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
   textarea.aussagen{min-height:16rem;font-family:var(--sans)}
   .warn{color:inherit;font-weight:700}
 </style>
@@ -216,7 +217,7 @@
     <a class="kicker zur-start" href="../">← Alle Webtools</a>
   </div>
   <h1 class="title">Lernkarten-Duell</h1>
-  <p class="lead">Teams treten mit Lernkarten gegeneinander an: Die Frage erscheint auf dem Beamer, geantwortet wird auf dem Handy. Die Teamwertung zeigt, welche Karten noch sitzen müssen.</p>
+  <p class="lead">Teams treten mit Lernkarten gegeneinander an: Die Frage erscheint auf dem Beamer, geantwortet wird auf dem Handy. Am Ende zeigt die Auswertung die Teamwertung und die Karten, die am häufigsten falsch beantwortet wurden.</p>
 </div>
 
 <main>
@@ -274,9 +275,9 @@
       <span class="steuer-label">Vorlage</span>
       <div class="vorlagen" id="vorlagen"></div>
       <label class="steuer-label" for="karten" style="margin-top:1.1rem">Karten · <span id="anzahl">0</span></label>
-      <textarea class="aussagen" id="karten" maxlength="20000" placeholder="Eine Karte pro Zeile: Frage; Antwort&#10;Hauptstadt von Frankreich; Paris&#10;6 × 7; 42&#10;…"></textarea>
+      <textarea class="aussagen" id="karten" maxlength="20000" placeholder="Eine Karte pro Zeile: Frage; richtige Antwort; falsch 1; falsch 2; falsch 3&#10;Hauptstadt von Frankreich; Paris; Lyon; Brüssel; Genf&#10;6 × 7; 42; 36; 48; 49&#10;…"></textarea>
       <div class="hint" id="karten-hint"></div>
-      <div class="hint">Frage und Antwort trennst du mit einem Semikolon (Zeilen aus Excel oder Google Tabellen mit zwei Spalten funktionieren auch). Mehrere gültige Antworten trennst du mit |, z. B. «Wien | Vienna». Bei freier Eingabe zählen Gross- und Kleinschreibung, Akzente und ein Tippfehler bei längeren Wörtern nicht.</div>
+      <div class="hint">Pro Zeile: Frage; richtige Antwort; bis zu drei falsche Antworten, getrennt mit Semikolon. Die falschen Antworten brauchst du nur für die Mehrfachauswahl. Eine Tabelle mit diesen Spalten aus Excel oder Google Tabellen lässt sich direkt einfügen oder als CSV importieren. <button class="link-knopf" id="vorlage-csv" type="button">CSV-Vorlage herunterladen</button>. Mehrere gültige Antworten trennst du mit |, z. B. «Wien | Vienna». Bei freier Eingabe zählen Gross- und Kleinschreibung, Akzente und ein Tippfehler bei längeren Wörtern nicht.</div>
     </div>
 
     <div class="glass">
@@ -285,6 +286,7 @@
         <span class="steuer-label">Antwortart</span>
         <div class="presets" id="modi"></div>
         <div class="hint modus-info" id="modus-info"></div>
+        <label class="hint" id="fuellen-teil" style="display:flex;gap:.5rem;align-items:flex-start;cursor:pointer"><input type="checkbox" id="fuellen" style="margin-top:.25em"> <span>Fehlende falsche Antworten aus den anderen Karten ergänzen. Sonst werden nur die eigenen verwendet, und Karten ohne falsche Antworten kommen bei der Mehrfachauswahl nicht dran.</span></label>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Anzahl Teams</span>
@@ -428,7 +430,7 @@ $('duell-umbenennen').addEventListener('click', () => {
 $('duell-export').addEventListener('click', () => {
   const m = einst();
   const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
-  const obj = { format: 'lernkarten-v1', titel: $('titel').value.trim(), modus: MODI[m.modus] ? m.modus : STANDARD_MODUS, teams: m.teams || STANDARD_TEAMS, anzahl: ANZAHLEN.includes(m.anzahl) ? m.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(m.zeit) ? m.zeit : STANDARD_ZEIT, karten };
+  const obj = { format: 'lernkarten-v1', titel: $('titel').value.trim(), modus: MODI[m.modus] ? m.modus : STANDARD_MODUS, teams: m.teams || STANDARD_TEAMS, anzahl: ANZAHLEN.includes(m.anzahl) ? m.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(m.zeit) ? m.zeit : STANDARD_ZEIT, fuellen: !!m.fuellen, karten };
   lade('lernkarten-' + (obj.titel.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export') + '.json', JSON.stringify(obj, null, 2), 'application/json');
 });
 $('duell-import').addEventListener('click', () => $('import-datei').click());
@@ -444,8 +446,8 @@ $('import-datei').addEventListener('change', ev => {
     try {
       const x = JSON.parse(text);
       if (x && Array.isArray(x.karten)) {
-        const liste = x.karten.map(c => c && typeof c === 'object' ? c : {}).map(c => ({ f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT) })).filter(c => c.f && c.a);
-        neu = { titel: String(x.titel || dateiName), vorlage: 'eigene', karten: kartenAlsText(liste.slice(0, MAX_KARTEN)), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT };
+        const liste = x.karten.map(c => c && typeof c === 'object' ? c : {}).map(c => ({ f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT), w: (Array.isArray(c.w) ? c.w : []).slice(0, MAX_FALSCH).map(t => bereinigeText(t).slice(0, MAX_ANTWORT)) })).filter(c => c.f && c.a);
+        neu = { titel: String(x.titel || dateiName), vorlage: 'eigene', karten: kartenAlsText(liste.slice(0, MAX_KARTEN)), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT , fuellen: !!x.fuellen };
       }
     } catch (e) {
       /* Textdatei oder CSV: «Frage; Antwort» pro Zeile */
@@ -475,6 +477,8 @@ $('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
 $('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
 $('leitung-btn').addEventListener('click', kopiereLeitungsLink);
 $('liste-btn').addEventListener('click', exportiereKarten);
+$('vorlage-csv').addEventListener('click', () => lade('Lernkarten-Vorlage.csv', vorlageAlsCsv(), 'text/csv;charset=utf-8'));
+$('fuellen').addEventListener('change', () => setze({ fuellen: $('fuellen').checked }));
 $('pdf-btn').addEventListener('click', exportierePdf);
 $('haupt-btn').addEventListener('click', hauptAktion);
 $('beenden-btn').addEventListener('click', () => { if (confirm('Die Runde jetzt beenden und die Auswertung zeigen?')) live.ergaenze('lauf', { phase: 'ende' }); });
@@ -690,6 +694,8 @@ function zeichneEinstellungen() {
   const gelesen = kartenAusText($('karten').value);
   $('modi').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.modus === modus));
   $('modus-info').textContent = MODI[modus].info;
+  $('fuellen-teil').style.display = modus === 'wahl' ? 'flex' : 'none';
+  $('fuellen').checked = !!m.fuellen;
   $('teamzahl').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === teams));
   $('anzahlen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === anzahl));
   $('zeiten').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === zeit));
@@ -704,7 +710,11 @@ function zeichneEinstellungen() {
   if (kartenGesperrt()) teile.push('Während einer Frage lassen sich die Karten nicht ändern. Nach der Runde geht es wieder.');
   else if (text.length < MIN_KARTEN) teile.push('Für ein Duell braucht es mindestens ' + MIN_KARTEN + ' Karten (jetzt ' + text.length + '), besser 10 oder mehr (höchstens ' + MAX_KARTEN + ').');
   else teile.push(mz(text.length, 'Karte', 'Karten') + (text.length < 10 ? ', das reicht für eine kurze Runde' : '') + '.');
-  if (gelesen.uebersprungen) teile.push(mz(gelesen.uebersprungen, 'Zeile ohne', 'Zeilen ohne') + ' Semikolon oder mit leerer Frage oder Antwort wird übersprungen.');
+  if (modus === 'wahl' && !m.fuellen) {
+    const ohne = text.filter(c => !(c.w || []).some(Boolean)).length;
+    if (ohne) teile.push(mz(ohne, 'Karte hat', 'Karten haben') + ' keine falsche Antwort und kommt bei der Mehrfachauswahl nicht dran.');
+  }
+  if (gelesen.uebersprungen) teile.push(mz(gelesen.uebersprungen, 'Zeile ohne', 'Zeilen ohne') + ' Antwort oder Frage wird übersprungen.');
   if (text.length > MAX_KARTEN) teile.push('Nur die ersten ' + MAX_KARTEN + ' Karten werden verwendet.');
   $('karten-hint').textContent = teile.join(' ');
   if (!duellId) return;
@@ -851,7 +861,11 @@ async function starteRunde() {
   if (karten.length < MIN_KARTEN) return toast('Es braucht mindestens ' + MIN_KARTEN + ' Karten.');
   const a = stand.meta.anzahl;
   const n = ANZAHLEN.includes(a) && a > 0 ? Math.min(a, karten.length) : karten.length;
-  const reihe = mischen(karten.map(([i]) => i)).slice(0, n);
+  const modus = MODI[stand.meta.modus] ? stand.meta.modus : STANDARD_MODUS;
+  const geeignet = modus === 'wahl' ? karten.filter(([i]) => ziehOptionen(karten, i, 4, !!stand.meta.fuellen).length >= 2) : karten;
+  if (geeignet.length < 1) return toast('Für die Mehrfachauswahl braucht es falsche Antworten. Trage sie in die Karten ein oder ergänze sie aus den anderen Karten.');
+  if (geeignet.length < karten.length) toast(mz(karten.length - geeignet.length, 'Karte ohne', 'Karten ohne') + ' falsche Antwort ' + (karten.length - geeignet.length === 1 ? 'wird' : 'werden') + ' übersprungen.');
+  const reihe = mischen(geeignet.map(([i]) => i)).slice(0, Math.min(n, geeignet.length));
   const runde = l.runde + 1;
   await live.schreibe('antw', null);
   schreibeFrage(reihe, 0, runde);
@@ -863,7 +877,11 @@ function schreibeFrage(reihe, nr, runde) {
   const modus = MODI[meta.modus] ? meta.modus : STANDARD_MODUS;
   const k = reihe[nr];
   const lauf = { runde, phase: 'frage', nr, q: String(nr), reihe: reihe.join(','), k, m: modus, dauer: modus === 'selbst' ? 0 : (ZEITEN.includes(meta.zeit) ? meta.zeit : STANDARD_ZEIT), start: Date.now() };
-  if (modus === 'wahl') lauf.opt = ziehOptionen(karten, k, 4).join(',');
+  if (modus === 'wahl') {
+    const opt = ziehOptionen(karten, k, 4, !!meta.fuellen);
+    if (opt.length >= 2) lauf.opt = opt.join(',');
+    else lauf.m = 'eingabe';   // Karte ohne falsche Antworten (nach Änderung der Karten): freie Eingabe
+  }
   live.schreibe('lauf', lauf);
 }
 
@@ -886,6 +904,7 @@ async function erstelle() {
     teams: entwurf.teams >= 2 && entwurf.teams <= 6 ? entwurf.teams : STANDARD_TEAMS,
     anzahl: ANZAHLEN.includes(entwurf.anzahl) ? entwurf.anzahl : STANDARD_ANZAHL,
     zeit: ZEITEN.includes(entwurf.zeit) ? entwurf.zeit : STANDARD_ZEIT,
+    fuellen: !!entwurf.fuellen,
     darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);
@@ -1022,9 +1041,7 @@ const dateiname = endung => (((stand.meta && stand.meta.titel) || $('titel').val
 function exportiereKarten() {
   const liste = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
   if (!liste.length) return toast('Es gibt noch keine Karten.');
-  /* Beginnt ein Feld mit = + - @, würde Excel es als Formel lesen: ein vorangestelltes ' verhindert das. */
-  const feld = t => { let s = String(t); if (/^[=+\-@\t\r\n]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  lade(dateiname('csv'), '﻿' + liste.map(c => feld(c.f) + ';' + feld(c.a)).join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
+  lade(dateiname('csv'), kartenAlsCsv(liste), 'text/csv;charset=utf-8');
 }
 
 function exportierePdf() {

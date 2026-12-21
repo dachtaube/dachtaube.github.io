@@ -17,7 +17,7 @@ const AUTH_BASIS = 'https://identitytoolkit.googleapis.com';
 const TOKEN_BASIS = 'https://securetoken.googleapis.com';
 
 const DUELL_ID = /^[a-z0-9]{12}$/;
-const MAX_TITEL = 120, MAX_FRAGE = 160, MAX_ANTWORT = 100, MAX_KARTEN = 100, MIN_KARTEN = 4;
+const MAX_TITEL = 120, MAX_FRAGE = 160, MAX_ANTWORT = 100, MAX_KARTEN = 100, MIN_KARTEN = 2;
 
 /* Zeitstempel der Datenbank (damit niemand vordrängeln kann) */
 const SERVERZEIT = { '.sv': 'timestamp' };
@@ -371,7 +371,7 @@ async function werdeLeitung(id, schluessel) {
    antw/<q>/<Gerätekennung>: 'w7' (Mehrfachauswahl: Nummer der gewählten Karte) | 'e<Text>' (freie Eingabe) | 's1' / 's0' (gewusst / nicht gewusst) */
 
 const MODI = {
-  wahl: { name: 'Mehrfachauswahl', info: 'Vier Antworten zur Auswahl, drei davon stammen aus den anderen Karten.' },
+  wahl: { name: 'Mehrfachauswahl', info: 'Bis zu vier Antworten zur Auswahl: die richtige und die falschen aus den Karten.' },
   eingabe: { name: 'Freie Eingabe', info: 'Die Antwort wird getippt. Kleine Tippfehler zählen noch.' },
   selbst: { name: 'Selbsteinschätzung', info: 'Die Antwort erscheint, jede Person meldet «gewusst» oder «nicht gewusst».' }
 };
@@ -399,29 +399,76 @@ const bereinigeText = t => String(t == null ? '' : t).replace(UNSICHTBAR, ' ').r
 /* Einträge eines Zweigs, egal ob Objekt oder (von Firebase aus Zahlenschlüsseln gebildetes) Feld */
 const eintraege = o => (o && typeof o === 'object') ? Object.entries(o).filter(([, v]) => v !== null && v !== undefined) : [];
 
+const MAX_FALSCH = 3;
+const FALSCH_FELDER = ['x1', 'x2', 'x3'];
 function kartenListe(meta) {
   return eintraege(meta && meta.karten)
     .filter(([k, c]) => /^\d+$/.test(k) && c && typeof c.f === 'string' && typeof c.a === 'string' && c.f.trim() && c.a.trim())
-    .map(([k, c]) => [Number(k), { f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT) }])
+    .map(([k, c]) => [Number(k), {
+      f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT),
+      w: FALSCH_FELDER.map(n => typeof c[n] === 'string' ? bereinigeText(c[n]).slice(0, MAX_ANTWORT) : '')
+    }])
     .sort((x, y) => x[0] - y[0]);
 }
 
-/* Textliste «Frage; Antwort» (eine Karte pro Zeile; auch Tabulator, bei CSV mit Anführungszeichen) */
+/* Eine CSV- oder Textzeile in Felder teilen: Trenner ; oder Tabulator, Felder dürfen in Anführungszeichen stehen */
+function zeileTeilen(zeile) {
+  const felder = [];
+  let f = '', quote = false;
+  for (let i = 0; i < zeile.length; i++) {
+    const z = zeile[i];
+    if (quote) {
+      if (z === '"' && zeile[i + 1] === '"') { f += '"'; i++; }
+      else if (z === '"') quote = false;
+      else f += z;
+    } else if (z === '"' && !f.trim()) { quote = true; f = ''; }
+    else if (z === ';' || z === '\t') { felder.push(f); f = ''; }
+    else f += z;
+  }
+  felder.push(f);
+  return felder.map(t => bereinigeText(t).replace(/^'(?=[=+\-@])/, ''));
+}
+
+/* Textliste «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» (eine Karte pro Zeile, Falschantworten sind freiwillig).
+   Eine Kopfzeile wie in der CSV-Vorlage wird übersprungen. */
 function kartenAusText(text) {
   const karten = [];
   let uebersprungen = 0;
-  for (const zeile of String(text || '').split(/\r?\n/)) {
+  let erste = true;
+  for (const zeile of String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/)) {
     if (!zeile.trim()) continue;
-    const m = zeile.match(/^([^;\t]*)[;\t](.*)$/);
-    const ent = t => bereinigeText(t.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"'));
-    const f = m ? ent(m[1]).slice(0, MAX_FRAGE) : '', a = m ? ent(m[2]).slice(0, MAX_ANTWORT) : '';
+    const t = zeileTeilen(zeile);
+    if (erste) {
+      erste = false;
+      if (/^frage$/i.test(t[0]) && /^(richtige )?antwort/i.test(t[1] || '')) continue;
+    }
+    const f = (t[0] || '').slice(0, MAX_FRAGE), a = (t[1] || '').slice(0, MAX_ANTWORT);
     if (!f || !a) { uebersprungen++; continue; }
-    if (karten.length < MAX_KARTEN) karten.push({ f, a });
+    if (karten.length < MAX_KARTEN) karten.push({ f, a, w: t.slice(2, 2 + MAX_FALSCH).map(x => x.slice(0, MAX_ANTWORT)) });
   }
   return { karten, uebersprungen };
 }
-const kartenAlsText = liste => liste.map(c => c.f + '; ' + c.a).join('\n');
-const kartenObjekt = liste => Object.assign({}, liste.slice(0, MAX_KARTEN).map(c => ({ f: c.f, a: c.a })));
+const textFeld = t => /[;"\t]/.test(t) || /^\s|\s$/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+const kartenAlsText = liste => liste.map(c => {
+  const w = (c.w || []).map(x => x || '');
+  while (w.length && !w[w.length - 1]) w.pop();
+  return [c.f, c.a].concat(w).map(textFeld).join('; ');
+}).join('\n');
+const kartenObjekt = liste => Object.assign({}, liste.slice(0, MAX_KARTEN).map(c => {
+  const o = { f: c.f, a: c.a };
+  (c.w || []).slice(0, MAX_FALSCH).forEach((x, i) => { if (x) o[FALSCH_FELDER[i]] = x; });
+  return o;
+}));
+/* Vorlage zum Herunterladen (CSV mit Semikolon, öffnet sich in Excel und Google Tabellen) */
+const CSV_VORLAGE = [
+  ['Frage', 'Richtige Antwort', 'Falsch 1', 'Falsch 2', 'Falsch 3'],
+  ['Hauptstadt von Frankreich', 'Paris', 'Lyon', 'Brüssel', 'Genf'],
+  ['6 × 7', '42', '36', '48', '49'],
+  ['Wer schrieb «Faust»?', 'Goethe | Johann Wolfgang von Goethe', 'Schiller', 'Lessing', 'Kleist']
+];
+const csvFeld = t => { let s = String(t == null ? '' : t); if (/^[=+\-@\t\r\n]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+const kartenAlsCsv = liste => '\uFEFF' + [CSV_VORLAGE[0]].concat(liste.map(c => [c.f, c.a].concat((c.w || []).map(x => x || '')))).map(z => z.map(csvFeld).join(';')).join('\r\n') + '\r\n';
+const vorlageAlsCsv = () => '\uFEFF' + CSV_VORLAGE.map(z => z.map(csvFeld).join(';')).join('\r\n') + '\r\n';
 
 /* ── Vergleich der freien Eingabe ─────────────────────────────
    Gross- und Kleinschreibung, Akzente, Satzzeichen und ein vorangestellter Artikel zählen nicht.
@@ -462,22 +509,41 @@ function mischen(liste) {
   for (let i = l.length - 1; i > 0; i--) { const j = zufall(i + 1); [l[i], l[j]] = [l[j], l[i]]; }
   return l;
 }
-/* Vier Antworten zur Karte k: die richtige und drei aus anderen Karten. Bevorzugt ähnlich lange Antworten
-   (und Zahlen zu Zahlen), nie dieselbe Antwort doppelt. Gibt die Kartennummern in gemischter Reihenfolge zurück. */
-function ziehOptionen(karten, k, anzahl) {
+/* Antworten zur Karte k. Kennungen: Karte k = richtige Antwort; 100·j + k = j-te eigene Falschantwort der Karte k (j = 1…3);
+   eine Zahl unter 100 einer anderen Karte = deren Antwort als Auffüller. Gibt die Kennungen in gemischter Reihenfolge zurück.
+   Eigene Falschantworten haben Vorrang. Nur wenn «fuellen» gesetzt ist, werden fehlende aus anderen Karten ergänzt
+   (bevorzugt ähnlich lang, Zahlen zu Zahlen, nie dieselbe Antwort doppelt). Weniger als zwei Antworten: Karte nicht für Mehrfachauswahl geeignet. */
+function ziehOptionen(karten, k, anzahl, fuellen) {
   const richtig = karten.find(([i]) => i === k);
   if (!richtig) return [k];
   const gesehen = new Set([normal(richtig[1].a)]);
-  const zahl = /^[\d.,'’ %-]+$/.test(richtig[1].a.trim());
-  const kandidaten = mischen(karten.filter(([i]) => i !== k)).filter(([, c]) => {
-    const n = normal(c.a);
-    if (!n || gesehen.has(n)) return false;
-    gesehen.add(n);
-    return true;
-  }).map(([i, c]) => ({ i, p: Math.abs(c.a.length - richtig[1].a.length) + (/^[\d.,'’ %-]+$/.test(c.a.trim()) === zahl ? 0 : 100) }));
-  kandidaten.sort((x, y) => x.p - y.p);
-  const wahl = mischen(kandidaten.slice(0, Math.max(anzahl * 2, 6))).slice(0, (anzahl || 4) - 1).map(x => x.i);
+  const eigene = [];
+  (richtig[1].w || []).forEach((t, j) => {
+    const n = normal(t);
+    if (n && !gesehen.has(n)) { gesehen.add(n); eigene.push(100 * (j + 1) + k); }
+  });
+  const noetig = (anzahl || 4) - 1;
+  let wahl = eigene.slice(0, noetig);
+  if (fuellen && wahl.length < noetig) {
+    const zahl = /^[\d.,'’ %-]+$/.test(richtig[1].a.trim());
+    const kandidaten = mischen(karten.filter(([i]) => i !== k)).filter(([, c]) => {
+      const n = normal(c.a);
+      if (!n || gesehen.has(n)) return false;
+      gesehen.add(n);
+      return true;
+    }).map(([i, c]) => ({ i, p: Math.abs(c.a.length - richtig[1].a.length) + (/^[\d.,'’ %-]+$/.test(c.a.trim()) === zahl ? 0 : 100) }));
+    kandidaten.sort((x, y) => x.p - y.p);
+    const rest = noetig - wahl.length;
+    wahl = wahl.concat(mischen(kandidaten.slice(0, Math.max(rest * 2, 6))).slice(0, rest).map(x => x.i));
+  }
   return mischen([k].concat(wahl));
+}
+/* Text einer Antwortkennung (erste Alternative) */
+function optionText(kartenMap, id) {
+  const c = kartenMap.get(id % 100);
+  if (!c) return '';
+  const j = Math.floor(id / 100);
+  return j === 0 ? c.a.split('|')[0].trim() : (c.w[j - 1] || '');
 }
 
 /* ── Stand der Runde ──────────────────────────────────────── */
@@ -504,7 +570,7 @@ function spielerListe(baum, teams) {
 function antworten(baum, q) {
   const a = baum && baum.antw && baum.antw[q];
   const r = {};
-  for (const [uid, v] of eintraege(a)) if (typeof v === 'string' && /^(w\d{1,2}|s[01]|e.{1,100})$/.test(v)) r[uid] = v;
+  for (const [uid, v] of eintraege(a)) if (typeof v === 'string' && /^(w\d{1,3}|s[01]|e.{1,100})$/.test(v)) r[uid] = v;
   return r;
 }
 function istRichtig(wert, karte, kNr) {
@@ -580,13 +646,17 @@ function frageStand(baum) {
 const VORLAGEN = [
   { id: 'eigene', name: 'Eigene Karten', text: 'Leer beginnen und die Karten selbst eintragen.', karten: '' },
   { id: 'hauptstaedte', name: 'Hauptstädte Europas', text: 'Beispiel mit zwölf Karten.', karten: [
-    ['Hauptstadt von Frankreich', 'Paris'], ['Hauptstadt von Italien', 'Rom'], ['Hauptstadt von Spanien', 'Madrid'], ['Hauptstadt von Österreich', 'Wien'],
-    ['Hauptstadt von Polen', 'Warschau'], ['Hauptstadt von Portugal', 'Lissabon'], ['Hauptstadt von Griechenland', 'Athen'], ['Hauptstadt von Schweden', 'Stockholm'],
-    ['Hauptstadt von Norwegen', 'Oslo'], ['Hauptstadt von Irland', 'Dublin'], ['Hauptstadt von Ungarn', 'Budapest'], ['Hauptstadt von Tschechien', 'Prag']
+    ['Hauptstadt von Frankreich', 'Paris', 'Lyon', 'Brüssel', 'Genf'], ['Hauptstadt von Italien', 'Rom', 'Mailand', 'Neapel', 'Turin'],
+    ['Hauptstadt von Spanien', 'Madrid', 'Barcelona', 'Lissabon', 'Sevilla'], ['Hauptstadt von Österreich', 'Wien', 'Salzburg', 'Graz', 'Budapest'],
+    ['Hauptstadt von Polen', 'Warschau', 'Krakau', 'Prag', 'Danzig'], ['Hauptstadt von Portugal', 'Lissabon', 'Porto', 'Madrid', 'Faro'],
+    ['Hauptstadt von Griechenland', 'Athen', 'Sparta', 'Thessaloniki', 'Rom'], ['Hauptstadt von Schweden', 'Stockholm', 'Göteborg', 'Oslo', 'Malmö'],
+    ['Hauptstadt von Norwegen', 'Oslo', 'Bergen', 'Stockholm', 'Helsinki'], ['Hauptstadt von Irland', 'Dublin', 'Cork', 'Belfast', 'Galway'],
+    ['Hauptstadt von Ungarn', 'Budapest', 'Wien', 'Bukarest', 'Debrecen'], ['Hauptstadt von Tschechien', 'Prag', 'Brünn', 'Bratislava', 'Warschau']
   ].map(c => c.join('; ')).join('\n') },
   { id: 'einmaleins', name: 'Kleines Einmaleins', text: 'Beispiel mit zwölf Rechnungen.', karten: [
-    ['6 × 7', '42'], ['8 × 9', '72'], ['7 × 8', '56'], ['9 × 6', '54'], ['12 × 12', '144'], ['11 × 11', '121'],
-    ['4 × 13', '52'], ['15 × 6', '90'], ['14 × 5', '70'], ['9 × 9', '81'], ['7 × 7', '49'], ['8 × 12', '96']
+    ['6 × 7', '42', '36', '48', '49'], ['8 × 9', '72', '63', '81', '64'], ['7 × 8', '56', '54', '48', '63'], ['9 × 6', '54', '56', '63', '48'],
+    ['12 × 12', '144', '124', '132', '148'], ['11 × 11', '121', '111', '110', '131'], ['4 × 13', '52', '42', '56', '48'], ['15 × 6', '90', '80', '96', '84'],
+    ['14 × 5', '70', '75', '64', '60'], ['9 × 9', '81', '72', '99', '90'], ['7 × 7', '49', '42', '56', '47'], ['8 × 12', '96', '86', '108', '92']
   ].map(c => c.join('; ')).join('\n') }
 ];
 

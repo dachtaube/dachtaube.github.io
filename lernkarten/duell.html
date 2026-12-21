@@ -118,35 +118,39 @@
   body.beamer #beamer{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;font-size:calc(var(--s) * clamp(1rem,1.9vw,1.7rem));gap:calc(var(--s) * 1.4rem);
     padding:clamp(1.2rem,4vh,3rem) clamp(1.2rem,4.5vw,4rem);padding-right:calc(clamp(1.2rem,4.5vw,4rem) + var(--qr-platz,0px))}
   #b-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:1em;flex-wrap:wrap}
-  #b-titel{font-size:1.3em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+  #b-titel{font-size:1.4em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
   #b-stand{font-weight:800;font-size:.85em;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
   #b-zeit{height:.7em;border-radius:99px;background:var(--feld);border:.1em solid var(--fg);overflow:hidden;flex:none}
   #b-zeit i{display:block;height:100%;background:var(--fg);width:100%;transform-origin:left center}
   #b-inhalt{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--s) * 1.4rem)}
-  .b-frage{font-weight:800;font-size:2.8em;line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
-  .b-frage.mittig{margin:auto 0;font-size:3em}
+  .b-frage{font-weight:800;font-size:2.6em;line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+  .b-frage.mittig{margin:auto 0}
   .b-optionen{display:grid;grid-template-columns:1fr 1fr;gap:.8em;flex:1;min-height:0;align-content:start}
-  .b-option{position:relative;display:flex;align-items:center;gap:.7em;padding:.6em .8em;border:.12em solid var(--fg);border-radius:.6em;background:var(--karte);font-weight:700;font-size:1.5em;line-height:1.2;overflow:hidden;min-height:2.6em}
-  .b-option b{flex:none;width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:.4em;background:var(--fg);color:var(--grund);font-size:.85em}
+  .b-option{position:relative;display:flex;align-items:center;gap:.7em;padding:.6em .8em;border:.12em solid var(--fg);border-radius:.6em;background:var(--karte);font-weight:700;font-size:1.4em;line-height:1.2;overflow:hidden;min-height:2.6em}
+  .b-option b{flex:none;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:.4em;background:var(--fg);color:var(--grund);font-size:1em}
   .b-option span{position:relative;overflow-wrap:anywhere;min-width:0}
   .b-option em{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--fg) 16%,transparent);transition:width .6s ease}
-  .b-option .n{position:relative;margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:.9em}
+  .b-option .n{position:relative;margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
   .b-option.richtig{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bg)}
   .b-option.richtig b{background:var(--ok-fg);color:var(--ok-bg)}
   .b-option.richtig em{background:color-mix(in srgb,var(--ok-fg) 22%,transparent)}
   .b-option.falsch{opacity:.7;border-style:dashed}
   .b-loesung{background:var(--ok-bg);color:var(--ok-fg);border-radius:.8em;padding:.7em 1em}
   .b-loesung .kicker{opacity:.85;color:inherit}
-  .b-loesung b{display:block;font-size:2.2em;line-height:1.15;overflow-wrap:anywhere}
-  .b-hinweis{font-family:var(--serif);font-style:italic;font-size:1.3em;line-height:1.35;opacity:.9}
+  .b-loesung b{display:block;font-size:2.6em;line-height:1.15;overflow-wrap:anywhere}
+  .b-hinweis{font-family:var(--serif);font-style:italic;font-size:1.4em;line-height:1.35;opacity:.9}
   .b-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:.8em}
   .b-team{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.1em .6em;padding:.6em .8em;border:.12em solid var(--fg);border-radius:.6em;background:var(--karte)}
   .b-team i{width:1.5em;height:1.5em;border-radius:50%;border:.1em solid var(--fg);background:var(--c);grid-row:1 / 3}
-  .b-team b{font-weight:800;font-size:1.1em}
+  .b-team b{font-weight:800;font-size:1.4em}
   .b-team span{font-size:.85em;font-variant-numeric:tabular-nums;opacity:.85}
   .b-rang{display:flex;flex-direction:column;gap:.55em}
-  .b-rang .rang{grid-template-columns:2em minmax(0,1fr) auto;font-size:1.2em}
-  .b-rang.gross .rang{font-size:1.6em;gap:.2em .7em}
+  .b-rang .rang{grid-template-columns:2em minmax(0,1fr) auto;font-size:1.4em}
+  .b-rang.gross .rang{gap:.2em .7em}
+  .b-rang .rang .platz,.b-rang .rang .wert{font-size:1em}
+  .b-rang .rang .klein{font-size:.6em}
+  #beamer .kicker{font-size:.85em}
+  .b-schwer{font-size:1.4em}
   .b-rang .rang .name i{width:1.1em;height:1.1em}
   .b-schwer{display:flex;flex-direction:column;gap:.5em}
   .b-schwer .z{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1em .8em;padding:.45em .7em;border:.1em solid var(--linie);border-radius:.5em;background:var(--karte)}
@@ -300,6 +304,7 @@ function melde(text) {
 const meta = () => daten.meta;
 const anzahlTeams = () => Math.min(6, Math.max(2, Number(daten.meta && daten.meta.teams) || STANDARD_TEAMS));
 const meinTeam = () => { const s = daten.spieler && daten.spieler[ich]; return s && Number.isInteger(s.team) && s.team >= 1 && s.team <= anzahlTeams() ? s.team : null; };
+const kartenMapNeu = () => new Map(kartenListe(daten.meta));
 const karteVon = k => new Map(kartenListe(daten.meta)).get(k) || null;
 
 function beiAenderung(baum) {
@@ -380,7 +385,7 @@ function zeichneHandy() {
   const karte = karteVon(l.k);
   if (!karte) { box.append(el('p', 'hinweis', 'Die Frage wird geladen …')); return; }
   const meine = (daten.antw && daten.antw[l.q] && daten.antw[l.q][ich]) || null;
-  const mein = typeof meine === 'string' && /^(w\d{1,2}|s[01]|e.{1,100})$/.test(meine) ? meine : null;
+  const mein = typeof meine === 'string' && /^(w\d{1,3}|s[01]|e.{1,100})$/.test(meine) ? meine : null;
   const fk = el('div', 'frage-karte');
   fk.append(el('div', 'nr', 'Frage ' + (l.nr + 1) + ' von ' + l.n), el('div', 'text', karte.f));
   box.appendChild(fk);
@@ -395,12 +400,12 @@ function zeichneHandy() {
     if (l.m === 'wahl') {
       const op = el('div', 'optionen');
       l.opt.forEach((kNr, i) => {
-        const c = karteVon(kNr);
-        if (!c) return;
+        const txt = optionText(kartenMapNeu(), kNr);
+        if (!txt) return;
         const b = el('button', 'option' + (mein === 'w' + kNr ? ' gewaehlt' : ''));
         b.type = 'button';
         b.disabled = !!mein;
-        b.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), c.a.split('|')[0].trim());
+        b.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), txt);
         b.addEventListener('click', () => antworte('w' + kNr));
         op.appendChild(b);
       });
@@ -430,11 +435,11 @@ function zeichneHandy() {
   if (l.m === 'wahl') {
     const op = el('div', 'optionen');
     l.opt.forEach((kNr, i) => {
-      const c = karteVon(kNr);
-      if (!c) return;
+      const txt = optionText(kartenMapNeu(), kNr);
+      if (!txt) return;
       const b = el('button', 'option' + (kNr === l.k ? ' richtig' : ' falsch') + (mein === 'w' + kNr ? ' gewaehlt' : ''));
       b.type = 'button'; b.disabled = true;
-      b.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), c.a.split('|')[0].trim());
+      b.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), txt);
       op.appendChild(b);
     });
     box.appendChild(op);
@@ -593,8 +598,8 @@ function zeichneBeamer() {
         const op = el('div', 'b-optionen');
         const gesamt = Math.max(1, fs.geantwortet);
         l.opt.forEach((kNr, i) => {
-          const c = karteVon(kNr);
-          if (!c) return;
+          const txt = optionText(kartenMapNeu(), kNr);
+          if (!txt) return;
           const aufl = l.phase === 'aufloesung';
           const o = el('div', 'b-option' + (aufl ? (kNr === l.k ? ' richtig' : ' falsch') : ''));
           if (aufl) {
@@ -602,8 +607,8 @@ function zeichneBeamer() {
             const bar = el('em');
             bar.style.width = Math.round(n / gesamt * 100) + '%';
             o.appendChild(bar);
-            o.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), el('span', null, c.a.split('|')[0].trim()), el('span', 'n', n));
-          } else o.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), el('span', null, c.a.split('|')[0].trim()));
+            o.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), el('span', null, txt), el('span', 'n', n));
+          } else o.append(el('b', null, OPTIONSBUCHSTABEN[i] || i + 1), el('span', null, txt));
           op.appendChild(o);
         });
         box.appendChild(op);

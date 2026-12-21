@@ -691,10 +691,22 @@
               "a": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
               },
+              "x1": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              },
+              "x2": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              },
+              "x3": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              },
               "$andere": {
                 ".validate": false
               }
             }
+          },
+          "fuellen": {
+            ".validate": "newData.isBoolean()"
           },
           "darstellung": {
             ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'"
@@ -747,7 +759,7 @@
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
           },
           "opt": {
-            ".validate": "newData.isString() && newData.val().matches(/^([0-9]|[1-9][0-9])(,([0-9]|[1-9][0-9])){0,3}$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^([0-9]|[1-9][0-9]|[1-3][0-9]{2})(,([0-9]|[1-9][0-9]|[1-3][0-9]{2})){0,3}$/)"
           },
           "m": {
             ".validate": "newData.val() === 'wahl' || newData.val() === 'eingabe' || newData.val() === 'selbst'"
@@ -768,7 +780,7 @@
             ".validate": "$q.matches(/^([0-9]|[1-9][0-9])$/)",
             "$uid": {
               ".write": "auth != null && $uid === auth.uid && !data.exists() && root.child('duelle').child($d).child('spieler').child(auth.uid).exists() && $q === root.child('duelle').child($d).child('lauf/q').val() && ((root.child('duelle').child($d).child('lauf/phase').val() === 'frage' && root.child('duelle').child($d).child('lauf/m').val() !== 'selbst') || (root.child('duelle').child($d).child('lauf/phase').val() === 'aufloesung' && root.child('duelle').child($d).child('lauf/m').val() === 'selbst'))",
-              ".validate": "newData.isString() && newData.val().matches(/^(w[0-9]{1,2}|s[01]|e.{1,100})$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^(w[0-9]{1,3}|s[01]|e.{1,100})$/)"
             }
           }
         }

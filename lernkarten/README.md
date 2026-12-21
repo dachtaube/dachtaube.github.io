@@ -2,14 +2,14 @@
 
 Teams treten mit Lernkarten gegeneinander an. Die Frage erscheint auf dem Beamer, geantwortet wird auf dem Handy. Gesteuert wird nur im Kontrollzentrum.
 
-- `index.html` – Kontrollzentrum: Duell wählen, neu, umbenennen, löschen, exportieren, importieren; Karten als Liste «Frage; Antwort»; Spielweise; Runde steuern; Teamwertung und schwierigste Karten; QR-Code, Code, Beamer, Übungslink, Kursleitungs-Link
+- `index.html` – Kontrollzentrum: Duell wählen, neu, umbenennen, löschen, exportieren, importieren; Karten als Liste «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» (CSV-Vorlage zum Herunterladen); Spielweise; Runde steuern; Teamwertung und schwierigste Karten; QR-Code, Code, Beamer, Übungslink, Kursleitungs-Link
 - `duell.html?d=<id>` – Teilnahme auf dem Handy (`&beamer=1`: Anzeige für den Beamer, ohne Bedienelemente, mit QR-Code und Code in der Ecke)
 - `ueben.html?d=<id>` – Üben allein, ohne Teams und ohne Speicherung der Antworten
 - `sync.js` – Datenbankadresse, Echtzeit-Abgleich, Karten, Vergleich der Eingabe, Auswertung
 
 ## Ablauf
 Alle wählen auf dem Handy ein Team (2 bis 6, keine Namen). Die Lehrperson startet die Runde. Pro Frage gibt es drei Antwortarten:
-- **Mehrfachauswahl:** vier Antworten, drei davon aus anderen Karten (bevorzugt ähnlich lang, Zahlen zu Zahlen, nie doppelt)
+- **Mehrfachauswahl:** die richtige Antwort und bis zu drei eigene falsche Antworten je Karte. Nur wenn «Fehlende falsche Antworten aus den anderen Karten ergänzen» gewählt ist, werden fehlende aus anderen Karten gezogen (ähnlich lang, Zahlen zu Zahlen, nie doppelt). Karten ohne falsche Antworten kommen sonst nicht dran.
 - **Freie Eingabe:** Gross- und Kleinschreibung, Akzente, Satzzeichen und ein vorangestellter Artikel zählen nicht; ab 5 Zeichen ist ein Tippfehler erlaubt (ab 11 zwei), Zahlen müssen stimmen; Alternativen mit `|`
 - **Selbsteinschätzung:** Die Antwort erscheint, alle melden «gewusst» oder «nicht gewusst» (Ehrensache, nicht überprüfbar)
 
