@@ -53,7 +53,7 @@
   </div>
 </div>
 <main><div class="blatt" id="blatt"></div></main>
-<footer class="lizenz">© dachtaube (ZoF) · Spielidee von David Halser · <a href="../datenschutz.html">Datenschutz</a></footer>
+<footer class="lizenz">© dachtaube (ZoF) · Spielidee von David Halser · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
 <script>
 'use strict';
@@ -186,7 +186,7 @@ function zeichne() {
     ry += 13.5 * zeilen.length + 3;
   });
 
-  s += el('text', {x: W / 2, y: W - 5, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 7, fill: DARK, opacity: .6}, 'Spielidee: David Halser · © dachtaube (ZoF)');
+  s += el('text', {x: W / 2, y: W - 5, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 7, fill: DARK, opacity: .6}, 'Spielidee: David Halser · © dachtaube (ZoF) · CC BY-SA 4.0');
 
   document.getElementById('blatt').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="Spielfeld Eile mit Weile">' + el('rect', {width: W, height: W, fill: PAPIER}) + s + '</svg>';
 }

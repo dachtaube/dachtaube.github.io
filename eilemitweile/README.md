@@ -7,4 +7,4 @@ Brettspiel für Begegnungen: Das Brett liegt auf dem Tisch (`spielfeld.html`, dr
 - `spielfeld.html`: Spielbrett als SVG, quadratisch, zum Drucken
 - `Eile_mit_Weile_Spielfeld.pdf` und `.png`: das Brett fertig zum Herunterladen (bei Änderungen an `spielfeld.html` neu erzeugen)
 
-© dachtaube (ZoF) · Spielidee von David Halser · nicht unter Creative-Commons-Lizenz
+© dachtaube (ZoF) · Spielidee von David Halser · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.de)

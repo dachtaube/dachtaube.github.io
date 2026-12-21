@@ -17,4 +17,4 @@ Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generat
 
 ## Herkunft und Lizenz
 Nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/).
-© dachtaube (ZoF) · nicht unter Creative-Commons-Lizenz.
+© dachtaube (ZoF) · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.de).

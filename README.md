@@ -12,7 +12,7 @@
 
 ## Lizenz
 © dachtaube (ZoF). Alle Tools stehen unter CC BY-NC-SA 4.0, ausser:
-- Partnerinterview: nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/)
-- Eile mit Weile: Spielidee von David Halser
+- Partnerinterview (CC BY-SA 4.0): nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/)
+- Eile mit Weile (CC BY-SA 4.0): Spielidee von David Halser
 
-Diese beiden sind nicht unter Creative-Commons-Lizenz.
+Diese beiden stehen unter CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.de), mit Einverständnis von David Halser.
