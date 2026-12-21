@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#9b8bea">
+<title>Exit-Ticket</title>
+<style>
+  :root{
+    --fg:#1c1c1c;--akzent:#a99bf0;--linie:#1c1c1c;
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    /* Lavendel (Standard): Vollfläche wie die anderen Tools */
+    --grund:#a99bf0;--kopf:#9b8bea;--karte:#f5f3fe;--feld:#e4defb;
+    --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+    --balken:#1c1c1c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+  button,input,textarea{font-family:inherit;color:inherit}
+
+  /* Kopfzeile */
+  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;background:var(--kopf);color:#1c1c1c;min-height:3.4rem}
+  .kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#1e7a35;box-shadow:0 0 0 1.5px currentColor}
+  .status.aus::before{background:#d33}
+  .knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid currentColor;border-radius:.45em;background:transparent;cursor:pointer;
+    font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+  .knopf:hover{background:#1c1c1c;color:var(--kopf)}
+  .knopf:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+  main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+  h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+  .info{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.9}
+  .sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
+
+  /* Formular (Teilnehmende) */
+  #formular{display:flex;flex-direction:column;gap:1rem}
+  .frage{display:flex;flex-direction:column;gap:.6rem;padding:1rem;border:2px solid var(--fg);border-radius:.8rem;background:var(--karte)}
+  .frage-text{font-weight:800;font-size:1.1rem;line-height:1.3;overflow-wrap:anywhere}
+  .frage-nr{display:inline-block;margin-right:.5em;font-size:.75rem;letter-spacing:.08em;background:var(--fg);color:var(--karte);border-radius:.35em;padding:.2em .5em;vertical-align:.1em;font-variant-numeric:tabular-nums}
+  .stufen{display:flex;flex-direction:column;gap:.5rem}
+  .stufe{display:flex;align-items:center;gap:.8rem;min-height:3.4rem;padding:.5rem .9rem;border:2px solid var(--fg);border-radius:.6rem;background:transparent;cursor:pointer;
+    font-weight:800;font-size:1rem;text-align:left}
+  .stufe i{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid var(--fg);background:var(--c)}
+  .stufe[aria-pressed=true]{background:var(--fg);color:var(--karte)}
+  .stufe[aria-pressed=true] i{border-color:var(--karte)}
+  .stufe:focus-visible,.zahl:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+  .skala{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+  .zahl{height:3.6rem;border:2px solid var(--fg);border-radius:.6rem;background:transparent;cursor:pointer;font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .zahl[aria-pressed=true]{background:var(--fg);color:var(--karte)}
+  .enden{display:flex;justify-content:space-between;gap:1rem;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+  textarea{width:100%;min-height:5.2rem;resize:vertical;font-size:1.05rem;line-height:1.35;border:2px solid var(--fg);border-radius:.55rem;padding:.7rem .9rem;background:#fff;color:#1c1c1c;outline:none}
+  textarea:focus{outline:3px solid var(--fg);outline-offset:1px}
+  textarea::placeholder{color:#1c1c1c;opacity:.45}
+  .zeile{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .btn{height:3.2rem;padding:0 1.3rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;
+    text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;cursor:pointer;white-space:nowrap}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.sec{background:transparent;color:var(--fg)}
+  .btn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+  .danke{font-family:var(--serif);font-style:italic;font-size:1.25rem;line-height:1.4}
+  .hinweis{font-size:.8rem;line-height:1.4;opacity:.85}
+  .fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
+
+  /* Beamer: Auswertung, so gross wie möglich, ohne Scrollen */
+  body.beamer{height:100vh;overflow:hidden}
+  body.beamer main{max-width:none;min-height:0;overflow:hidden;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
+  body.beamer h1{font-size:calc(var(--s) * clamp(1.6rem,3.6vw,3.2rem))}
+  body.beamer .fuss{font-size:clamp(.85rem,1.4vw,1.2rem)}
+  #flaeche{flex:1;min-height:0;display:grid;gap:clamp(.7rem,1.6vw,1.4rem);grid-template-columns:repeat(var(--spalten,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+  .tafel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.7rem;padding:clamp(.8rem,1.6vw,1.4rem);border:2px solid var(--fg);border-radius:.9rem;background:var(--karte);overflow:hidden}
+  .tafel-titel{font-weight:800;line-height:1.2;font-size:clamp(1rem,1.9vw,1.7rem);overflow-wrap:anywhere}
+  .tafel-titel .frage-nr{font-size:.6em}
+  .tafel-info{font-weight:800;font-size:clamp(.75rem,1.3vw,1.1rem);letter-spacing:.06em;text-transform:uppercase;opacity:.8;font-variant-numeric:tabular-nums}
+  .tafel-leer{font-family:var(--serif);font-style:italic;font-size:clamp(1rem,1.7vw,1.5rem);opacity:.75;margin:auto 0}
+  /* Ampel: drei Zeilen mit Balken */
+  .reihen{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:.6rem}
+  .reihe{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.2rem .7rem;font-weight:800;font-size:clamp(.9rem,1.7vw,1.5rem)}
+  .reihe i{width:1.3em;height:1.3em;border-radius:50%;border:2px solid var(--fg);background:var(--c)}
+  .reihe b{font-variant-numeric:tabular-nums}
+  .reihe em{grid-column:2 / 4;height:clamp(.9rem,2.4vh,1.6rem);border-radius:99px;background:var(--balken);transform-origin:left center;transition:width .6s cubic-bezier(.3,.7,.3,1);min-width:2px}
+  /* Skala: fünf Säulen */
+  .saeulen{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(.4rem,1vw,.9rem);align-items:end}
+  .saeule{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3rem;height:100%;font-weight:800;font-size:clamp(.9rem,1.8vw,1.6rem);font-variant-numeric:tabular-nums}
+  .saeule .fuell{width:100%;min-height:2px;background:var(--balken);border-radius:.4rem .4rem 0 0;transition:height .6s cubic-bezier(.3,.7,.3,1)}
+  .saeule .pegel{flex:1;width:100%;display:flex;align-items:flex-end}
+  /* Freitext: Gruppen mit Stichwort */
+  .gruppen{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:clamp(.5rem,1.2vh,1rem)}
+  .gruppe-kopf{display:flex;align-items:baseline;gap:.6rem;font-weight:800;font-size:clamp(.95rem,1.8vw,1.6rem);border-bottom:.1em solid var(--fg);padding-bottom:.1em}
+  .gruppe-kopf b{font-variant-numeric:tabular-nums;font-size:.75em;background:var(--fg);color:var(--karte);border-radius:99px;padding:0 .6em}
+  .zettel{margin-top:.4rem;background:var(--feld);border-radius:.5rem;padding:.4em .7em;line-height:1.3;overflow-wrap:anywhere;font-weight:700;font-size:clamp(.8rem,1.4vw,1.25rem)}
+  .rangliste{display:flex;flex-direction:column;gap:clamp(.4rem,1.2vh,.8rem)}
+  .rang{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.6rem;row-gap:.15rem;font-weight:800;font-size:clamp(.9rem,1.7vw,1.5rem)}
+  .rang em{grid-column:1 / 3;height:.5em;border-radius:99px;background:var(--balken)}
+
+  #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+  #qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+  .eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
+  .eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+
+  #meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+  #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+  .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+    padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  #overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);color:#1c1c1c;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+  #overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay.mit-code .karte img{width:min(54vh,84vw)}
+  #overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+  #overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+  #overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+  /* Weiss: heller Grund, Kopfzeile in Lavendel */
+  body.m-weiss{--grund:#ffffff;--kopf:#a99bf0;--karte:#f5f3fe;--feld:#e4defb;--balken:#6b57d6}
+  /* Dunkel: wie die Startseite, Lavendel als Akzent */
+  body.m-dunkel{--fg:#f2f2f2;--akzent:#a99bf0;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;--balken:#a99bf0;color-scheme:dark}
+  body.m-dunkel .kopf{color:var(--fg)}
+  body.m-dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
+  body.m-dunkel h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
+  body.m-dunkel .btn:not(.sec){background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
+  body.m-dunkel .tafel,body.m-dunkel .frage{border-color:var(--linie)}
+  body.m-dunkel .stufe[aria-pressed=true],body.m-dunkel .zahl[aria-pressed=true]{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
+  body.m-dunkel .stufe[aria-pressed=true] i{border-color:#1c1c1c}
+  body.m-dunkel .frage-nr,body.m-dunkel .gruppe-kopf b{background:var(--akzent);color:#1c1c1c}
+  body.m-dunkel textarea{background:#26282b;color:var(--fg)}
+  body.m-dunkel textarea::placeholder{color:var(--fg)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:520px){.status span{display:none}}
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+  .ic-eimer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5'/%3E%3C/svg%3E")}
+  .ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4'/%3E%3Cpath d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4'/%3E%3C/svg%3E")}
+  .ic-schluessel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='16' r='4.5'/%3E%3Cpath d='M11.2 12.8 20 4M16.5 7.5l2.5 2.5M14.5 9.5l2 2'/%3E%3C/svg%3E")}
+  .ic-auge{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+  .ic-auge-zu{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18'/%3E%3C/svg%3E")}
+  .ic-beamer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1.5'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E")}
+  .ic-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
+  .ic-drucker{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2'/%3E%3Crect x='7' y='13.5' width='10' height='6.5'/%3E%3C/svg%3E")}
+  .ic-haken{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
+  .ic-mond{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5z'/%3E%3C/svg%3E")}
+  .ic-sonne{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'/%3E%3C/svg%3E")}
+  .ic-vollbild{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}
+  .ic-warnung{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.3v.2'/%3E%3C/svg%3E")}
+  .enden{margin-top:.2rem}
+  /* Lizenzhinweis: klein und zurückhaltend */
+  .lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1rem 1.4rem;font-size:.72rem;opacity:.7}
+  .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+  .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+  body.beamer .lizenz{display:none}
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <span class="marke">Exit-Ticket</span>
+  <span class="status" id="status"><span>verbinde …</span></span>
+  <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen">QR</button>
+</header>
+
+<div id="meldung"><p>Wird geladen …</p></div>
+
+<main id="inhalt" hidden>
+  <h1 id="titel"></h1>
+  <div class="sperre" id="sperre" hidden><span class="ic ic-schloss" aria-hidden="true"></span> Das Ticket ist abgeschlossen.</div>
+  <p class="info" id="info"></p>
+  <form id="formular" hidden novalidate>
+    <div id="fragen"></div>
+    <div class="zeile">
+      <button type="submit" class="btn" id="senden-btn">Abschicken</button>
+      <button type="button" class="btn sec" id="abbruch-btn" hidden>Abbrechen</button>
+    </div>
+    <p class="hinweis">Anonym: Es werden keine Namen erfasst. Du musst nicht alle Fragen beantworten.</p>
+  </form>
+  <div id="danke" hidden>
+    <p class="danke">Danke, dein Ticket ist angekommen.</p>
+    <div class="zeile" style="margin-top:1rem">
+      <button type="button" class="btn sec" id="aendern-btn">Antwort ändern</button>
+      <button type="button" class="btn sec" id="zurueck-btn">Zurückziehen</button>
+    </div>
+  </div>
+  <div id="flaeche" hidden></div>
+  <div class="fuss" id="fuss"></div>
+</main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+
+<div id="qr-ecke" hidden title="Gross zeigen"></div>
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
+  <div class="link" id="overlay-link"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="sync.js"></script>
+<script src="../qr.js"></script>
+<script src="../kurzcode.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const param = new URLSearchParams(location.search);
+const ticketId = (param.get('t') || '').toLowerCase();
+const beamer = param.get('beamer') === '1';
+document.body.classList.toggle('beamer', beamer);
+
+let ich = null, verbindung = null, toastTimer = null;
+let daten = { meta: null, antworten: {} };
+let qrEcke = beamer && localStorage.getItem('ticket-qr-ecke') !== 'aus';
+let eingabe = {};            // Entwurf der Teilnehmenden: { f1: 2, f2: 'Text' }
+let bearbeitet = false;      // true: eigene Antwort wird gerade geändert
+let formSignatur = '';
+const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
+
+$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-ecke').addEventListener('click', zeigeGross);
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
+$('formular').addEventListener('submit', sende);
+$('aendern-btn').addEventListener('click', () => { const m = meineAntwort(); eingabe = m ? kopieAntwort(m[1]) : {}; bearbeitet = true; zeichneTeilnahme(true); });
+$('abbruch-btn').addEventListener('click', () => { bearbeitet = false; eingabe = {}; zeichneTeilnahme(true); });
+$('zurueck-btn').addEventListener('click', () => {
+  const m = meineAntwort();
+  if (m && verbindung) verbindung.schreibe('antworten/' + m[0], null);
+  eingabe = {};
+  bearbeitet = false;
+});
+addEventListener('resize', () => beamer && planeBeamer());
+
+starte();
+
+async function starte() {
+  if (!TICKET_ID.test(ticketId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Lehrperson verwenden.');
+  try { ich = await meineKennung(); }
+  catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
+  verbindung = verbinde(ticketId, { beiAenderung, beiStatus });
+}
+
+function beiStatus(text, ok) {
+  $('status').firstElementChild.textContent = text;
+  $('status').classList.toggle('aus', !ok);
+}
+
+function melde(text) {
+  $('meldung').hidden = false;
+  $('inhalt').hidden = true;
+  $('meldung').firstElementChild.textContent = text;
+}
+
+const verborgen = () => daten.meta.ergebnisse === 'verborgen';
+const beendet = () => !!daten.meta.gesperrt;
+const meineAntwort = () => antwortListe(daten).find(([, o]) => o.von === ich) || null;
+const kopieAntwort = o => Object.fromEntries(FRAGE_KEYS.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+
+function beiAenderung(baum) {
+  daten = { meta: baum.meta || null, antworten: baum.antworten || {} };
+  if (!daten.meta) return melde('Dieses Exit-Ticket gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
+  $('meldung').hidden = true;
+  $('inhalt').hidden = false;
+  const m = daten.meta;
+  const look = m.darstellung === 'dunkel' ? 'dunkel' : m.darstellung === 'weiss' ? 'weiss' : 'lila';
+  ['lila', 'weiss', 'dunkel'].forEach(k => document.body.classList.toggle('m-' + k, k === look));
+  document.querySelector('meta[name=theme-color]').content = { lila: '#9b8bea', weiss: '#a99bf0', dunkel: '#2f3236' }[look];
+  document.title = (m.frage || 'Exit-Ticket') + ' · Exit-Ticket';
+  $('titel').textContent = m.frage || 'Exit-Ticket';
+  $('sperre').hidden = !beendet();
+  if (beamer) { $('formular').hidden = true; $('danke').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); planeBeamer(); }
+  else zeichneTeilnahme(false);
+}
+
+/* ── Teilnehmende ─────────────────────────────────────────── */
+function zeichneTeilnahme(erzwingen) {
+  const fragen = fragenListe(daten.meta);
+  const mein = meineAntwort();
+  const zeigeForm = !beendet() && (!mein || bearbeitet) && fragen.length > 0;
+  $('formular').hidden = !zeigeForm;
+  $('danke').hidden = zeigeForm || !mein || fragen.length === 0;
+  $('aendern-btn').hidden = $('zurueck-btn').hidden = beendet();
+  $('abbruch-btn').hidden = !(bearbeitet && mein);
+  $('info').textContent = zeigeForm ? 'Zum Schluss der Lektion: Antworte kurz und ehrlich. Deine Antwort ist anonym.'
+    : beendet() ? (mein ? 'Danke fürs Mitmachen!' : '')
+    : !fragen.length ? 'Die Fragen werden gerade vorbereitet …' : '';
+  $('info').hidden = !$('info').textContent;
+  if (!zeigeForm) { formSignatur = ''; return; }
+  const sig = JSON.stringify(fragen);
+  if (sig !== formSignatur || erzwingen) { formSignatur = sig; baueFormular(fragen); }
+  $('senden-btn').disabled = !ich || Object.keys(daten.antworten).length >= MAX_ANTWORTEN;
+}
+
+function baueFormular(fragen) {
+  const box = $('fragen');
+  box.innerHTML = '';
+  box.style.cssText = 'display:flex;flex-direction:column;gap:1rem';
+  fragen.forEach(([key, q], i) => {
+    const el = document.createElement('div');
+    el.className = 'frage';
+    const t = document.createElement('div');
+    t.className = 'frage-text';
+    const nr = document.createElement('span');
+    nr.className = 'frage-nr';
+    nr.textContent = i + 1;
+    t.append(nr, q.text);
+    el.appendChild(t);
+    if (q.typ === 'ampel') {
+      const stufen = document.createElement('div');
+      stufen.className = 'stufen';
+      AMPEL_STUFEN.slice().reverse().forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'stufe';
+        b.style.setProperty('--c', s.farbe);
+        b.setAttribute('aria-pressed', eingabe[key] === s.n);
+        b.innerHTML = '<i aria-hidden="true"></i>';
+        b.append(s.name);
+        b.addEventListener('click', () => {
+          eingabe[key] = eingabe[key] === s.n ? undefined : s.n;
+          stufen.querySelectorAll('.stufe').forEach((x, j) => x.setAttribute('aria-pressed', eingabe[key] === AMPEL_STUFEN[2 - j].n));
+        });
+        stufen.appendChild(b);
+      });
+      el.appendChild(stufen);
+    } else if (q.typ === 'skala') {
+      const sk = document.createElement('div');
+      sk.className = 'skala';
+      for (let n = 1; n <= 5; n++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'zahl';
+        b.textContent = n;
+        b.setAttribute('aria-label', n + ' von 5');
+        b.setAttribute('aria-pressed', eingabe[key] === n);
+        b.addEventListener('click', () => {
+          eingabe[key] = eingabe[key] === n ? undefined : n;
+          sk.querySelectorAll('.zahl').forEach((x, j) => x.setAttribute('aria-pressed', eingabe[key] === j + 1));
+        });
+        sk.appendChild(b);
+      }
+      const enden = document.createElement('div');
+      enden.className = 'enden';
+      enden.innerHTML = '<span></span><span></span>';
+      enden.children[0].textContent = '1 = ' + SKALA_ENDEN[0];
+      enden.children[1].textContent = '5 = ' + SKALA_ENDEN[1];
+      el.append(sk, enden);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.maxLength = MAX_TEXT;
+      ta.rows = 3;
+      ta.placeholder = 'Deine Antwort';
+      ta.value = typeof eingabe[key] === 'string' ? eingabe[key] : '';
+      ta.setAttribute('aria-label', q.text);
+      ta.addEventListener('input', () => { eingabe[key] = ta.value; });
+      el.appendChild(ta);
+    }
+    box.appendChild(el);
+  });
+}
+
+async function sende(e) {
+  e.preventDefault();
+  if (!ich || !verbindung || !daten.meta || beendet()) return;
+  const rec = { von: ich, t: Date.now() };
+  let n = 0;
+  for (const [key, q] of fragenListe(daten.meta)) {
+    const w = eingabe[key];
+    if (q.typ === 'text') {
+      const t = bereinigeText(w || '').slice(0, MAX_TEXT);
+      if (t) { rec[key] = t; n++; }
+    } else if (Number.isInteger(w) && w >= 1 && w <= FRAGETYPEN[q.typ].max) { rec[key] = w; n++; }
+  }
+  if (!n) return toast('Bitte beantworte mindestens eine Frage.');
+  const mein = meineAntwort();
+  if (!mein && Object.keys(daten.antworten).length >= MAX_ANTWORTEN) return toast('Es sind schon sehr viele Antworten eingegangen.');
+  $('senden-btn').disabled = true;
+  const ok = await verbindung.schreibe('antworten/' + (mein ? mein[0] : neueId(10)), rec);
+  if (!ok) { toast('Das ging nicht – vielleicht ist das Ticket abgeschlossen oder die Verbindung unterbrochen.'); $('senden-btn').disabled = false; return; }
+  eingabe = {};
+  bearbeitet = false;
+  zeichneTeilnahme(true);
+}
+
+/* ── Beamer ───────────────────────────────────────────────── */
+/* Viele Antworten in kurzer Zeit (Klasse sendet gleichzeitig): nur einmal pro Moment neu zeichnen */
+let beamerTimer = null;
+function planeBeamer() {
+  if (beamerTimer) return;
+  beamerTimer = setTimeout(() => { beamerTimer = null; if (daten.meta) zeichneBeamer(); }, 150);
+}
+
+const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; };
+
+function zeichneBeamer() {
+  const m = daten.meta;
+  const liste = antwortListe(daten);
+  const fragen = fragenListe(m);
+  const mindest = MINDEST_ANTWORTEN.includes(m.mindest) ? m.mindest : STANDARD_MINDEST;
+  const flaeche = $('flaeche');
+  $('fuss').textContent = mz(liste.length, 'Antwort', 'Antworten');
+  flaeche.innerHTML = '';
+  $('info').hidden = false;
+  if (verborgen()) { $('info').textContent = 'Das Ergebnis wird später aufgedeckt.'; return; }
+  if (liste.length < mindest) {
+    $('info').textContent = 'Die Auswertung erscheint ab ' + mz(mindest, 'Antwort', 'Antworten') + ', damit niemand erkennbar ist. Bisher: ' + liste.length + '.';
+    return;
+  }
+  $('info').hidden = true;
+  flaeche.style.setProperty('--spalten', fragen.length <= 3 ? Math.max(1, fragen.length) : 2);
+  fragen.forEach(([key, q], i) => {
+    const tafel = el('section', 'tafel');
+    const titel = el('div', 'tafel-titel');
+    titel.append(el('span', 'frage-nr', i + 1), q.text);
+    tafel.appendChild(titel);
+    if (q.typ === 'ampel') zeichneAmpel(tafel, verteilung(liste, key, 'ampel'));
+    else if (q.typ === 'skala') zeichneSkala(tafel, verteilung(liste, key, 'skala'));
+    else zeichneText(tafel, freitexte(liste, key, false), m.texte === 'stichwoerter' || m.texte === 'aus' ? m.texte : 'zeigen');
+    flaeche.appendChild(tafel);
+  });
+  /* Texte zuschneiden, bis alles auf die Fläche passt */
+  flaeche.querySelectorAll('.gruppen').forEach(passeEin);
+}
+
+function zeichneAmpel(tafel, v) {
+  tafel.appendChild(el('div', 'tafel-info', mz(v.anzahl, 'Antwort', 'Antworten')));
+  const reihen = el('div', 'reihen');
+  const nmax = Math.max(1, ...v.n);
+  AMPEL_STUFEN.slice().reverse().forEach(s => {
+    const r = el('div', 'reihe');
+    const punkt = el('i');
+    punkt.style.setProperty('--c', s.farbe);
+    const em = el('em');
+    em.style.width = v.n[s.n - 1] ? Math.max(2, Math.round(v.n[s.n - 1] / nmax * 100)) + '%' : '2px';
+    r.append(punkt, el('span', null, s.name), el('b', null, v.n[s.n - 1]), em);
+    reihen.appendChild(r);
+  });
+  tafel.appendChild(reihen);
+}
+
+function zeichneSkala(tafel, v) {
+  tafel.appendChild(el('div', 'tafel-info', 'Ø ' + (v.anzahl ? v.mittel.toFixed(1).replace('.', ',') : '–') + ' · ' + mz(v.anzahl, 'Antwort', 'Antworten')));
+  const box = el('div', 'saeulen');
+  const nmax = Math.max(1, ...v.n);
+  v.n.forEach((n, i) => {
+    const s = el('div', 'saeule');
+    const pegel = el('div', 'pegel');
+    const f = el('div', 'fuell');
+    f.style.height = n ? Math.max(3, Math.round(n / nmax * 100)) + '%' : '2px';
+    pegel.appendChild(f);
+    s.append(el('span', null, n), pegel, el('span', null, i + 1));
+    box.appendChild(s);
+  });
+  tafel.appendChild(box);
+  const enden = el('div', 'enden');
+  enden.append(el('span', null, '1 = ' + SKALA_ENDEN[0]), el('span', null, '5 = ' + SKALA_ENDEN[1]));
+  tafel.appendChild(enden);
+}
+
+function zeichneText(tafel, eintraege, modus) {
+  tafel.appendChild(el('div', 'tafel-info', mz(eintraege.length, 'Antwort', 'Antworten')));
+  if (modus === 'aus') { tafel.appendChild(el('div', 'tafel-leer', 'Die Antworten sind ausgeblendet.')); return; }
+  if (!eintraege.length) { tafel.appendChild(el('div', 'tafel-leer', 'Keine Antworten.')); return; }
+  const g = gruppiere(eintraege);
+  if (modus === 'stichwoerter') {
+    const box = el('div', 'rangliste');
+    const nmax = Math.max(1, ...g.gruppen.map(x => x.eintraege.length));
+    g.gruppen.slice(0, 8).forEach(x => {
+      const r = el('div', 'rang');
+      const em = el('em');
+      em.style.width = Math.max(4, Math.round(x.eintraege.length / nmax * 100)) + '%';
+      r.append(el('span', null, x.stichwort), el('b', null, x.eintraege.length), em);
+      box.appendChild(r);
+    });
+    if (g.weitere.length) box.appendChild(el('div', 'tafel-info', mz(g.weitere.length, 'weitere Antwort', 'weitere Antworten')));
+    tafel.appendChild(box);
+    return;
+  }
+  const box = el('div', 'gruppen');
+  const gruppe = (name, es) => {
+    const k = el('div', 'gruppe');
+    if (name) {
+      const kopf = el('div', 'gruppe-kopf');
+      kopf.append(el('span', null, name), el('b', null, es.length));
+      k.appendChild(kopf);
+    }
+    es.forEach(e => k.appendChild(el('div', 'zettel', e.text)));
+    box.appendChild(k);
+  };
+  g.gruppen.forEach(x => gruppe(x.stichwort, x.eintraege));
+  if (g.weitere.length) gruppe(g.gruppen.length ? 'Weitere' : '', g.weitere);
+  tafel.appendChild(box);
+}
+
+/* Entfernt von hinten Zettel, bis alles auf die Fläche passt, und nennt die Zahl der nicht gezeigten */
+function passeEin(box) {
+  const zettel = [...box.querySelectorAll('.zettel')];
+  const info = box.parentElement.querySelector('.tafel-info');
+  const basis = info.textContent;
+  /* Zeile für den Hinweis vorab belegen, damit sich die Höhe danach nicht mehr ändert */
+  info.textContent = basis + ' · 000 nicht gezeigt';
+  let weg = 0;
+  for (let i = zettel.length - 1; i >= 0 && box.scrollHeight > box.clientHeight + 1; i--) {
+    const g = zettel[i].parentElement;
+    zettel[i].remove();
+    weg++;
+    if (g && !g.querySelector('.zettel')) g.remove();
+  }
+  info.textContent = weg ? basis + ' · ' + weg + ' nicht gezeigt' : basis;
+}
+
+/* ── QR-Code ──────────────────────────────────────────────── */
+const teilnahmeLink = () => new URL('ticket.html?t=' + ticketId, location.href).href;
+
+function qrBild() {
+  const img = new Image();
+  img.alt = 'QR-Code zum Exit-Ticket';
+  img.src = qrDatenUrl(teilnahmeLink());
+  return img;
+}
+
+function zeigeQrEcke(an) {
+  qrEcke = an;
+  localStorage.setItem('ticket-qr-ecke', an ? 'an' : 'aus');
+  const e = $('qr-ecke');
+  if (an && !e.firstChild) e.appendChild(qrBild());
+  /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */
+  const code = daten.meta && daten.meta.code;
+  let c = e.querySelector('.eck-code');
+  if (code && !c) { c = document.createElement('div'); c.className = 'eck-code'; e.appendChild(c); }
+  if (c && !code) c.remove();
+  if (code && c.dataset.code !== code) {
+    c.dataset.code = code;
+    c.innerHTML = '';
+    c.append(kurzcodeAdresse(), codeFett(code));
+  }
+  e.hidden = !an;
+  document.body.style.setProperty('--qr-platz', an ? (e.offsetWidth + 16) + 'px' : '0px');
+}
+
+function zeigeGross() {
+  $('overlay-titel').textContent = (daten.meta && daten.meta.frage) || 'Exit-Ticket';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild());
+  $('overlay-link').textContent = teilnahmeLink();
+  const code = daten.meta && daten.meta.code;
+  $('overlay').classList.toggle('mit-code', !!code);
+  $('overlay-code').hidden = !code;
+  $('overlay-code').innerHTML = '';
+  if (code) $('overlay-code').append('Code auf ' + kurzcodeAdresse(), codeFett(code));
+  $('overlay').classList.add('offen');
+}
+
+function codeFett(code) {
+  const b = document.createElement('b');
+  b.textContent = code;
+  return b;
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
