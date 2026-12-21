@@ -16,6 +16,12 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
+  /* Scrollbalken in den Seitenfarben */
+  html{scrollbar-color:color-mix(in srgb,var(--fg) 50%,transparent) transparent}
+  ::-webkit-scrollbar{width:.75rem;height:.75rem}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 45%,transparent);border-radius:99px;border:.2rem solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-corner{background:transparent}
   html,body{min-height:100%}
   body{
     font-family:var(--sans);background:var(--bg);color:var(--fg);

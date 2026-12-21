@@ -16,6 +16,12 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
+  /* Scrollbalken in den Seitenfarben */
+  html{scrollbar-color:color-mix(in srgb,var(--fg) 50%,transparent) transparent}
+  ::-webkit-scrollbar{width:.75rem;height:.75rem}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 45%,transparent);border-radius:99px;border:.2rem solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-corner{background:transparent}
   html,body{min-height:100%}
   body{
     font-family:var(--sans);background:var(--bg);color:var(--fg);
@@ -48,6 +54,13 @@
   .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
   .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
   .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .check{display:flex;gap:.6rem;align-items:center;cursor:pointer;margin-top:.7rem;font-size:var(--fs-text);line-height:1.3}
+  .check input{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E");appearance:none;-webkit-appearance:none;flex:none;width:1.4rem;height:1.4rem;margin:0;border:.14em solid var(--fg);border-radius:.35em;background:var(--soft);cursor:pointer;display:grid;place-items:center;transition:background .2s}
+  .check input::after{content:'';width:100%;height:100%;background:var(--bg);-webkit-mask:var(--i) center/80% no-repeat;mask:var(--i) center/80% no-repeat;opacity:0;transition:opacity .15s}
+  .check input:checked{background:var(--fg)}
+  .check input:checked::after{opacity:1}
+  .check input:focus-visible{outline:.2em solid var(--fg);outline-offset:.1em}
+  .check:hover input:not(:checked){background:color-mix(in srgb,var(--fg) 16%,transparent)}
   .hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
   .hint code,.tipp code{font-family:var(--sans);font-style:normal;font-size:.85em;background:var(--soft);padding:.05em .35em;border-radius:.3em}
 
@@ -75,6 +88,7 @@
   .btn-klein{min-height:2.4rem;padding:.3em .7em}
 
   #qr-box{text-align:center}
+  #vor-erstellen{text-align:left}
   #qr-box .karten-titel{justify-content:flex-start;text-align:left;flex-wrap:nowrap}
   #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
   #qr-bild img{display:block;width:min(300px,calc(100vw - 6rem));height:auto;aspect-ratio:1}
@@ -248,7 +262,7 @@
       <div class="zeile" style="margin-top:1rem">
         <button class="btn btn-sec btn-klein" id="teams-reset"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Teams zurücksetzen</button>
       </div>
-      <div class="hint">Lass diese Seite während der Runde offen: Sie löst die Frage nach Ablauf der Zeit oder wenn alle geantwortet haben von selbst auf. Mit Leertaste oder → geht es weiter. «Teams zurücksetzen» entfernt alle Zuteilungen, danach wählen alle ihr Team neu.</div>
+      <div class="hint">Lass diese Seite offen: Sie löst jede Frage von selbst auf. Weiter mit Leertaste oder →. «Teams zurücksetzen»: Alle wählen neu.</div>
     </div>
 
     <div class="glass">
@@ -262,7 +276,7 @@
         <button class="btn btn-sec btn-icon" id="duell-import" title="Duell importieren" aria-label="Duell importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
         <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
-      <div class="hint">Mit ＋ beginnst du ein neues Duell mit eigenen Karten. Frühere Duelle findest du in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du Titel, Karten und Einstellungen als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du sie als neuen Entwurf (auch .txt oder .csv mit «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» pro Zeile).</div>
+      <div class="hint">Mit ＋ beginnst du ein neues Duell. Frühere Duelle liegen in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du das Duell als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du eine Datei (auch .txt oder .csv) als neuen Entwurf.</div>
     </div>
 
     <div class="glass">
@@ -277,7 +291,7 @@
       <label class="steuer-label" for="karten" style="margin-top:1.1rem">Karten · <span id="anzahl">0</span></label>
       <textarea class="aussagen" id="karten" maxlength="20000" placeholder="Eine Karte pro Zeile: Frage; richtige Antwort; falsch 1; falsch 2; falsch 3&#10;Hauptstadt von Frankreich; Paris; Lyon; Brüssel; Genf&#10;6 × 7; 42; 36; 48; 49&#10;…"></textarea>
       <div class="hint" id="karten-hint"></div>
-      <div class="hint">Pro Zeile: Frage; richtige Antwort; bis zu drei falsche Antworten, getrennt mit Semikolon. Die falschen Antworten brauchst du nur für die Mehrfachauswahl. Eine Tabelle mit diesen Spalten aus Excel oder Google Tabellen lässt sich direkt einfügen oder als CSV importieren. <button class="link-knopf" id="vorlage-csv" type="button">CSV-Vorlage herunterladen</button>. Mehrere gültige Antworten trennst du mit |, z. B. «Wien | Vienna». Bei freier Eingabe zählen Gross- und Kleinschreibung, Akzente und ein Tippfehler bei längeren Wörtern nicht.</div>
+      <div class="hint">Pro Zeile: Frage; richtige Antwort; bis zu drei falsche Antworten, getrennt mit Semikolon. Falsche Antworten braucht es nur für die Mehrfachauswahl. Aus Excel einfügen oder als CSV importieren: <button class="link-knopf" id="vorlage-csv" type="button">CSV-Vorlage herunterladen</button>. Mehrere richtige Antworten: «Wien | Vienna».</div>
     </div>
 
     <div class="glass">
@@ -286,22 +300,22 @@
         <span class="steuer-label">Antwortart</span>
         <div class="presets" id="modi"></div>
         <div class="hint modus-info" id="modus-info"></div>
-        <label class="hint" id="fuellen-teil" style="display:flex;gap:.5rem;align-items:flex-start;cursor:pointer"><input type="checkbox" id="fuellen" style="margin-top:.25em"> <span>Fehlende falsche Antworten aus den anderen Karten ergänzen. Sonst werden nur die eigenen verwendet, und Karten ohne falsche Antworten kommen bei der Mehrfachauswahl nicht dran.</span></label>
+        <label class="check" id="fuellen-teil"><input type="checkbox" id="fuellen"><span>Fehlende falsche Antworten aus anderen Karten ergänzen</span></label>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Anzahl Teams</span>
         <div class="presets" id="teamzahl"></div>
-        <div class="hint">Alle wählen ihr Team auf dem Handy. Gewertet werden die Punkte je Person, damit ungleich grosse Teams fair verglichen werden.</div>
+        <div class="hint">Alle wählen ihr Team auf dem Handy. Gewertet werden die Punkte je Person.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Fragen je Runde</span>
         <div class="presets" id="anzahlen"></div>
-        <div class="hint">Die Karten werden für jede Runde neu gemischt. Es gibt nie mehr Fragen als Karten.</div>
+        <div class="hint">Die Karten werden jede Runde neu gemischt.</div>
       </div>
       <div class="steuer-teil" id="zeit-teil">
         <span class="steuer-label">Zeit je Frage</span>
         <div class="presets" id="zeiten"></div>
-        <div class="hint">Gilt für Mehrfachauswahl und freie Eingabe. Antwortart, Teamzahl, Fragenzahl und Zeit lassen sich auch während des Spiels ändern, sie gelten ab der nächsten Frage beziehungsweise Runde.</div>
+        <div class="hint">Gilt für Mehrfachauswahl und freie Eingabe. Alle Einstellungen lassen sich auch während des Spiels ändern.</div>
       </div>
     </div>
   </div>
@@ -311,7 +325,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Duell erstellen</button>
-        <div class="hint">Danach gibt es einen Link, einen QR-Code und einen Code für die Teilnehmenden. Das Duell lässt sich mit «Neue Runde» wiederverwenden.</div>
+        <div class="hint">Danach gibt es Link, QR-Code und Code für die Teilnehmenden.</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -330,7 +344,7 @@
           <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
-        <div class="hint">Titel, Karten und Einstellungen werden sofort übernommen, auch auf offenen Geräten. Steuern kannst du das Spiel nur hier, der Beamer zeigt nur an.</div>
+        <div class="hint">Änderungen gelten sofort, auch auf offenen Geräten. Gesteuert wird nur hier.</div>
         <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieses Duells. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
         <div class="tipp" style="text-align:left">
           <strong><span class="ic ic-frage" aria-hidden="true"></span> Übungslink</strong><br>
@@ -378,7 +392,7 @@
           <button class="btn btn-sec btn-klein" id="liste-btn"><span class="ic ic-download" aria-hidden="true"></span> Karten (CSV)</button>
           <button class="btn btn-sec btn-klein" id="pdf-btn"><span class="ic ic-drucker" aria-hidden="true"></span> Auswertung (PDF)</button>
         </div>
-        <div class="hint">Karten: «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» pro Zeile, für Excel und zum Wiederverwenden. Auswertung: Teamwertung und schwierigste Karten der laufenden oder letzten Runde.</div>
+        <div class="hint">Karten: eine Zeile pro Karte, für Excel. Auswertung: Teamwertung und schwierigste Karten.</div>
       </div>
     </div>
   </div>
@@ -715,9 +729,9 @@ function zeichneEinstellungen() {
     b.disabled = !!duellId;
   });
   const teile = [];
-  if (kartenGesperrt()) teile.push('Während einer Frage lassen sich die Karten nicht ändern. Nach der Runde geht es wieder.');
-  else if (text.length < MIN_KARTEN) teile.push('Für ein Duell braucht es mindestens ' + MIN_KARTEN + ' Karten (jetzt ' + text.length + '), besser 10 oder mehr (höchstens ' + MAX_KARTEN + ').');
-  else teile.push(mz(text.length, 'Karte', 'Karten') + (text.length < 10 ? ', das reicht für eine kurze Runde' : '') + '.');
+  if (kartenGesperrt()) teile.push('Während einer Frage lassen sich die Karten nicht ändern.');
+  else if (text.length < MIN_KARTEN) teile.push('Für ein Duell braucht es mindestens ' + MIN_KARTEN + ' Karten (jetzt ' + text.length + '), besser 10 oder mehr.');
+  else teile.push(mz(text.length, 'Karte', 'Karten') + '' + '.');
   if (modus === 'wahl' && !m.fuellen) {
     const ohne = text.filter(c => !(c.w || []).some(Boolean)).length;
     if (ohne) teile.push(mz(ohne, 'Karte hat', 'Karten haben') + ' keine falsche Antwort und kommt bei der Mehrfachauswahl nicht dran.');

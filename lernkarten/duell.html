@@ -17,6 +17,12 @@
   body.dunkel{--blatt:#36383d;--fg:#fbfbf9;--linie:#4a4c52;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--akzent:#8fc1ef;--ok-bg:#8fc1ef;--ok-fg:#1c1c1c;--rot:#f07a62;color-scheme:dark}
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
+  /* Scrollbalken in den Seitenfarben */
+  html{scrollbar-color:color-mix(in srgb,var(--fg) 50%,transparent) transparent}
+  ::-webkit-scrollbar{width:.75rem;height:.75rem}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 45%,transparent);border-radius:99px;border:.2rem solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-corner{background:transparent}
   html,body{min-height:100%}
   body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
   button,input{font-family:inherit;color:inherit}

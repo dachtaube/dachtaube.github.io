@@ -371,9 +371,9 @@ async function werdeLeitung(id, schluessel) {
    antw/<q>/<Gerätekennung>: 'w7' (Mehrfachauswahl: Nummer der gewählten Karte) | 'e<Text>' (freie Eingabe) | 's1' / 's0' (gewusst / nicht gewusst) */
 
 const MODI = {
-  wahl: { name: 'Mehrfachauswahl', info: 'Bis zu vier Antworten zur Auswahl: die richtige und die falschen aus den Karten.' },
-  eingabe: { name: 'Freie Eingabe', info: 'Die Antwort wird getippt. Kleine Tippfehler zählen noch.' },
-  selbst: { name: 'Selbsteinschätzung', info: 'Die Antwort erscheint, jede Person meldet «gewusst» oder «nicht gewusst».' }
+  wahl: { name: 'Mehrfachauswahl', info: 'Bis zu vier Antworten zur Auswahl.' },
+  eingabe: { name: 'Freie Eingabe', info: 'Die Antwort wird getippt, kleine Tippfehler zählen noch.' },
+  selbst: { name: 'Selbsteinschätzung', info: 'Alle melden «gewusst» oder «nicht gewusst».' }
 };
 const STANDARD_MODUS = 'wahl';
 const ZEITEN = [10, 20, 30, 60];
