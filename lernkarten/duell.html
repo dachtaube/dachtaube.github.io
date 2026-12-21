@@ -622,7 +622,7 @@ function zeichneBeamer() {
           box.appendChild(lo);
         }
         const wert = l.m === 'selbst' ? fs.gewusst : fs.richtig;
-        box.append(el('div', 'b-hinweis', mz(wert, 'Person', 'Personen') + ' von ' + fs.personen + (l.m === 'selbst' ? (wert === 1 ? ' hat es gewusst.' : ' haben es gewusst.') : (wert === 1 ? ' war richtig.' : ' waren richtig.'))));
+        box.append(el('div', 'b-hinweis', mz(wert, 'Person', 'Personen') + ' von ' + fs.personen + (l.m === 'selbst' ? (wert === 1 ? ' hat es gewusst.' : ' haben es gewusst.') : (wert === 1 ? ' lag richtig.' : ' lagen richtig.'))));
         const r = rangliste(w, null, true);
         r.className = 'b-rang';
         box.appendChild(r);
