@@ -5,7 +5,7 @@
     "statistik": {
       ".read": true,
       "$tool": {
-        ".validate": "$tool.matches(/^(startseite|toolbox|partnerinterview|feedbackboard|checkin|umfrage|warteschlange|eilemitweile|fragenwand|wortwolke|bingo|exitticket)$/)",
+        ".validate": "$tool.matches(/^(startseite|toolbox|gespraechsrunden|feedbackboard|checkin|umfrage|warteschlange|eilemitweile|fragenwand|wortwolke|bingo|exitticket)$/)",
         "$tag": {
           ".write": "$tag.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)",
           ".validate": "newData.isNumber()"

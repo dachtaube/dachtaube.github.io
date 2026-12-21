@@ -29,5 +29,5 @@ Ordner auf einen beliebigen statischen Webserver laden (z. B. GitHub Pages). Kei
 Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.
 
 ## Herkunft und Lizenz
-Nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/).
+Teilweise nach Material von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/).
 © dachtaube (ZoF) · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.de).
