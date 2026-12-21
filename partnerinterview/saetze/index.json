@@ -1,6 +1,16 @@
 {
   "saetze": [
-    { "slug": "demo-zum-ausprobieren", "titel": "Demo zum Ausprobieren" },
-    { "slug": "interview-praktikum-1", "titel": "Interview Praktikum 1" }
+    {
+      "slug": "demo-zum-ausprobieren",
+      "titel": "Demo zum Ausprobieren"
+    },
+    {
+      "slug": "interview-praktikum-1",
+      "titel": "Interview Praktikum 1"
+    },
+    {
+      "slug": "kennenlernen",
+      "titel": "Kennenlernen"
+    }
   ]
 }

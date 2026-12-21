@@ -1,0 +1,19 @@
+{
+  "slug": "kennenlernen",
+  "titel": "Kennenlernen",
+  "timer_sekunden": 180,
+  "fragen": [
+    "Wie bist du zu diesem Kurs oder Team gekommen?",
+    "Was machst du, wenn du nicht arbeitest oder lernst?",
+    "Welche Stärke bringst du mit, die man nicht sofort sieht?",
+    "Woran arbeitest du gerade, worauf du stolz bist?",
+    "Was hat dich in den letzten Monaten positiv überrascht?",
+    "Welches Ziel hast du für die nächsten Wochen?",
+    "Was hilft dir, wenn es einmal streng wird?",
+    "Wen oder was würdest du gern besser kennenlernen?",
+    "Welche Erfahrung hat dich beruflich am meisten geprägt?",
+    "Was wünschst du dir von dieser Gruppe?",
+    "Was kannst du besonders gut erklären?",
+    "Wofür kann man dich jederzeit anrufen?"
+  ]
+}

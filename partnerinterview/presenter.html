@@ -128,6 +128,12 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 
+  .schalter{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:var(--fs-text);text-transform:none;letter-spacing:0;opacity:1;margin:0;cursor:pointer}
+  .schalter input{width:1.4rem;height:1.4rem;accent-color:var(--fg);flex:none}
+  .rl-felder{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1rem}
+  .rl-felder input{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+  .rl-felder label{margin-bottom:.4rem}
+  @media (max-width:520px){.rl-felder{grid-template-columns:1fr}}
   @media (max-width:860px){main{grid-template-columns:1fr}}
   /* Schlichte Strichsymbole (folgen der Textfarbe) */
   .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
@@ -197,6 +203,21 @@
       <div class="tipp" id="meldeplan"></div>
     </div>
 
+    <div class="glass">
+      <div class="karten-titel">Rundlauf</div>
+      <label class="schalter"><input type="checkbox" id="rl-an"> Rundlauf statt Einzelinterview (Speed-Networking)</label>
+      <div class="hint">Zwei Reihen sitzen sich gegenüber. Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter – so spricht jede Person in Reihe A mit allen in Reihe B, ohne Wiederholung. Jede Runde hat eine Leitfrage aus dem Fragensatz.</div>
+      <div id="rl-optionen" hidden>
+        <div class="rl-felder">
+          <div><label for="rl-n">Teilnehmende</label><input type="text" inputmode="numeric" id="rl-n" value="12"></div>
+          <div><label for="rl-r">Runden</label><input type="text" inputmode="numeric" id="rl-r" value="6"></div>
+          <div><label for="rl-w">Wechselzeit (s)</label><input type="text" inputmode="numeric" id="rl-w" value="30"></div>
+        </div>
+        <div class="zeile" style="margin-top:1rem"><label class="schalter"><input type="checkbox" id="rl-k"> Stichwort pro Gespräch notieren</label></div>
+        <div class="tipp" id="rl-plan"></div>
+      </div>
+    </div>
+
   </div>
 
   <div class="spalte">
@@ -208,6 +229,7 @@
       <div class="zeile" style="margin-top:12px; justify-content:center">
         <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
         <button class="btn btn-sec" id="vorschau-btn"><span class="ic ic-auge" aria-hidden="true"></span> Vorschau</button>
+        <button class="btn btn-sec" id="beamer-btn" hidden><span class="ic ic-vollbild" aria-hidden="true"></span> Beamer-Ansicht</button>
         <button class="btn btn-sec" id="json-btn"><span class="ic ic-download" aria-hidden="true"></span> JSON</button>
       </div>
       <div class="status" id="status" hidden></div>
@@ -283,7 +305,11 @@ PRESETS.forEach(m => {
   $('presets').appendChild(b);
 });
 
-['titel', 'fragen', 'dauer'].forEach(id => $(id).addEventListener('input', aktualisiere));
+['titel', 'fragen', 'dauer', 'rl-an', 'rl-n', 'rl-r', 'rl-w', 'rl-k'].forEach(id => $(id).addEventListener('input', aktualisiere));
+$('beamer-btn').addEventListener('click', () => {
+  if (!aktuellerLink) return toast('Es gibt noch keinen Link.');
+  window.open(aktuellerLink + (/[?#]/.test(aktuellerLink) ? '&' : '?') + 'b=1', '_blank', 'noopener');
+});
 $('vorlage').addEventListener('change', ladeVorlage);
 $('laden-btn').addEventListener('click', () => {
   if (!$('vorlage').value) return toast('Wähl zuerst einen Fragensatz aus der Liste.');
@@ -424,7 +450,11 @@ function lesen() {
   return {
     titel:  $('titel').value.trim(),
     fragen: $('fragen').value.split('\n').map(z => z.trim()).filter(Boolean),
-    sekunden: Math.max(30, Math.min(3600, (parseInt($('dauer').value, 10) || 5) * 60))
+    sekunden: Math.max(30, Math.min(3600, (parseInt($('dauer').value, 10) || 5) * 60)),
+    rl: !$('rl-an').checked ? null : (() => {
+      const n = Math.max(2, Math.min(200, parseInt($('rl-n').value, 10) || 12)), M = Math.ceil(n / 2);
+      return { n: n, r: Math.max(1, Math.min(M, parseInt($('rl-r').value, 10) || M)), w: Math.max(0, Math.min(300, parseInt($('rl-w').value, 10) || 0)), k: $('rl-k').checked };
+    })()
   };
 }
 
@@ -432,7 +462,8 @@ function merke() {
   try {
     localStorage.setItem(SPEICHER, JSON.stringify({
       titel: $('titel').value, fragen: $('fragen').value,
-      dauer: $('dauer').value, vorlage: $('vorlage').value
+      dauer: $('dauer').value, vorlage: $('vorlage').value,
+      rl: { an: $('rl-an').checked, n: $('rl-n').value, r: $('rl-r').value, w: $('rl-w').value, k: $('rl-k').checked }
     }));
   } catch (e) { /* privater Modus: dann eben ohne Gedächtnis */ }
 }
@@ -444,6 +475,7 @@ function stelleWiederHer() {
     $('titel').value = g.titel || '';
     $('fragen').value = g.fragen;
     $('dauer').value = g.dauer || 5;
+    if (g.rl) { $('rl-an').checked = !!g.rl.an; $('rl-n').value = g.rl.n || 12; $('rl-r').value = g.rl.r || 6; $('rl-w').value = g.rl.w || 30; $('rl-k').checked = !!g.rl.k; }
     if (g.vorlage && [...$('vorlage').options].some(o => o.value === g.vorlage)) {
       $('vorlage').value = g.vorlage;
     }
@@ -475,6 +507,14 @@ function aktualisiere() {
   const min = Math.round(s.sekunden / 60);
   document.querySelectorAll('.preset').forEach(b =>
     b.classList.toggle('aktiv', Number(b.dataset.min) === min));
+  $('rl-optionen').hidden = !$('rl-an').checked;
+  $('beamer-btn').hidden = !$('rl-an').checked;
+  if (s.rl) {
+    const gesamt = s.rl.r * s.sekunden + (s.rl.r - 1) * s.rl.w;
+    $('rl-plan').innerHTML = 'Es entstehen <b>' + Math.ceil(s.rl.n / 2) + ' Plätze pro Reihe</b>'
+      + (s.rl.n % 2 ? ' (eine Person macht jede Runde abwechselnd Pause)' : '') + '. Gesamtdauer etwa <b>' + Math.ceil(gesamt / 60)
+      + ' Minuten</b>. Maximal ' + Math.ceil(s.rl.n / 2) + ' Runden, danach hätten sich alle Paare aus A und B getroffen. Die Leitfragen kommen der Reihe nach aus der Liste.';
+  }
   merke();
 
   /* Der QR-Dienst wird erst nach kurzer Ruhe angefragt, nicht bei jedem Tastendruck. */
@@ -503,18 +543,22 @@ function passenderSlug(s) {
   return gleich ? slug : null;
 }
 
+function rlParameter(s) {
+  return s.rl ? '&n=' + s.rl.n + '&r=' + s.rl.r + '&w=' + s.rl.w + (s.rl.k ? '&k=1' : '') : '';
+}
+
 async function baueLink(s) {
   const slug = passenderSlug(s);
   if (slug) {
     kurzerLink = true;
     const v = vorlagen[slug];
-    let link = basis() + 'join.html?set=' + encodeURIComponent(slug);
+    let link = basis() + (s.rl ? 'rundlauf.html' : 'join.html') + '?set=' + encodeURIComponent(slug);
     if (s.sekunden !== Number(v.timer_sekunden || 300)) link += '&t=' + s.sekunden;
     if (s.titel !== (v.titel || '')) link += '&titel=' + encodeURIComponent(s.titel);
-    return link;
+    return link + rlParameter(s);
   }
   kurzerLink = false;
-  return basis() + 'join.html#d=' + await einpacken(s);
+  return basis() + (s.rl ? 'rundlauf.html' : 'join.html') + '#d=' + await einpacken(s) + rlParameter(s);
 }
 
 async function zeichneQR(s) {
@@ -597,7 +641,7 @@ function oeffneVorschau() {
   einpacken(s).then(code => {
     /* Nur der Hash zu ändern lädt ein iframe nicht neu – der Zähler erzwingt es. */
     $('vorschau-rahmen').src =
-      new URL('join.html', location.href).href + '?v=' + (++vorschauZaehler) + '#d=' + code;
+      new URL(s.rl ? 'rundlauf.html' : 'join.html', location.href).href + '?v=' + (++vorschauZaehler) + '#d=' + code + rlParameter(s);
     $('vorschau').classList.add('offen');
   });
 }
