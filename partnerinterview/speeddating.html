@@ -350,6 +350,7 @@ function zeichneHandy(st) {
   if (st.z === 'ende') {
     h += '<h1>Alle Runden sind durch.</h1><p class="lead">Danke für die Gespräche.</p>' + rueckblick();
   } else {
+    if (st.z === 'wechsel') h += '<h1>Platzwechsel</h1>';
     h += info.mit
       ? '<div class="label">' + (st.z === 'wechsel' ? 'Als Nächstes sprichst du mit' : 'Du sprichst mit') + '</div><div class="partner">' + esc(info.mit) + '</div>'
       : '<div class="label">In dieser Runde</div><div class="partner">Pause</div>';

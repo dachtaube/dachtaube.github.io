@@ -219,6 +219,7 @@
           <div class="steuer-text" id="steuer-text"></div>
           <div class="zeile">
             <button class="btn btn-link" id="st-los"><span class="ic ic-start" aria-hidden="true"></span> Los</button>
+            <button class="btn btn-link" id="st-wechsel">Platzwechsel jetzt</button>
             <button class="btn btn-sec" id="st-stopp"><span class="ic ic-stopp" aria-hidden="true"></span> Stopp</button>
             <button class="btn btn-sec" id="st-zurueck">← Runde zurück</button>
             <button class="btn btn-sec" id="st-weiter">Runde weiter →</button>
@@ -337,6 +338,10 @@ $('beamer-btn').addEventListener('click', () => {
 });
 $('sitzung-start').addEventListener('click', starteSitzung);
 $('st-los').addEventListener('click', () => setzeLauf(Date.now()));
+$('st-wechsel').addEventListener('click', () => {
+  const { dauer, w } = planung(), k = steuerZustand().k;
+  setzeLauf(Date.now() - (k * (dauer + w) + dauer) * 1000);
+});
 $('st-stopp').addEventListener('click', () => setzeLauf(0));
 $('st-zurueck').addEventListener('click', () => springe(-1));
 $('st-weiter').addEventListener('click', () => springe(1));
@@ -693,6 +698,7 @@ function zeigeSteuerung() {
     : st.z === 'ende' ? 'Alle Runden sind durch.'
     : (st.z === 'wechsel' ? 'Wechsel, gleich Runde ' + (st.k + 2) : 'Runde ' + (st.k + 1)) + ' von ' + R;
   $('st-los').hidden = !(st.z === 'bereit' || st.z === 'ende');
+  $('st-wechsel').hidden = st.z !== 'gespraech';
   $('st-stopp').hidden = st.z === 'bereit';
   $('st-zurueck').hidden = $('st-weiter').hidden = st.z === 'bereit';
 }
