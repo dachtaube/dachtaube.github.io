@@ -230,8 +230,11 @@
         <button class="btn btn-sec btn-icon" id="bingo-neu" title="Neues Bingo" aria-label="Neues Bingo">＋</button>
         <button class="btn btn-sec btn-icon" id="bingo-umbenennen" title="Bingo umbenennen" aria-label="Bingo umbenennen"><span class="ic ic-stift" aria-hidden="true"></span></button>
         <button class="btn btn-sec btn-icon" id="bingo-loeschen" title="Bingo löschen" aria-label="Bingo löschen"><span class="ic ic-eimer" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="bingo-export" title="Bingo exportieren" aria-label="Bingo exportieren"><span class="ic ic-export" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="bingo-import" title="Bingo importieren" aria-label="Bingo importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
+        <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
-      <div class="hint">Mit ＋ beginnst du ein neues Bingo mit eigenen Aussagen. Frühere Bingos findest du in der Auswahl, auf diesem Gerät gespeichert.</div>
+      <div class="hint">Mit ＋ beginnst du ein neues Bingo mit eigenen Aussagen. Frühere Bingos findest du in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du Titel, Aussagen und Einstellungen als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du sie als neuen Entwurf (auch .txt oder .csv mit einer Aussage pro Zeile).</div>
     </div>
 
     <div class="glass">
@@ -383,6 +386,46 @@ $('bingo-umbenennen').addEventListener('click', () => {
   if (!titel) return;
   $('titel').value = titel;
   titelGeaendert();
+});
+$('bingo-export').addEventListener('click', () => {
+  const m = einst();
+  const liste = bingoId ? aussagenListe(stand.meta).map(([, x]) => x) : aussagenAusText(entwurf.aussagen, MAX_AUSSAGE, MAX_AUSSAGEN);
+  const obj = { format: 'bingo-v1', titel: $('titel').value.trim(), vorlage: m.vorlage || 'eigene', groesse: m.groesse === 16 ? 16 : 9, mehrfach: m.mehrfach === true, aussagen: liste };
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bingo-' + (obj.titel.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('bingo-import').addEventListener('click', () => $('import-datei').click());
+$('import-datei').addEventListener('change', ev => {
+  const datei = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!datei) return;
+  const dateiName = datei.name.replace(/\.(json|txt|csv)$/i, '');
+  const leser = new FileReader();
+  leser.onload = () => {
+    const text = String(leser.result || '').replace(/^\uFEFF/, '');
+    let neu = null;
+    try {
+      const x = JSON.parse(text);
+      if (x && Array.isArray(x.aussagen)) neu = { titel: String(x.titel || dateiName), vorlage: 'eigene', groesse: x.groesse === 16 ? 16 : 9, mehrfach: x.mehrfach === true, aussagen: x.aussagen.map(String).join('\n') };
+    } catch (e) {
+      /* Textdatei: eine Aussage pro Zeile; bei CSV die erste Spalte */
+      const csv = /\.csv$/i.test(datei.name);
+      const zeilen = text.split(/\r?\n/).map(z => csv ? z.split(/[;\t]/)[0].replace(/^"|"$/g, '') : z).join('\n');
+      if (aussagenAusText(zeilen, MAX_AUSSAGE, MAX_AUSSAGEN).length) neu = { titel: dateiName, vorlage: 'eigene', groesse: 9, mehrfach: false, aussagen: zeilen };
+    }
+    const n = neu ? aussagenAusText(neu.aussagen, MAX_AUSSAGE, MAX_AUSSAGEN).length : 0;
+    if (!n) return toast('In dieser Datei wurden keine Aussagen gefunden.');
+    neu.aussagen = aussagenAusText(neu.aussagen, MAX_AUSSAGE, MAX_AUSSAGEN).join('\n');
+    if (!bingoId && ($('aussagen').value.trim() !== '') && !confirm('Den aktuellen Entwurf durch die Datei ersetzen?')) return;
+    try { localStorage.setItem(ENTWURF, JSON.stringify(neu)); } catch (e) {}
+    if (bingoId) location.hash = ''; else ladeEntwurf();
+    toast('Importiert als neuer Entwurf: ' + n + ' Aussagen.');
+  };
+  leser.readAsText(datei);
 });
 $('bingo-loeschen').addEventListener('click', () => {
   if (!bingoId) {
