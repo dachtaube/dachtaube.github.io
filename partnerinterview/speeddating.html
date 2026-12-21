@@ -309,9 +309,9 @@ function zeichnePlatzwahl() {
   const b = (r) => '<button class="reihe" data-r="' + r + '">Reihe ' + r + '</button>';
   $('inhalt').innerHTML =
     '<div class="phase-tag">Speeddating</div><h1>' + esc(titel) + '</h1>' +
-    '<p class="lead">Zwei Reihen sitzen sich gegenüber. Wähle deinen Platz – dann siehst du in jeder Runde, mit wem du sprichst und wohin du dich setzt.</p>' +
+    '<p class="lead">Zwei Reihen sitzen sich gegenüber. Wähle deine Bezeichnung, wie auf deinem Kärtchen – dann siehst du in jeder Runde, mit wem du sprichst und wohin du dich setzt.</p>' +
     '<div class="label">Reihe</div><div class="reihen">' + b('A') + b('B') + '</div>' +
-    '<div class="label" id="nummern-label" hidden>Platz</div><div class="nummern" id="nummern"></div>';
+    '<div class="label" id="nummern-label" hidden>Nummer</div><div class="nummern" id="nummern"></div>';
   let reihe = null;
   document.querySelectorAll('.reihe').forEach(el => el.addEventListener('click', () => {
     reihe = el.dataset.r;
@@ -333,10 +333,10 @@ function beschreibe(k) {
   const i = platz.nr - 1;
   if (platz.reihe === 'A') {
     const j = partnerVonA(i, k);
-    return { mit: j === null ? null : name('B', j), sitz: 'Du bleibst auf Platz A' + (i + 1) + '.' };
+    return { mit: j === null ? null : name('B', j), sitz: 'Du bleibst auf deinem Stuhl sitzen.' };
   }
   const a = partnerVonB(i, k);
-  return { mit: name('A', a), sitz: 'Setz dich auf Platz ' + (a + 1) + ', gegenüber von A' + (a + 1) + '.' };
+  return { mit: name('A', a), sitz: 'Setz dich auf den Stuhl gegenüber von A' + (a + 1) + '.' };
 }
 
 function zeichneHandy(st) {
@@ -357,13 +357,13 @@ function zeichneHandy(st) {
     h += '<p class="sitz">' + (info.mit ? esc(info.sitz) : 'Dir sitzt niemand gegenüber. Nutz die Zeit für Notizen oder schau bei einem Gespräch zu.') + '</p>';
     h += '<div class="frage-karte"><div class="label">Leitfrage</div><div class="frage-text">' + esc(frageZu(k)) + '</div></div>';
     if (st.z === 'bereit') h += '<p class="lead">' + (sitzung ? 'Die Kursleitung startet die erste Runde, dann läuft hier alles von selbst.' : 'Sobald die Kursleitung «Los» sagt, tippst du unten auf «Los».') + '</p>';
-    if (st.z === 'wechsel' && platz.reihe === 'B') h += '<p class="lead">Reihe B rückt jetzt einen Platz weiter.</p>';
+    if (st.z === 'wechsel' && platz.reihe === 'B') h += '<p class="lead">Reihe B rückt jetzt einen Stuhl weiter.</p>';
     if (notizen && st.z !== 'bereit') {
       const kk = st.z === 'wechsel' ? st.k : k;
       h += '<div class="notiz"><div class="label">Stichwort zum Gespräch mit ' + esc(beschreibe(kk).mit || '–') + '</div>' +
         '<input type="text" id="notiz" maxlength="80" autocomplete="off" placeholder="Was nimmst du mit?" value="' + esc(eingaben[kk] || '') + '"></div>';
     }
-    h += '<button class="btn btn-text" id="platz-aendern">Platz ändern</button>';
+    h += '<button class="btn btn-text" id="platz-aendern">Bezeichnung ändern</button>';
   }
   $('inhalt').innerHTML = h;
   const nf = $('notiz');
@@ -393,10 +393,10 @@ function zeichneBeamer(st) {
     h += '<div class="b-wechsel">Danke für die Gespräche.</div>';
   } else {
     if (st.z === 'wechsel') {
-      h += '<div class="b-wechsel">Reihe B rückt einen Platz weiter.</div><div class="b-sub">Die Person auf dem letzten Platz setzt sich auf Platz 1.</div>';
+      h += '<div class="b-wechsel">Reihe B rückt einen Stuhl weiter.</div><div class="b-sub">Wer auf dem letzten Stuhl sitzt, setzt sich auf den ersten.</div>';
       h += '<div class="b-sub">Nächste Leitfrage (Runde ' + (k + 1) + ')</div>';
     } else if (st.z === 'bereit') {
-      h += '<div class="b-sub">Reihe A bleibt sitzen, Reihe B rückt nach jeder Runde einen Platz weiter. Erste Leitfrage:</div>';
+      h += '<div class="b-sub">Reihe A bleibt sitzen, Reihe B rückt nach jeder Runde einen Stuhl weiter. Erste Leitfrage:</div>';
 
     }
     h += '<div class="b-frage">' + esc(frageZu(k)) + '</div>';

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speeddating: Kärtchen</title>
+<style>
+  :root{--sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;--serif:'DejaVu Serif',Georgia,serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:var(--sans);color:#1c1c1c;background:#e9e9e9}
+  .leiste{position:sticky;top:0;z-index:5;background:#844c82;color:#fff;padding:.8rem 1.2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+  .leiste h1{font-size:1rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-right:auto}
+  .leiste label{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;display:flex;gap:.5rem;align-items:center}
+  .leiste input[type=text]{width:4rem;text-align:center;font:800 1rem var(--sans);padding:.4em;border:.14em solid #fff;border-radius:.4em;background:transparent;color:#fff}
+  .btn{font:800 .875rem var(--sans);text-transform:uppercase;letter-spacing:.08em;min-height:2.6rem;padding:.5em 1em;border:.14em solid #fff;border-radius:.45em;background:#fff;color:#844c82;cursor:pointer}
+  .hinweis{max-width:60rem;margin:1rem auto;padding:0 1.2rem;font-family:var(--serif);font-style:italic;line-height:1.4}
+  .blatt{width:210mm;margin:1rem auto;background:#fff;padding:10mm;display:grid;grid-template-columns:repeat(2,95mm);grid-auto-rows:68mm;justify-content:center;box-shadow:0 0 .5rem #0003}
+  .karte{border:.3mm dashed #888;padding:5mm 6mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:hidden}
+  .band{font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:3.4mm;padding:1.2mm 0;border:.5mm solid #1c1c1c;border-radius:1.5mm}
+  .karte.b .band{background:#1c1c1c;color:#fff}
+  .gross{font-weight:800;font-size:34mm;line-height:1;letter-spacing:-.02em}
+  .unten{font-family:var(--serif);font-style:italic;font-size:3.8mm;line-height:1.3}
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-drucker{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9V2h12v7'/%3E%3Cpath d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M6 14h12v8H6z'/%3E%3C/svg%3E")}
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}.leiste,.hinweis{display:none}
+    .blatt{margin:0;box-shadow:none;break-after:page;page-break-after:always}
+    .karte{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="leiste">
+  <h1>Speeddating: Kärtchen</h1>
+  <label for="n">Teilnehmende <input type="text" id="n" inputmode="numeric" value="12"></label>
+  <button class="btn" id="druck"><span class="ic ic-drucker" aria-hidden="true"></span> Drucken oder als PDF speichern</button>
+</div>
+<p class="hinweis">Reihe A: Die Kärtchen A1 bis A<span id="m">6</span> kommen auf die Stühle und bleiben dort. Reihe B: Wer ein Kärtchen B1 bis B<span id="mb">6</span> hat, behält es die ganze Zeit und wechselt nach jeder Runde den Stuhl. Beim Drucken «Ränder: keine» und «Massstab: 100 %» wählen, dann an den gestrichelten Linien ausschneiden.</p>
+<div id="blaetter"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+$('n').value = Math.max(2, Math.min(200, parseInt(P.get('n'), 10) || 12));
+
+function zeichne() {
+  const n = Math.max(2, Math.min(200, parseInt($('n').value, 10) || 12)), M = Math.ceil(n / 2);
+  const bm = n % 2 ? M - 1 : M;   // bei ungerader Zahl fehlt die letzte Person in Reihe B
+  $('m').textContent = M; $('mb').textContent = bm;
+  const reihenA = [], reihenB = [];
+  for (let i = 1; i <= M; i++) reihenA.push(['a', 'A' + i, 'Reihe A', 'Du bleibst auf deinem Stuhl sitzen.']);
+  for (let i = 1; i <= bm; i++) reihenB.push(['b', 'B' + i, 'Reihe B', 'Du rückst nach jeder Runde einen Stuhl weiter.']);
+  let h = '';
+  for (const karten of [reihenA, reihenB]) {   // jede Reihe beginnt auf einem neuen Blatt
+    for (let i = 0; i < karten.length; i += 8) {
+      h += '<div class="blatt">' + karten.slice(i, i + 8).map(k =>
+        '<div class="karte ' + k[0] + '"><div class="band">' + k[2] + '</div><div class="gross">' + k[1] + '</div><div class="unten">' + k[3] + '</div></div>').join('') + '</div>';
+    }
+  }
+  $('blaetter').innerHTML = h;
+}
+$('n').addEventListener('input', zeichne);
+$('druck').addEventListener('click', () => window.print());
+zeichne();
+</script>
+</body>
+</html>
