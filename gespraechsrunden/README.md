@@ -1,6 +1,8 @@
-# Partnerinterview
+# Gesprächsrunden
 
-Zu zweit, mit wechselnden Rollen: Die befragte Person streicht auf dem Handy die Fragen, die sie nicht gestellt bekommen möchte, fixiert die Auswahl und startet einen Timer (Halbzeit- und Schlussmeldung, Gong am Ende).
+Zwei Modi: das **Partnerinterview** und das **Speeddating** (siehe unten).
+
+**Partnerinterview:** Zu zweit, mit wechselnden Rollen: Die befragte Person streicht auf dem Handy die Fragen, die sie nicht gestellt bekommen möchte, fixiert die Auswahl und startet einen Timer (Halbzeit- und Schlussmeldung, Gong am Ende).
 
 - `presenter.html` – Vorbereitung: Fragensatz wählen/bearbeiten, Dauer, QR-Code, Vorschau, JSON-Export
 - `join.html` – Ansicht der Teilnehmenden (`join.html?set=<slug>` oder `join.html#d=…`)

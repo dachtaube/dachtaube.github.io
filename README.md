@@ -1,6 +1,6 @@
 # Webtools für die Schule
 
-- [Partnerinterview](https://dachtaube.github.io/partnerinterview/)
+- [Gesprächsrunden (Interview zu zweit, Speeddating)](https://dachtaube.github.io/gespraechsrunden/)
 - [Toolbox (Sitzplan, Ziehen, Gruppen)](https://dachtaube.github.io/toolbox/)
 - [Feedbackboard (Post-its per Link/QR-Code)](https://dachtaube.github.io/feedbackboard/)
 - [Check-in (Einstiegs- und Ausstiegsfragen)](https://dachtaube.github.io/checkin/)
@@ -14,7 +14,7 @@
 
 ## Lizenz
 © dachtaube (ZoF). Alle Tools stehen unter CC BY-NC-SA 4.0, ausser:
-- Partnerinterview (CC BY-SA 4.0): nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/)
+- Gesprächsrunden (CC BY-SA 4.0): nach dem Tool von David Halser, PH Graubünden (https://spechtur.github.io/tool-box/)
 - Eile mit Weile (CC BY-SA 4.0): Spielidee von David Halser
 
 Diese beiden stehen unter CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.de), mit Einverständnis von David Halser.
