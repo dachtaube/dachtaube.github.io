@@ -262,7 +262,7 @@
         <button class="btn btn-sec btn-icon" id="duell-import" title="Duell importieren" aria-label="Duell importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
         <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
-      <div class="hint">Mit ＋ beginnst du ein neues Duell mit eigenen Karten. Frühere Duelle findest du in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du Titel, Karten und Einstellungen als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du sie als neuen Entwurf (auch .txt oder .csv mit «Frage; Antwort» pro Zeile).</div>
+      <div class="hint">Mit ＋ beginnst du ein neues Duell mit eigenen Karten. Frühere Duelle findest du in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du Titel, Karten und Einstellungen als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du sie als neuen Entwurf (auch .txt oder .csv mit «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» pro Zeile).</div>
     </div>
 
     <div class="glass">
@@ -318,6 +318,7 @@
         <div class="zeile" style="margin-top:.9rem;justify-content:center">
           <button class="btn btn-link" id="gross-btn"><span class="ic ic-vollbild" aria-hidden="true"></span> QR-Code gross</button>
           <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Öffnen</a>
+          <button class="btn btn-link" id="qr-beamer-btn" aria-pressed="true" title="QR-Code in der Ecke des Beamers ein- oder ausblenden"><span class="ic ic-auge" aria-hidden="true"></span> <span id="qr-beamer-text">QR-Code auf Beamer</span></button>
           <button class="btn btn-link" id="beamer-btn" title="Duell in einem zweiten Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
         </div>
         <div class="code-feld" id="code-feld" hidden>
@@ -377,7 +378,7 @@
           <button class="btn btn-sec btn-klein" id="liste-btn"><span class="ic ic-download" aria-hidden="true"></span> Karten (CSV)</button>
           <button class="btn btn-sec btn-klein" id="pdf-btn"><span class="ic ic-drucker" aria-hidden="true"></span> Auswertung (PDF)</button>
         </div>
-        <div class="hint">Karten: «Frage; Antwort» pro Zeile, für Excel und zum Wiederverwenden. Auswertung: Teamwertung und schwierigste Karten der laufenden oder letzten Runde.</div>
+        <div class="hint">Karten: «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» pro Zeile, für Excel und zum Wiederverwenden. Auswertung: Teamwertung und schwierigste Karten der laufenden oder letzten Runde.</div>
       </div>
     </div>
   </div>
@@ -418,6 +419,7 @@ $('erstellen-btn').addEventListener('click', erstelle);
 $('kopieren-btn').addEventListener('click', kopiere);
 $('ueben-btn').addEventListener('click', kopiereUeben);
 $('gross-btn').addEventListener('click', zeigeGross);
+$('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
 $('duell-neu').addEventListener('click', () => { if (!duellId) { $('titel').focus(); return toast('Du bist schon bei einem neuen Duell.'); } location.hash = ''; });
 $('auswahl').addEventListener('change', () => { location.hash = $('auswahl').value ? 'd=' + $('auswahl').value : ''; });
 $('duell-umbenennen').addEventListener('click', () => {
@@ -450,7 +452,7 @@ $('import-datei').addEventListener('change', ev => {
         neu = { titel: String(x.titel || dateiName), vorlage: 'eigene', karten: kartenAlsText(liste.slice(0, MAX_KARTEN)), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT , fuellen: !!x.fuellen };
       }
     } catch (e) {
-      /* Textdatei oder CSV: «Frage; Antwort» pro Zeile */
+      /* Textdatei oder CSV: «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» pro Zeile */
       const k = kartenAusText(text);
       if (k.karten.length) neu = { titel: dateiName, vorlage: 'eigene', karten: kartenAlsText(k.karten), modus: STANDARD_MODUS, teams: STANDARD_TEAMS, anzahl: STANDARD_ANZAHL, zeit: STANDARD_ZEIT };
     }
@@ -696,6 +698,12 @@ function zeichneEinstellungen() {
   $('modus-info').textContent = MODI[modus].info;
   $('fuellen-teil').style.display = modus === 'wahl' ? 'flex' : 'none';
   $('fuellen').checked = !!m.fuellen;
+  if (duellId) {
+    const qrAn = m.qr !== false;
+    $('qr-beamer-btn').setAttribute('aria-pressed', qrAn);
+    $('qr-beamer-text').textContent = qrAn ? 'QR-Code auf Beamer ausblenden' : 'QR-Code auf Beamer einblenden';
+    $('qr-beamer-btn').querySelector('.ic').className = 'ic ' + (qrAn ? 'ic-auge-zu' : 'ic-auge');
+  }
   $('teamzahl').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === teams));
   $('anzahlen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === anzahl));
   $('zeiten').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === zeit));
@@ -904,7 +912,7 @@ async function erstelle() {
     teams: entwurf.teams >= 2 && entwurf.teams <= 6 ? entwurf.teams : STANDARD_TEAMS,
     anzahl: ANZAHLEN.includes(entwurf.anzahl) ? entwurf.anzahl : STANDARD_ANZAHL,
     zeit: ZEITEN.includes(entwurf.zeit) ? entwurf.zeit : STANDARD_ZEIT,
-    fuellen: !!entwurf.fuellen,
+    fuellen: !!entwurf.fuellen, qr: true,
     darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);

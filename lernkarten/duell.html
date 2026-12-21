@@ -139,10 +139,10 @@
   .b-loesung .kicker{opacity:.85;color:inherit}
   .b-loesung b{display:block;font-size:2.6em;line-height:1.15;overflow-wrap:anywhere}
   .b-hinweis{font-family:var(--serif);font-style:italic;font-size:1.4em;line-height:1.35;opacity:.9}
-  .b-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:.8em}
+  .b-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:.8em}
   .b-team{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.1em .6em;padding:.6em .8em;border:.12em solid var(--fg);border-radius:.6em;background:var(--karte)}
   .b-team i{width:1.5em;height:1.5em;border-radius:50%;border:.1em solid var(--fg);background:var(--c);grid-row:1 / 3}
-  .b-team b{font-weight:800;font-size:1.4em}
+  .b-team b{font-weight:800;font-size:1.4em;white-space:nowrap}
   .b-team span{font-size:.85em;font-variant-numeric:tabular-nums;opacity:.85}
   .b-rang{display:flex;flex-direction:column;gap:.55em}
   .b-rang .rang{grid-template-columns:2em minmax(0,1fr) auto;font-size:1.4em}
@@ -268,14 +268,14 @@ document.body.classList.toggle('beamer', beamer);
 
 let ich = null, verbindung = null, toastTimer = null;
 let daten = { meta: null, spieler: {}, lauf: null, antw: {} };
-let qrEcke = beamer && localStorage.getItem('duell-qr-ecke') !== 'aus';
+let qrEcke = beamer;         // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 const anker = new Map();     // Frage → Zeitpunkt, zu dem diese Seite sie zuerst sah
 let zeichneSig = '';
 let wechselt = false;      // Team wird gerade gewechselt
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; };
 
-$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-btn').addEventListener('click', zeigeGross);
 $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
@@ -318,7 +318,7 @@ function beiAenderung(baum) {
   document.title = (m.titel || 'Lernkarten-Duell') + ' · Lernkarten-Duell';
   $('titel').textContent = m.titel || 'Lernkarten-Duell';
   $('sperre').hidden = !m.gesperrt || !!meinTeam();
-  if (beamer) zeigeQrEcke(qrEcke);
+  if (beamer) zeigeQrEcke(!(daten.meta && daten.meta.qr === false));
   planeZeichnen();
 }
 
@@ -559,7 +559,7 @@ function zeichneBeamer() {
   let basis = '';
   if (l.phase === 'bereit') {
     basis = mz(w.personen, 'Person', 'Personen') + ' dabei';
-    box.append(el('div', 'b-frage mittig', 'Scanne den QR-Code oder gib den Code ein und wähle dein Team.'));
+    box.append(el('div', 'b-frage mittig', qrEcke ? 'Scanne den QR-Code oder gib den Code ein und wähle dein Team.' : 'Öffne das Duell auf deinem Handy und wähle dein Team.'));
     const t = el('div', 'b-teams');
     w.teams.forEach(x => {
       const c = el('div', 'b-team');
@@ -646,7 +646,6 @@ function qrBild() {
 
 function zeigeQrEcke(an) {
   qrEcke = an;
-  localStorage.setItem('duell-qr-ecke', an ? 'an' : 'aus');
   const e = $('qr-ecke');
   if (an && !e.firstChild) e.appendChild(qrBild());
   /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */

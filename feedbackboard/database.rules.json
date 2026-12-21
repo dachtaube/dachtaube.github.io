@@ -708,6 +708,9 @@
           "fuellen": {
             ".validate": "newData.isBoolean()"
           },
+          "qr": {
+            ".validate": "newData.isBoolean()"
+          },
           "darstellung": {
             ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'"
           },
