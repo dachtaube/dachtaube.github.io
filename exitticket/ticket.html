@@ -11,7 +11,7 @@
     --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
     --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
     /* Lavendel (Standard): Vollfläche wie die anderen Tools */
-    --grund:#a99bf0;--kopf:#9b8bea;--karte:#f5f3fe;--feld:#e4defb;
+    --grund:#a99bf0;--kopf:#9b8bea;--karte:color-mix(in srgb,#1c1c1c 8%,transparent);--feld:color-mix(in srgb,#1c1c1c 11%,transparent);--rand:color-mix(in srgb,#1c1c1c 32%,transparent);
     --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
     --balken:#1c1c1c;
   }
@@ -39,23 +39,23 @@
 
   /* Formular (Teilnehmende) */
   #formular{display:flex;flex-direction:column;gap:1rem}
-  .frage{display:flex;flex-direction:column;gap:.6rem;padding:1rem;border:2px solid var(--fg);border-radius:.8rem;background:var(--karte)}
+  .frage{display:flex;flex-direction:column;gap:.6rem;padding:1rem;border:1.5px solid var(--rand);border-radius:.8rem;background:var(--karte)}
   .frage-text{font-weight:800;font-size:1.1rem;line-height:1.3;overflow-wrap:anywhere}
-  .frage-nr{display:inline-block;margin-right:.5em;font-size:.75rem;letter-spacing:.08em;background:var(--fg);color:var(--karte);border-radius:.35em;padding:.2em .5em;vertical-align:.1em;font-variant-numeric:tabular-nums}
+  .frage-nr{display:inline-block;margin-right:.5em;font-size:.75rem;letter-spacing:.08em;background:var(--fg);color:var(--grund);border-radius:.35em;padding:.2em .5em;vertical-align:.1em;font-variant-numeric:tabular-nums}
   .stufen{display:flex;flex-direction:column;gap:.5rem}
-  .stufe{display:flex;align-items:center;gap:.8rem;min-height:3.4rem;padding:.5rem .9rem;border:2px solid var(--fg);border-radius:.6rem;background:transparent;cursor:pointer;
+  .stufe{display:flex;align-items:center;gap:.8rem;min-height:3.4rem;padding:.5rem .9rem;border:1.5px solid var(--rand);border-radius:.6rem;background:transparent;cursor:pointer;
     font-weight:800;font-size:1rem;text-align:left}
   .stufe i{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid var(--fg);background:var(--c)}
-  .stufe[aria-pressed=true]{background:var(--fg);color:var(--karte)}
-  .stufe[aria-pressed=true] i{border-color:var(--karte)}
+  .stufe[aria-pressed=true]{background:var(--fg);color:var(--grund)}
+  .stufe[aria-pressed=true] i{border-color:var(--grund)}
   .stufe:focus-visible,.zahl:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
   .skala{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
-  .zahl{height:3.6rem;border:2px solid var(--fg);border-radius:.6rem;background:transparent;cursor:pointer;font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
-  .zahl[aria-pressed=true]{background:var(--fg);color:var(--karte)}
+  .zahl{height:3.6rem;border:1.5px solid var(--rand);border-radius:.6rem;background:transparent;cursor:pointer;font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .zahl[aria-pressed=true]{background:var(--fg);color:var(--grund)}
   .enden{display:flex;justify-content:space-between;gap:1rem;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
-  textarea{width:100%;min-height:5.2rem;resize:vertical;font-size:1.05rem;line-height:1.35;border:2px solid var(--fg);border-radius:.55rem;padding:.7rem .9rem;background:#fff;color:#1c1c1c;outline:none}
+  textarea{width:100%;min-height:5.2rem;resize:vertical;font-size:1.05rem;line-height:1.35;border:1.5px solid var(--rand);border-radius:.55rem;padding:.7rem .9rem;background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--fg);outline:none}
   textarea:focus{outline:3px solid var(--fg);outline-offset:1px}
-  textarea::placeholder{color:#1c1c1c;opacity:.45}
+  textarea::placeholder{color:var(--fg);opacity:.5}
   .zeile{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
   .btn{height:3.2rem;padding:0 1.3rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;
     text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;cursor:pointer;white-space:nowrap}
@@ -72,7 +72,7 @@
   body.beamer h1{font-size:calc(var(--s) * clamp(1.6rem,3.6vw,3.2rem))}
   body.beamer .fuss{font-size:clamp(.85rem,1.4vw,1.2rem)}
   #flaeche{flex:1;min-height:0;display:grid;gap:clamp(.7rem,1.6vw,1.4rem);grid-template-columns:repeat(var(--spalten,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
-  .tafel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.7rem;padding:clamp(.8rem,1.6vw,1.4rem);border:2px solid var(--fg);border-radius:.9rem;background:var(--karte);overflow:hidden}
+  .tafel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.7rem;padding:clamp(.8rem,1.6vw,1.4rem);border:1.5px solid var(--rand);border-radius:.9rem;background:var(--karte);overflow:hidden}
   .tafel-titel{font-weight:800;line-height:1.2;font-size:clamp(1rem,1.9vw,1.7rem);overflow-wrap:anywhere}
   .tafel-titel .frage-nr{font-size:.6em}
   .tafel-info{font-weight:800;font-size:clamp(.75rem,1.3vw,1.1rem);letter-spacing:.06em;text-transform:uppercase;opacity:.8;font-variant-numeric:tabular-nums}
@@ -91,14 +91,14 @@
   /* Freitext: Gruppen mit Stichwort */
   .gruppen{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:clamp(.5rem,1.2vh,1rem)}
   .gruppe-kopf{display:flex;align-items:baseline;gap:.6rem;font-weight:800;font-size:clamp(.95rem,1.8vw,1.6rem);border-bottom:.1em solid var(--fg);padding-bottom:.1em}
-  .gruppe-kopf b{font-variant-numeric:tabular-nums;font-size:.75em;background:var(--fg);color:var(--karte);border-radius:99px;padding:0 .6em}
+  .gruppe-kopf b{font-variant-numeric:tabular-nums;font-size:.75em;background:var(--fg);color:var(--grund);border-radius:99px;padding:0 .6em}
   .zettel{margin-top:.4rem;background:var(--feld);border-radius:.5rem;padding:.4em .7em;line-height:1.3;overflow-wrap:anywhere;font-weight:700;font-size:clamp(.8rem,1.4vw,1.25rem)}
   .rangliste{display:flex;flex-direction:column;gap:clamp(.4rem,1.2vh,.8rem)}
   .rang{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.6rem;row-gap:.15rem;font-weight:800;font-size:clamp(.9rem,1.7vw,1.5rem)}
   .rang em{grid-column:1 / 3;height:.5em;border-radius:99px;background:var(--balken)}
 
-  #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;
-    box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+  #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border-radius:.8rem;padding:10px;line-height:0;
+    box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer}
   #qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
   .eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
   .eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
@@ -111,7 +111,7 @@
 
   #overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);color:#1c1c1c;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
   #overlay.offen{display:flex}
-  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;line-height:0}
   #overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
   #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
   #overlay.mit-code .karte img{width:min(54vh,84vw)}
@@ -121,19 +121,17 @@
   #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
 
   /* Weiss: heller Grund, Kopfzeile in Lavendel */
-  body.m-weiss{--grund:#ffffff;--kopf:#a99bf0;--karte:#f5f3fe;--feld:#e4defb;--balken:#6b57d6}
+  body.m-weiss{--grund:#ffffff;--kopf:#a99bf0;--karte:#f4f1fe;--feld:#e4defb;--rand:#d9d2f6;--balken:#6b57d6}
   /* Dunkel: wie die Startseite, Lavendel als Akzent */
-  body.m-dunkel{--fg:#f2f2f2;--akzent:#a99bf0;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;--balken:#a99bf0;color-scheme:dark}
+  body.m-dunkel{--fg:#f2f2f2;--akzent:#a99bf0;--grund:#26282b;--kopf:#2f3236;--karte:#2f3236;--feld:#3a3d42;--rand:#44474c;--linie:#4a4d52;--balken:#a99bf0;color-scheme:dark}
   body.m-dunkel .kopf{color:var(--fg)}
   body.m-dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
   body.m-dunkel h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
   body.m-dunkel .btn:not(.sec){background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
-  body.m-dunkel .tafel,body.m-dunkel .frage{border-color:var(--linie)}
-  body.m-dunkel .stufe[aria-pressed=true],body.m-dunkel .zahl[aria-pressed=true]{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
+    body.m-dunkel .stufe[aria-pressed=true],body.m-dunkel .zahl[aria-pressed=true]{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
   body.m-dunkel .stufe[aria-pressed=true] i{border-color:#1c1c1c}
   body.m-dunkel .frage-nr,body.m-dunkel .gruppe-kopf b{background:var(--akzent);color:#1c1c1c}
-  body.m-dunkel textarea{background:#26282b;color:var(--fg)}
-  body.m-dunkel textarea::placeholder{color:var(--fg)}
+    body.m-dunkel textarea::placeholder{color:var(--fg)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   @media (max-width:520px){.status span{display:none}}
   .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
