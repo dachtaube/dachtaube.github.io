@@ -10,6 +10,7 @@
 - [Fragenwand (Fragen stellen und bewerten per Link/QR-Code, wichtigste Fragen auf dem Beamer)](https://dachtaube.github.io/fragenwand/)
 - [Wortwolke (Wörter oder kurze Antworten sammeln, live als Wolke oder Karten auf dem Beamer)](https://dachtaube.github.io/wortwolke/)
 - [Exit-Ticket (2 bis 4 Fragen zum Lektionsende per Link/QR-Code, anonyme Auswertung auf dem Beamer)](https://dachtaube.github.io/exitticket/)
+- [Eisbrecher-Bingo (Kennenlern-Bingo per Link/QR-Code oder Code, Fortschritt und Häufigkeiten auf dem Beamer)](https://dachtaube.github.io/bingo/)
 
 ## Lizenz
 © dachtaube (ZoF). Alle Tools stehen unter CC BY-NC-SA 4.0, ausser:

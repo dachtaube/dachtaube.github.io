@@ -33,7 +33,8 @@ const KURZCODE_ZIELE = {
   wand: id => 'fragenwand/frage.html?w=' + id,
   wolke: id => 'wortwolke/wolke.html?w=' + id,
   speeddating: id => 'partnerinterview/speeddating.html?s=' + id,
-  ticket: id => 'exitticket/ticket.html?t=' + id
+  ticket: id => 'exitticket/ticket.html?t=' + id,
+  bingo: id => 'bingo/bingo.html?b=' + id
 };
 
 /* Startseite = Ordner, in dem diese Datei liegt */

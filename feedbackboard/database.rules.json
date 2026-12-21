@@ -5,7 +5,7 @@
     "statistik": {
       ".read": true,
       "$tool": {
-        ".validate": "$tool.matches(/^(startseite|toolbox|partnerinterview|feedbackboard|checkin|umfrage|warteschlange|eilemitweile|fragenwand|wortwolke|exitticket)$/)",
+        ".validate": "$tool.matches(/^(startseite|toolbox|partnerinterview|feedbackboard|checkin|umfrage|warteschlange|eilemitweile|fragenwand|wortwolke|bingo|exitticket)$/)",
         "$tag": {
           ".write": "$tag.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)",
           ".validate": "newData.isNumber()"
@@ -316,10 +316,10 @@
     "kurzcodes": {
       "$code": {
         ".read": "$code.matches(/^[A-HJKMNP-Z2-9]{5}$/)",
-        ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{5}$/) && (newData.exists() ? ((!data.exists() || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now)))) && ((newData.child('typ').val() === 'board' && (newData.parent().parent().child('boards').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'umfrage' && (newData.parent().parent().child('umfragen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wolke' && (newData.parent().parent().child('wolken').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'ticket' && (newData.parent().parent().child('tickets').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'schlange' && (newData.parent().parent().child('schlangen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wand' && (newData.parent().parent().child('waende').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'speeddating' && newData.parent().parent().child('speeddating').child(newData.child('id').val()).child('meta/owner').val() === auth.uid))) : (data.exists() && (((data.child('typ').val() === 'board' && (root.child('boards').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'umfrage' && (root.child('umfragen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wolke' && (root.child('wolken').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'ticket' && (root.child('tickets').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'schlange' && (root.child('schlangen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wand' && (root.child('waende').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'speeddating' && root.child('speeddating').child(data.child('id').val()).child('meta/owner').val() === auth.uid)) || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now))))))",
+        ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{5}$/) && (newData.exists() ? ((!data.exists() || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'bingo' && (!root.child('bingos').child(data.child('id').val()).child('meta').exists() || root.child('bingo-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now)))) && ((newData.child('typ').val() === 'board' && (newData.parent().parent().child('boards').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'umfrage' && (newData.parent().parent().child('umfragen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wolke' && (newData.parent().parent().child('wolken').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'ticket' && (newData.parent().parent().child('tickets').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'schlange' && (newData.parent().parent().child('schlangen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'bingo' && (newData.parent().parent().child('bingos').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wand' && (newData.parent().parent().child('waende').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'speeddating' && newData.parent().parent().child('speeddating').child(newData.child('id').val()).child('meta/owner').val() === auth.uid))) : (data.exists() && (((data.child('typ').val() === 'board' && (root.child('boards').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'umfrage' && (root.child('umfragen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wolke' && (root.child('wolken').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'ticket' && (root.child('tickets').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'schlange' && (root.child('schlangen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'bingo' && (root.child('bingos').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wand' && (root.child('waende').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'speeddating' && root.child('speeddating').child(data.child('id').val()).child('meta/owner').val() === auth.uid)) || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'bingo' && (!root.child('bingos').child(data.child('id').val()).child('meta').exists() || root.child('bingo-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now))))))",
         ".validate": "newData.hasChildren(['typ', 'id'])",
         "typ": {
-          ".validate": "newData.val() === 'board' || newData.val() === 'umfrage' || newData.val() === 'schlange' || newData.val() === 'wand' || newData.val() === 'wolke' || newData.val() === 'speeddating' || newData.val() === 'ticket'"
+          ".validate": "newData.val() === 'board' || newData.val() === 'umfrage' || newData.val() === 'schlange' || newData.val() === 'bingo' || newData.val() === 'wand' || newData.val() === 'wolke' || newData.val() === 'speeddating' || newData.val() === 'ticket'"
         },
         "id": {
           ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"
@@ -550,6 +550,102 @@
         "$uid": {
           ".read": "auth != null && $uid === auth.uid",
           ".write": "auth != null && $uid === auth.uid && newData.exists() && root.child('wand-geheim').child($w).exists() && newData.val() === root.child('wand-geheim').child($w).val()",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+    "bingos": {
+      "$l": {
+        ".read": "$l.matches(/^[a-z0-9]{12}$/) && (!root.child('bingo-ablauf').child($l).exists() || root.child('bingo-ablauf').child($l).val() > now)",
+        ".write": "auth != null && !newData.exists() && ((root.child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists()) || root.child('bingo-ablauf').child($l).val() < now)",
+        "meta": {
+          ".write": "auth != null && $l.matches(/^[a-z0-9]{12}$/) && (data.exists() ? (root.child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists()) : newData.child('owner').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['titel', 'owner'])",
+          "owner": {
+            ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())"
+          },
+          "titel": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "gesperrt": {
+            ".validate": "newData.isBoolean()"
+          },
+          "groesse": {
+            ".validate": "newData.val() === 9 || newData.val() === 16"
+          },
+          "mehrfach": {
+            ".validate": "newData.isBoolean()"
+          },
+          "vorlage": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "aussagen": {
+            ".validate": "newData.hasChildren()",
+            "$i": {
+              ".validate": "$i.matches(/^([0-9]|[1-3][0-9])$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            }
+          },
+          "darstellung": {
+            ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'"
+          },
+          "frist": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "ablauf": {
+            ".validate": "newData.isNumber()"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
+          },
+          "$andere": {
+            ".validate": false
+          }
+        },
+        "spieler": {
+          ".write": "auth != null && !newData.exists() && (root.child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists())",
+          "$uid": {
+            ".write": "auth != null && root.child('bingos').child($l).child('meta').exists() && ((root.child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists()) || ($uid === auth.uid && (data.exists() || root.child('bingos').child($l).child('meta').child('gesperrt').val() !== true)))",
+            ".validate": "newData.hasChildren(['kz', 'karte'])",
+            "kz": {
+              ".validate": "newData.isString() && newData.val().matches(/^[BDFGKLMNPRST][AEIOU][BDFGKLMNPRST][AEIOU]$/) && (!data.exists() || data.val() === newData.val())"
+            },
+            "karte": {
+              ".validate": "newData.isString() && newData.val().matches(/^([0-9]|[1-3][0-9])(,([0-9]|[1-3][0-9])){8,15}$/) && (!data.exists() || data.val() === newData.val())"
+            },
+            "treffer": {
+              "$a": {
+                ".validate": "$a.matches(/^([0-9]|[1-3][0-9])$/) && newData.isString() && newData.val().matches(/^[BDFGKLMNPRST][AEIOU][BDFGKLMNPRST][AEIOU]$/) && newData.val() !== newData.parent().parent().child('kz').val()"
+              }
+            },
+            "$andere": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "bingo-ablauf": {
+      "$l": {
+        ".read": "auth != null",
+        ".write": "auth != null && (newData.exists() ? (newData.parent().parent().child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists()) : ((root.child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists()) || data.val() < now))",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "bingo-geheim": {
+      "$l": {
+        ".write": "auth != null && (newData.exists() ? (!data.exists() && newData.parent().parent().child('bingos').child($l).child('meta/owner').val() === auth.uid) : ((root.child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists()) || root.child('bingo-ablauf').child($l).val() < now))",
+        ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+      }
+    },
+    "bingo-leiter": {
+      "$l": {
+        ".write": "auth != null && !newData.exists() && ((root.child('bingos').child($l).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child($l).child(auth.uid).exists()) || root.child('bingo-ablauf').child($l).val() < now)",
+        "$uid": {
+          ".read": "auth != null && $uid === auth.uid",
+          ".write": "auth != null && $uid === auth.uid && newData.exists() && root.child('bingo-geheim').child($l).exists() && newData.val() === root.child('bingo-geheim').child($l).val()",
           ".validate": "newData.isString()"
         }
       }

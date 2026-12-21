@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#d9c28f">
+<title>Eisbrecher-Bingo</title>
+<style>
+  :root{
+    --fg:#1c1c1c;--akzent:#ffffff;--linie:rgba(28,28,28,.35);
+    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --grund:#d9c28f;--karte:rgba(28,28,28,.07);--feld:rgba(28,28,28,.06);--blatt:#e6d3a6;
+    --ok-bg:#1c1c1c;--ok-fg:#ffffff;--rot:#b3301a;
+    --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+  }
+  /* Hell: Grund in der Kachelfarbe (Flieder), weisse Karten, dunkle Schrift */
+  body.dunkel{--blatt:#36383d;--fg:#fbfbf9;--linie:#4a4c52;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--akzent:#d9c28f;--ok-bg:#d9c28f;--ok-fg:#1c1c1c;--rot:#f07a62;color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+  button,input{font-family:inherit;color:inherit}
+
+  /* Kopfzeile */
+  .kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:var(--karte);min-height:3.4rem}
+  .kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+  .status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#2e9e4f}
+  .status.aus::before{background:#d33}
+  .knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid var(--fg);border-radius:.45em;background:var(--karte);cursor:pointer;
+    font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;gap:.35em}
+  .knopf:hover{background:var(--fg);color:var(--grund)}
+  .knopf:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+
+  main{flex:1;width:100%;max-width:34rem;margin:0 auto;padding:1.3rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+  h1{font-weight:800;font-size:clamp(1.4rem,5vw,2rem);line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+  .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;opacity:.75}
+  .serif{font-family:var(--serif);font-style:italic;line-height:1.4}
+  .sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
+  body.dunkel .sperre{color:var(--grund)}
+
+  #spiel{display:flex;flex-direction:column;gap:.9rem}
+  /* Kennzeichen */
+  .kennzeichen{display:flex;align-items:center;gap:.9rem;background:var(--karte);border:2px solid var(--linie);border-radius:.7rem;padding:.65rem .9rem}
+  .kennzeichen .kz{font-weight:800;font-size:2rem;letter-spacing:.08em;line-height:1;font-variant-numeric:tabular-nums}
+  .kennzeichen small{display:block;font-size:.8rem;line-height:1.3;opacity:.8}
+
+  /* Fortschritt */
+  .fortschritt{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font-weight:800}
+  .fortschritt .zahl{font-size:1.15rem}
+  .balken{height:.7rem;border-radius:99px;background:var(--feld);border:2px solid var(--fg);overflow:hidden}
+  .balken i{display:block;height:100%;background:var(--fg);width:0;transition:width .4s ease}
+  .jubel{font-weight:800;font-size:1.1rem;line-height:1.3;text-align:center;background:var(--ok-bg);color:var(--ok-fg);border-radius:.7rem;padding:.7rem .9rem}
+
+  /* Bingokarte */
+  #karte{display:grid;gap:.4rem}
+  #karte.n3{grid-template-columns:repeat(3,1fr)}
+  #karte.n4{grid-template-columns:repeat(4,1fr)}
+  .feld{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:.35em;
+    border:2px solid var(--linie);border-radius:.55rem;background:var(--karte);cursor:pointer;line-height:1.15;font-weight:700;
+    hyphens:auto;overflow-wrap:anywhere;overflow:hidden;transition:transform .12s ease,background .2s,color .2s}
+  #karte.n3 .feld{font-size:clamp(.7rem,3.3vw,1rem)}
+  #karte.n4 .feld{font-size:clamp(.56rem,2.5vw,.8rem);padding:.25em}
+  .feld:hover{transform:translateY(-2px)}
+  .feld:active{transform:translateY(1px)}
+  .feld:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+  .feld.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bg)}
+  .feld.reihe{box-shadow:0 0 0 .22em var(--grund),0 0 0 .38em var(--fg)}
+  .feld .haken{position:absolute;right:.25em;top:.25em;width:1.15em;height:1.15em;opacity:.9}
+  .feld .von{position:absolute;left:0;right:0;bottom:.2em;font-size:.7em;letter-spacing:.14em;opacity:.8;font-weight:800}
+  .feld.ok span.t{padding-bottom:.9em}
+  .hinweis{font-family:var(--serif);font-style:italic;font-size:.9rem;line-height:1.4;opacity:.85}
+
+  /* Knöpfe */
+  .btn{
+    font:800 .85rem var(--sans);text-transform:uppercase;letter-spacing:.08em;min-height:3rem;padding:.6em 1.1em;
+    border:.14em solid var(--fg);border-radius:.45em;background:transparent;color:var(--fg);cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:.45em;transition:transform .12s ease;white-space:nowrap
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+  .btn.voll{background:var(--fg);color:var(--grund)}
+  .zeile{display:flex;gap:.5rem;flex-wrap:wrap}
+
+  /* Blatt zum Bestätigen */
+  #blatt-hinten{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:none}
+  #blatt-hinten.offen{display:block}
+  #blatt{position:fixed;left:0;right:0;bottom:0;z-index:81;max-width:34rem;margin:0 auto;background:var(--blatt);color:var(--fg);border:.14em solid var(--fg);border-bottom:0;
+    border-radius:1rem 1rem 0 0;padding:1.1rem 1rem 1.4rem;display:none;flex-direction:column;gap:.8rem}
+  #blatt.offen{display:flex}
+  #blatt .aussage{font-weight:800;font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
+  #blatt form{display:flex;gap:.5rem}
+  #kz-feld{width:8em;height:3rem;font:800 1.5rem var(--sans);letter-spacing:.12em;text-transform:uppercase;text-align:center;border:.14em solid var(--fg);border-radius:.45em;background:var(--feld);outline:none}
+  #kz-feld:focus{outline:3px solid var(--fg);outline-offset:1px}
+  #kz-feld::placeholder{font-size:.9rem;letter-spacing:.05em;text-transform:none;opacity:.5;font-weight:400}
+  #blatt .fehler{color:var(--rot);font-weight:700;font-size:.9rem;min-height:1.2em}
+
+  /* Beamer */
+  #beamer{display:none}
+  body.beamer{height:100vh;overflow:hidden}
+  body.beamer main{display:none}
+  body.beamer #beamer{display:grid;flex:1;min-height:0;overflow:hidden;font-size:calc(var(--s) * clamp(1rem,1.9vw,1.6rem));
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:calc(var(--s) * 2.4rem);align-content:start;
+    padding:clamp(1.2rem,4vh,3rem) clamp(1.2rem,4.5vw,4rem);padding-right:calc(clamp(1.2rem,4.5vw,4rem) + var(--qr-platz,0px))}
+  body.beamer .kopf{display:none}
+  #beamer h1{font-size:1.5em;grid-column:1/-1}
+  #beamer .spalte{display:flex;flex-direction:column;gap:calc(var(--s) * 1.8rem);min-width:0}
+  #beamer .gross{font-weight:800;font-size:5em;line-height:1;font-variant-numeric:tabular-nums}
+  #beamer .gross small{font-size:.4em;margin-left:.1em}
+  #beamer .balken{height:1.1em;border-width:.14em}
+  #beamer .unter{opacity:.8;font-size:.85em;margin-top:.5em}
+  .kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
+  .kachel{background:var(--karte);border:2px solid var(--linie);border-radius:.7rem;padding:.55em .7em}
+  .kachel b{display:block;font-size:2.1em;line-height:1.05;font-variant-numeric:tabular-nums}
+  .kachel span{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.62em;opacity:.8}
+  .haeufig{display:flex;flex-direction:column;gap:.55em}
+  .haeufig .zeile-h{display:grid;grid-template-columns:minmax(0,1fr) 2.2em;gap:.15em .6em;align-items:center}
+  .haeufig .text{grid-column:1/-1;font-weight:700;font-size:.85em;line-height:1.15;overflow-wrap:anywhere}
+  .haeufig .bahn{height:.7em;border-radius:99px;background:var(--feld);border:.1em solid var(--fg);overflow:hidden}
+  .haeufig .bahn i{display:block;height:100%;background:var(--fg)}
+  .haeufig .n{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+  .ueberraschung{background:var(--ok-bg);color:var(--ok-fg);border-radius:.9rem;padding:.8em 1em}
+  .ueberraschung .kicker{opacity:.85}
+  .ueberraschung .aussage{font-weight:800;font-size:1.3em;line-height:1.2;margin:.25em 0 .3em;overflow-wrap:anywhere}
+  .ueberraschung p{font-size:.85em;opacity:.9;line-height:1.3}
+  .leer-hinweis{font-family:var(--serif);font-style:italic;opacity:.8;line-height:1.35}
+
+  #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;cursor:pointer}
+  #qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+  .eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
+  .eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+
+  #meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+  #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+  .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+    padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  #overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--grund);color:var(--fg);align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+  #overlay.offen{display:flex}
+  #overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+  #overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+  #overlay.mit-code .karte img{width:min(54vh,84vw)}
+  #overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+  #overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+  #overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+  #overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+  #overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:520px){.status span{display:none}}
+  /* Schlichte Strichsymbole (folgen der Textfarbe) */
+  .ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-haken{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
+  .ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <span class="marke">Eisbrecher-Bingo</span>
+  <span class="status" id="status"><span>verbinde …</span></span>
+  <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen">QR</button>
+</header>
+
+<div id="meldung"><p>Bingo wird geladen …</p></div>
+
+<main id="inhalt" hidden>
+  <h1 id="titel"></h1>
+  <div class="sperre" id="sperre" hidden><span class="ic ic-schloss" aria-hidden="true"></span> Der Beitritt ist geschlossen. Neue Karten gibt es gerade nicht.</div>
+
+  <section id="spiel" hidden>
+    <div class="kennzeichen">
+      <div class="kz" id="mein-kz"></div>
+      <small>Dein Kennzeichen. Nenne es, wenn dich jemand fragt, und trage ein, wenn dir jemand etwas bestätigt.</small>
+    </div>
+    <div class="fortschritt"><span class="zahl" id="fort-zahl"></span><span id="fort-reihen"></span></div>
+    <div class="balken" aria-hidden="true"><i id="fort-balken"></i></div>
+    <div class="jubel" id="jubel" hidden></div>
+    <div class="kicker">Finde jemanden, die oder der …</div>
+    <div id="karte"></div>
+    <p class="hinweis" id="hinweis"></p>
+  </section>
+</main>
+
+<!-- Beamer: Fortschritt, Häufigkeiten, Überraschung der Runde -->
+<div id="beamer">
+  <h1 id="b-titel"></h1>
+  <div class="spalte">
+    <div>
+      <div class="kicker">Fortschritt der Gruppe</div>
+      <div class="gross"><span id="b-prozent">0</span><small>%</small></div>
+      <div class="balken" style="margin-top:.6em" aria-hidden="true"><i id="b-balken"></i></div>
+      <div class="unter" id="b-unter"></div>
+    </div>
+    <div class="kacheln">
+      <div class="kachel"><b id="b-personen">0</b><span>Personen</span></div>
+      <div class="kachel"><b id="b-reihen">0</b><span>mit Reihe</span></div>
+      <div class="kachel"><b id="b-voll">0</b><span>alle Felder</span></div>
+    </div>
+    <div class="ueberraschung" id="b-ueber" hidden>
+      <div class="kicker">Überraschung der Runde</div>
+      <div class="aussage" id="b-ueber-text"></div>
+      <p id="b-ueber-zahl"></p>
+    </div>
+  </div>
+  <div class="spalte">
+    <div class="kicker">Häufigkeiten: Wie oft wurde bestätigt?</div>
+    <div class="haeufig" id="b-haeufig"></div>
+  </div>
+</div>
+
+<div id="blatt-hinten"></div>
+<div id="blatt" role="dialog" aria-modal="true" aria-labelledby="blatt-aussage">
+  <div class="kicker" id="blatt-kicker">Finde jemanden, die oder der …</div>
+  <div class="aussage" id="blatt-aussage"></div>
+  <p class="hinweis" id="blatt-text"></p>
+  <form id="blatt-form" autocomplete="off">
+    <input type="text" id="kz-feld" maxlength="4" placeholder="z. B. TOBI" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Kennzeichen der anderen Person">
+    <button type="submit" class="btn voll" id="blatt-ok"><span class="ic ic-haken" aria-hidden="true"></span> Bestätigen</button>
+  </form>
+  <div class="fehler" id="blatt-fehler" role="alert"></div>
+  <div class="zeile">
+    <button class="btn" id="blatt-zurueck" hidden>Bestätigung zurücknehmen</button>
+    <button class="btn" id="blatt-zu">Schliessen</button>
+  </div>
+</div>
+
+<div id="qr-ecke" hidden title="Gross zeigen"></div>
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
+  <div class="link" id="overlay-link"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="sync.js"></script>
+<script src="../qr.js"></script>
+<script src="../kurzcode.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const param = new URLSearchParams(location.search);
+const bingoId = (param.get('b') || '').toLowerCase();
+const beamer = param.get('beamer') === '1';
+document.body.classList.toggle('beamer', beamer);
+
+let ich = null, verbindung = null, toastTimer = null;
+let daten = { meta: null, spieler: {} };
+let beigetreten = false;        // Beitritt läuft oder ist geschehen
+let hatteKarte = false;
+let offenFeld = null;           // Aussage, die im Blatt geöffnet ist
+let qrEcke = beamer && localStorage.getItem('bingo-qr-ecke') !== 'aus';
+
+const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
+
+$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-ecke').addEventListener('click', zeigeGross);
+$('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('overlay').classList.remove('offen'); schliesseBlatt(); } });
+$('blatt-hinten').addEventListener('click', schliesseBlatt);
+$('blatt-zu').addEventListener('click', schliesseBlatt);
+$('blatt-form').addEventListener('submit', e => { e.preventDefault(); bestaetige(); });
+$('kz-feld').addEventListener('input', () => { $('kz-feld').value = kzNormal($('kz-feld').value).slice(0, 4); $('blatt-fehler').textContent = ''; });
+$('blatt-zurueck').addEventListener('click', nimmZurueck);
+addEventListener('resize', () => beamer && einpassen());
+
+starte();
+
+async function starte() {
+  if (!BINGO_ID.test(bingoId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Kursleitung verwenden.');
+  try { ich = await meineKennung(); }
+  catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
+  verbindung = verbinde(bingoId, { beiAenderung, beiStatus });
+}
+
+function beiStatus(text, ok) {
+  $('status').firstElementChild.textContent = text;
+  $('status').classList.toggle('aus', !ok);
+}
+
+function zeigeMeldung(text) {
+  $('meldung').hidden = false;
+  $('inhalt').hidden = true;
+  $('meldung').firstElementChild.textContent = text;
+}
+
+const meine = () => ich && daten.spieler[ich] ? spielerListe(daten).find(s => s.uid === ich) || null : null;
+
+function beiAenderung(baum) {
+  daten = { meta: baum.meta || null, spieler: baum.spieler || {} };
+  if (!daten.meta) return zeigeMeldung('Dieses Bingo gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
+  const m = daten.meta;
+  $('meldung').hidden = true;
+  $('inhalt').hidden = beamer;
+  document.body.classList.toggle('dunkel', m.darstellung === 'dunkel');
+  document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#2b2d31' : '#d9c28f';
+  document.title = (m.titel || 'Eisbrecher-Bingo') + ' · Eisbrecher-Bingo';
+
+  if (!beamer) {
+    /* Karte wurde von der Kursleitung entfernt (neue Runde): neue Karte holen */
+    if (hatteKarte && !daten.spieler[ich] && beigetreten) { beigetreten = false; toast('Neue Runde: Du bekommst eine neue Karte.'); }
+    if (!daten.spieler[ich] && !beigetreten && !m.gesperrt && ich && aussagenListe(m).length >= (m.groesse === 16 ? 16 : 9)) trittBei();
+    hatteKarte = !!daten.spieler[ich];
+  }
+  zeichne();
+}
+
+/* ── Beitritt: Karte ziehen, Kennzeichen vergeben ─────────── */
+async function trittBei() {
+  beigetreten = true;
+  const m = daten.meta, g = m.groesse === 16 ? 16 : 9;
+  const vergeben = new Set(spielerListe(daten).map(s => s.kz));
+  const kz = neuesKennzeichen(vergeben);
+  if (!kz) { beigetreten = false; return toast('Gerade sind alle Kennzeichen vergeben.'); }
+  const karte = ziehKarte(aussagenListe(m).map(([i]) => i), g);
+  const ok = await verbindung.schreibe('spieler/' + ich, { kz, karte: karte.join(',') });
+  if (!ok) { beigetreten = false; toast('Beitritt nicht möglich – vielleicht ist das Bingo geschlossen.'); }
+}
+
+function zeichne() {
+  const m = daten.meta;
+  $('titel').textContent = m.titel || 'Eisbrecher-Bingo';
+  if (beamer) return zeichneBeamer();
+  const s = meine();
+  $('sperre').hidden = !(m.gesperrt && !s);
+  $('spiel').hidden = !s;
+  if (!s) return;
+  const g = m.groesse === 16 ? 16 : 9, n = seite(g);
+  const text = Object.fromEntries(aussagenListe(m));
+  const st = kartenStand(s, g);
+  const reihenFelder = new Set();
+  reihenVon(g).filter(r => r.every(i => s.treffer[s.karte[i]] !== undefined)).forEach(r => r.forEach(i => reihenFelder.add(i)));
+
+  $('mein-kz').textContent = s.kz;
+  $('fort-zahl').textContent = st.bestaetigt + ' von ' + g + ' bestätigt';
+  $('fort-reihen').textContent = st.reihen ? mz(st.reihen, 'Reihe', 'Reihen') : '';
+  $('fort-balken').style.width = Math.round(st.bestaetigt / g * 100) + '%';
+  $('jubel').hidden = !st.reihen;
+  $('jubel').textContent = st.voll ? 'Volle Karte! Alle Felder sind bestätigt.' : (st.reihen === 1 ? 'Bingo! Eine Reihe ist vollständig.' : 'Bingo! ' + st.reihen + ' Reihen sind vollständig.');
+
+  const karte = $('karte');
+  karte.className = 'n' + n;
+  const schluessel = s.karte.join(',') + '|' + JSON.stringify(s.treffer) + '|' + [...reihenFelder].join(',');
+  if (karte.dataset.stand !== schluessel) {
+    karte.dataset.stand = schluessel;
+    karte.innerHTML = '';
+    s.karte.forEach((a, pos) => {
+      const von = s.treffer[a];
+      const b = document.createElement('button');
+      b.className = 'feld' + (von ? ' ok' : '') + (reihenFelder.has(pos) ? ' reihe' : '');
+      b.type = 'button';
+      const t = document.createElement('span');
+      t.className = 't';
+      t.textContent = text[a] || '';
+      b.appendChild(t);
+      if (von) {
+        const h = document.createElement('span');
+        h.className = 'ic ic-haken haken';
+        h.setAttribute('aria-hidden', 'true');
+        const v = document.createElement('span');
+        v.className = 'von';
+        v.textContent = von;
+        b.append(h, v);
+        b.setAttribute('aria-label', (text[a] || '') + ', bestätigt von ' + von);
+      } else b.setAttribute('aria-label', (text[a] || '') + ', noch nicht bestätigt');
+      b.addEventListener('click', () => oeffneBlatt(a));
+      karte.appendChild(b);
+    });
+  }
+  /* Wie oft habe ich anderen schon bestätigt? */
+  const geholfen = spielerListe(daten).reduce((z, p) => z + Object.values(p.treffer).filter(k => k === s.kz).length, 0);
+  $('hinweis').textContent = (st.bestaetigt === 0
+    ? 'Tippe ein Feld an, sobald dir jemand bestätigt hat, dass die Aussage auf ihn oder sie zutrifft.'
+    : 'Tippe ein bestätigtes Feld an, um die Bestätigung zurückzunehmen.')
+    + (geholfen ? ' Du hast schon ' + mz(geholfen, 'Mal', 'Mal') + ' bestätigt.' : '');
+  if (offenFeld !== null) aktualisiereBlatt();
+}
+
+/* ── Bestätigen ───────────────────────────────────────────── */
+function oeffneBlatt(a) {
+  offenFeld = a;
+  $('kz-feld').value = '';
+  $('blatt-fehler').textContent = '';
+  aktualisiereBlatt();
+  $('blatt-hinten').classList.add('offen');
+  $('blatt').classList.add('offen');
+  if (!meine().treffer[a]) setTimeout(() => $('kz-feld').focus(), 50);
+}
+function aktualisiereBlatt() {
+  const s = meine();
+  if (!s || offenFeld === null) return schliesseBlatt();
+  const text = Object.fromEntries(aussagenListe(daten.meta));
+  const von = s.treffer[offenFeld];
+  $('blatt-aussage').textContent = text[offenFeld] || '';
+  $('blatt-form').hidden = !!von;
+  $('blatt-zurueck').hidden = !von;
+  $('blatt-text').textContent = von
+    ? 'Bestätigt von ' + von + '.'
+    : 'Frag jemanden, auf den das zutrifft. Die Person nennt dir ihr Kennzeichen (steht oben auf ihrem Handy). Gib es hier ein.';
+}
+function schliesseBlatt() {
+  offenFeld = null;
+  $('blatt').classList.remove('offen');
+  $('blatt-hinten').classList.remove('offen');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+async function bestaetige() {
+  const s = meine();
+  if (!s || offenFeld === null) return;
+  const kz = kzNormal($('kz-feld').value);
+  const fehler = t => { $('blatt-fehler').textContent = t; $('kz-feld').focus(); };
+  if (!KZ_MUSTER.test(kz)) return fehler('Ein Kennzeichen hat 4 Buchstaben, z. B. TOBI.');
+  if (kz === s.kz) return fehler('Das ist dein eigenes Kennzeichen. Frag eine andere Person.');
+  if (!spielerListe(daten).some(p => p.kz === kz)) return fehler('Dieses Kennzeichen gibt es nicht. Prüfe es auf dem Handy der anderen Person.');
+  if (!daten.meta.mehrfach && Object.values(s.treffer).includes(kz)) return fehler('Diese Person hat dir schon ein Feld bestätigt. Such für jedes Feld eine andere Person.');
+  const a = offenFeld;
+  if (navigator.vibrate) navigator.vibrate(15);
+  const ok = await verbindung.schreibe('spieler/' + ich + '/treffer/' + a, kz);
+  if (!ok) return fehler('Das ging nicht. Bitte nochmals versuchen.');
+  schliesseBlatt();
+}
+function nimmZurueck() {
+  if (offenFeld === null) return;
+  verbindung.schreibe('spieler/' + ich + '/treffer/' + offenFeld, null);
+  schliesseBlatt();
+}
+
+/* ── Beamer ───────────────────────────────────────────────── */
+const SEITE_ZEILEN = 8;
+function zeichneBeamer() {
+  const w = auswerten(daten);
+  $('b-titel').textContent = daten.meta.titel || 'Eisbrecher-Bingo';
+  const prozent = Math.round(w.anteil * 100);
+  $('b-prozent').textContent = prozent;
+  $('b-balken').style.width = prozent + '%';
+  $('b-unter').textContent = w.personen
+    ? w.summe + ' von ' + w.felder + ' Feldern bestätigt'
+    : 'Noch niemand dabei. Scanne den QR-Code oder gib den Code ein.';
+  $('b-personen').textContent = w.personen;
+  $('b-reihen').textContent = w.mitReihe;
+  $('b-voll').textContent = w.voll;
+
+  const u = w.ueberraschung;
+  $('b-ueber').hidden = !u;
+  if (u) {
+    $('b-ueber-text').textContent = 'Jemand, die oder der ' + u.text;
+    $('b-ueber-zahl').textContent = 'Nur ' + mz(u.zahl, 'Mal', 'Mal') + ' bestätigt, obwohl die Aussage auf ' + mz(u.karten, 'Karte', 'Karten') + ' stand.';
+  }
+
+  /* Häufigkeiten: die am häufigsten bestätigten Aussagen */
+  const oben = w.zeilen.filter(z => z.zahl > 0).sort((a, b) => b.zahl - a.zahl || a.i - b.i).slice(0, SEITE_ZEILEN);
+  const max = oben.length ? oben[0].zahl : 1;
+  const box = $('b-haeufig');
+  box.innerHTML = '';
+  if (!oben.length) {
+    const p = document.createElement('p');
+    p.className = 'leer-hinweis';
+    p.textContent = 'Sobald die ersten Felder bestätigt sind, erscheinen hier die häufigsten Aussagen.';
+    box.appendChild(p);
+  }
+  oben.forEach(z => {
+    const r = document.createElement('div');
+    r.className = 'zeile-h';
+    const t = document.createElement('div');
+    t.className = 'text';
+    t.textContent = z.text;
+    const bahn = document.createElement('div');
+    bahn.className = 'bahn';
+    const i = document.createElement('i');
+    i.style.width = Math.max(3, Math.round(z.zahl / max * 100)) + '%';
+    bahn.appendChild(i);
+    const n = document.createElement('div');
+    n.className = 'n';
+    n.textContent = z.zahl;
+    r.append(t, bahn, n);
+    box.appendChild(r);
+  });
+  zeigeQrEcke(qrEcke);
+}
+
+/* Alles so gross wie möglich, ohne Scrollen */
+function einpassen() {
+  if (!daten.meta) return;
+  const root = document.documentElement, b = $('beamer');
+  const passt = () => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1;
+  let s = 1.5;
+  root.style.setProperty('--s', s);
+  while (s > .35 && !passt()) { s = Math.round((s - .05) * 100) / 100; root.style.setProperty('--s', s); }
+}
+
+/* ── QR-Code und Kurzcode ─────────────────────────────────── */
+const teilnahmeLink = () => new URL('bingo.html?b=' + bingoId, location.href).href;
+
+function qrBild() {
+  const img = new Image();
+  img.alt = 'QR-Code zum Bingo';
+  img.src = qrDatenUrl(teilnahmeLink());
+  return img;
+}
+function codeFett(code) {
+  const b = document.createElement('b');
+  b.textContent = code;
+  return b;
+}
+function zeigeQrEcke(an) {
+  qrEcke = an;
+  localStorage.setItem('bingo-qr-ecke', an ? 'an' : 'aus');
+  const e = $('qr-ecke');
+  if (an && !e.firstChild) { const img = qrBild(); img.addEventListener('load', () => zeigeQrEcke(qrEcke)); e.appendChild(img); }
+  const code = daten.meta && daten.meta.code;
+  let el = e.querySelector('.eck-code');
+  if (code && !el) { el = document.createElement('div'); el.className = 'eck-code'; e.appendChild(el); }
+  if (el && !code) el.remove();
+  if (code && el.dataset.code !== code) {
+    el.dataset.code = code;
+    el.innerHTML = '';
+    el.append(kurzcodeAdresse(), codeFett(code));
+  }
+  e.hidden = !an;
+  document.body.style.setProperty('--qr-platz', an ? (e.offsetWidth + 16) + 'px' : '0px');
+  einpassen();
+}
+function zeigeGross() {
+  $('overlay-titel').textContent = (daten.meta && daten.meta.titel) || 'Eisbrecher-Bingo';
+  $('overlay-bild').innerHTML = '';
+  $('overlay-bild').appendChild(qrBild());
+  $('overlay-link').textContent = teilnahmeLink();
+  const code = daten.meta && daten.meta.code;
+  $('overlay').classList.toggle('mit-code', !!code);
+  $('overlay-code').hidden = !code;
+  $('overlay-code').innerHTML = '';
+  if (code) $('overlay-code').append('Code auf ' + kurzcodeAdresse(), codeFett(code));
+  $('overlay').classList.add('offen');
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
