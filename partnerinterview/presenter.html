@@ -130,6 +130,11 @@
 
   .schalter{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:var(--fs-text);text-transform:none;letter-spacing:0;opacity:1;margin:0;cursor:pointer}
   .schalter input{width:1.4rem;height:1.4rem;accent-color:var(--fg);flex:none}
+  #steuerung{margin-top:1rem;border:.14em solid var(--fg);border-radius:.45em;padding:1rem}
+  .steuer-zeit{font-weight:800;font-size:clamp(2.4rem,6vw,3.6rem);font-variant-numeric:tabular-nums;line-height:1}
+  .steuer-text{font-family:var(--serif);font-style:italic;margin:.4rem 0 .9rem;line-height:1.35}
+  .ic-start{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M7.5 5v14l11-7z'/%3E%3C/svg%3E")}
+  .ic-stopp{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='6' y='6' width='12' height='12'/%3E%3C/svg%3E")}
   .rl-felder{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1rem}
   .rl-felder input{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
   .rl-felder label{margin-bottom:.4rem}
@@ -209,6 +214,16 @@
       <div class="hint">Zwei Reihen sitzen sich gegenüber. Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter – so spricht jede Person in Reihe A mit allen in Reihe B, ohne Wiederholung. Jede Runde hat eine Leitfrage aus dem Fragensatz. Alle Handys laufen synchron: Du startest, die Handys und der Beamer folgen.</div>
       <div id="rl-optionen" hidden>
         <div class="tipp" id="sitzung-box" style="margin-top:1rem"></div>
+        <div id="steuerung" hidden>
+          <div class="steuer-zeit" id="steuer-zeit"></div>
+          <div class="steuer-text" id="steuer-text"></div>
+          <div class="zeile">
+            <button class="btn btn-link" id="st-los"><span class="ic ic-start" aria-hidden="true"></span> Los</button>
+            <button class="btn btn-sec" id="st-stopp"><span class="ic ic-stopp" aria-hidden="true"></span> Stopp</button>
+            <button class="btn btn-sec" id="st-zurueck">← Runde zurück</button>
+            <button class="btn btn-sec" id="st-weiter">Runde weiter →</button>
+          </div>
+        </div>
         <div class="zeile" style="margin-top:.8rem">
           <button class="btn btn-link" id="sitzung-start">Sitzung starten</button>
           <button class="btn btn-sec" id="sitzung-ende" hidden>Sitzung beenden</button>
@@ -241,7 +256,7 @@
       <div class="tipp" id="tipp" hidden></div>
       <div class="tipp" id="lokal" hidden></div>
       <div class="hint">
-        Kein Server, keine Sitzung – die Teilnehmenden brauchen nur diesen Link.
+        <span id="hint-kein-server">Kein Server, keine Sitzung – die Teilnehmenden brauchen nur diesen Link.</span>
       </div>
     </div>
   </div>
@@ -321,6 +336,10 @@ $('beamer-btn').addEventListener('click', () => {
   window.open(basis() + 'speeddating.html?s=' + sitzung.id + '&b=1', '_blank', 'noopener');
 });
 $('sitzung-start').addEventListener('click', starteSitzung);
+$('st-los').addEventListener('click', () => setzeLauf(Date.now()));
+$('st-stopp').addEventListener('click', () => setzeLauf(0));
+$('st-zurueck').addEventListener('click', () => springe(-1));
+$('st-weiter').addEventListener('click', () => springe(1));
 $('sitzung-ende').addEventListener('click', beendeSitzung);
 $('vorlage').addEventListener('change', ladeVorlage);
 $('laden-btn').addEventListener('click', () => {
@@ -358,6 +377,7 @@ async function starte() {
     if (erste) { $('vorlage').value = erste.value; await ladeVorlage(); }
   }
   try { const g = JSON.parse(localStorage.getItem(SITZUNG)); if (g && g.ablauf > Date.now()) sitzung = g; } catch (e) {}
+  verbindeSteuerung();
   aktualisiere();
 }
 
@@ -520,6 +540,7 @@ function aktualisiere() {
   const min = Math.round(s.sekunden / 60);
   document.querySelectorAll('.preset').forEach(b =>
     b.classList.toggle('aktiv', Number(b.dataset.min) === min));
+  $('hint-kein-server').hidden = $('rl-an').checked;
   zeigeSitzung();
   $('rl-optionen').hidden = !$('rl-an').checked;
   $('beamer-btn').hidden = !$('rl-an').checked;
@@ -610,7 +631,7 @@ async function zeichneQR(s) {
   if (kurzerLink) {
     st.className = 'status kurz';
     st.textContent = s.rl && sitzung
-      ? 'Kurzcode ' + sitzung.code + ' auf ' + kurzcodeAdresse() + ' – oder QR-Code scannen. Gestartet wird in der Beamer-Ansicht.'
+      ? 'Kurzcode ' + sitzung.code + ' auf ' + kurzcodeAdresse() + ' – oder QR-Code scannen. Gestartet wird in der Vorbereitung.'
       : 'Grob gerasterter QR-Code – der lässt sich auch vom Beamer aus mühelos scannen.';
     tipp.hidden = true;
   } else {
@@ -636,12 +657,65 @@ async function zeichneQR(s) {
 }
 
 /* ── Speeddating-Sitzung ─────────────────────────────────── */
+/* ── Steuerung: Start und Runden für alle Handys und den Beamer ── */
+let lauf = 0, abo = null, steuerTick = null;
+
+function verbindeSteuerung() {
+  if (abo) { abo.trenne(); abo = null; }
+  lauf = 0;
+  $('steuerung').hidden = !sitzung;
+  if (!sitzung) { clearInterval(steuerTick); steuerTick = null; return; }
+  abo = abonniere(sitzung.id, { beiStatus() {}, beiAenderung: b => { lauf = Number(b && b.lauf) > 0 ? Number(b.lauf) : 0; zeigeSteuerung(); } });
+  if (!steuerTick) steuerTick = setInterval(zeigeSteuerung, 500);
+}
+
+function planung() {
+  const s = lesen();
+  return { dauer: s.sekunden, w: s.rl ? s.rl.w : 0, R: s.rl ? s.rl.r : 1 };
+}
+
+function steuerZustand() {
+  const { dauer, w, R } = planung(), slot = dauer + w;
+  if (!lauf) return { z: 'bereit', k: 0, rest: dauer };
+  const t = (Date.now() - lauf) / 1000, k = Math.floor(t / slot);
+  if (k >= R) return { z: 'ende', k: R - 1, rest: 0 };
+  const innen = t - k * slot;
+  if (innen < dauer) return { z: 'gespraech', k, rest: Math.ceil(dauer - innen) };
+  if (k === R - 1) return { z: 'ende', k, rest: 0 };
+  return { z: 'wechsel', k, rest: Math.ceil(slot - innen) };
+}
+
+function zeigeSteuerung() {
+  if (!sitzung) return;
+  const st = steuerZustand(), { R } = planung();
+  $('steuer-zeit').textContent = st.z === 'ende' ? '–' : mmss(st.rest);
+  $('steuer-text').textContent = st.z === 'bereit' ? 'Bereit. Mit «Los» starten die Handys und der Beamer gleichzeitig.'
+    : st.z === 'ende' ? 'Alle Runden sind durch.'
+    : (st.z === 'wechsel' ? 'Wechsel, gleich Runde ' + (st.k + 2) : 'Runde ' + (st.k + 1)) + ' von ' + R;
+  $('st-los').hidden = !(st.z === 'bereit' || st.z === 'ende');
+  $('st-stopp').hidden = st.z === 'bereit';
+  $('st-zurueck').hidden = $('st-weiter').hidden = st.z === 'bereit';
+}
+
+async function setzeLauf(wert) {
+  if (!sitzung) return;
+  lauf = wert; zeigeSteuerung();
+  try { await schreibeWurzel({ ['speeddating/' + sitzung.id + '/lauf']: wert || null }); }
+  catch (e) { toast('Nicht gespeichert: ' + e.message); }
+}
+
+function springe(d) {
+  const { dauer, w, R } = planung(), k = Math.max(0, steuerZustand().k + d);
+  if (k >= R) return toast('Das war die letzte Runde.');
+  setzeLauf(Date.now() - k * (dauer + w) * 1000);
+}
+
 function zeigeSitzung() {
   $('sitzung-start').hidden = !!sitzung;
   $('sitzung-ende').hidden = !sitzung;
   $('sitzung-box').innerHTML = sitzung
     ? 'Sitzung läuft, Kurzcode <b>' + sitzung.code + '</b>. Änderungen hier gelten sofort für alle Handys. '
-      + 'Die Sitzung läuft nach 24 Stunden ab. Öffne die Beamer-Ansicht in diesem Browser, nur dort lässt sich starten.'
+      + 'Die Sitzung läuft nach 24 Stunden ab. Gestartet wird hier unten, die Beamer-Ansicht zeigt nur an.'
     : 'Noch keine Sitzung. Mit «Sitzung starten» entstehen QR-Code und Kurzcode, die Handys folgen dann deinem Start. '
       + 'Gespeichert werden nur Fragen und Einstellungen, keine Namen und keine Antworten, und nur für 24 Stunden.';
 }
@@ -670,6 +744,7 @@ async function starteSitzung() {
     sitzung = { id, code, ablauf };
     sitzungText = '';
     localStorage.setItem(SITZUNG, JSON.stringify(sitzung));
+    verbindeSteuerung();
     aktualisiere();
   } catch (e) {
     toast('Sitzung konnte nicht gestartet werden: ' + e.message);
@@ -684,6 +759,7 @@ async function beendeSitzung() {
   try { await schreibeWurzel(ae); } catch (e) { return toast('Sitzung konnte nicht beendet werden: ' + e.message); }
   sitzung = null; sitzungText = '';
   localStorage.removeItem(SITZUNG);
+  verbindeSteuerung();
   toast('Sitzung beendet.');
   aktualisiere();
 }

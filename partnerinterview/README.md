@@ -12,7 +12,8 @@ Zu zweit, mit wechselnden Rollen: Die befragte Person streicht auf dem Handy die
 In der Vorbereitung «Speeddating» einschalten und die Sitzung starten. Zwei Reihen sitzen sich gegenüber, Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter, bis alle Paare aus A und B sich getroffen haben. Jede Runde hat eine Leitfrage (der Reihe nach aus dem Fragensatz, z. B. «Kennenlernen»).
 
 - Die Teilnehmenden öffnen den QR-Code oder geben den Kurzcode auf der Startseite ein, wählen Reihe und Platz und sehen pro Runde ihr Gegenüber und ihren Platz.
-- Die Beamer-Ansicht (`speeddating.html?s=<id>&b=1`) zeigt Leitfrage, Timer, Paare und den Wechsel. Nur dort (im Browser der Kursleitung) lässt sich starten, stoppen und eine Runde vor- oder zurückspringen (auch mit Leertaste und Pfeiltasten). Alle Handys folgen live.
+- Die Beamer-Ansicht (`speeddating.html?s=<id>&b=1`) zeigt nur an: Leitfrage, Timer, Paare und den Wechsel, ohne Knöpfe.
+- Gesteuert wird in der Vorbereitung (Abschnitt Speeddating, im Browser der Kursleitung): Los, Stopp, Runde vor und zurück. Alle Handys und der Beamer folgen live.
 - Gespeichert wird nur die Sitzung (Fragen, Einstellungen, Startzeit) in der Firebase-Datenbank, 24 Stunden lang (`speeddating-sync.js`, Regeln in `feedbackboard/database.rules.json`). Platz und Stichworte bleiben im Browser der Teilnehmenden.
 - Die Vorschau in der Vorbereitung läuft lokal ohne Sitzung.
 
