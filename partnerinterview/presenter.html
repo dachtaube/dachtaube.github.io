@@ -204,10 +204,15 @@
     </div>
 
     <div class="glass">
-      <div class="karten-titel">Rundlauf</div>
-      <label class="schalter"><input type="checkbox" id="rl-an"> Rundlauf statt Einzelinterview (Speed-Networking)</label>
-      <div class="hint">Zwei Reihen sitzen sich gegenüber. Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter – so spricht jede Person in Reihe A mit allen in Reihe B, ohne Wiederholung. Jede Runde hat eine Leitfrage aus dem Fragensatz.</div>
+      <div class="karten-titel">Speeddating</div>
+      <label class="schalter"><input type="checkbox" id="rl-an"> Speeddating statt Einzelinterview</label>
+      <div class="hint">Zwei Reihen sitzen sich gegenüber. Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter – so spricht jede Person in Reihe A mit allen in Reihe B, ohne Wiederholung. Jede Runde hat eine Leitfrage aus dem Fragensatz. Alle Handys laufen synchron: Du startest, die Handys und der Beamer folgen.</div>
       <div id="rl-optionen" hidden>
+        <div class="tipp" id="sitzung-box" style="margin-top:1rem"></div>
+        <div class="zeile" style="margin-top:.8rem">
+          <button class="btn btn-link" id="sitzung-start">Sitzung starten</button>
+          <button class="btn btn-sec" id="sitzung-ende" hidden>Sitzung beenden</button>
+        </div>
         <div class="rl-felder">
           <div><label for="rl-n">Teilnehmende</label><input type="text" inputmode="numeric" id="rl-n" value="12"></div>
           <div><label for="rl-r">Runden</label><input type="text" inputmode="numeric" id="rl-r" value="6"></div>
@@ -262,11 +267,14 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../qr.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="speeddating-sync.js"></script>
 <script>
 'use strict';
 
 const PRESETS  = [3, 5, 7, 10, 15];
 const SPEICHER = 'partnerinterview-vorbereitung';
+const SITZUNG  = 'partnerinterview-sitzung';
 
 /* ── Konfiguration ─────────────────────────────────────────
    PUBLIC_BASE: öffentliche Adresse dieses Ordners, z. B.
@@ -294,6 +302,8 @@ let vorlagen      = {};      // slug → Fragensatz, für den Abgleich
 let neuZeichnen   = null;
 let toastTimer    = null;
 let vorschauZaehler = 0;
+let sitzung       = null;    // laufende Speeddating-Sitzung {id, code, ablauf}
+let sitzungText   = '';      // zuletzt geschriebene Einstellungen
 let qrLauf        = 0;       // nur das Ergebnis der jüngsten Eingabe zeichnen
 
 PRESETS.forEach(m => {
@@ -307,9 +317,11 @@ PRESETS.forEach(m => {
 
 ['titel', 'fragen', 'dauer', 'rl-an', 'rl-n', 'rl-r', 'rl-w', 'rl-k'].forEach(id => $(id).addEventListener('input', aktualisiere));
 $('beamer-btn').addEventListener('click', () => {
-  if (!aktuellerLink) return toast('Es gibt noch keinen Link.');
-  window.open(aktuellerLink + (/[?#]/.test(aktuellerLink) ? '&' : '?') + 'b=1', '_blank', 'noopener');
+  if (!sitzung) return toast('Starte zuerst die Sitzung.');
+  window.open(basis() + 'speeddating.html?s=' + sitzung.id + '&b=1', '_blank', 'noopener');
 });
+$('sitzung-start').addEventListener('click', starteSitzung);
+$('sitzung-ende').addEventListener('click', beendeSitzung);
 $('vorlage').addEventListener('change', ladeVorlage);
 $('laden-btn').addEventListener('click', () => {
   if (!$('vorlage').value) return toast('Wähl zuerst einen Fragensatz aus der Liste.');
@@ -345,6 +357,7 @@ async function starte() {
     const erste = $('vorlage').options[1];
     if (erste) { $('vorlage').value = erste.value; await ladeVorlage(); }
   }
+  try { const g = JSON.parse(localStorage.getItem(SITZUNG)); if (g && g.ablauf > Date.now()) sitzung = g; } catch (e) {}
   aktualisiere();
 }
 
@@ -507,6 +520,7 @@ function aktualisiere() {
   const min = Math.round(s.sekunden / 60);
   document.querySelectorAll('.preset').forEach(b =>
     b.classList.toggle('aktiv', Number(b.dataset.min) === min));
+  zeigeSitzung();
   $('rl-optionen').hidden = !$('rl-an').checked;
   $('beamer-btn').hidden = !$('rl-an').checked;
   if (s.rl) {
@@ -548,17 +562,18 @@ function rlParameter(s) {
 }
 
 async function baueLink(s) {
+  if (s.rl) { kurzerLink = true; return sitzung ? basis() + 'speeddating.html?s=' + sitzung.id : ''; }
   const slug = passenderSlug(s);
   if (slug) {
     kurzerLink = true;
     const v = vorlagen[slug];
-    let link = basis() + (s.rl ? 'rundlauf.html' : 'join.html') + '?set=' + encodeURIComponent(slug);
+    let link = basis() + 'join.html?set=' + encodeURIComponent(slug);
     if (s.sekunden !== Number(v.timer_sekunden || 300)) link += '&t=' + s.sekunden;
     if (s.titel !== (v.titel || '')) link += '&titel=' + encodeURIComponent(s.titel);
-    return link + rlParameter(s);
+    return link;
   }
   kurzerLink = false;
-  return basis() + (s.rl ? 'rundlauf.html' : 'join.html') + '#d=' + await einpacken(s) + rlParameter(s);
+  return basis() + 'join.html#d=' + await einpacken(s);
 }
 
 async function zeichneQR(s) {
@@ -571,6 +586,18 @@ async function zeichneQR(s) {
     st.hidden = true;
     return;
   }
+  if (s.rl) {
+    await synchronisiere(s);
+    if (!sitzung) {
+      qrLauf++;
+      aktuellerLink = '';
+      $('qr-bild').innerHTML = '';
+      $('link-feld').textContent = 'Starte die Sitzung (Abschnitt Speeddating), dann erscheint hier der QR-Code.';
+      st.hidden = true;
+      $('tipp').hidden = true;
+      return;
+    }
+  }
   const lauf = ++qrLauf;
   const link = await baueLink(s);
   if (lauf !== qrLauf) return;   // inzwischen weitergetippt
@@ -582,7 +609,9 @@ async function zeichneQR(s) {
   const tipp = $('tipp');
   if (kurzerLink) {
     st.className = 'status kurz';
-    st.textContent = 'Grob gerasterter QR-Code – der lässt sich auch vom Beamer aus mühelos scannen.';
+    st.textContent = s.rl && sitzung
+      ? 'Kurzcode ' + sitzung.code + ' auf ' + kurzcodeAdresse() + ' – oder QR-Code scannen. Gestartet wird in der Beamer-Ansicht.'
+      : 'Grob gerasterter QR-Code – der lässt sich auch vom Beamer aus mühelos scannen.';
     tipp.hidden = true;
   } else {
     st.className = 'status lang';
@@ -604,6 +633,59 @@ async function zeichneQR(s) {
         + 'Lade den Ordner auf einen Webserver (z. B. GitHub Pages) oder trag in presenter.html '
         + 'unter <code>PUBLIC_BASE</code> die öffentliche Adresse ein.';
   }
+}
+
+/* ── Speeddating-Sitzung ─────────────────────────────────── */
+function zeigeSitzung() {
+  $('sitzung-start').hidden = !!sitzung;
+  $('sitzung-ende').hidden = !sitzung;
+  $('sitzung-box').innerHTML = sitzung
+    ? 'Sitzung läuft, Kurzcode <b>' + sitzung.code + '</b>. Änderungen hier gelten sofort für alle Handys. '
+      + 'Die Sitzung läuft nach 24 Stunden ab. Öffne die Beamer-Ansicht in diesem Browser, nur dort lässt sich starten.'
+    : 'Noch keine Sitzung. Mit «Sitzung starten» entstehen QR-Code und Kurzcode, die Handys folgen dann deinem Start. '
+      + 'Gespeichert werden nur Fragen und Einstellungen, keine Namen und keine Antworten, und nur für 24 Stunden.';
+}
+
+/* Einstellungen in die laufende Sitzung schreiben, sobald sie sich ändern */
+async function synchronisiere(s) {
+  zeigeSitzung();
+  if (!sitzung) return;
+  const meta = sitzungMeta(s, await meineKennung(), sitzung.ablauf, sitzung.code);
+  const text = JSON.stringify(meta);
+  if (text === sitzungText) return;
+  try { await schreibeWurzel({ ['speeddating/' + sitzung.id + '/meta']: meta }); sitzungText = text; }
+  catch (e) { toast('Sitzung nicht aktualisiert: ' + e.message); }
+}
+
+async function starteSitzung() {
+  const s = lesen();
+  if (!s.rl || !s.fragen.length) return toast('Trag zuerst ein paar Fragen ein.');
+  $('sitzung-start').disabled = true;
+  try {
+    const id = neueId(12), ablauf = Date.now() + SITZUNG_DAUER;
+    await schreibeWurzel({ ['speeddating/' + id + '/meta']: sitzungMeta(s, await meineKennung(), ablauf) });
+    let code = '';
+    try { code = await vergebeKurzcode('speeddating', id, 'speeddating/' + id, schreibeWurzel); }
+    catch (e) { toast('Kurzcode nicht vergeben – der QR-Code funktioniert trotzdem.'); }
+    sitzung = { id, code, ablauf };
+    sitzungText = '';
+    localStorage.setItem(SITZUNG, JSON.stringify(sitzung));
+    aktualisiere();
+  } catch (e) {
+    toast('Sitzung konnte nicht gestartet werden: ' + e.message);
+  }
+  $('sitzung-start').disabled = false;
+}
+
+async function beendeSitzung() {
+  if (!sitzung) return;
+  const ae = { ['speeddating/' + sitzung.id]: null };
+  if (sitzung.code) ae['kurzcodes/' + sitzung.code] = null;
+  try { await schreibeWurzel(ae); } catch (e) { return toast('Sitzung konnte nicht beendet werden: ' + e.message); }
+  sitzung = null; sitzungText = '';
+  localStorage.removeItem(SITZUNG);
+  toast('Sitzung beendet.');
+  aktualisiere();
 }
 
 /* ── Nutzlast packen (Gegenstück zu join.html) ─────────── */
@@ -641,7 +723,7 @@ function oeffneVorschau() {
   einpacken(s).then(code => {
     /* Nur der Hash zu ändern lädt ein iframe nicht neu – der Zähler erzwingt es. */
     $('vorschau-rahmen').src =
-      new URL(s.rl ? 'rundlauf.html' : 'join.html', location.href).href + '?v=' + (++vorschauZaehler) + '#d=' + code + rlParameter(s);
+      new URL(s.rl ? 'speeddating.html' : 'join.html', location.href).href + '?v=' + (++vorschauZaehler) + '#d=' + code + rlParameter(s);
     $('vorschau').classList.add('offen');
   });
 }

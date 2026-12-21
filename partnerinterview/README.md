@@ -4,14 +4,20 @@ Zu zweit, mit wechselnden Rollen: Die befragte Person streicht auf dem Handy die
 
 - `presenter.html` – Vorbereitung: Fragensatz wählen/bearbeiten, Dauer, QR-Code, Vorschau, JSON-Export
 - `join.html` – Ansicht der Teilnehmenden (`join.html?set=<slug>` oder `join.html#d=…`)
-- `rundlauf.html` – Modus «Rundlauf» (Speed-Networking): Handy-Ansicht der Teilnehmenden und mit `&b=1` die Beamer-Ansicht
+- `speeddating.html` – Modus «Speeddating»: Handy-Ansicht der Teilnehmenden, mit `&b=1` die Beamer-Ansicht
+- `speeddating-sync.js` – gemeinsame Sitzung (Firebase)
 - `saetze/` – Fragensätze als JSON; neue Datei ablegen **und** in `saetze/index.json` eintragen
 
-## Rundlauf (Speed-Networking)
-In der Vorbereitung «Rundlauf» einschalten. Zwei Reihen sitzen sich gegenüber, Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter, bis alle Paare aus A und B sich getroffen haben. Jede Runde hat eine Leitfrage (der Reihe nach aus dem Fragensatz, z. B. «Kennenlernen»). Die Teilnehmenden wählen Reihe und Platz und sehen pro Runde ihr Gegenüber und ihren Platz; die Beamer-Ansicht zeigt Leitfrage, Timer und den Wechsel. Alle tippen beim Startsignal auf «Los»; die Anzeige rechnet danach aus der Uhr, mit ← → lässt sich die Runde angleichen. Auch hier: kein Server, nichts wird gespeichert (Stichworte nur lokal im Browser).
+## Speeddating
+In der Vorbereitung «Speeddating» einschalten und die Sitzung starten. Zwei Reihen sitzen sich gegenüber, Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter, bis alle Paare aus A und B sich getroffen haben. Jede Runde hat eine Leitfrage (der Reihe nach aus dem Fragensatz, z. B. «Kennenlernen»).
+
+- Die Teilnehmenden öffnen den QR-Code oder geben den Kurzcode auf der Startseite ein, wählen Reihe und Platz und sehen pro Runde ihr Gegenüber und ihren Platz.
+- Die Beamer-Ansicht (`speeddating.html?s=<id>&b=1`) zeigt Leitfrage, Timer, Paare und den Wechsel. Nur dort (im Browser der Kursleitung) lässt sich starten, stoppen und eine Runde vor- oder zurückspringen (auch mit Leertaste und Pfeiltasten). Alle Handys folgen live.
+- Gespeichert wird nur die Sitzung (Fragen, Einstellungen, Startzeit) in der Firebase-Datenbank, 24 Stunden lang (`speeddating-sync.js`, Regeln in `feedbackboard/database.rules.json`). Platz und Stichworte bleiben im Browser der Teilnehmenden.
+- Die Vorschau in der Vorbereitung läuft lokal ohne Sitzung.
 
 ## Veröffentlichen
-Ordner auf einen beliebigen statischen Webserver laden (z. B. GitHub Pages). Kein Backend, kein Login, keine gespeicherten Daten.
+Ordner auf einen beliebigen statischen Webserver laden (z. B. GitHub Pages). Kein Backend, kein Login, keine gespeicherten Daten (ausser beim Speeddating, siehe Speeddating).
 
 ## Optionale Einstellungen (oben im Skript von presenter.html)
 - `PUBLIC_BASE` – öffentliche Adresse, falls die Vorbereitung lokal (file://) geöffnet wird

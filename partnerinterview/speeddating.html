@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#23b2c6">
-<title>Partnerinterview · Rundlauf</title>
+<title>Partnerinterview · Speeddating</title>
 <style>
   :root{
     --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
@@ -88,7 +88,7 @@
   .paare{display:flex;flex-wrap:wrap;gap:.5vw 1vw;margin-top:auto}
   .paar{border:.12em solid var(--fg);border-radius:.4em;padding:.2em .6em;font-weight:800;font-size:clamp(.9rem,1.5vw,1.5rem);font-variant-numeric:tabular-nums;white-space:nowrap}
   body.beamer footer .btn{opacity:.55}
-  body.beamer footer .btn:hover{opacity:1}
+  body.beamer footer .btn:hover,body.beamer footer .btn-go{opacity:1}
   body.beamer #restzeit{display:none}
   body.beamer .herkunft{display:none}
 
@@ -109,7 +109,7 @@
 
 <div id="topbar">
   <header>
-    <div class="header-title">Partnerinterview · Rundlauf</div>
+    <div class="header-title">Partnerinterview · Speeddating</div>
     <div class="header-platz" id="header-platz"></div>
   </header>
   <div id="bar-track"><div id="bar-fill"></div></div>
@@ -128,12 +128,15 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../kurzcode.js"></script>
+<script src="speeddating-sync.js"></script>
 <script>
 'use strict';
 
-/* Rundlauf (Speed-Networking): Zwei Reihen sitzen sich gegenüber, Reihe A bleibt
+/* Speeddating: Zwei Reihen sitzen sich gegenüber, Reihe A bleibt
    sitzen, Reihe B rückt nach jeder Runde einen Platz weiter. Alles ergibt sich
-   aus Platz, Runde und Zeit – es gibt keinen Server und keine gespeicherten Daten. */
+   aus Platz, Runde und Zeit. Mit Sitzung (?s=…) gibt die Kursleitung den Start für alle
+   Handys vor (speeddating-sync.js); ohne Sitzung läuft alles lokal auf dem Gerät. */
 const FALLBACK = { titel: 'Kennenlernen', timer_sekunden: 180, fragen: [
   'Wie bist du zu diesem Kurs oder Team gekommen?',
   'Was machst du, wenn du nicht arbeitest oder lernst?',
@@ -149,7 +152,12 @@ let platz = null;              // { reihe: 'A'|'B', nr: 1..M }
 let zuletzt = '';              // letzter Zustand, für Töne bei Übergängen
 let tick = null, audioCtx = null, toastTimer = null;
 let eingaben = {};             // Stichworte pro Runde
-const SPEICHER = 'rundlauf-' + location.pathname;
+let sitzung = null;            // Sitzungs-Kennung (?s=…); sonst läuft alles lokal
+let sitzungsCode = '';
+let leitung = true;            // darf starten und stoppen
+let verbindung = '';           // Hinweis zur Verbindung
+let geladen = false;
+const SPEICHER = 'speeddating-' + location.pathname + location.search.replace(/[&?]b=1/, '');
 
 const FARBEN = { bereit: ['#23b2c6', '#1c1c1c'], gespraech: ['#6169af', '#ffffff'], wechsel: ['#fbb900', '#1c1c1c'], ende: ['#23b2c6', '#1c1c1c'], fehler: ['#c6c6c6', '#1c1c1c'] };
 function faerbe(name) {
@@ -164,6 +172,7 @@ const Q = new URLSearchParams(location.search), H = new URLSearchParams(location
 const par = k => H.get(k) !== null ? H.get(k) : Q.get(k);
 
 (async function init() {
+  if (par('s')) return starteSitzung(par('s'));
   let satz;
   try {
     const d = H.get('d');
@@ -179,32 +188,74 @@ const par = k => H.get(k) !== null ? H.get(k) : Q.get(k);
   }
   fragen = (satz.fragen || []).map(f => String(f).trim()).filter(Boolean);
   if (!fragen.length) return fehler();
-  titel = par('titel') || satz.titel || 'Rundlauf';
-  dauer = Number(par('t')) > 0 ? Number(par('t')) : (Number(satz.timer_sekunden) > 0 ? Number(satz.timer_sekunden) : 180);
-  wechsel = par('w') !== null && par('w') !== '' ? Math.max(0, Math.min(300, Number(par('w')) || 0)) : 30;
-  n = Math.max(2, Math.min(200, parseInt(par('n'), 10) || 12));
-  M = Math.ceil(n / 2);
-  R = Math.max(1, Math.min(M, parseInt(par('r'), 10) || M));
-  notizen = par('k') === '1';
+  uebernimm({
+    titel: par('titel') || satz.titel, t: par('t') || satz.timer_sekunden, w: par('w'),
+    n: par('n'), r: par('r'), k: par('k') === '1'
+  });
   beamer = par('b') === '1';
-  document.title = titel + ' · Rundlauf';
+  starteAnzeige(true);
+})();
+
+function uebernimm(m) {
+  titel = m.titel || 'Speeddating';
+  dauer = Number(m.t) > 0 ? Number(m.t) : 180;
+  wechsel = m.w !== null && m.w !== undefined && m.w !== '' ? Math.max(0, Math.min(300, Number(m.w) || 0)) : 30;
+  n = Math.max(2, Math.min(200, parseInt(m.n, 10) || 12));
+  M = Math.ceil(n / 2);
+  R = Math.max(1, Math.min(M, parseInt(m.r, 10) || M));
+  notizen = !!m.k;
+  document.title = titel + ' · Speeddating';
+}
+
+function starteAnzeige(lokal) {
   document.body.classList.toggle('beamer', beamer);
   try {
     const g = JSON.parse(sessionStorage.getItem(SPEICHER) || 'null');
-    if (g) { t0 = g.t0 || 0; platz = g.platz || null; eingaben = g.eingaben || {}; }
+    if (g) { if (lokal) t0 = g.t0 || 0; platz = g.platz || null; eingaben = g.eingaben || {}; }
   } catch (e) {}
   if (platz && platz.nr > M) platz = null;
+  geladen = true;
   zeichne();
-  tick = setInterval(schlag, 250);
-})();
+  if (!tick) tick = setInterval(schlag, 250);
+}
+
+/* Mit Sitzung: Einstellungen und Startzeit kommen live aus der Datenbank */
+let sitzungMetaText = '';
+async function starteSitzung(id) {
+  beamer = par('b') === '1';
+  if (!SITZUNG_ID.test(id)) return fehler();
+  let ich = null;
+  try { ich = await meineKennung(); } catch (e) {}
+  abonniere(id, {
+    beiStatus: (text, ok) => { verbindung = ok ? '' : text; if (geladen) zeichneFooter(); },
+    beiAenderung: baum => {
+      const m = baum && baum.meta;
+      if (!m || typeof m.fragen !== 'string') { geladen = false; t0 = 0; sitzungMetaText = ''; return fehler(); }
+      const neu = JSON.stringify(m);
+      const meta = neu !== sitzungMetaText;
+      sitzungMetaText = neu;
+      fragen = m.fragen.split('\n').map(f => f.trim()).filter(Boolean);
+      sitzungsCode = m.code || '';
+      leitung = !!ich && m.owner === ich;
+      const alt = t0;
+      t0 = Number(baum.lauf) > 0 ? Number(baum.lauf) : 0;
+      if (meta) uebernimm({ titel: m.titel, t: m.t, w: m.w, n: m.n, r: m.r, k: m.k });
+      if (!geladen) { sitzung = id; starteAnzeige(false); }
+      else if (meta || alt !== t0) { zuletzt = ''; zeichne(); }
+    }
+  });
+}
 
 function fehler() {
+  clearInterval(tick); tick = null; geladen = false;
+  document.body.classList.remove('beamer');
+  $('footer').hidden = true;
   faerbe('fehler');
-  $('inhalt').innerHTML = '<h1>Diesen Fragensatz gibt es nicht.</h1><p class="lead">Bitte prüfe den QR-Code oder frag die Kursleitung nach dem richtigen Link.</p>';
+  $('inhalt').innerHTML = '<h1>Diese Sitzung gibt es nicht (mehr).</h1><p class="lead">Sie ist abgelaufen, wurde beendet, oder der Link ist unvollständig. Frag die Kursleitung nach dem aktuellen QR-Code.</p>';
 }
 
 function merke() {
-  try { sessionStorage.setItem(SPEICHER, JSON.stringify({ t0, platz, eingaben })); } catch (e) {}
+  try { sessionStorage.setItem(SPEICHER, JSON.stringify({ t0: sitzung ? 0 : t0, platz, eingaben })); } catch (e) {}
 }
 
 /* ── Ablauf: Wer sitzt wann wo? ──────────────────────────── */
@@ -259,7 +310,7 @@ function zeichne() {
 function zeichnePlatzwahl() {
   const b = (r) => '<button class="reihe" data-r="' + r + '">Reihe ' + r + '</button>';
   $('inhalt').innerHTML =
-    '<div class="phase-tag">Rundlauf</div><h1>' + esc(titel) + '</h1>' +
+    '<div class="phase-tag">Speeddating</div><h1>' + esc(titel) + '</h1>' +
     '<p class="lead">Zwei Reihen sitzen sich gegenüber. Wähle deinen Platz – dann siehst du in jeder Runde, mit wem du sprichst und wohin du dich setzt.</p>' +
     '<div class="label">Reihe</div><div class="reihen">' + b('A') + b('B') + '</div>' +
     '<div class="label" id="nummern-label" hidden>Platz</div><div class="nummern" id="nummern"></div>';
@@ -306,7 +357,7 @@ function zeichneHandy(st) {
       : '<div class="label">In dieser Runde</div><div class="partner">Pause</div>';
     h += '<p class="sitz">' + (info.mit ? esc(info.sitz) : 'Dir sitzt niemand gegenüber. Nutz die Zeit für Notizen oder schau bei einem Gespräch zu.') + '</p>';
     h += '<div class="frage-karte"><div class="label">Leitfrage</div><div class="frage-text">' + esc(frageZu(k)) + '</div></div>';
-    if (st.z === 'bereit') h += '<p class="lead">Sobald die Kursleitung «Los» sagt, tippst du unten auf «Los».</p>';
+    if (st.z === 'bereit') h += '<p class="lead">' + (sitzung ? 'Die Kursleitung startet die erste Runde, dann läuft hier alles von selbst.' : 'Sobald die Kursleitung «Los» sagt, tippst du unten auf «Los».') + '</p>';
     if (st.z === 'wechsel' && platz.reihe === 'B') h += '<p class="lead">Reihe B rückt jetzt einen Platz weiter.</p>';
     if (notizen && st.z !== 'bereit') {
       const kk = st.z === 'wechsel' ? st.k : k;
@@ -347,8 +398,10 @@ function zeichneBeamer(st) {
       h += '<div class="b-sub">Nächste Leitfrage (Runde ' + (k + 1) + ')</div>';
     } else if (st.z === 'bereit') {
       h += '<div class="b-sub">Reihe A bleibt sitzen, Reihe B rückt nach jeder Runde einen Platz weiter. Erste Leitfrage:</div>';
+
     }
     h += '<div class="b-frage">' + esc(frageZu(k)) + '</div>';
+    if (st.z === 'bereit' && sitzungsCode) h += '<div class="b-wechsel">Mitmachen: Code <b>' + esc(sitzungsCode) + '</b> auf ' + esc(kurzcodeAdresse()) + '</div>';
     h += '<div class="paare">';
     for (let i = 0; i < M; i++) {
       const j = partnerVonA(i, k);
@@ -365,6 +418,8 @@ function zeichneFooter() {
   box.innerHTML = '';
   $('footer').hidden = !(beamer || platz);
   const t = document.createElement('div'); t.id = 'restzeit'; box.appendChild(t);
+  if (verbindung) { const v = document.createElement('div'); v.className = 'label'; v.textContent = verbindung; box.appendChild(v); }
+  if (!leitung) { zeigeZeit(st); return; }
   if (st.z === 'bereit' || st.z === 'ende') box.appendChild(knopf('<span class="ic ic-start" aria-hidden="true"></span>', 'Los', 'btn-go', los));
   else box.appendChild(knopf('<span class="ic ic-stopp" aria-hidden="true"></span>', 'Stopp', 'btn-sec', stopp));
   if (st.z !== 'bereit') {
@@ -393,17 +448,28 @@ function zeigeZeit(st) {
 }
 
 /* ── Steuerung ───────────────────────────────────────────── */
-function los()   { t0 = Date.now(); zuletzt = ''; merke(); zeichne(); }
-function stopp() { t0 = 0; zuletzt = ''; merke(); zeichne(); }
+/* Mit Sitzung schreibt nur die Kursleitung; alle Handys folgen live. */
+function setzeStart(wert) {
+  if (sitzung) {
+    if (!leitung) return;
+    t0 = wert || 0; zuletzt = ''; zeichne();   // sofort anzeigen, die Datenbank bestätigt gleich
+    schreibeWurzel({ ['speeddating/' + sitzung + '/lauf']: wert || null })
+      .catch(() => toast('Nicht gespeichert – bitte erneut versuchen.'));
+    return;
+  }
+  t0 = wert || 0; zuletzt = ''; merke(); zeichne();
+}
+function los()   { setzeStart(Date.now()); }
+function stopp() { setzeStart(0); }
 /* Zur Anfangszeit der Nachbarrunde springen – gleicht die Handys bei Abweichung an. */
 function springe(d) {
   const st = zustand();
   const k = Math.max(0, st.k + d);
   if (k >= R) return toast('Das war die letzte Runde.');
-  t0 = Date.now() - k * slot() * 1000; zuletzt = ''; merke(); zeichne();
+  setzeStart(Date.now() - k * slot() * 1000);
 }
 document.addEventListener('keydown', e => {
-  if (!beamer || e.target.tagName === 'INPUT') return;
+  if (!beamer || !leitung || e.target.tagName === 'INPUT') return;
   const st = zustand();
   if (e.key === ' ') { e.preventDefault(); (st.z === 'bereit' || st.z === 'ende') ? los() : stopp(); }
   if (e.key === 'ArrowRight' && st.z !== 'bereit') springe(1);

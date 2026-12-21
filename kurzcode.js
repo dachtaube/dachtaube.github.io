@@ -31,7 +31,8 @@ const KURZCODE_ZIELE = {
   umfrage: id => 'umfrage/umfrage.html?u=' + id,
   schlange: id => 'warteschlange/schlange.html?s=' + id,
   wand: id => 'fragenwand/frage.html?w=' + id,
-  wolke: id => 'wortwolke/wolke.html?w=' + id
+  wolke: id => 'wortwolke/wolke.html?w=' + id,
+  speeddating: id => 'partnerinterview/speeddating.html?s=' + id
 };
 
 /* Startseite = Ordner, in dem diese Datei liegt */
