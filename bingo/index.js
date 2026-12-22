@@ -84,6 +84,7 @@ $('bingo-loeschen').addEventListener('click', () => {
 $('beamer-btn').addEventListener('click', oeffneBeamer);
 $('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
 $('zu-btn').addEventListener('click', () => setze({ gesperrt: true }));
+$('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
 $('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
 $('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
 $('leitung-btn').addEventListener('click', kopiereLeitungsLink);
@@ -248,6 +249,10 @@ function zeichneEinstellungen() {
   if (!bingoId) return;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('zu-btn').setAttribute('aria-pressed', !!m.gesperrt);
+  const qrAn = m.qr !== false;
+  $('qr-beamer-btn').setAttribute('aria-pressed', qrAn);
+  $('qr-beamer-text').textContent = qrAn ? 'QR-Code auf Beamer ausblenden' : 'QR-Code auf Beamer einblenden';
+  $('qr-beamer-btn').querySelector('.ic').className = 'ic ' + (qrAn ? 'ic-auge-zu' : 'ic-auge');
   $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
   $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
@@ -271,8 +276,8 @@ function zeichneLive() {
   const u = w.ueberraschung;
   $('ueber').hidden = !u;
   if (u) {
-    $('ueber-text').textContent = 'Jemand, die oder der ' + u.text;
-    $('ueber-zahl').textContent = 'Nur ' + mz(u.zahl, 'Mal', 'Mal') + ' bestätigt, obwohl die Aussage auf ' + mz(u.karten, 'Karte', 'Karten') + ' stand.';
+    $('ueber-text').textContent = u.text;
+    $('ueber-zahl').textContent = 'Nur ' + mz(u.zahl, 'Mal', 'Mal') + ' bestätigt, obwohl diese Aussage auf ' + mz(u.karten, 'Karte', 'Karten') + ' stand.';
   }
   const zeilen = w.zeilen.slice().sort((a, b) => b.zahl - a.zahl || a.i - b.i);
   const max = Math.max(1, ...zeilen.map(z => z.zahl));

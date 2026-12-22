@@ -28,12 +28,15 @@
       <div class="zeile">
         <select id="vorlage" style="flex:1"><option value="">– leer beginnen –</option></select>
         <button class="btn btn-sec" id="laden-btn" title="Eigene Änderungen verwerfen und den Fragensatz neu aus dem Repo holen"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Zurücksetzen</button>
-        <button class="btn btn-sec" id="datei-btn"><span class="ic ic-ordner" aria-hidden="true"></span> Datei …</button>
-        <input type="file" id="datei" accept=".json,application/json" hidden>
+      </div>
+      <div class="zeile" style="margin-top:.6rem">
+        <button class="btn btn-sec" id="import-btn" title="Fragen aus einer Datei laden"><span class="ic ic-import" aria-hidden="true"></span> Importieren</button>
+        <button class="btn btn-sec" id="export-btn" title="Titel, Fragen und Einstellungen als Datei sichern"><span class="ic ic-export" aria-hidden="true"></span> Exportieren</button>
+        <input type="file" id="datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
       <div class="hint">
-        Die Auswahlliste zeigt die Fragensätze aus <code>saetze/</code> (eingetragen in <code>saetze/index.json</code>).
-        Mit «Datei …» lädst du eine JSON direkt von der Festplatte, zum Ausprobieren ohne Ablegen.
+        Die Auswahlliste zeigt die Fragensätze aus <code>saetze/</code>. Mit «Exportieren» sicherst du Titel, Fragen und Einstellungen als Datei, mit «Importieren» lädst du sie wieder
+        (auch eine .txt- oder .csv-Datei mit einer Frage pro Zeile). Eine exportierte Datei lässt sich auch unter <code>saetze/</code> ablegen und in <code>saetze/index.json</code> eintragen.
       </div>
     </div>
 
@@ -104,7 +107,6 @@
         <button class="btn btn-sec" id="vorschau-btn"><span class="ic ic-auge" aria-hidden="true"></span> Vorschau</button>
         <button class="btn btn-sec" id="beamer-btn" hidden><span class="ic ic-vollbild" aria-hidden="true"></span> Beamer-Ansicht</button>
         <button class="btn btn-sec" id="karten-btn" hidden><span class="ic ic-drucker" aria-hidden="true"></span> Kärtchen</button>
-        <button class="btn btn-sec" id="json-btn"><span class="ic ic-download" aria-hidden="true"></span> JSON</button>
       </div>
       <div class="status" id="status" hidden></div>
       <div class="tipp" id="tipp" hidden></div>

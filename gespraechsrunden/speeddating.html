@@ -86,14 +86,23 @@
   #beamer{display:none}
   body.beamer main{display:none}
   body.beamer #beamer{display:flex;flex:1;flex-direction:column;gap:2.2vh;padding:1.5vh 4vw 3vh;max-width:none;width:100%}
-  .b-kopf{display:flex;align-items:center;gap:1.5vw;flex-wrap:wrap}
-  .b-kopf .phase-tag{font-size:clamp(.9rem,1.7vw,1.6rem)}
-  .b-zeit{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(3rem,12vw,11rem);line-height:1;letter-spacing:-.02em}
-  .b-frage{font-weight:800;font-size:clamp(1.8rem,5.2vw,5.4rem);line-height:1.12;letter-spacing:-.015em;text-wrap:balance;max-width:26em}
+  .b-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:2vw}
+  .b-links{display:flex;flex-direction:column;align-items:flex-start;gap:1.4vh;min-width:0}
+  .b-links .phase-tag{font-size:clamp(.9rem,1.7vw,1.6rem)}
+  .b-titel{font-weight:800;font-size:clamp(1.8rem,3.6vw,3.6rem);line-height:1.1;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:break-word}
+  .b-zeit{font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(3rem,12vw,11rem);line-height:.9;letter-spacing:-.02em;flex:none}
+  .b-label{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(.85rem,1.4vw,1.4rem);opacity:.8}
+  .b-karte{display:flex;flex-direction:column;gap:1.2vh;padding:2.4vh 2.4vw;border:.14em solid var(--line);border-radius:.8em;background:var(--soft)}
+  .b-frage{font-weight:800;font-size:clamp(1.8rem,5vw,5.2rem);line-height:1.12;letter-spacing:-.015em;text-wrap:balance}
   .b-wechsel{font-weight:800;font-size:clamp(1.6rem,4vw,4rem);line-height:1.15;text-wrap:balance}
-  .b-sub{font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,2.3vw,2.4rem);line-height:1.3;opacity:.92}
-  .paare{display:flex;flex-wrap:wrap;gap:.5vw 1vw;margin-top:auto}
-  .paar{border:.12em solid var(--fg);border-radius:.4em;padding:.2em .6em;font-weight:800;font-size:clamp(.9rem,1.5vw,1.5rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .b-sub{font-family:var(--serif);font-style:italic;font-size:clamp(1.2rem,2.3vw,2.4rem);line-height:1.3;opacity:.92;max-width:40em}
+  .b-unten{display:flex;align-items:flex-end;justify-content:space-between;gap:3vw;margin-top:auto;flex-wrap:wrap}
+  .paare{display:flex;flex-wrap:wrap;gap:.7vh .8vw;flex:1 1 20em;min-width:0}
+  .paar{border:.12em solid var(--fg);border-radius:.4em;padding:.2em .6em;font-weight:800;font-size:clamp(.95rem,1.6vw,1.6rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* Mitmachen: eigener Kasten, klar getrennt von der Leitfrage */
+  .b-mit{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:.4vh;padding:1.6vh 1.8vw;border:.14em solid var(--fg);border-radius:.8em}
+  .b-code{font-weight:800;font-size:clamp(2.2rem,4.6vw,4.8rem);line-height:1;letter-spacing:.16em;font-variant-numeric:tabular-nums}
+  .b-adresse{font-weight:700;font-size:clamp(.9rem,1.5vw,1.5rem)}
   body.beamer #restzeit{display:none}
   body.beamer .herkunft{display:none}
 
@@ -396,24 +405,26 @@ function rueckblick() {
 function zeichneBeamer(st) {
   const k = st.z === 'wechsel' ? st.k + 1 : st.k;
   const tag = st.z === 'bereit' ? 'Bereit' : st.z === 'ende' ? 'Geschafft' : st.z === 'wechsel' ? 'Wechsel' : 'Runde ' + (k + 1) + ' von ' + R;
-  let h = '<div class="b-kopf"><div class="phase-tag">' + esc(tag) + '</div><div class="b-sub">' + esc(titel) + '</div><div class="b-zeit" id="b-zeit"></div></div>';
+  let h = '<div class="b-kopf"><div class="b-links"><div class="phase-tag">' + esc(tag) + '</div><h1 class="b-titel">' + esc(titel) + '</h1></div><div class="b-zeit" id="b-zeit"></div></div>';
   if (st.z === 'ende') {
     h += '<div class="b-wechsel">Danke für die Gespräche.</div>';
   } else {
+    let marke = 'Leitfrage';
     if (st.z === 'wechsel') {
       h += '<div class="b-wechsel">Reihe B rückt einen Stuhl weiter.</div><div class="b-sub">Wer auf dem letzten Stuhl sitzt, setzt sich auf den ersten.</div>';
-      h += '<div class="b-sub">Nächste Leitfrage (Runde ' + (k + 1) + ')</div>';
+      marke = 'Nächste Leitfrage · Runde ' + (k + 1);
     } else if (st.z === 'bereit') {
-      h += '<div class="b-sub">Reihe A bleibt sitzen, Reihe B rückt nach jeder Runde einen Stuhl weiter. Erste Leitfrage:</div>';
-
+      h += '<div class="b-sub">Reihe A bleibt sitzen, Reihe B rückt nach jeder Runde einen Stuhl weiter.</div>';
+      marke = 'Erste Leitfrage';
     }
-    h += '<div class="b-frage">' + esc(frageZu(k)) + '</div>';
-    if (st.z === 'bereit' && sitzungsCode) h += '<div class="b-wechsel">Mitmachen: Code <b>' + esc(sitzungsCode) + '</b> auf ' + esc(kurzcodeAdresse()) + '</div>';
-    h += '<div class="paare">';
+    h += '<div class="b-karte"><div class="b-label">' + esc(marke) + '</div><div class="b-frage">' + esc(frageZu(k)) + '</div></div>';
+    h += '<div class="b-unten"><div class="paare">';
     for (let i = 0; i < M; i++) {
       const j = partnerVonA(i, k);
       h += '<span class="paar">A' + (i + 1) + ' – ' + (j === null ? 'Pause' : 'B' + (j + 1)) + '</span>';
     }
+    h += '</div>';
+    if (st.z === 'bereit' && sitzungsCode) h += '<div class="b-mit"><div class="b-label">Mitmachen</div><div class="b-code">' + esc(sitzungsCode) + '</div><div class="b-adresse">auf ' + esc(kurzcodeAdresse()) + ' eingeben</div></div>';
     h += '</div>';
   }
   $('beamer').innerHTML = h;

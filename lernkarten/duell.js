@@ -20,6 +20,21 @@ $('overlay').addEventListener('click', () => $('overlay').classList.remove('offe
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
 addEventListener('resize', () => beamer && planeZeichnen());
 
+/* Beamer: Schrift so gross wie möglich, aber so klein wie nötig, damit nichts abgeschnitten wird */
+function einpassen() {
+  const root = document.documentElement, beamerBox = $('beamer');
+  /* Unterkante der Fläche: Rand der Beamer-Ansicht ohne Innenabstand */
+  const grenze = () => beamerBox.getBoundingClientRect().bottom - parseFloat(getComputedStyle(beamerBox).paddingBottom);
+  const passt = () => {
+    const g = grenze() + 1;
+    for (const e of $('b-inhalt').querySelectorAll('*')) if (e.getBoundingClientRect().bottom > g) return false;
+    return beamerBox.scrollWidth <= beamerBox.clientWidth + 1;
+  };
+  let s = 1;
+  root.style.setProperty('--s', s);
+  while (s > .45 && !passt()) { s = Math.round((s - .05) * 100) / 100; root.style.setProperty('--s', s); }
+}
+
 starte();
 
 async function starte() {
@@ -319,9 +334,9 @@ function zeichneBeamer() {
     b.append(el('div', 'kicker', 'Diese Karten üben wir noch'));
     const s = el('div', 'b-schwer');
     if (!w.schwer.length) s.append(el('div', 'b-hinweis', 'Zu wenige Antworten für eine Auswertung.'));
-    w.schwer.slice(0, 4).forEach(c => {
+    w.schwer.slice(0, 6).forEach(c => {
       const zz = el('div', 'z');
-      zz.append(el('b', null, c.f), el('span', 'n', c.richtig + ' / ' + c.antworten + ' richtig'), el('small', null, loesungAnzeige(c.a)));
+      zz.append(el('b', null, c.f), el('small', null, loesungAnzeige(c.a)), el('span', 'n', c.richtig + ' von ' + c.antworten + ' richtig'));
       s.appendChild(zz);
     });
     b.appendChild(s);
@@ -371,6 +386,7 @@ function zeichneBeamer() {
   stand.dataset.basis = basis;
   stand.textContent = basis;
   tick();
+  einpassen();
 }
 
 /* ── QR-Code ──────────────────────────────────────────────── */

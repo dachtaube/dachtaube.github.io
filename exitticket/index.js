@@ -12,6 +12,7 @@ let fragenSignatur = '';
 $('testmodus').hidden = !!DB_URL;
 $('titel').addEventListener('input', titelGeaendert);
 $('frage-add').addEventListener('click', frageDazu);
+$('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
 $('ergebnis-live').addEventListener('click', () => setze({ ergebnisse: 'live' }));
 $('ergebnis-verborgen').addEventListener('click', () => setze({ ergebnisse: 'verborgen' }));
 $('texte-zeigen').addEventListener('click', () => setze({ texte: 'zeigen' }));
@@ -171,6 +172,10 @@ function titelGeaendert() {
 
 function zeichneEinstellungen() {
   const m = einst();
+  const qrAn = m.qr !== false;
+  $('qr-beamer-btn').setAttribute('aria-pressed', qrAn);
+  $('qr-beamer-text').textContent = qrAn ? 'QR-Code auf Beamer ausblenden' : 'QR-Code auf Beamer einblenden';
+  $('qr-beamer-btn').querySelector('.ic').className = 'ic ' + (qrAn ? 'ic-auge-zu' : 'ic-auge');
   $('ergebnis-live').setAttribute('aria-pressed', m.ergebnisse !== 'verborgen');
   $('ergebnis-verborgen').setAttribute('aria-pressed', m.ergebnisse === 'verborgen');
   $('mindest').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === (MINDEST_ANTWORTEN.includes(m.mindest) ? m.mindest : STANDARD_MINDEST)));

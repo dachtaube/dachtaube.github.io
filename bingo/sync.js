@@ -279,6 +279,11 @@ const KZ_VERBOTEN = new Set(['PIPI', 'KAKA', 'POPO', 'PUPU', 'NENE', 'TITI']);
 const kzNormal = text => String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const seite = groesse => groesse === 16 ? 4 : 3;
 
+/* Aussagen stehen in der Datenbank als Satzrest («spielt ein Instrument»). Angezeigt wird
+   ein eigenständiger Satz mit Grossbuchstaben («Spielt ein Instrument»): Er stimmt auf der Karte,
+   auf dem Beamer und in jeder Überschrift, ohne dass ein Satzanfang davorstehen muss. */
+const aussageSatz = t => { t = String(t || '').trim(); return t.charAt(0).toLocaleUpperCase('de-CH') + t.slice(1); };
+
 function aussagenListe(meta) {
   const a = (meta && meta.aussagen) || {};
   return Object.keys(a).filter(k => /^\d+$/.test(k) && typeof a[k] === 'string' && a[k].trim()).map(Number).sort((x, y) => x - y)
@@ -353,7 +358,7 @@ function auswerten(baum) {
     }
   }
   const felder = liste.length * g;
-  const zeilen = aussagen.map(([i, text]) => ({ i, text, zahl: haeufig.get(i) || 0, karten: aufKarte.get(i) || 0 }));
+  const zeilen = aussagen.map(([i, text]) => ({ i, text: aussageSatz(text), zahl: haeufig.get(i) || 0, karten: aufKarte.get(i) || 0 }));
   /* Überraschung der Runde: die seltenste Gemeinsamkeit, die mindestens einmal bestätigt wurde.
      Bei Gleichstand gewinnt die Aussage, die auf mehr Karten stand (also leichter zu finden gewesen wäre). */
   const bestaetigte = zeilen.filter(z => z.zahl > 0);

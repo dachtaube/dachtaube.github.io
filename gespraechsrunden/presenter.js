@@ -65,11 +65,11 @@ $('laden-btn').addEventListener('click', () => {
   delete vorlagen[$('vorlage').value];   // frisch holen, nicht aus dem Zwischenspeicher
   ladeVorlage().then(() => toast('Fragensatz neu geladen.'));
 });
-$('datei-btn').addEventListener('click', () => $('datei').click());
+$('import-btn').addEventListener('click', () => $('datei').click());
 $('datei').addEventListener('change', ladeDatei);
 $('gross-btn').addEventListener('click', zeigeGross);
 $('kopieren-btn').addEventListener('click', kopiere);
-$('json-btn').addEventListener('click', ladeJsonHerunter);
+$('export-btn').addEventListener('click', exportiere);
 
 $('vorschau-btn').addEventListener('click', oeffneVorschau);
 $('vorschau-zu').addEventListener('click', () => $('vorschau').classList.remove('offen'));
@@ -176,11 +176,10 @@ function ladeDatei(ev) {
   const leser = new FileReader();
   leser.onload = () => {
     try {
-      const satz = JSON.parse(leser.result);
-      if (!Array.isArray(satz.fragen)) throw new Error('kein Feld "fragen"');
+      const satz = leseFragensatz(String(leser.result), datei.name);
       $('vorlage').value = '';
       uebernimm(satz);
-      toast('«' + datei.name + '» geladen.');
+      toast('«' + datei.name + '» geladen: ' + satz.fragen.length + (satz.fragen.length === 1 ? ' Frage.' : ' Fragen.'));
     } catch (e) {
       toast('Diese Datei ist kein gültiger Fragensatz (' + e.message + ').');
     }
@@ -189,10 +188,38 @@ function ladeDatei(ev) {
   ev.target.value = '';   // dieselbe Datei soll erneut wählbar bleiben
 }
 
+/* JSON (wie exportiert) oder Text/CSV mit einer Frage pro Zeile (bei CSV zählt die erste Spalte) */
+function leseFragensatz(text, dateiname) {
+  text = text.replace(/^\uFEFF/, '');
+  if (/\.json$/i.test(dateiname) || /^\s*[{[]/.test(text)) {
+    const x = JSON.parse(text);
+    const liste = Array.isArray(x) ? x : x.fragen;
+    if (!Array.isArray(liste)) throw new Error('kein Feld «fragen»');
+    const fragen = liste.map(f => String(f).trim()).filter(Boolean);
+    if (!fragen.length) throw new Error('keine Fragen');
+    return Array.isArray(x) ? { fragen } : { titel: x.titel, timer_sekunden: x.timer_sekunden, fragen, speeddating: x.speeddating };
+  }
+  const fragen = text.split(/\r?\n/).map(z => {
+    z = z.trim();
+    if (/\.csv$/i.test(dateiname)) { const m = z.match(/^"((?:[^"]|"")*)"|^[^;,\t]*/); z = m ? (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[0]).trim() : z; }
+    return z;
+  }).filter(Boolean);
+  if (!fragen.length) throw new Error('keine Fragen gefunden');
+  return { titel: dateiname.replace(/\.[^.]+$/, ''), fragen };
+}
+
 function uebernimm(satz) {
   $('titel').value  = satz.titel || '';
   $('fragen').value = (satz.fragen || []).join('\n');
   $('dauer').value  = Math.max(1, Math.round((satz.timer_sekunden || 300) / 60));
+  const r = satz.speeddating;
+  if (r && typeof r === 'object') {
+    $('rl-an').checked = true;
+    $('rl-n').value = parseInt(r.n, 10) || 12;
+    $('rl-r').value = parseInt(r.r, 10) || 6;
+    $('rl-w').value = Number.isFinite(parseInt(r.w, 10)) ? parseInt(r.w, 10) : 30;
+    $('rl-k').checked = !!r.k;
+  }
   aktualisiere();
 }
 
@@ -534,17 +561,17 @@ async function kopiere() {
   }
 }
 
-function ladeJsonHerunter() {
+function exportiere() {
   const s = lesen();
   if (!s.fragen.length) return toast('Trag zuerst ein paar Fragen ein.');
   const slug = machSlug($('vorlage').value || s.titel || 'fragensatz');
-  const inhalt = JSON.stringify(
-    { slug: slug, titel: s.titel, timer_sekunden: s.sekunden, fragen: s.fragen }, null, 2);
-  const url = URL.createObjectURL(new Blob([inhalt], { type: 'application/json;charset=utf-8' }));
+  const obj = { slug: slug, titel: s.titel, timer_sekunden: s.sekunden, fragen: s.fragen };
+  if (s.rl) obj.speeddating = { n: s.rl.n, r: s.rl.r, w: s.rl.w, k: s.rl.k };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url; a.download = slug + '.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);   // sofort freigeben bricht den Download in manchen Browsern ab
-  toast('Datei unter saetze/ ablegen und in index.json eintragen – dann steht sie in der Auswahlliste.');
+  toast('Exportiert als «' + slug + '.json».');
 }
 
 function machSlug(text) {

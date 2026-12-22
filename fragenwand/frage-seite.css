@@ -70,9 +70,9 @@ body.beamer h1{font-size:1.1em;opacity:.7;letter-spacing:.02em}
 body.beamer #fragen{font-size:1.15em}
 body.beamer .frage{padding:.7em 1em .75em .6em}
 body.beamer .f-text{font-size:1.3em}
-body.beamer .f-info{font-size:.7em}
+body.beamer .f-info{font-size:.85em}
 #beamer-zeile{display:none}
-body.beamer #beamer-zeile{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.7em;opacity:.7}
+body.beamer #beamer-zeile{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.85em;opacity:.75}
 /* Eine Frage gross */
 body.fokus #fragen{display:flex;flex-direction:column;justify-content:center;flex:1}
 body.fokus .frage{border-width:.2em;padding:1.1em 1.4em 1.2em 1em;gap:1.4em}

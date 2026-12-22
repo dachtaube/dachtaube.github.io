@@ -271,6 +271,7 @@
           "ergebnisse": { ".validate": "newData.val() === 'live' || newData.val() === 'verborgen'" },
           "mindest": { ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 3 || newData.val() === 5)" },
           "texte": { ".validate": "newData.val() === 'zeigen' || newData.val() === 'stichwoerter' || newData.val() === 'aus'" },
+          "qr": { ".validate": "newData.isBoolean()" },
           "darstellung": { ".validate": "newData.val() === 'lila' || newData.val() === 'dunkel' || newData.val() === 'weiss'" },
           "frist": { ".validate": "newData.isString() && newData.val().length <= 10" },
           "ablauf": { ".validate": "newData.isNumber()" },
@@ -587,6 +588,9 @@
             "$i": {
               ".validate": "$i.matches(/^([0-9]|[1-3][0-9])$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
             }
+          },
+          "qr": {
+            ".validate": "newData.isBoolean()"
           },
           "darstellung": {
             ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'"

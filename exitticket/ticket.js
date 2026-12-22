@@ -7,13 +7,13 @@ document.body.classList.toggle('beamer', beamer);
 
 let ich = null, verbindung = null;
 let daten = { meta: null, antworten: {} };
-let qrEcke = beamer && localStorage.getItem('ticket-qr-ecke') !== 'aus';
+let qrEcke = beamer;         // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 let eingabe = {};            // Entwurf der Teilnehmenden: { f1: 2, f2: 'Text' }
 let bearbeitet = false;      // true: eigene Antwort wird gerade geändert
 let formSignatur = '';
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
-$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-btn').addEventListener('click', zeigeGross);
 $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
@@ -65,7 +65,7 @@ function beiAenderung(baum) {
   document.title = (m.frage || 'Exit-Ticket') + ' · Exit-Ticket';
   $('titel').textContent = m.frage || 'Exit-Ticket';
   $('sperre').hidden = !beendet();
-  if (beamer) { $('formular').hidden = true; $('danke').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); planeBeamer(); }
+  if (beamer) { $('formular').hidden = true; $('danke').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(m.qr !== false); planeBeamer(); }
   else zeichneTeilnahme(false);
 }
 
@@ -196,14 +196,18 @@ function zeichneBeamer() {
   const mindest = MINDEST_ANTWORTEN.includes(m.mindest) ? m.mindest : STANDARD_MINDEST;
   const flaeche = $('flaeche');
   $('fuss').textContent = mz(liste.length, 'Antwort', 'Antworten');
+  $('fuss').hidden = verborgen() || liste.length < mindest;
   flaeche.innerHTML = '';
-  $('info').hidden = false;
-  if (verborgen()) { $('info').textContent = 'Das Ergebnis wird später aufgedeckt.'; return; }
-  if (liste.length < mindest) {
-    $('info').textContent = 'Die Auswertung erscheint ab ' + mz(mindest, 'Antwort', 'Antworten') + ', damit niemand erkennbar ist. Bisher: ' + liste.length + '.';
-    return;
-  }
   $('info').hidden = true;
+  /* Warten: eine grosse Zahl und ein kurzer Satz, auch von hinten im Raum lesbar */
+  const warte = (zahl, einheit, satz) => {
+    flaeche.style.setProperty('--spalten', 1);
+    const w = el('div', 'warte');
+    w.append(el('div', 'warte-zahl', zahl), el('div', 'warte-einheit', einheit), el('p', 'warte-satz', satz));
+    flaeche.appendChild(w);
+  };
+  if (verborgen()) return warte(liste.length, liste.length === 1 ? 'Antwort bisher' : 'Antworten bisher', 'Das Ergebnis wird später aufgedeckt.');
+  if (liste.length < mindest) return warte(liste.length + ' von ' + mindest, liste.length === 1 ? 'Antwort' : 'Antworten', 'Die Auswertung erscheint ab ' + mz(mindest, 'Antwort', 'Antworten') + ', damit niemand erkennbar ist.');
   flaeche.style.setProperty('--spalten', fragen.length <= 3 ? Math.max(1, fragen.length) : 2);
   fragen.forEach(([key, q], i) => {
     const tafel = el('section', 'tafel');
@@ -313,7 +317,6 @@ function qrBild() { return qrBildFuer(teilnahmeLink(), 'zum Exit-Ticket'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
-  localStorage.setItem('ticket-qr-ecke', an ? 'an' : 'aus');
   const e = $('qr-ecke');
   if (an && !e.firstChild) e.appendChild(qrBild());
   /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */

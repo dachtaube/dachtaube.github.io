@@ -71,7 +71,7 @@
       <label class="steuer-label" for="aussagen" style="margin-top:1.1rem">Aussagen · <span id="anzahl">0</span></label>
       <textarea class="aussagen" id="aussagen" maxlength="3200" placeholder="Eine Aussage pro Zeile&#10;spielt ein Instrument&#10;kann pfeifen&#10;…"></textarea>
       <div class="hint" id="aussagen-hint"></div>
-      <div class="hint">Jede Aussage setzt den Satz «Finde jemanden, die oder der …» fort. Nur Vorlieben, Können und Erfahrungen, keine Angaben zu Alter, Familie oder Gesundheit. Jede Karte zeigt eine zufällige Auswahl.</div>
+      <div class="hint">Jede Aussage beschreibt eine Person und beginnt mit dem Verb, z. B. «spielt ein Instrument» oder «hat heute schon jemanden gelobt». Auf den Karten und dem Beamer steht sie als eigener Satz mit grossem Anfangsbuchstaben, nach «Finde eine Person, auf die zutrifft:». Nur Vorlieben, Können und Erfahrungen, keine Angaben zu Alter, Familie oder Gesundheit.</div>
     </div>
 
     <div class="glass">
@@ -108,6 +108,7 @@
           <button class="btn btn-link" id="gross-btn"><span class="ic ic-vollbild" aria-hidden="true"></span> QR-Code gross</button>
           <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Öffnen</a>
           <button class="btn btn-link" id="beamer-btn" title="Bingo in einem zweiten Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+          <button class="btn btn-link" id="qr-beamer-btn" aria-pressed="true" title="QR-Code in der Ecke des Beamers ein- oder ausblenden"><span class="ic ic-auge-zu" aria-hidden="true"></span> <span id="qr-beamer-text">QR-Code auf Beamer ausblenden</span></button>
         </div>
         <div class="code-feld" id="code-feld" hidden>
           <span class="steuer-label">Code · auf <span class="adresse" id="code-adresse"></span> eingeben</span>

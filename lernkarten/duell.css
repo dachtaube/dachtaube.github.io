@@ -148,14 +148,14 @@ body.beamer #beamer{display:flex;flex-direction:column;flex:1;min-height:0;overf
 .b-rang .rang .platz,.b-rang .rang .wert{font-size:1em}
 .b-rang .rang .klein{font-size:.6em}
 #beamer .kicker{font-size:.85em}
-.b-schwer{font-size:1.4em}
+.b-schwer{font-size:1.2em}
 .b-rang .rang .name i{width:1.1em;height:1.1em}
-.b-schwer{display:flex;flex-direction:column;gap:.5em}
-.b-schwer .z{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1em .8em;padding:.45em .7em;border:.1em solid var(--linie);border-radius:.5em;background:var(--karte)}
-.b-schwer .z b{font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.b-schwer .z .n{font-weight:800;font-size:.85em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.b-schwer .z small{grid-column:1 / 3;opacity:.85;font-size:.85em;overflow-wrap:anywhere}
-.b-zwei{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:calc(var(--s) * 2.4rem);flex:1;min-height:0}
+.b-schwer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:.5em;align-content:start}
+.b-schwer .z{display:flex;flex-direction:column;gap:.2em;padding:.5em .7em;border:.1em solid var(--linie);border-radius:.5em;background:var(--karte);min-width:0}
+.b-schwer .z b{font-weight:800;line-height:1.2;overflow-wrap:break-word;hyphens:manual}
+.b-schwer .z small{opacity:.9;font-size:.85em;overflow-wrap:break-word;hyphens:manual}
+.b-schwer .z .n{align-self:flex-start;margin-top:auto;font-weight:800;font-size:.75em;letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums;padding:.1em .6em;border-radius:99px;background:var(--fg);color:var(--grund)}
+.b-zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:calc(var(--s) * 2.4rem);flex:1;min-height:0}
 .b-zwei > div{display:flex;flex-direction:column;gap:.7em;min-width:0}
 
 #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}

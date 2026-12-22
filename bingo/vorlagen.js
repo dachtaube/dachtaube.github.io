@@ -3,7 +3,7 @@
    Aussagen zum Kennenlernen. Bewusst ohne persönliche Angaben wie Alter,
    Familie, Wohnort oder Gesundheit: Es geht um Vorlieben, Können und
    Erfahrungen, über die man gern spricht.
-   Formulierung: «Person, die …» – die Aussage ergänzt diesen Satzanfang. */
+   Formulierung: Satzrest mit dem Verb zuerst («spielt ein Instrument»). Angezeigt wird er als eigener Satz mit grossem Anfangsbuchstaben. */
 'use strict';
 
 const VORLAGEN = [

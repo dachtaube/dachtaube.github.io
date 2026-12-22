@@ -10,11 +10,11 @@ let daten = { meta: null, spieler: {} };
 let beigetreten = false;        // Beitritt läuft oder ist geschehen
 let hatteKarte = false;
 let offenFeld = null;           // Aussage, die im Blatt geöffnet ist
-let qrEcke = beamer && localStorage.getItem('bingo-qr-ecke') !== 'aus';
+let qrEcke = beamer;            // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
-$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-btn').addEventListener('click', zeigeGross);
 $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('overlay').classList.remove('offen'); schliesseBlatt(); } });
@@ -63,6 +63,7 @@ function beiAenderung(baum) {
     if (!daten.spieler[ich] && !beigetreten && !m.gesperrt && ich && aussagenListe(m).length >= (m.groesse === 16 ? 16 : 9)) trittBei();
     hatteKarte = !!daten.spieler[ich];
   }
+  if (beamer) qrEcke = m.qr !== false;
   zeichne();
 }
 
@@ -87,7 +88,7 @@ function zeichne() {
   $('spiel').hidden = !s;
   if (!s) return;
   const g = m.groesse === 16 ? 16 : 9, n = seite(g);
-  const text = Object.fromEntries(aussagenListe(m));
+  const text = Object.fromEntries(aussagenListe(m).map(([i, t]) => [i, aussageSatz(t)]));
   const st = kartenStand(s, g);
   const reihenFelder = new Set();
   reihenVon(g).filter(r => r.every(i => s.treffer[s.karte[i]] !== undefined)).forEach(r => r.forEach(i => reihenFelder.add(i)));
@@ -150,7 +151,7 @@ function oeffneBlatt(a) {
 function aktualisiereBlatt() {
   const s = meine();
   if (!s || offenFeld === null) return schliesseBlatt();
-  const text = Object.fromEntries(aussagenListe(daten.meta));
+  const text = Object.fromEntries(aussagenListe(daten.meta).map(([i, t]) => [i, aussageSatz(t)]));
   const von = s.treffer[offenFeld];
   $('blatt-aussage').textContent = text[offenFeld] || '';
   $('blatt-form').hidden = !!von;
@@ -204,8 +205,8 @@ function zeichneBeamer() {
   const u = w.ueberraschung;
   $('b-ueber').hidden = !u;
   if (u) {
-    $('b-ueber-text').textContent = 'Jemand, die oder der ' + u.text;
-    $('b-ueber-zahl').textContent = 'Nur ' + mz(u.zahl, 'Mal', 'Mal') + ' bestätigt, obwohl die Aussage auf ' + mz(u.karten, 'Karte', 'Karten') + ' stand.';
+    $('b-ueber-text').textContent = u.text;
+    $('b-ueber-zahl').textContent = 'Nur ' + mz(u.zahl, 'Mal', 'Mal') + ' bestätigt, obwohl diese Aussage auf ' + mz(u.karten, 'Karte', 'Karten') + ' stand.';
   }
 
   /* Häufigkeiten: die am häufigsten bestätigten Aussagen */
@@ -255,7 +256,6 @@ const teilnahmeLink = () => new URL('bingo.html?b=' + bingoId, location.href).hr
 function qrBild() { return qrBildFuer(teilnahmeLink(), 'zum Bingo'); }
 function zeigeQrEcke(an) {
   qrEcke = an;
-  localStorage.setItem('bingo-qr-ecke', an ? 'an' : 'aus');
   const e = $('qr-ecke');
   if (an && !e.firstChild) { const img = qrBild(); img.addEventListener('load', () => zeigeQrEcke(qrEcke)); e.appendChild(img); }
   const code = daten.meta && daten.meta.code;
