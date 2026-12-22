@@ -11,6 +11,8 @@ Mehrere Aktivitäten hintereinander mit einem einzigen Beitritt. Auf der Startse
 | `beamer.html` | Beamer |
 | `mit.html` | Geräte der Teilnehmenden |
 | `sync.js` | Raum in der Datenbank, Sitzungen der Tools anlegen |
+| `ergebnisse.html` | Alle Ergebnisse, Drucken oder PDF |
+| `einstellungen.js` | Felder eines Schritts (Planung und Raum) |
 | `sortieren.js` | Ordnen durch Ziehen |
 
 Die Aktivitäten sind gewöhnliche Sitzungen der Tools. Steuerung, Beamer und Gerät
@@ -20,3 +22,8 @@ siehe `gemeinsam.js`). Die Toolbox ist ebenso eingebettet und nutzt dieselben Li
 **Weitere Aktivität anschliessen:** in `ARTEN` und `neueSitzung()` (`sync.js`), in
 `index.js` (Einstellungen), in den Datenbankregeln unter `raeume/…/typ` und mit
 `data-ablauf` an der Kachel.
+
+**Timer:** `min` am Schritt, im Raum `meta/uhr` (Ende in ms, negativ: angehalten).
+
+**Zweites Gerät:** Der Steuerungs-Link trägt den Schlüssel aus `raum-geheim`; die
+Schlüssel der Sitzungen liegen in `raum-schluessel` (nur für die Leitung lesbar).

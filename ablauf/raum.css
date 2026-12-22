@@ -28,3 +28,5 @@ body.beamer #frage{flex:1;display:flex;align-items:center;justify-content:center
 #meldung{position:fixed;inset:0;display:grid;place-items:center;padding:2rem;text-align:center;font-size:1.3rem;background:var(--grund)}
 .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%);background:#1c1c1c;color:#fff;font-weight:700;padding:.7em 1.1em;border-radius:99px;z-index:95;opacity:0;pointer-events:none}
 .toast.show{opacity:1}
+#uhr{position:fixed;top:.6rem;right:clamp(1.2rem,4vw,4rem);z-index:20;background:#1c1c1c;color:#fff;border-radius:99px;padding:.1em .6em;font-weight:700;font-size:clamp(1.6rem,3.2vw,3.4rem);font-variant-numeric:tabular-nums}
+#uhr.um{background:#fff;color:#1c1c1c;outline:4px solid #1c1c1c}

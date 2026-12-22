@@ -30,6 +30,7 @@ function zeichne() {
   f.hidden = !laeuft;
   f.replaceChildren(...schritte.map((_, i) => Object.assign(document.createElement('i'), { className: i <= meta.pos ? 'an' : '' })),
     Object.assign(document.createElement('span'), { textContent: laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : '' }));
+  zeichneUhr();
   document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
   document.body.classList.toggle('ruht', !laeuft);
 
@@ -56,5 +57,15 @@ function zeichne() {
     if (meta.code) { const c = document.createElement('div'); c.append(kurzcodeAdresse(), codeFett(meta.code)); ecke.appendChild(c); }
   }
 }
+
+function zeichneUhr() {
+  const meta = daten && daten.meta, u = $('uhr');
+  const an = !!meta && !!meta.uhr && !meta.pause && meta.pos >= 0 && meta.pos < schrittListe(daten).length;
+  u.hidden = !an;
+  if (!an) return;
+  u.textContent = uhrText(meta.uhr);
+  u.classList.toggle('um', meta.uhr <= Date.now());
+}
+setInterval(zeichneUhr, 250);
 
 starte();

@@ -6,6 +6,7 @@ const raumId = new URLSearchParams(location.search).get('r') || '';
 let meta = null, schritte = [], dabei = 0;
 let live = null, leitung = false;
 let toolboxAuf = false;   // während einer Aktivität von Hand geöffnet
+let pruefung = null, versucht = null;
 
 const laeuft = () => meta.pos >= 0 && meta.pos < schritte.length && !meta.pause;
 const mitLink = () => new URL('mit.html?r=' + raumId, location.href).href;
@@ -21,11 +22,15 @@ async function starte() {
   let ich;
   try { ich = await raumKennung(); } catch (e) { return melde(e.message); }
   live = raumVerbinde(raumId, {
-    beiAenderung: baum => {
+    beiAenderung: async baum => {
       meta = baum.meta || null;
       if (!meta) return melde('Diesen Ablauf gibt es nicht (mehr).');
-      leitung = !DB_URL || meta.owner === ich;
-      if (!leitung) return melde('Gesteuert wird im Browser, in dem der Ablauf gestartet wurde.');
+      if (!leitung) {
+        pruefung = pruefung || pruefeLeitung(ich);
+        leitung = await pruefung;
+        if (!meta) return;
+        if (!leitung) return melde('Zum Steuern braucht dieses Gerät den Steuerungs-Link.');
+      }
       schritte = schrittListe(baum);
       dabei = Object.keys(baum.da || {}).length;
       zeichne();
@@ -34,11 +39,47 @@ async function starte() {
   });
 }
 
+/* Mit Steuerungs-Link («#k=…») zuerst den Schlüssel einlösen */
+async function pruefeLeitung(ich) {
+  const k = (location.hash.match(/k=([a-z0-9]{16,40})/) || [])[1];
+  if (k) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try { if (await werdeRaumLeitung(raumId, k, meta)) return true; } catch (e) {}
+  }
+  return binRaumLeitung(raumId, meta, ich);
+}
+
 /* Position (und Pause) setzen */
 function gehe(pos, pause = false) {
   toolboxAuf = false;
-  live.ergaenze('meta', { pos: Math.max(-1, Math.min(pos, schritte.length)), pause });
+  pos = Math.max(-1, Math.min(pos, schritte.length));
+  const aendern = { pos, pause };
+  const s = schritte[pos], rest = meta.uhr;
+  if (pos === meta.pos && pause) {          // Pause: Restzeit merken (negativ)
+    if (rest > 0) aendern.uhr = -Math.max(1, rest - Date.now());
+  } else if (pos === meta.pos && meta.pause) {   // Fortsetzen
+    if (rest < 0) aendern.uhr = Date.now() - rest;
+  } else if (s && s.min) aendern.uhr = Date.now() + s.min * 60000;
+  else if (rest) aendern.uhr = null;
+  live.ergaenze('meta', aendern);
 }
+
+/* ── Timer ────────────────────────────────────────────────── */
+function zeichneUhr() {
+  if (!meta || $('uhr').hidden) return;
+  $('uhr-zeit').textContent = meta.uhr ? uhrText(meta.uhr) : '';
+}
+function setzeUhr(wert) { live.ergaenze('meta', { uhr: wert }); }
+[1, 2, 3, 5, 10].forEach(n => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.textContent = n + ' Min';
+  b.addEventListener('click', () => setzeUhr(Date.now() + n * 60000));
+  $('uhr-start').appendChild(b);
+});
+$('uhr-plus').addEventListener('click', () => setzeUhr(Math.max(meta.uhr, Date.now()) + 60000));
+$('uhr-aus').addEventListener('click', () => setzeUhr(null));
+setInterval(zeichneUhr, 250);
 
 /* Eingebettete Seite: nur bei neuem Ziel laden, Höhe folgt dem Inhalt */
 function zeigeSeite(rahmen, ziel) {
@@ -87,9 +128,23 @@ function zeichne() {
   $('checkin').hidden = !checkin;
   if (checkin) $('checkin-frage').textContent = jetzt.frage;
 
+  $('uhr').hidden = !laeuft();
+  $('uhr-start').hidden = !!meta.uhr;
+  $('uhr-laeuft').hidden = !meta.uhr;
+  zeichneUhr();
+
   /* Aktivität: die Vorbereitungsseite des Tools, auf die Steuerung reduziert */
   const art = jetzt && ARTEN[jetzt.typ];
-  const mitSeite = laeuft() && jetzt.typ !== 'checkin';
+  let mitSeite = laeuft() && jetzt.typ !== 'checkin';
+  /* Auf einem anderen Gerät angelegt: zuerst die Leitung der Sitzung übernehmen */
+  if (mitSeite && fehlendeSitzungen([jetzt]).length && versucht !== jetzt.id) {
+    versucht = jetzt.id;
+    mitSeite = false;
+    uebernimmSitzungen(raumId, schritte).catch(() => false).then(ok => {
+      if (!ok) toast('Nicht alle Schritte lassen sich hier einstellen. Den Steuerungs-Link neu kopieren.', 5000);
+      zeichne();
+    });
+  }
   $('aktivitaet').hidden = !mitSeite;
   if (mitSeite) zeigeSeite($('aktivitaet'), art.seite + 'index.html?imraum=1#' + art.hash + '=' + jetzt.id);
   /* Die Toolbox bleibt geladen, damit z. B. ein Timer weiterläuft */
@@ -156,5 +211,71 @@ $('code-btn').addEventListener('click', () => {
 });
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
+
+/* ── Schritt spontan ergänzen ─────────────────────────────── */
+let neuer = null;
+Object.keys(ARTEN).forEach(typ => {
+  const b = knopf('btn btn-sec btn-klein dazu-knopf', ARTEN[typ].name, () => waehleNeu(typ));
+  b.style.setProperty('--c', ARTEN[typ].farbe);
+  b.dataset.typ = typ;
+  $('neu-arten').appendChild(b);
+});
+function waehleNeu(typ) {
+  neuer = neuerSchritt(typ);
+  $('neu-arten').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.typ === typ));
+  $('neu-felder').innerHTML = '';
+  zeichneFelder($('neu-felder'), neuer);
+  $('neu-ok').hidden = false;
+}
+function schliesseNeu() {
+  neuer = null;
+  $('neu').hidden = true;
+  $('neu-felder').innerHTML = '';
+  $('neu-ok').hidden = true;
+  $('neu-arten').querySelectorAll('button').forEach(b => b.removeAttribute('aria-pressed'));
+}
+$('dazu-btn').addEventListener('click', () => {
+  if (!$('neu').hidden) return schliesseNeu();
+  if (schritte.length >= 20) return toast('Höchstens 20 Schritte.');
+  $('neu').hidden = false;
+});
+$('neu-abbrechen').addEventListener('click', schliesseNeu);
+$('neu-ok').addEventListener('click', async () => {
+  const m = mangelVon(neuer);
+  if (m) return toast(m, 4000);
+  $('neu-ok').disabled = true;
+  try {
+    if (neuer.typ === 'checkin') neuer.frage = checkinFrage(neuer);
+    const ich = await raumKennung(), aenderungen = {};
+    const t = neueSitzung(neuer, ich, Date.now(), aenderungen);
+    /* Nach dem laufenden Schritt; vor dem Start und nach dem Ende am Schluss */
+    const pos = meta.pos, n = schritte.length;
+    const stelle = pos >= 0 && pos < n ? pos + 1 : n;
+    const neu = schritte.slice();
+    neu.splice(stelle, 0, t.schritt);
+    aenderungen['raeume/' + raumId + '/schritte'] = neu;
+    /* War der Ablauf beendet, wartet der neue Schritt in der Pause */
+    if (pos >= n) aenderungen['raeume/' + raumId + '/meta/pause'] = true;
+    await raumSchreibe(aenderungen);
+    t.merke();
+    /* Schlüssel für weitere Geräte hinterlegen */
+    if (DB_URL && t.k) raumSchreibe({ ['raum-schluessel/' + raumId + '/' + t.schritt.id]: t.k }).catch(() => {});
+    if (!DB_URL) { schritte = neu; if (pos >= n) meta.pause = true; }
+    schliesseNeu();
+    $('chips').dataset.stand = '';
+    zeichne();
+    toast(ARTEN[t.schritt.typ].name + ' ergänzt.');
+  } catch (e) { toast('Nicht gespeichert (' + e.message + ').', 4000); }
+  $('neu-ok').disabled = false;
+});
+
+$('leitung-btn').addEventListener('click', async () => {
+  let link;
+  try { link = await steuerungsLink(raumId, meta, schritte); }
+  catch (e) { return toast('Der Steuerungs-Link konnte nicht erstellt werden (' + e.message + ').', 4000); }
+  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+});
+$('ergebnis-btn').href = 'ergebnisse.html?r=' + raumId;
 
 starte();

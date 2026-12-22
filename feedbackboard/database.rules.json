@@ -322,7 +322,7 @@
         ".read": "$r.matches(/^[a-z0-9]{12}$/) && (!root.child('raum-ablauf').child($r).exists() || root.child('raum-ablauf').child($r).val() > now)",
         ".write": "auth != null && !newData.exists() && (root.child('raeume').child($r).child('meta/owner').val() === auth.uid || root.child('raum-ablauf').child($r).val() < now)",
         "meta": {
-          ".write": "auth != null && $r.matches(/^[a-z0-9]{12}$/) && (data.exists() ? root.child('raeume').child($r).child('meta/owner').val() === auth.uid : newData.child('owner').val() === auth.uid)",
+          ".write": "auth != null && $r.matches(/^[a-z0-9]{12}$/) && (data.exists() ? (root.child('raeume').child($r).child('meta/owner').val() === auth.uid || root.child('raum-leiter').child($r).child(auth.uid).exists()) : newData.child('owner').val() === auth.uid)",
           ".validate": "newData.hasChildren(['name', 'owner', 'pos'])",
           "owner": {
             ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())"
@@ -348,6 +348,9 @@
           "qr": {
             ".validate": "newData.isBoolean()"
           },
+          "uhr": {
+            ".validate": "newData.isNumber()"
+          },
           "toolbox": {
             ".validate": "newData.isBoolean()"
           },
@@ -356,7 +359,7 @@
           }
         },
         "schritte": {
-          ".write": "auth != null && (newData.parent().child('meta/owner').val() === auth.uid)",
+          ".write": "auth != null && (newData.parent().child('meta/owner').val() === auth.uid || root.child('raum-leiter').child($r).child(auth.uid).exists())",
           "$i": {
             ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['typ'])",
             "typ": {
@@ -376,6 +379,9 @@
             },
             "fokus": {
               ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "min": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120"
             },
             "eigene": {
               ".validate": "newData.isString() && newData.val().length <= 2000"
@@ -398,6 +404,32 @@
         ".read": "auth != null",
         ".write": "auth != null && (newData.exists() ? newData.parent().parent().child('raeume').child($r).child('meta/owner').val() === auth.uid : (root.child('raeume').child($r).child('meta/owner').val() === auth.uid || data.val() < now))",
         ".validate": "newData.isNumber()"
+      }
+    },
+    "raum-geheim": {
+      "$r": {
+        ".write": "auth != null && (newData.exists() ? (!data.exists() && root.child('raeume').child($r).child('meta/owner').val() === auth.uid) : (root.child('raeume').child($r).child('meta/owner').val() === auth.uid || root.child('raum-ablauf').child($r).val() < now))",
+        ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+      }
+    },
+    "raum-leiter": {
+      "$r": {
+        ".write": "auth != null && !newData.exists() && ((root.child('raeume').child($r).child('meta/owner').val() === auth.uid || root.child('raum-leiter').child($r).child(auth.uid).exists()) || root.child('raum-ablauf').child($r).val() < now)",
+        "$uid": {
+          ".read": "auth != null && $uid === auth.uid",
+          ".write": "auth != null && $uid === auth.uid && newData.exists() && root.child('raum-geheim').child($r).exists() && newData.val() === root.child('raum-geheim').child($r).val()",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+    "raum-schluessel": {
+      "$r": {
+        ".read": "auth != null && (root.child('raeume').child($r).child('meta/owner').val() === auth.uid || root.child('raum-leiter').child($r).child(auth.uid).exists())",
+        ".write": "auth != null && !newData.exists() && ((root.child('raeume').child($r).child('meta/owner').val() === auth.uid || root.child('raum-leiter').child($r).child(auth.uid).exists()) || root.child('raum-ablauf').child($r).val() < now)",
+        "$s": {
+          ".write": "auth != null && newData.exists() && (root.child('raeume').child($r).child('meta/owner').val() === auth.uid || root.child('raum-leiter').child($r).child(auth.uid).exists())",
+          ".validate": "$s.matches(/^[a-z0-9]{12}$/) && newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+        }
       }
     },
     "kurzcodes": {

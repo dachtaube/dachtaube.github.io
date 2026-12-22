@@ -29,6 +29,12 @@ async function raumKennung() {
   return id;
 }
 
+/* Restzeit des Timers; «ende» negativ: angehalten */
+function uhrText(ende) {
+  const s = Math.max(0, Math.ceil((ende < 0 ? -ende : ende - Date.now()) / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
 /* Schritte als Liste (die Datenbank liefert Feld oder Objekt) */
 const schrittListe = baum => Object.values((baum && baum.schritte) || {}).filter(s => s && ARTEN[s.typ]);
 
@@ -211,11 +217,14 @@ function toolKennung(art, ich) {
   return id;
 }
 
+/* Timer des Schritts, nur wenn eingeschaltet */
+const mitUhr = (schritt, s) => s.min > 0 ? Object.assign(schritt, { min: s.min }) : schritt;
+
 /* Sitzung eines Schritts vorbereiten: ergänzt «aenderungen», liefert den Schritt für den Raum
    und «merke», das sie in «Meine …» des Tools einträgt. */
 function neueSitzung(s, ich, jetzt, aenderungen) {
   if (s.typ === 'checkin') {
-    return { schritt: { typ: 'checkin', titel: s.art === 'out' ? 'Check-out' : 'Check-in', art: s.art, fokus: s.fokus, eigene: String(s.eigene || '').slice(0, 2000), frage: s.frage }, merke: () => {} };
+    return { schritt: mitUhr({ typ: 'checkin', titel: s.art === 'out' ? 'Check-out' : 'Check-in', art: s.art, fokus: s.fokus, eigene: String(s.eigene || '').slice(0, 2000), frage: s.frage }, s), merke: () => {} };
   }
   const art = ARTEN[s.typ], id = neueId(12), k = neueId(24), titel = sauber(s.frage, 200);
   const m = { frage: titel, owner: toolKennung(art, ich), t: jetzt, gesperrt: false, frist: '1m', ablauf: jetzt + RAUM_FRIST };
@@ -234,13 +243,17 @@ function neueSitzung(s, ich, jetzt, aenderungen) {
   aenderungen[wurzel + '/meta'] = m;
   aenderungen[art.praefix + '-ablauf/' + id] = m.ablauf;
   aenderungen[art.praefix + '-geheim/' + id] = k;
-  const merke = () => {
-    let liste = [];
-    try { liste = JSON.parse(localStorage.getItem(art.meine)) || []; } catch (e) {}
-    liste.unshift({ id, frage: titel, t: jetzt, k });
-    localStorage.setItem(art.meine, JSON.stringify(liste));
-  };
-  return { schritt: { typ: s.typ, id, titel }, merke };
+  return { schritt: mitUhr({ typ: s.typ, id, titel }, s), k, merke: () => merkeSitzung(art, id, titel, k) };
+}
+
+/* «Meine …» eines Tools, samt Schlüssel zur Leitung */
+function meineSitzungen(art) {
+  try { return JSON.parse(localStorage.getItem(art.meine)) || []; } catch (e) { return []; }
+}
+function merkeSitzung(art, id, titel, k) {
+  const liste = meineSitzungen(art).filter(e => e.id !== id);
+  liste.unshift({ id, frage: titel, t: Date.now(), k });
+  localStorage.setItem(art.meine, JSON.stringify(liste));
 }
 
 /* Nicht leere Zeilen eines Textfelds */
@@ -282,4 +295,73 @@ function checkinFrage(s, bisher) {
   const neu = topf.filter(t => t !== bisher);
   const aus = neu.length ? neu : topf;
   return aus[Math.floor(Math.random() * aus.length)] || 'Wie bist du heute da?';
+}
+
+/* ── Leitung: zweites Gerät und spontane Schritte ─────────── */
+async function dbHole(pfad) {
+  const r = await fetch(wurzelUrl(pfad, await token()));
+  return r.ok ? r.json() : null;
+}
+async function dbSetze(pfad, wert) {
+  const r = await fetch(wurzelUrl(pfad, await token()), { method: 'PUT', body: JSON.stringify(wert) });
+  return r.ok;
+}
+
+const raumEintrag = id => meineRaeume().find(r => r.id === id);
+function merkeRaum(id, daten) {
+  const liste = meineRaeume();
+  const e = liste.find(r => r.id === id);
+  if (e) Object.assign(e, daten); else liste.unshift({ id, ...daten });
+  localStorage.setItem('raum-meine', JSON.stringify(liste.slice(0, 20)));
+}
+
+/* Darf dieses Gerät den Raum steuern? */
+async function binRaumLeitung(id, meta, ich) {
+  if (!DB_URL || meta.owner === ich) return true;
+  try { return (await dbHole('raum-leiter/' + id + '/' + ich)) !== null; } catch (e) { return false; }
+}
+
+/* Schlüssel aus dem Steuerungs-Link einlösen */
+async function werdeRaumLeitung(id, k, meta) {
+  if (!DB_URL) return true;
+  const ich = await raumKennung();
+  if (!await dbSetze('raum-leiter/' + id + '/' + ich, k)) return false;
+  merkeRaum(id, { k, name: meta.name, t: meta.t, ablauf: meta.ablauf });
+  return true;
+}
+
+/* Die Leitung der Sitzungen übernehmen, die auf einem anderen Gerät angelegt wurden.
+   Liefert true, wenn alle Schritte hier steuerbar sind. */
+const fehlendeSitzungen = schritte => DB_URL ? schritte.filter(s => s.id && !meineSitzungen(ARTEN[s.typ]).some(e => e.id === s.id)) : [];
+async function uebernimmSitzungen(raum, schritte) {
+  const fehlen = fehlendeSitzungen(schritte);
+  if (!fehlen.length) return true;
+  const ich = await raumKennung();
+  const schluessel = await dbHole('raum-schluessel/' + raum) || {};
+  let alle = true;
+  for (const s of fehlen) {
+    const art = ARTEN[s.typ], k = schluessel[s.id];
+    if (k && await dbSetze(art.praefix + '-leiter/' + s.id + '/' + ich, k)) merkeSitzung(art, s.id, s.titel, k);
+    else alle = false;
+  }
+  return alle;
+}
+
+/* Steuerungs-Link für den Raum: Schlüssel anlegen und die der Sitzungen hinterlegen */
+async function steuerungsLink(id, meta, schritte) {
+  const basis = new URL('raum.html?r=' + id, location.href).href;
+  if (!DB_URL) return basis;
+  let k = (raumEintrag(id) || {}).k;
+  if (!k) {
+    k = neueId(24);
+    if (!await dbSetze('raum-geheim/' + id, k)) throw new Error('keine Berechtigung');
+    merkeRaum(id, { k, name: meta.name, t: meta.t, ablauf: meta.ablauf });
+  }
+  const aenderungen = {};
+  schritte.filter(s => s.id).forEach(s => {
+    const e = meineSitzungen(ARTEN[s.typ]).find(x => x.id === s.id);
+    if (e && e.k) aenderungen['raum-schluessel/' + id + '/' + s.id] = e.k;
+  });
+  if (Object.keys(aenderungen).length) await raumSchreibe(aenderungen);
+  return basis + '#k=' + k;
 }

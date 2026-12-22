@@ -3,22 +3,11 @@
 const ENTWURF = 'ablauf-entwurf', GESPEICHERT = 'ablauf-meine';
 const MAX_SCHRITTE = 12;
 const $ = id => document.getElementById(id);
-const FOKUS = [['alle', 'Alle'], ['k', 'Kennenlernen'], ['p', 'Kurz & praktisch'], ['s', 'Stimmung aufhellen'], ['r', 'Reflexion']];
-const FRAGETYPEN = [['ampel', 'Ampel'], ['skala', 'Skala 1–5'], ['text', 'Freitext']];
-
 let entwurf = null;   // {name, toolbox, schritte: [{typ, …}]}
 let wahl = 0;         // Nummer des Schritts, dessen Einstellungen offen sind
 
 const lies = (n, sonst) => { try { return JSON.parse(localStorage.getItem(n)) || sonst; } catch (e) { return sonst; } };
 const speichere = () => { try { localStorage.setItem(ENTWURF, JSON.stringify(entwurf)); } catch (e) {} };
-
-function neuerSchritt(typ) {
-  if (typ === 'checkin') return { typ, art: 'in', fokus: 'alle', eigene: '' };
-  if (typ === 'wortwolke') return { typ, frage: '', modus: 'wolke', anzahl: 3, ergebnisse: 'live' };
-  if (typ === 'umfrage') return { typ, frage: '', antworten: '', punkte: 1, vorschlaege: false, ergebnisse: 'live' };
-  const v = VORLAGEN.ampel;
-  return { typ, frage: v.titel, vorlage: 'ampel', fragen: v.fragen.map(q => ({ ...q })), ergebnisse: 'live' };
-}
 
 function start() {
   const p = new URLSearchParams(location.search);
@@ -42,20 +31,6 @@ function zeichneAlles() {
   zeichneEinstellungen();
 }
 
-/* Kleine Bausteine */
-function el(tag, klasse, text) {
-  const e = document.createElement(tag);
-  if (klasse) e.className = klasse;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-function knopf(klasse, text, aktion) {
-  const b = el('button', klasse, text);
-  b.type = 'button';
-  b.addEventListener('click', aktion);
-  return b;
-}
-
 const untertitel = s => s.typ === 'checkin' ? 'Zufallsfrage zum ' + (s.art === 'out' ? 'Abschliessen' : 'Ankommen') : (s.frage || 'Noch ohne Frage');
 
 function zeichneSchritte() {
@@ -71,7 +46,7 @@ function zeichneSchritte() {
     griff.title = 'Ziehen (oder Alt + Pfeiltasten)';
     griff.innerHTML = '<span class="ic ic-griff" aria-hidden="true"></span>';
     const t = el('div', 'text');
-    t.append(el('span', 'typ', ARTEN[s.typ].name), el('div', '', untertitel(s)));
+    t.append(el('span', 'typ', ARTEN[s.typ].name), el('div', '', untertitel(s) + (s.min ? ' · ' + s.min + ' Min' : '')));
     const weg = knopf('weg', '✕', e => {
       e.stopPropagation();
       entwurf.schritte.splice(i, 1);
@@ -110,90 +85,13 @@ Object.keys(ARTEN).forEach(typ => {
 });
 
 /* ── Einstellungen des gewählten Schritts ─────────────────── */
-function teil(titel, ...inhalt) {
-  const d = el('div', 'steuer-teil');
-  if (titel) d.append(el('span', 'steuer-label', titel));
-  d.append(...inhalt);
-  return d;
-}
-function auswahl(s, feld, optionen) {
-  const p = el('div', 'presets');
-  optionen.forEach(([wert, name]) => {
-    const b = knopf('preset', name, () => {
-      s[feld] = wert; speichere();
-      p.querySelectorAll('.preset').forEach(x => x.setAttribute('aria-pressed', x === b));
-      zeichneSchritte();
-    });
-    b.setAttribute('aria-pressed', s[feld] === wert);
-    p.appendChild(b);
-  });
-  return p;
-}
-function feld(s, name, { zeilen = 2, max = 200, hilfe = '', live = false } = {}) {
-  const t = el('textarea');
-  t.rows = zeilen; t.maxLength = max; t.placeholder = hilfe; t.value = s[name] || '';
-  t.setAttribute('aria-label', hilfe);
-  t.addEventListener('input', () => { s[name] = t.value; speichere(); if (live) zeichneSchritte(); });
-  return t;
-}
-const sicht = s => teil('Ergebnis', auswahl(s, 'ergebnisse', [['live', 'Live sichtbar'], ['verborgen', 'Verborgen']]));
-
 function zeichneEinstellungen() {
   const s = entwurf.schritte[wahl];
   const box = $('einstellungen');
   box.innerHTML = '';
   $('einstellungen-titel').textContent = s ? 'Einstellungen: ' + ARTEN[s.typ].name : 'Einstellungen';
   if (!s) return box.append(el('div', 'hint', 'Füge links einen Schritt hinzu.'));
-  if (s.typ === 'checkin') {
-    box.append(
-      teil('Art', auswahl(s, 'art', [['in', 'Check-in'], ['out', 'Check-out']])),
-      teil('Fokus', auswahl(s, 'fokus', FOKUS)),
-      teil('Eigene Fragen · eine pro Zeile', feld(s, 'eigene', { zeilen: 3, max: 2000, hilfe: 'Leer: Fragen aus dem Check-in' })));
-  } else if (s.typ === 'wortwolke') {
-    box.append(
-      teil('Frage', feld(s, 'frage', { hilfe: 'z. B. Was erwartest du von heute?', live: true })),
-      teil('Anzeige', auswahl(s, 'modus', [['wolke', 'Wortwolke'], ['karten', 'Karten']])),
-      teil('Beiträge pro Person', auswahl(s, 'anzahl', [1, 2, 3, 5, 10].map(n => [n, String(n)]))),
-      sicht(s));
-  } else if (s.typ === 'umfrage') {
-    box.append(
-      teil('Frage', feld(s, 'frage', { hilfe: 'z. B. Wie vertraut bist du mit dem Thema?', live: true })),
-      teil('Antworten · eine pro Zeile', feld(s, 'antworten', { zeilen: 4, max: 2000, hilfe: 'Neu für mich\nSchon davon gehört\nArbeite damit' })),
-      teil('Stimmen pro Person', auswahl(s, 'punkte', [1, 2, 3, 5].map(n => [n, String(n)]))),
-      teil('Eigene Vorschläge', auswahl(s, 'vorschlaege', [[true, 'Erlaubt'], [false, 'Nicht erlaubt']])),
-      sicht(s));
-  } else {
-    const vorlagen = el('div', 'presets');
-    Object.entries(VORLAGEN).forEach(([id, v]) => {
-      const b = knopf('preset', v.name, () => {
-        s.vorlage = id; s.frage = v.titel; s.fragen = v.fragen.map(q => ({ ...q }));
-        speichere(); zeichneSchritte(); zeichneEinstellungen();
-      });
-      b.setAttribute('aria-pressed', s.vorlage === id);
-      vorlagen.appendChild(b);
-    });
-    const fragen = el('div', 'fragen');
-    s.fragen.forEach((q, i) => {
-      const z = el('div', 'frage-zeile');
-      const typ = el('select');
-      typ.setAttribute('aria-label', 'Art der Frage ' + (i + 1));
-      FRAGETYPEN.forEach(([w, n]) => typ.add(new Option(n, w, false, q.typ === w)));
-      typ.addEventListener('change', () => { q.typ = typ.value; speichere(); });
-      const t = el('input'); t.type = 'text'; t.maxLength = 160; t.value = q.text; t.placeholder = 'Frage ' + (i + 1);
-      t.addEventListener('input', () => { q.text = t.value; speichere(); });
-      const weg = knopf('weg', '✕', () => { s.fragen.splice(i, 1); speichere(); zeichneEinstellungen(); });
-      weg.title = 'Frage entfernen';
-      z.append(typ, t, weg);
-      fragen.appendChild(z);
-    });
-    const dazu = knopf('btn btn-sec btn-klein', '＋ Frage', () => { s.fragen.push({ typ: 'text', text: '' }); speichere(); zeichneEinstellungen(); });
-    dazu.hidden = s.fragen.length >= 4;
-    box.append(
-      teil('Vorlage', vorlagen),
-      teil('Titel', feld(s, 'frage', { hilfe: 'z. B. Wie sicher fühlst du dich?', live: true })),
-      teil('Fragen', fragen, dazu),
-      sicht(s));
-  }
+  zeichneFelder(box, s, () => { speichere(); zeichneSchritte(); });
 }
 
 $('name').addEventListener('input', () => { entwurf.name = $('name').value; speichere(); });
@@ -239,19 +137,69 @@ function zeichneRaeume() {
     n.append(el('span', 'datum', new Date(r.t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' })));
     const a = el('a', 'btn btn-sec btn-klein', 'Steuern');
     a.href = 'raum.html?r=' + r.id;
-    z.append(n, a);
+    const e = el('a', 'btn btn-sec btn-klein', 'Ergebnisse');
+    e.href = 'ergebnisse.html?r=' + r.id;
+    z.append(n, a, e);
     $('raeume').appendChild(z);
   });
 }
+
+/* ── Exportieren und importieren ──────────────────────────── */
+$('export-btn').addEventListener('click', () => {
+  const liste = lies(GESPEICHERT, []);
+  if (!liste.length) return toast('Noch nichts gespeichert.');
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ ablaeufe: liste }, null, 1)], { type: 'application/json' }));
+  a.download = 'ablaeufe.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+/* Fremde Datei: nur bekannte Felder mit passender Art übernehmen */
+function sauberSchritt(roh) {
+  if (!roh || !ARTEN[roh.typ]) return null;
+  const s = neuerSchritt(roh.typ);
+  for (const k in s) if (k !== 'fragen' && typeof roh[k] === typeof s[k]) s[k] = typeof s[k] === 'string' ? roh[k].slice(0, 2000) : roh[k];
+  if (!MINUTEN.includes(s.min)) s.min = 0;
+  if (roh.typ === 'exitticket' && Array.isArray(roh.fragen)) {
+    s.fragen = roh.fragen.filter(q => q && FRAGETYPEN.some(([t]) => t === q.typ)).slice(0, 4).map(q => ({ typ: q.typ, text: String(q.text || '').slice(0, 160) }));
+  }
+  return s;
+}
+
+$('import-btn').addEventListener('click', () => $('import-datei').click());
+$('import-datei').addEventListener('change', async () => {
+  const datei = $('import-datei').files[0];
+  $('import-datei').value = '';
+  if (!datei) return;
+  let neu = [];
+  try {
+    if (datei.size > 500000) throw new Error('zu gross');
+    neu = JSON.parse(await datei.text()).ablaeufe.map(a => ({
+      name: sauber(a.name, 80) || 'Ablauf', toolbox: !!a.toolbox,
+      schritte: a.schritte.map(sauberSchritt).filter(Boolean).slice(0, MAX_SCHRITTE)
+    })).filter(a => a.schritte.length);
+  } catch (e) { neu = []; }
+  if (!neu.length) return toast('In dieser Datei sind keine Abläufe.');
+  const liste = lies(GESPEICHERT, []);
+  neu.forEach(a => {   // gleiche Namen nicht überschreiben
+    const basis = a.name;
+    for (let i = 2; liste.some(x => x.name === a.name); i++) a.name = basis + ' ' + i;
+    liste.unshift(a);
+  });
+  localStorage.setItem(GESPEICHERT, JSON.stringify(liste));
+  zeichneGespeicherte();
+  toast(neu.length === 1 ? '1 Ablauf importiert.' : neu.length + ' Abläufe importiert.');
+});
 
 /* ── Start im Raum ────────────────────────────────────────── */
 /* Fehlt etwas? Liefert [Schritt-Nummer, Meldung] */
 function mangel() {
   for (const [i, s] of entwurf.schritte.entries()) {
-    if (s.typ === 'checkin') continue;
-    if (!String(s.frage || '').trim()) return [i, ARTEN[s.typ].name + ': Bitte eine Frage eingeben.'];
-    if (s.typ === 'umfrage' && !zeilen(s.antworten).length && !s.vorschlaege) return [i, 'Umfrage: Gib Antworten vor oder erlaube eigene Vorschläge.'];
-    if (s.typ === 'exitticket' && !s.fragen.some(q => q.text.trim())) return [i, 'Exit-Ticket: Bitte mindestens eine Frage eingeben.'];
+    const m = mangelVon(s);
+    if (m) return [i, m];
   }
   return null;
 }

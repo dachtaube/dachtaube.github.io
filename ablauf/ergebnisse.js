@@ -1,0 +1,109 @@
+/* Alle Ergebnisse eines Ablaufs auf einer Seite (Leitung) */
+'use strict';
+const $ = id => document.getElementById(id);
+const raumId = new URLSearchParams(location.search).get('r') || '';
+
+async function lade(pfad, praefixId) {
+  if (!DB_URL) {
+    try { return JSON.parse(localStorage.getItem(praefixId)) || {}; } catch (e) { return {}; }
+  }
+  const r = await fetch(wurzelUrl(pfad, await token()));
+  if (!r.ok) throw new Error(r.status);
+  return await r.json() || {};
+}
+
+function el(tag, text, klasse) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (klasse) e.className = klasse;
+  return e;
+}
+const eintraege = o => Object.values(o || {}).filter(x => x && typeof x === 'object').sort((a, b) => (a.t || 0) - (b.t || 0));
+const liste = texte => { const u = el('ul'); texte.forEach(t => u.append(el('li', t))); return u; };
+const leer = () => el('p', 'Keine Antworten.', 'wenig');
+
+/* Balken: [[Name, Anzahl]] */
+function balken(reihen) {
+  const t = el('table'), max = Math.max(1, ...reihen.map(r => r[1]));
+  reihen.forEach(([name, n]) => {
+    const z = el('tr'), b = el('td', undefined, 'bar'), s = el('span');
+    s.style.width = n / max * 100 + '%';
+    b.append(s);
+    z.append(el('td', name, 'n'), b, el('td', String(n), 'z'));
+    t.append(z);
+  });
+  return t;
+}
+
+/* Gleiche Wörter zusammenfassen wie in der Wortwolke */
+function zaehle(texte) {
+  const m = new Map();
+  texte.forEach(t => {
+    const k = t.toLocaleLowerCase('de-CH').replace(/^[\s.,;:!?«»"'()\-–]+|[\s.,;:!?«»"'()\-–]+$/g, '');
+    if (!k) return;
+    const w = m.get(k) || [t, 0];
+    w[1]++;
+    m.set(k, w);
+  });
+  return [...m.values()].sort((a, b) => b[1] - a[1]);
+}
+
+function zeigeWortwolke(box, baum) {
+  const texte = eintraege(baum.beitraege).filter(o => !o.aus).map(o => sauber(o.text, 400)).filter(Boolean);
+  if (!texte.length) return box.append(leer());
+  box.append((baum.meta || {}).modus === 'karten' ? liste(texte) : balken(zaehle(texte)));
+}
+
+function zeigeUmfrage(box, baum) {
+  const r = eintraege(baum.antworten).filter(o => !o.aus && typeof o.text === 'string')
+    .map(o => [sauber(o.text, 200), Object.keys(o.stimmen || {}).length]).sort((a, b) => b[1] - a[1]);
+  box.append(r.length ? balken(r) : leer());
+}
+
+function zeigeExitticket(box, baum) {
+  const antworten = eintraege(baum.antworten);
+  if (!antworten.length) return box.append(leer());
+  Object.entries((baum.meta || {}).fragen || {}).sort().forEach(([key, q]) => {
+    box.append(el('h3', q.text));
+    if (q.typ === 'text') {
+      const texte = antworten.filter(o => o['aus' + key.slice(1)] !== true && typeof o[key] === 'string').map(o => sauber(o[key], 600)).filter(Boolean);
+      return box.append(texte.length ? liste(texte) : leer());
+    }
+    const namen = q.typ === 'ampel' ? ['Noch unsicher', 'Teils, teils', 'Sicher'] : ['1', '2', '3', '4', '5'];
+    const r = namen.map((n, i) => [n, antworten.filter(o => o[key] === i + 1).length]).reverse();
+    box.append(balken(r));
+  });
+}
+
+async function starte() {
+  const melde = t => $('inhalt').replaceChildren(el('p', t));
+  if (!RAUM_ID.test(raumId)) return melde('Dieser Link ist unvollständig.');
+  try {
+    const raum = await lade('raeume/' + raumId, 'raum-test-' + raumId);
+    if (!raum.meta) return melde('Diesen Ablauf gibt es nicht (mehr).');
+    if (!await binRaumLeitung(raumId, raum.meta, await raumKennung())) return melde('Die Ergebnisse sieht nur die Leitung.');
+    const teile = [];
+    for (const [i, s] of schrittListe(raum).entries()) {
+      const box = el('section'), art = ARTEN[s.typ];
+      const h = el('h2');
+      h.append(el('small', (i + 1) + ' · ' + art.name), s.typ === 'checkin' ? s.frage : s.titel);
+      box.append(h);
+      if (s.id) {
+        const baum = await lade(art.sammlung + '/' + s.id, art.praefix + '-test-' + s.id);
+        if (!baum.meta) box.append(el('p', 'Nicht mehr vorhanden.', 'wenig'));
+        else ({ wortwolke: zeigeWortwolke, umfrage: zeigeUmfrage, exitticket: zeigeExitticket })[s.typ](box, baum);
+      }
+      teile.push(box);
+    }
+    const da = Object.keys(raum.da || {}).length;
+    $('name').textContent = raum.meta.name;
+    document.title = raum.meta.name + ' · Ergebnisse';
+    $('datum').textContent = new Date(raum.meta.t).toLocaleDateString('de-CH', { dateStyle: 'long' }) + ' · ' + da + (da === 1 ? ' Person' : ' Personen');
+    $('inhalt').replaceChildren(...teile);
+    $('druck-btn').hidden = $('neu-btn').hidden = false;
+  } catch (e) { melde('Die Ergebnisse konnten nicht geladen werden (' + e.message + ').'); }
+}
+
+$('druck-btn').addEventListener('click', () => print());
+$('neu-btn').addEventListener('click', () => location.reload());
+starte();

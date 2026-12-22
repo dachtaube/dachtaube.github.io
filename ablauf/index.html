@@ -58,6 +58,11 @@
       <div class="karten-titel">Meine Abläufe</div>
       <div id="meine" class="liste"></div>
       <div class="hint" id="meine-leer">Noch nichts gespeichert.</div>
+      <div class="zeile dazu">
+        <button class="btn btn-sec btn-klein" id="export-btn"><span class="ic ic-export" aria-hidden="true"></span> Exportieren</button>
+        <button class="btn btn-sec btn-klein" id="import-btn"><span class="ic ic-import" aria-hidden="true"></span> Importieren</button>
+        <input type="file" id="import-datei" accept=".json,application/json" hidden>
+      </div>
     </div>
   </div>
 </main>
@@ -70,6 +75,7 @@
 <script src="../checkin/fragen.js"></script>
 <script src="../exitticket/vorlagen.js"></script>
 <script src="sync.js"></script>
+<script src="einstellungen.js"></script>
 <script src="sortieren.js"></script>
 <script src="index.js"></script>
 </body>

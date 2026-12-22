@@ -30,6 +30,27 @@
     <button class="btn btn-sec btn-klein" id="zurueck-btn">← Zurück</button>
     <button class="btn btn-sec btn-klein" id="pause-btn">Pause</button>
     <button class="btn btn-sec btn-klein" id="toolbox-btn" aria-pressed="false">Toolbox</button>
+    <button class="btn btn-sec btn-klein" id="dazu-btn">＋ Schritt</button>
+    <a class="btn btn-sec btn-klein" id="ergebnis-btn" target="_blank" rel="noopener">Ergebnisse</a>
+    <button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Steuerungs-Link</button>
+  </div>
+  <div class="glass" id="neu" hidden>
+    <div class="karten-titel">Neuer Schritt</div>
+    <div class="zeile" id="neu-arten"></div>
+    <div id="neu-felder"></div>
+    <div class="zeile dazu">
+      <button class="btn" id="neu-ok" hidden>Ergänzen</button>
+      <button class="btn btn-sec" id="neu-abbrechen">Abbrechen</button>
+    </div>
+  </div>
+  <div class="zeile" id="uhr" hidden>
+    <span class="steuer-label">Timer</span>
+    <span class="presets" id="uhr-start"></span>
+    <span class="zeile" id="uhr-laeuft">
+      <b id="uhr-zeit"></b>
+      <button class="btn btn-sec btn-klein" id="uhr-plus">+1 Min</button>
+      <button class="btn btn-sec btn-klein" id="uhr-aus">Timer aus</button>
+    </span>
   </div>
   <div class="kicker" id="lage"></div>
   <div class="buehne-checkin" id="checkin" hidden>
@@ -52,7 +73,9 @@
 <script src="../kurzcode.js"></script>
 <script src="../qr.js"></script>
 <script src="../checkin/fragen.js"></script>
+<script src="../exitticket/vorlagen.js"></script>
 <script src="sync.js"></script>
+<script src="einstellungen.js"></script>
 <script src="sortieren.js"></script>
 <script src="raum.js"></script>
 </body>
