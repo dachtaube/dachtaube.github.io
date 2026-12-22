@@ -81,7 +81,7 @@
   body.beamer main{max-width:none;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
   body.beamer{height:100vh;overflow:hidden}
   body.beamer main{min-height:0;overflow:hidden}
-  body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem))}
+  body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem));margin-right:calc(-1 * var(--qr-platz,0px))}
   body.beamer .wahl{font-size:calc(var(--s) * clamp(1.1rem,2.3vw,2rem));min-height:0;cursor:default}
   body.beamer .wahl:hover{transform:none}
   body.beamer .fuss{font-size:calc(var(--s) * clamp(.85rem,1.4vw,1.2rem))}
@@ -353,10 +353,12 @@ function einpassen() {
   const main = $('inhalt');
   let s = 1.6;
   root.style.setProperty('--s', s);
-  while (s > .45 && (main.scrollHeight > main.clientHeight + 1 || main.scrollWidth > main.clientWidth + 1)) {
+  const zuGross = () => (einzeilig($('frage')), main.scrollHeight > main.clientHeight + 1 || main.scrollWidth > main.clientWidth + 1);
+  while (s > .45 && zuGross()) {
     s -= .05;
     root.style.setProperty('--s', s.toFixed(2));
   }
+  einzeilig($('frage'));
 }
 
 /* ── QR-Code ──────────────────────────────────────────────── */
