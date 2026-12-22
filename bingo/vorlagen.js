@@ -38,8 +38,8 @@ const VORLAGEN = [
   },
   {
     id: 'sek2',
-    name: 'Sekundarstufe 2',
-    text: 'Für Gymnasium und Berufsschule (ca. 16 bis 20 Jahre): Interessen, Können und Erfahrungen.',
+    name: 'Sek II',
+    text: 'Für Gymnasium und Berufsschule: Interessen, Können und Erfahrungen.',
     aussagen: [
       'hat schon einmal einen Preis oder ein Zertifikat gewonnen',
       'hat einen Nebenjob',
