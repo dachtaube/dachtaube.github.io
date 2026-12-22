@@ -5,7 +5,7 @@
    Die Exit-Tickets liegen unter «tickets/<id>» (meta mit Titel und Fragen f1–f4, antworten mit den Antworten f1–f4), daneben «ticket-ablauf»,
    «ticket-geheim» und «ticket-leiter» (Ablauf, Kursleitungs-Schlüssel,
    weitere Kursleitungen). Regeln: feedbackboard/database.rules.json.
-   DB_URL leer: Testmodus – die Exit-Ticket lebt nur in diesem Browser,
+   DB_URL leer: Testmodus – das Exit-Ticket lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
 
