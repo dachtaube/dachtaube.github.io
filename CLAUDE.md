@@ -23,6 +23,11 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - Symbol-Spans immer mit `aria-hidden="true"`; der Text daneben trägt die Bedeutung (bei reinen Symbolknöpfen `title` und `aria-label` setzen).
 - Erlaubt bleiben typografische Zeichen im Text: Pfeile (← → ↑ ↓), ✓, ✕, ＋, −.
 
+## Schrift
+
+- IBM Plex Sans (`--sans`) und IBM Plex Serif (`--serif`), selbst gehostet in `schriften/`. Jede Seite bindet `schriften/schrift.css` ein, neue Seiten ebenso. Keine Schriften von fremden Servern laden (Datenschutz).
+- Vorhanden sind nur die Gewichte 400 und 700 (600 bis 900 nutzen 700).
+
 ## Texte
 
 - Schweizer Rechtschreibung: kein ß, immer ss.

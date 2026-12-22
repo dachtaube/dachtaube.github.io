@@ -472,8 +472,8 @@ function exportierePdf() {
   const w = window.open('', '_blank');
   if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
   const titel = esc(stand.meta.frage || 'Umfrage');
-  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><style>'
-    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><link rel="stylesheet" href="' + new URL('../schriften/schrift.css', location.href).href + '"><style>'
+    + "body{font-family:'IBM Plex Sans','DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
     + 'h1{font-size:11pt;margin:0 0 .15cm;line-height:1.3}p{margin:0 0 .45cm;opacity:.7;font-size:9pt}'
     + 'table{width:100%;border-collapse:collapse}td{padding:.12cm .15cm;border-bottom:1px solid #ddd;vertical-align:middle}'
     + 'td.text{width:45%}td.text small{opacity:.6}td.z{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:1.6cm}'
@@ -483,7 +483,7 @@ function exportierePdf() {
     + ' · ' + summe + (summe === 1 ? ' Stimme' : ' Stimmen') + ' von ' + personen + (personen === 1 ? ' Person' : ' Personen') + '</p>'
     + '<table>' + zeilen + '</table></body></html>');
   w.document.close();
-  setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 500);
+  setTimeout(() => w.document.fonts.ready.then(() => { try { w.focus(); w.print(); } catch (e) {} }), 500);
 }
 
 /* ── Meine Umfragen ───────────────────────────────────────── */

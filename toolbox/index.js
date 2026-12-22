@@ -1567,7 +1567,7 @@ const GLOCKE_PFAD = ['M10.3 21a1.94 1.94 0 0 0 3.4 0', 'M3.3 15.3A1 1 0 0 0 4 17
 function vpZeichne() {
   if (!vp) return;
   const c = vp.canvas, g = vp.ctx, W = c.width, H = c.height;
-  const BG = '#23b2c6', FG = '#1c1c1c', schrift = '"DejaVu Sans", Verdana, Tahoma, sans-serif';
+  const BG = '#23b2c6', FG = '#1c1c1c', schrift = '"IBM Plex Sans","DejaVu Sans", Verdana, Tahoma, sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
   if (Date.now() < vp.dingBis) {
     g.fillStyle = FG; g.fillRect(0, 0, W, H);

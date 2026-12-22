@@ -1,7 +1,7 @@
 :root{
   --fg:#1c1c1c;--akzent:#a99bf0;--linie:#1c1c1c;
-  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   /* Lavendel (Standard): Vollfläche wie die anderen Tools */
   --grund:#a99bf0;--kopf:#9b8bea;--karte:color-mix(in srgb,#1c1c1c 8%,transparent);--feld:color-mix(in srgb,#1c1c1c 11%,transparent);--rand:color-mix(in srgb,#1c1c1c 32%,transparent);
   --s:1;   /* Schriftmassstab (Beamer passt ihn an) */

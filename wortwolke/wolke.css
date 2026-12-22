@@ -1,7 +1,7 @@
 :root{
   --fg:#1c1c1c;--akzent:#e66fa5;--linie:#1c1c1c;
-  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   /* Rosa (Standard): Vollfläche wie die anderen Tools */
   --grund:#e66fa5;--kopf:#d9629a;--karte:#fdf2f7;--feld:#fbdcea;
   --s:1;   /* Schriftmassstab (Beamer passt ihn an) */

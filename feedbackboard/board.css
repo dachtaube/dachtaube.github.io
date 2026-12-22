@@ -1,7 +1,7 @@
 :root{
   --fg:#1c1c1c;--akzent:#f2b705;--panel:#f4f4f1;--linie:#e2e2dc;
-  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   --zettel-w:200px;--zettel-h:150px;
   --grund:#fff;--karte:#fff;--raster:#d6d6d0;--spaltenlinie:#d4d4cc;--mix:22%;--gegen:#fff;
 }

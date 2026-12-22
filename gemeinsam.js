@@ -120,3 +120,6 @@ function beitrittsBuehne(an, { titel, link, code, beschreibung }) {
   b.append(h, reihe);
   einzeilig(h, .4);
 }
+
+/* Sobald die Schrift geladen ist, Beamer-Ansichten neu einpassen (sie messen Textbreiten) */
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => dispatchEvent(new Event('resize')));

@@ -1,7 +1,7 @@
 :root{
   --fg:#1c1c1c;--akzent:#ffffff;--linie:rgba(28,28,28,.3);--gruen:#0b6b2e;
-  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   --grund:#f08a24;--karte:#f08a24;--feld:#f4a24d;
   --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
 }

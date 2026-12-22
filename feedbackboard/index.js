@@ -447,7 +447,7 @@ function boardBild(maxBreite) {
   if (mitSpalten) { x1 = Math.min(x1, 0); y1 = Math.min(y1, 0); x2 = Math.max(x2, anzahl * SP_B); y2 += 40; }
   const rand = 50;
   const bw = Math.max(x2 - x1 + 2 * rand, 900);
-  const schrift = "'DejaVu Sans', Verdana, Tahoma, sans-serif";
+  const schrift = "'IBM Plex Sans','DejaVu Sans', Verdana, Tahoma, sans-serif";
   /* Titel: erst verkleinern, sonst zweizeilig – nie abschneiden */
   const mess = document.createElement('canvas').getContext('2d');
   const titelText = (stand.meta.titel || 'Feedbackboard').toUpperCase();
@@ -568,8 +568,8 @@ function exportierePdf() {
   const titel = esc(stand.meta.titel || 'Feedbackboard');
   const w = window.open('', '_blank');
   if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
-  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><style>'
-    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><link rel="stylesheet" href="' + new URL('../schriften/schrift.css', location.href).href + '"><style>'
+    + "body{font-family:'IBM Plex Sans','DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
     + 'img{display:block;max-width:100%;max-height:17.5cm;margin:0 auto;object-fit:contain}'
     + '.seite{page-break-after:always}h1{font-size:11pt;text-transform:uppercase;margin:0 0 .2cm;letter-spacing:.02em}'
     + 'h2{font-size:10.5pt;margin:.45cm 0 .1cm;display:flex;align-items:center;gap:.2cm;break-after:avoid}h2 small{font-weight:400;opacity:.6}'
@@ -579,7 +579,7 @@ function exportierePdf() {
     + '</style></head><body><div class="seite"><img alt="Board" src="' + c.toDataURL('image/png') + '"></div>'
     + '<h1>' + titel + '</h1>' + liste + '</body></html>');
   w.document.close();
-  setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 600);
+  setTimeout(() => w.document.fonts.ready.then(() => { try { w.focus(); w.print(); } catch (e) {} }), 600);
 }
 
 /* ── Meine Boards ─────────────────────────────────────────── */

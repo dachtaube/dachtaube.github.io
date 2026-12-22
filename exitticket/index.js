@@ -579,8 +579,8 @@ function exportierePdf() {
   const w = window.open('', '_blank');
   if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
   const titel = esc(stand.meta.frage || 'Exit-Ticket');
-  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><style>'
-    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><link rel="stylesheet" href="' + new URL('../schriften/schrift.css', location.href).href + '"><style>'
+    + "body{font-family:'IBM Plex Sans','DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
     + 'h1{font-size:13pt;margin:0 0 .15cm;line-height:1.3}h2{font-size:11pt;margin:.6cm 0 .2cm}h3{font-size:10pt;margin:.3cm 0 .1cm;border-bottom:1px solid #999}h3 small{font-weight:400}'
     + 'p{margin:0 0 .3cm;opacity:.7;font-size:9pt}ul{margin:0;padding-left:.6cm}li{margin:.08cm 0}section{break-inside:avoid-page}'
     + 'table{width:100%;border-collapse:collapse}td{padding:.1cm .15cm;border-bottom:1px solid #ddd;vertical-align:middle}'
@@ -589,7 +589,7 @@ function exportierePdf() {
     + '</style></head><body><h1>' + titel + '</h1><p>' + esc(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' }))
     + ' · ' + mzahl(liste.length, 'Antwort', 'Antworten') + '</p>' + html + '</body></html>');
   w.document.close();
-  setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 500);
+  setTimeout(() => w.document.fonts.ready.then(() => { try { w.focus(); w.print(); } catch (e) {} }), 500);
 }
 
 /* ── Meine Exit-Tickets ───────────────────────────────────── */

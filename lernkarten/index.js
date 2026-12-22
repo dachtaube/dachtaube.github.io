@@ -659,8 +659,8 @@ function exportierePdf() {
   const pw = window.open('', '_blank');
   if (!pw) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
   const titel = esc(stand.meta.titel || 'Lernkarten-Duell');
-  pw.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><style>'
-    + "body{font-family:'DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+  pw.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><link rel="stylesheet" href="' + new URL('../schriften/schrift.css', location.href).href + '"><style>'
+    + "body{font-family:'IBM Plex Sans','DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
     + 'h1{font-size:13pt;margin:0 0 .15cm;line-height:1.3}h2{font-size:11pt;margin:.6cm 0 .2cm}p{margin:0 0 .3cm;opacity:.7;font-size:9pt}'
     + 'table{width:100%;border-collapse:collapse}td{padding:.12cm .15cm;border-bottom:1px solid #ddd;vertical-align:middle}small{opacity:.75}'
     + 'td.n{width:4cm;font-weight:700}td.z{text-align:right;width:3cm;white-space:nowrap}td.k{width:5cm;font-size:9pt}td.bar span{display:block;height:.35cm;min-width:1px;background:#3a78b8;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
@@ -668,7 +668,7 @@ function exportierePdf() {
     + '</style></head><body><h1>' + titel + '</h1><p>' + esc(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' })) + ' · ' + mz(w.fertig, 'Frage', 'Fragen') + ' · ' + mz(w.personen, 'Person', 'Personen')
     + '</p><h2>Teamwertung (Punkte je Person)</h2>' + teams + '<h2>Schwierigste Karten</h2>' + schwer + '</body></html>');
   pw.document.close();
-  setTimeout(() => { try { pw.focus(); pw.print(); } catch (e) {} }, 500);
+  setTimeout(() => pw.document.fonts.ready.then(() => { try { pw.focus(); pw.print(); } catch (e) {} }), 500);
 }
 
 /* ── Auswahl «Meine Duelle» ───────────────────────────────── */

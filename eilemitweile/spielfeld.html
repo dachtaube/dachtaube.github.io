@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#26282b">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <title>Eile mit Weile: Spielfeld</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
 <style>
   :root{
     --bg:#26282b;--fg:#f2f2f2;
-    --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
-    --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+    --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+    --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:var(--sans);background:var(--bg);color:var(--fg);min-height:100vh;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
@@ -61,7 +62,7 @@
 /* Das Brett wird aus einer kleinen Tabelle gezeichnet. */
 const C = 74, OFF = 14, W = 842;
 const DARK = '#1c1c1c', PAPIER = '#f3f5c7', ROT = '#c7d200', TUERKIS = '#8d9800', INDIGO = '#5d6500', LIMETTE = '#e0ea4e', ORANGE = '#1c1c1c', WECHSEL = '#c2410c';
-const SANS = "'DejaVu Sans','Verdana','Tahoma',sans-serif", SERIF = "'DejaVu Serif',Georgia,'Times New Roman',serif";
+const SANS = "'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif", SERIF = "'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif";
 const X = col => OFF + col * C, MITTE = OFF + 5.5 * C;
 
 /* Felder: Nummer -> [Spalte, Zeile, Symbol]; ? Wahrheit, ! Pflicht, * Wahl, ~ Wechsel, v < ^ > Treppe */
@@ -192,7 +193,8 @@ function zeichne() {
   document.getElementById('blatt').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="Spielfeld Eile mit Weile">' + el('rect', {width: W, height: W, fill: PAPIER}) + s + '</svg>';
 }
 
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(zeichne);
+/* Erst zeichnen, wenn die Schrift da ist: Zeilenumbrüche werden daran gemessen */
+Promise.all(['400 11px "IBM Plex Sans"', '700 11px "IBM Plex Sans"', 'italic 400 20px "IBM Plex Serif"'].map(f => document.fonts.load(f))).then(zeichne, zeichne);
 document.getElementById('druck-btn').addEventListener('click', () => window.print());
 </script>
 </body>
