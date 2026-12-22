@@ -1,4 +1,5 @@
-/* Wunschbox: Knopf «Idee oder Fehler?» im Seitenkopf der Vorbereitungsseiten
+/* Wunschbox: Knopf «Idee oder Fehler?» im Seitenkopf der Vorbereitungsseiten,
+   auf der Startseite die Kachel mit data-wunsch
    ─────────────────────────────────────────────────────────
    Einbinden nach statistik.js, der Tool-Name kommt aus dessen data-tool:
    <script src="../wunsch.js" defer></script>
@@ -11,13 +12,16 @@
     toolbox: 'Toolbox', gespraechsrunden: 'Gesprächsrunden', feedbackboard: 'Feedbackboard', checkin: 'Check-in',
     umfrage: 'Umfrage', warteschlange: 'Warteschlange', eilemitweile: 'Eile mit Weile', fragenwand: 'Fragenwand',
     wortwolke: 'Wortwolke', exitticket: 'Exit-Ticket', bingo: 'Eisbrecher-Bingo', lernkarten: 'Lernkarten-Duell',
-    standpunkt: 'Standpunkt-Linie', brief: 'Brief an mich'
+    standpunkt: 'Standpunkt-Linie', brief: 'Brief an mich',
+    startseite: 'Startseite'
   };
   const zaehler = document.querySelector('script[data-tool]');
   const tool = TOOLS[zaehler && zaehler.dataset.tool];
   const kopf = document.querySelector('.kopf');
   const start = document.querySelector('.zur-start');
-  if (!tool || !kopf || !start) return;
+  const kachel = document.querySelector('[data-wunsch]');   // Startseite: eigene Kachel statt Knopf im Kopf
+  if (!tool || !(kachel || (kopf && start))) return;
+  const anker = kachel || start;
 
   const ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v3.5M12 13.5v.1"/></svg>';
 
@@ -54,37 +58,41 @@ html.imraum .wunsch-fenster{display:none}
 
   /* Farben der Seite: Schrift wie der Holodeck-Link, Grund wie dahinter */
   function farben(el) {
-    let k = start, grund = 'rgba(0, 0, 0, 0)';
+    let k = anker, grund = 'rgba(0, 0, 0, 0)';
     while (k && (grund = getComputedStyle(k).backgroundColor) === 'rgba(0, 0, 0, 0)') k = k.parentElement;
-    el.style.setProperty('--wf', getComputedStyle(start).color);
+    el.style.setProperty('--wf', getComputedStyle(anker).color);
     el.style.setProperty('--wg', k ? grund : '#fff');
   }
 
-  const zeile = document.createElement('div');
-  zeile.className = 'wunsch-zeile';
-  const knopf = document.createElement('button');
-  knopf.type = 'button';
-  knopf.className = 'wunsch-knopf';
-  knopf.innerHTML = ICON + ' Idee oder Fehler?';
-  zeile.appendChild(knopf);
-  const titel = kopf.querySelector('h1');
-  if (titel) titel.before(zeile); else kopf.appendChild(zeile);
-  farben(zeile);
+  if (!kachel) knopfImKopf();
+  function knopfImKopf() {
+    const zeile = document.createElement('div');
+    zeile.className = 'wunsch-zeile';
+    const knopf = document.createElement('button');
+    knopf.type = 'button';
+    knopf.className = 'wunsch-knopf';
+    knopf.innerHTML = ICON + ' Idee oder Fehler?';
+    zeile.appendChild(knopf);
+    const titel = kopf.querySelector('h1');
+    if (titel) titel.before(zeile); else kopf.appendChild(zeile);
+    farben(zeile);
 
-  /* Der Knopf liegt neben dem Titel. Wird es zu eng, bekommt er eine eigene Zeile. */
-  function einpassen() {
-    zeile.classList.remove('eigen');
-    zeile.style.marginBottom = '-' + (parseFloat(getComputedStyle(kopf).rowGap) || 0) + 'px';
-    if (!titel || !knopf.offsetWidth) return;
-    const t = titel.getBoundingClientRect(), k = knopf.getBoundingClientRect();
-    if (t.right + 12 > k.left && t.top < k.bottom + 6) {
-      zeile.classList.add('eigen');
-      zeile.style.marginBottom = '';
+    /* Der Knopf liegt neben dem Titel. Wird es zu eng, bekommt er eine eigene Zeile. */
+    function einpassen() {
+      zeile.classList.remove('eigen');
+      zeile.style.marginBottom = '-' + (parseFloat(getComputedStyle(kopf).rowGap) || 0) + 'px';
+      if (!titel || !knopf.offsetWidth) return;
+      const t = titel.getBoundingClientRect(), k = knopf.getBoundingClientRect();
+      if (t.right + 12 > k.left && t.top < k.bottom + 6) {
+        zeile.classList.add('eigen');
+        zeile.style.marginBottom = '';
+      }
     }
+    einpassen();
+    addEventListener('resize', einpassen);
+    if (document.fonts) document.fonts.ready.then(einpassen);
+    knopf.addEventListener('click', oeffne);
   }
-  einpassen();
-  addEventListener('resize', einpassen);
-  if (document.fonts) document.fonts.ready.then(einpassen);
 
   /* ── Meldefenster ─────────────────────────────────────── */
   const fenster = document.createElement('dialog');
@@ -115,14 +123,15 @@ html.imraum .wunsch-fenster{display:none}
   }
   waehle(art);
   for (const b of arten) b.addEventListener('click', () => waehle(b.dataset.art));
-  knopf.addEventListener('click', () => {
+  if (kachel) kachel.addEventListener('click', e => { e.preventDefault(); oeffne(); });
+  function oeffne() {
     clearTimeout(zuUhr);
     farben(fenster);
     meldung.textContent = '';
     senden.disabled = false;
     fenster.showModal();
     text.focus();
-  });
+  }
   fenster.querySelector('.wunsch-zu').addEventListener('click', () => fenster.close());
   /* Tastenkürzel der Seite (z. B. Timer) sollen beim Schreiben nicht auslösen */
   fenster.addEventListener('keydown', e => e.stopPropagation());

@@ -74,6 +74,7 @@
   .kachel.himmel{--k-bg:#8fc1ef;--k-fg:#1c1c1c}
   .kachel.petrol{--k-bg:#146c68;--k-fg:#ffffff}
   .kachel.bordeaux{--k-bg:#9b2c43;--k-fg:#ffffff}
+  .kachel.frei{background:transparent;color:var(--fg);border:.16rem dashed color-mix(in srgb,var(--fg) 55%,transparent)}
   .kachel:hover{transform:translateY(-3px);box-shadow:0 .6rem 1.2rem rgba(0,0,0,.45)}
   .kachel:active{transform:translateY(1px)}
   .kachel:focus-visible{outline:.2em solid var(--fg);outline-offset:.2em}
@@ -115,6 +116,7 @@
   .ablauf-knopf:focus-visible,.ablauf-leiste button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
 </style>
 <script src="statistik.js" data-tool="startseite" defer></script>
+<script src="wunsch.js" defer></script>
 </head>
 <body>
 <div class="kopf">
@@ -253,6 +255,13 @@
     <p>Brettspiel mit Wahrheit, Pflicht und viel Anerkennung.</p>
     <span class="von">Spielidee von David Halser · CC BY-SA 4.0</span>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+  </a>
+  <a class="kachel frei" href="#" role="button" data-wunsch>
+    <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v3.5M12 13.5v.1"/></svg></span>
+    <span class="kicker">Platz 15 ist frei</span>
+    <h2>Was fehlt dir?</h2>
+    <p>Schick eine Idee für ein neues Tool oder melde einen Fehler.</p>
+    <span class="oeffnen">Idee senden <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 </main>
 
