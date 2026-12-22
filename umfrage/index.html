@@ -559,7 +559,7 @@ function zeichneAntworten() {
     if (!z) {
       z = document.createElement('div');
       z.className = 'antwort';
-      z.innerHTML = '<span class="balken"></span><span class="nr"></span><input type="text" maxlength="140"><span class="zahl"></span><div class="aktionen"></div>';
+      z.innerHTML = '<span class="balken"></span><span class="nr"></span><input type="text" maxlength="140" aria-label="Antwort"><span class="zahl"></span><div class="aktionen"></div>';
       const inp = z.querySelector('input');
       const verbindung = live;   // auch nach einem Wechsel der Umfrage in die richtige schreiben
       let t = null;
