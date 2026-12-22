@@ -9,7 +9,7 @@ let live = null, eingangLive = null;
 let stand = { meta: null, fragen: {} }, eingang = {};
 let bekannte = null;         // Ids beim letzten Stand (für den Signalton)
 let speicherTimer = null;
-let tonAn = localStorage.getItem('wand-ton-an') !== 'aus';
+let tonAn = localStorage.getItem('wand-ton-an') === 'an';
 let sortierung = localStorage.getItem('wand-sortierung') === 'neu' ? 'neu' : 'beliebt';
 let filter = ['offen', 'erledigt'].includes(localStorage.getItem('wand-filter')) ? localStorage.getItem('wand-filter') : 'alle';
 let antwortOffen = null;     // Frage, deren Antwortfeld offen ist
@@ -34,6 +34,7 @@ $('kopieren-btn').addEventListener('click', kopiere);
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
+$('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
 $('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
 $('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
 $('ton-an').addEventListener('click', () => setzeTon(true));
@@ -188,6 +189,7 @@ function textGeaendert() {
 
 function zeichneEinstellungen() {
   const m = einst();
+  zeichneQrSchalter(m.qr !== false);
   const an = (id, wert) => $(id).setAttribute('aria-pressed', !!wert);
   an('gesperrt-nein', !m.gesperrt); an('gesperrt-ja', m.gesperrt);
   an('moderation-nein', !m.moderation); an('moderation-ja', m.moderation);

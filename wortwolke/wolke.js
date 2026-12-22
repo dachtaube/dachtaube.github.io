@@ -7,7 +7,7 @@ document.body.classList.toggle('beamer', beamer);
 
 let ich = null, verbindung = null;
 let daten = { meta: null, beitraege: {} };
-let qrEcke = beamer && localStorage.getItem('wolke-qr-ecke') !== 'aus';
+let qrEcke = beamer;            // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
 /* Farben der Wörter: auf hellem und dunklem Grund gut lesbar (Kontrast mindestens 5:1) */
@@ -15,7 +15,7 @@ const FARBEN_WEISS = ['#b3205f', '#8c1f6e', '#6a2a8f', '#a31d63', '#5b2a86', '#c
 const FARBEN_ROSA = ['#1c1c1c', '#ffffff', '#4a0f35', '#fff0f6'];
 const FARBEN_DUNKEL = ['#ff9ec7', '#f06fae', '#c995f0', '#ffffff', '#ffc2dc'];
 
-$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-btn').addEventListener('click', zeigeGross);
 $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
@@ -64,7 +64,7 @@ function beiAenderung(baum) {
   document.title = (m.frage || 'Wortwolke') + ' · Wortwolke';
   $('frage').textContent = m.frage || 'Wortwolke';
   $('sperre').hidden = !beendet();
-  if (beamer) { $('eingabe').hidden = true; $('zaehler').hidden = true; $('meine').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); planeBeamer(); }
+  if (beamer) { qrEcke = m.qr !== false; $('eingabe').hidden = true; $('zaehler').hidden = true; $('meine').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); planeBeamer(); }
   else zeichneTeilnahme();
 }
 
@@ -191,6 +191,7 @@ function zeichneBeamer() {
   $('karten').hidden = !kartenModus() || !zeigen;
   if (zeigen && kartenModus()) zeichneKarten(liste);
   beitrittsBuehne(!liste.length && qrEcke && !daten.meta.gesperrt, { titel: daten.meta.frage || 'Wortwolke', link: teilnahmeLink(), code: daten.meta.code, beschreibung: 'zur Wortwolke' });
+  zeigeQrEcke(qrEcke);
   einpassen();
 }
 
@@ -350,7 +351,6 @@ function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Wortwolke'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
-  localStorage.setItem('wolke-qr-ecke', an ? 'an' : 'aus');
   const e = $('qr-ecke');
   if (an && !e.firstChild) e.appendChild(qrBild(480));
   /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */

@@ -105,6 +105,7 @@ body.beamer .kopf{display:none}
 #beamer h1{font-size:1.7em;grid-column:1/-1}
 #beamer .kicker{font-size:.62em;letter-spacing:.12em;opacity:.8}
 #beamer .spalte{display:flex;flex-direction:column;gap:calc(var(--s) * 1.8rem);min-width:0}
+#beamer .kachel span{letter-spacing:.02em}
 #beamer .gross{font-weight:800;font-size:5em;line-height:1;font-variant-numeric:tabular-nums}
 #beamer .gross small{font-size:.4em;margin-left:.1em}
 #beamer .balken{height:1.1em;border-width:.14em}

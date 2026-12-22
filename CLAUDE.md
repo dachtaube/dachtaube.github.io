@@ -42,6 +42,13 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - Die Tools sollen auch für Teams, Kurse und Weiterbildungen passen: «Leitung» statt Lehr- oder Kursperson, «Steuerungs-Link», «Liste» statt Klasse, «Personen» oder «Teilnehmende» statt Schüler:innen. Schulische Inhalte (Vorlagen, Fragensätze) dürfen schulisch bleiben.
 - Nicht «Handy», wenn jedes Gerät gemeint ist: «Gerät» oder weglassen.
 
+## QR-Code und Beamer
+
+- Gesteuert wird nur auf der Vorbereitungsseite. Das Beamer-Fenster hat keine Schalter.
+- Jedes Tool mit Beitritt hat dort «QR-Code auf Beamer ausblenden» (`meta/qr`, Standard an).
+- Bis zum ersten Beitrag füllt der QR-Code die Beamer-Fläche (`beitrittsBuehne` in `gemeinsam.js`).
+- «Beamer» öffnet immer ein eigenes Fenster.
+
 ## Aufbau und gemeinsamer Code
 
 - Grössere Seiten haben ihre Teile in eigenen Dateien: `<seite>.html` (Struktur), `<seite>.css`, `<seite>.js`. Die Vorbereitungsseite eines Tools heisst `index`, die Seite für Teilnehmende z. B. `wolke`, `ticket`, `duell`.

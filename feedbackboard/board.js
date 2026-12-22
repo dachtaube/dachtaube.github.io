@@ -73,6 +73,7 @@ function beiAenderung(baum, pfad) {
   const sig = JSON.stringify(daten.meta) + kursleitung();
   if (sig !== metaSig) { metaSig = sig; zeichneMeta(); }
   zeichneZettel();
+  zeigeBuehne();
   const b = brett();
   const bs = b.w + 'x' + b.h;
   const neuesBrett = bs !== brettSig;
@@ -94,8 +95,7 @@ function zeichneMeta() {
   document.title = (m.titel || 'Feedbackboard') + ' · Feedbackboard';
   document.body.classList.toggle('gesperrt', gesperrt());
   document.body.classList.toggle('dunkel', m.darstellung === 'dunkel');
-  $('qr-btn').hidden = !kursleitung();
-  $('qr-ecke-btn').hidden = !beamer;
+  $('qr-btn').hidden = !kursleitung() || beamer;
   const p = $('palette');
   p.innerHTML = '';
   if (gesperrt()) {
@@ -131,7 +131,7 @@ function zeichneMeta() {
     ? 'Block antippen oder ziehen. Zweimal tippen zum Ändern.'
     : 'Block anklicken oder ziehen. Doppelklick zum Ändern.';
   p.appendChild(h);
-  if (beamer) zeigeQrEcke(localStorage.getItem('feedbackboard-qr-ecke') !== 'aus');
+  if (beamer) zeigeQrEcke(m.qr !== false);
 }
 
 /* Titel so gross wie möglich in einer Zeile; reicht der Platz nicht, zwei Zeilen */
@@ -715,15 +715,15 @@ function zeigeQrEcke(an) {
     el.innerHTML = '';
     el.append(kurzcodeAdresse(), codeFett(code));
   }
-  $('qr-ecke-btn').setAttribute('aria-pressed', an);
 }
 $('qr-btn').addEventListener('click', zeigeQrGross);
 $('qr-ecke').addEventListener('click', zeigeQrGross);
-$('qr-ecke-btn').addEventListener('click', () => {
-  const an = $('qr-ecke').hidden;
-  localStorage.setItem('feedbackboard-qr-ecke', an ? 'an' : 'aus');
-  zeigeQrEcke(an);
-});
+/* Beamer: grosser QR-Code, bis der erste Zettel da ist */
+function zeigeBuehne() {
+  const m = daten.meta;
+  if (!beamer || !m) return;
+  beitrittsBuehne(!Object.keys(daten.notes).length && m.qr !== false && !gesperrt(), { titel: m.titel || 'Feedbackboard', link: teilnahmeLink(), code: m.code, beschreibung: 'zum Board' });
+}
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 
 function melde(text) {

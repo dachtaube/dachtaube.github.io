@@ -144,7 +144,8 @@ VORLAGEN.forEach(v => {
     if (entwurf.karten.trim() && entwurf.vorlage === 'eigene' && v.karten && !confirm('Die eigenen Karten durch die Vorlage «' + v.name + '» ersetzen?')) return;
     entwurf.vorlage = v.id;
     entwurf.karten = v.karten;
-    if (v.karten && !entwurf.titel.trim()) { entwurf.titel = v.name; $('titel').value = v.name; }
+    /* Titel folgt der Vorlage, ausser er wurde selbst geschrieben */
+    if (!entwurf.titel.trim() || VORLAGEN.some(x => x.name === entwurf.titel.trim())) { entwurf.titel = v.karten ? v.name : ''; $('titel').value = entwurf.titel; }
     speichereEntwurf();
     $('karten').value = entwurf.karten;
     if (!v.karten) $('karten').focus();

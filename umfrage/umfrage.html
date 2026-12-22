@@ -80,6 +80,7 @@
   /* Beamer */
   body.beamer main{max-width:none;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
   body.beamer{height:100vh;overflow:hidden}
+  body.beamer .kopf:not(:has(.status.aus)){display:none}
   body.beamer main{min-height:0;overflow:hidden}
   body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem));margin-right:calc(-1 * var(--qr-platz,0px))}
   body.beamer .wahl{font-size:calc(var(--s) * clamp(1.1rem,2.3vw,2rem));min-height:0;cursor:default}
@@ -168,11 +169,11 @@ document.body.classList.toggle('beamer', beamer);
 let ich = null, verbindung = null;
 let daten = { meta: null, antworten: {} };
 const elemente = new Map();   // Antwort-Id → Knopf
-let qrEcke = beamer && localStorage.getItem('umfrage-qr-ecke') !== 'aus';
+let qrEcke = beamer;            // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
-$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-btn').addEventListener('click', zeigeGross);
 $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
@@ -223,7 +224,11 @@ function beiAenderung(baum) {
   $('vorschlag').hidden = beamer || beendet() || m.vorschlaege !== true;
   $('vorschlag-btn').disabled = antwortListe(daten, true).length >= MAX_ANTWORTEN;
   zeichneAntworten();
-  if (beamer) { zeigeQrEcke(qrEcke); einpassen(); }
+  if (beamer) {
+    qrEcke = m.qr !== false;
+    beitrittsBuehne(!teilnehmende(antwortListe(daten, false)) && qrEcke && !beendet(), { titel: m.frage || 'Umfrage', link: teilnahmeLink(), code: m.code, beschreibung: 'zur Umfrage' });
+    zeigeQrEcke(qrEcke);
+  }
 }
 
 function zeichneAntworten() {
@@ -368,7 +373,6 @@ function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Umfrage'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
-  localStorage.setItem('umfrage-qr-ecke', an ? 'an' : 'aus');
   const e = $('qr-ecke');
   if (an && !e.firstChild) e.appendChild(qrBild(480));
   /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */

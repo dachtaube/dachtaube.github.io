@@ -22,6 +22,7 @@
           "owner": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
           "titel": { ".validate": "newData.isString() && newData.val().length <= 120" },
           "t": { ".validate": "newData.isNumber()" },
+          "qr": { ".validate": "newData.isBoolean()" },
           "gesperrt": { ".validate": "newData.isBoolean()" },
           "punkte": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
           "layout": { ".validate": "newData.val() === 'frei' || newData.val() === 'spalten'" },
@@ -133,6 +134,7 @@
           "ablauf": {
             ".validate": "newData.isNumber()"
           },
+          "qr": { ".validate": "newData.isBoolean()" },
           "code": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
           },
@@ -202,6 +204,7 @@
           "owner": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
           "frage": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "t": { ".validate": "newData.isNumber()" },
+          "qr": { ".validate": "newData.isBoolean()" },
           "gesperrt": { ".validate": "newData.isBoolean()" },
           "modus": { ".validate": "newData.val() === 'wolke' || newData.val() === 'karten'" },
           "anzahl": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
@@ -364,6 +367,7 @@
           "ablauf": {
             ".validate": "newData.isNumber()"
           },
+          "qr": { ".validate": "newData.isBoolean()" },
           "code": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
           },
@@ -417,6 +421,7 @@
           "ablauf": {
             ".validate": "newData.isNumber()"
           },
+          "qr": { ".validate": "newData.isBoolean()" },
           "code": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
           },
@@ -481,6 +486,7 @@
           "owner": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
           "titel": { ".validate": "newData.isString() && newData.val().length <= 120" },
           "t": { ".validate": "newData.isNumber()" },
+          "qr": { ".validate": "newData.isBoolean()" },
           "gesperrt": { ".validate": "newData.isBoolean()" },
           "darstellung": { ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'" },
           "frist": { ".validate": "newData.isString() && newData.val().length <= 10" },

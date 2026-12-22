@@ -29,6 +29,14 @@ function qrBildFuer(link, beschreibung) {
   return img;
 }
 
+/* Kontrollseite: Schalter «QR-Code auf Beamer» (Stand in meta.qr) */
+function zeichneQrSchalter(an) {
+  const k = document.getElementById('qr-beamer-btn');
+  k.setAttribute('aria-pressed', an);
+  document.getElementById('qr-beamer-text').textContent = an ? 'QR-Code auf Beamer ausblenden' : 'QR-Code auf Beamer einblenden';
+  k.querySelector('.ic').className = 'ic ' + (an ? 'ic-auge-zu' : 'ic-auge');
+}
+
 /* ── Beamer: ruhige Kopfleiste ────────────────────────────
    Auf dem Beamer blendet sich die Kopfleiste (.kopf) nach drei Sekunden ohne
    Maus oder Taste aus und kommt bei der nächsten Bewegung zurück. Bei
@@ -73,7 +81,7 @@ function beitrittsBuehne(an, { titel, link, code, beschreibung }) {
   if (!b) {
     const stil = document.createElement('style');
     stil.textContent = '#buehne{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6vh;padding:5vh 5vw;cursor:default}'
-      + '#buehne .reihe{display:flex;align-items:center;justify-content:center;gap:5vw}'
+      + '#buehne .buehne-reihe{display:flex;align-items:center;justify-content:center;gap:5vw}'
       + '#buehne[hidden]{display:none}'
       + '#buehne .bild{flex:none;background:#fff;padding:2.2vh;border-radius:2.4vh;border:.6vh solid #1c1c1c;line-height:0}'
       + '#buehne .bild img{width:min(62vh,42vw);height:auto;aspect-ratio:1;image-rendering:pixelated}'
@@ -105,7 +113,7 @@ function beitrittsBuehne(an, { titel, link, code, beschreibung }) {
   const h = document.createElement('h2');
   h.textContent = titel;
   const k = document.createElement('small');
-  k.textContent = code ? 'Mitmachen: QR-Code scannen oder Code eingeben' : 'Mitmachen: QR-Code scannen';
+  k.textContent = code ? 'Mitmachen: QR-Code mit der Kamera scannen oder Code eingeben' : 'Mitmachen: QR-Code mit der Kamera scannen';
   text.append(k);
   if (code) {
     const c = document.createElement('strong');
@@ -115,7 +123,7 @@ function beitrittsBuehne(an, { titel, link, code, beschreibung }) {
     text.append(c, a);
   }
   const reihe = document.createElement('div');
-  reihe.className = 'reihe';
+  reihe.className = 'buehne-reihe';
   reihe.append(bild, text);
   b.append(h, reihe);
   einzeilig(h, .4);

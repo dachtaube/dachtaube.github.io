@@ -65,7 +65,7 @@ function beiAenderung(baum) {
   document.title = (m.frage || 'Exit-Ticket') + ' · Exit-Ticket';
   $('titel').textContent = m.frage || 'Exit-Ticket';
   $('sperre').hidden = !beendet();
-  if (beamer) { $('formular').hidden = true; $('danke').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(m.qr !== false); planeBeamer(); }
+  if (beamer) { $('formular').hidden = true; $('danke').hidden = true; $('flaeche').hidden = false; qrEcke = m.qr !== false; planeBeamer(); }
   else zeichneTeilnahme(false);
 }
 
@@ -200,6 +200,7 @@ function zeichneBeamer() {
   flaeche.innerHTML = '';
   $('info').hidden = true;
   beitrittsBuehne(!liste.length && m.qr !== false && !beendet(), { titel: m.frage || 'Exit-Ticket', link: teilnahmeLink(), code: m.code, beschreibung: 'zum Exit-Ticket' });
+  zeigeQrEcke(qrEcke);
   /* Warten: eine grosse Zahl und ein kurzer Satz, auch von hinten im Raum lesbar */
   const warte = (zahl, einheit, satz) => {
     flaeche.style.setProperty('--spalten', 1);
@@ -233,7 +234,8 @@ function zeichneAmpel(tafel, v) {
     const punkt = el('i');
     punkt.style.setProperty('--c', s.farbe);
     const em = el('em');
-    em.style.width = v.n[s.n - 1] ? Math.max(2, Math.round(v.n[s.n - 1] / nmax * 100)) + '%' : '2px';
+    em.style.width = v.n[s.n - 1] ? Math.max(2, Math.round(v.n[s.n - 1] / nmax * 100)) + '%' : '0';
+    if (!v.n[s.n - 1]) em.style.visibility = 'hidden';
     r.append(punkt, el('span', null, s.name), el('b', null, v.n[s.n - 1]), em);
     reihen.appendChild(r);
   });
@@ -248,7 +250,8 @@ function zeichneSkala(tafel, v) {
     const s = el('div', 'saeule');
     const pegel = el('div', 'pegel');
     const f = el('div', 'fuell');
-    f.style.height = n ? Math.max(3, Math.round(n / nmax * 100)) + '%' : '2px';
+    f.style.height = n ? Math.max(3, Math.round(n / nmax * 100)) + '%' : '0';
+    if (!n) f.style.visibility = 'hidden';
     pegel.appendChild(f);
     s.append(el('span', null, n), pegel, el('span', null, i + 1));
     box.appendChild(s);

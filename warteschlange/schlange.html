@@ -102,6 +102,7 @@
   .legende .l-dringend{color:var(--rot);opacity:1}
   .legende .l-fertig{color:var(--gruen);opacity:1}
   body.beamer{height:100vh;overflow:hidden}
+  body.beamer .kopf:not(:has(.status.aus)){display:none}
   body.beamer main{max-width:none;min-height:0;overflow:hidden;gap:calc(var(--s) * 2.2rem);font-size:calc(var(--s) * clamp(1rem,1.9vw,1.6rem));
     padding:clamp(1.2rem,4vh,3rem) clamp(1.2rem,4.5vw,4rem);padding-right:calc(clamp(1.2rem,4.5vw,4rem) + var(--qr-platz,0px))}
   body.beamer h1{font-size:1.9em;letter-spacing:-.01em;margin-right:calc(-1 * var(--qr-platz,0px))}
@@ -250,11 +251,12 @@ let meinName = localStorage.getItem(NAME_KEY) || '';
 let nameWaehlen = false;          // «Name ändern» gedrückt
 let hatteMeldung = null;          // war ich beim letzten Stand gemeldet?
 let selbstZurueck = false;
-let qrEcke = beamer && localStorage.getItem('schlange-qr-ecke') !== 'aus';
+let warSchonJemand = false;       // Beamer: nach der ersten Meldung keine grosse Bühne mehr
+let qrEcke = beamer;            // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 
-$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-btn').addEventListener('click', zeigeGross);
 $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
@@ -354,7 +356,12 @@ function zeichne() {
   $('liste-linie').hidden = beamer;
   $('liste-titel').hidden = beamer;
   $('legende').hidden = !beamer || !liste.length;
-  if (beamer) zeigeQrEcke(qrEcke);
+  if (beamer) {
+    qrEcke = m.qr !== false;
+    if (liste.length) warSchonJemand = true;
+    beitrittsBuehne(!warSchonJemand && qrEcke && !geschlossen(), { titel: m.titel || 'Warteschlange', link: teilnahmeLink(), code: m.code, beschreibung: 'zur Warteschlange' });
+    zeigeQrEcke(qrEcke);
+  }
 }
 
 function strahlZeichnen(still) {
@@ -448,7 +455,6 @@ function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Warteschlange'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
-  localStorage.setItem('schlange-qr-ecke', an ? 'an' : 'aus');
   const e = $('qr-ecke');
   if (an && !e.firstChild) { const img = qrBild(480); img.addEventListener('load', () => zeigeQrEcke(qrEcke)); e.appendChild(img); }
   /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */

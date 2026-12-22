@@ -245,7 +245,8 @@ function zeichneBeamer() {
 function einpassen() {
   if (!daten.meta) return;
   const root = document.documentElement, b = $('beamer');
-  const passt = () => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1;
+  const passt = () => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1
+    && Array.from(b.querySelectorAll('.spalte')).every(s => s.scrollWidth <= s.clientWidth + 1);
   let s = 1.5;
   root.style.setProperty('--s', s);
   while (s > .35 && !passt()) { s = Math.round((s - .05) * 100) / 100; root.style.setProperty('--s', s); }

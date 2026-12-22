@@ -30,6 +30,7 @@ $('kopieren-btn').addEventListener('click', kopiere);
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
+$('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
 $('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
 $('beendet-btn').addEventListener('click', () => setze({ gesperrt: true }));
 $('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
@@ -155,6 +156,7 @@ function frageGeaendert() {
 
 function zeichneEinstellungen() {
   const m = einst();
+  zeichneQrSchalter(m.qr !== false);
   $('vorschlag-ja').setAttribute('aria-pressed', m.vorschlaege === true);
   $('vorschlag-nein').setAttribute('aria-pressed', m.vorschlaege !== true);
   $('ergebnis-live').setAttribute('aria-pressed', m.ergebnisse !== 'verborgen');

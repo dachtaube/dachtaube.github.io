@@ -72,7 +72,12 @@ function beiAenderung(baum) {
   document.title = (m.titel || 'Lernkarten-Duell') + ' · Lernkarten-Duell';
   $('titel').textContent = m.titel || 'Lernkarten-Duell';
   $('sperre').hidden = !m.gesperrt || !!meinTeam();
-  if (beamer) zeigeQrEcke(!(daten.meta && daten.meta.qr === false));
+  if (beamer) {
+    qrEcke = !(daten.meta && daten.meta.qr === false);
+    const m = daten.meta;
+    beitrittsBuehne(!!m && laufStand(daten).phase === 'bereit' && !auswerten(daten).personen && qrEcke && !m.gesperrt, m ? { titel: m.titel || 'Lernkarten-Duell', link: teilnahmeLink(), code: m.code, beschreibung: 'zum Lernkarten-Duell' } : {});
+    zeigeQrEcke(qrEcke);
+  }
   planeZeichnen();
 }
 

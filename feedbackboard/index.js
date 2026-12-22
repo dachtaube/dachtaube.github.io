@@ -28,6 +28,7 @@ $('kopieren-btn').addEventListener('click', kopiere);
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neu-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
+$('qr-beamer-btn').addEventListener('click', () => live && live.ergaenze('meta', { qr: !(stand.meta && stand.meta.qr !== false) }));
 $('offen-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: false }));
 $('frieren-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: true }));
 document.querySelectorAll('#verschieben [data-v]').forEach(b => b.addEventListener('click', () => live && live.ergaenze('meta', { verschieben: b.dataset.v })));
@@ -334,6 +335,7 @@ function zeichneSteuerung() {
   $('verschieben').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (m.verschieben || 'alle')));
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('frieren-btn').setAttribute('aria-pressed', !!m.gesperrt);
+  zeichneQrSchalter(m.qr !== false);
   $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
   $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
   $('punkte').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === (m.punkte || 0)));

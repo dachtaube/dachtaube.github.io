@@ -164,6 +164,7 @@ $('kopieren-btn').addEventListener('click', kopiere);
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
+$('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
 $('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
 $('zu-btn').addEventListener('click', () => setze({ gesperrt: true }));
 $('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
@@ -318,6 +319,7 @@ function zeichneNamenHinweis() {
 
 function zeichneEinstellungen() {
   const m = einst();
+  zeichneQrSchalter(m.qr !== false);
   $('fertig-ja').setAttribute('aria-pressed', m.fertig === true);
   $('fertig-nein').setAttribute('aria-pressed', m.fertig !== true);
   $('dringend-ja').setAttribute('aria-pressed', m.dringend === true);

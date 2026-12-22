@@ -11,14 +11,14 @@ let ich = null, verbindung = null, pruefTimer = null;
 let daten = { meta: null, fragen: {} };
 let sortierung = localStorage.getItem('wand-sortierung') === 'neu' ? 'neu' : 'beliebt';
 let nurOffen = localStorage.getItem('wand-filter') === 'offen';
-let qrEcke = beamer && localStorage.getItem('wand-qr-ecke') !== 'aus';
+let qrEcke = beamer;            // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 let letzteFrage = 0;
 
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
 const wartend = () => { try { return JSON.parse(localStorage.getItem(WARTEND)) || {}; } catch (e) { return {}; } };
 const speichereWartend = w => { try { localStorage.setItem(WARTEND, JSON.stringify(w)); } catch (e) {} };
 
-$('qr-btn').addEventListener('click', () => beamer ? zeigeQrEcke(!qrEcke) : zeigeGross());
+$('qr-btn').addEventListener('click', zeigeGross);
 $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
@@ -56,6 +56,7 @@ function zeigeMeldung(text) {
 const geschlossen = () => !!daten.meta.gesperrt;
 
 function beiAenderung(baum) {
+  if (beamer) qrEcke = !(baum.meta && baum.meta.qr === false);
   daten = { meta: baum.meta || null, fragen: baum.fragen || {} };
   if (!daten.meta) return zeigeMeldung('Diese Fragenwand gibt es nicht (mehr). Vielleicht wurde sie gelöscht oder ist abgelaufen.');
   const m = daten.meta;
@@ -236,7 +237,6 @@ function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Fragenwand'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
-  localStorage.setItem('wand-qr-ecke', an ? 'an' : 'aus');
   const e = $('qr-ecke');
   if (an && !e.firstChild) { const img = qrBild(480); img.addEventListener('load', () => zeigeQrEcke(qrEcke)); e.appendChild(img); }
   /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */

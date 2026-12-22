@@ -46,7 +46,15 @@ PRESETS.forEach(m => {
 ['titel', 'fragen', 'dauer', 'rl-an', 'rl-n', 'rl-r', 'rl-w', 'rl-k'].forEach(id => $(id).addEventListener('input', aktualisiere));
 $('beamer-btn').addEventListener('click', () => {
   if (!sitzung) return toast('Starte zuerst die Sitzung.');
-  window.open(basis() + 'speeddating.html?s=' + sitzung.id + '&b=1', '_blank', 'noopener');
+  const w = window.open(basis() + 'speeddating.html?s=' + sitzung.id + '&b=1', 'speeddating-beamer-' + sitzung.id, 'popup,width=1280,height=800');
+  if (!w) toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  else w.focus();
+});
+$('qr-beamer-btn').addEventListener('click', () => {
+  if (!sitzung) return;
+  sitzung.qr = sitzung.qr === false;
+  localStorage.setItem(SITZUNG, JSON.stringify(sitzung));
+  aktualisiere();
 });
 $('karten-btn').addEventListener('click', () => window.open(basis() + 'speeddating-karten.html?n=' + (lesen().rl ? lesen().rl.n : 12), '_blank', 'noopener'));
 $('sitzung-start').addEventListener('click', starteSitzung);
@@ -289,6 +297,11 @@ function aktualisiere() {
   zeigeSitzung();
   $('rl-optionen').hidden = !$('rl-an').checked;
   $('beamer-btn').hidden = !$('rl-an').checked;
+  $('qr-beamer-btn').hidden = !$('rl-an').checked || !sitzung;
+  const qrAn = !sitzung || sitzung.qr !== false;
+  $('qr-beamer-btn').setAttribute('aria-pressed', qrAn);
+  $('qr-beamer-btn').textContent = qrAn ? 'QR-Code auf Beamer ausblenden' : 'QR-Code auf Beamer einblenden';
+  $('dauer-hint').textContent = $('rl-an').checked ? 'Du startest den Timer für alle.' : 'Die Teilnehmenden starten den Timer selbst.';
   $('karten-btn').hidden = !$('rl-an').checked;
   if (s.rl) {
     const gesamt = s.rl.r * s.sekunden + (s.rl.r - 1) * s.rl.w;
@@ -463,6 +476,7 @@ async function synchronisiere(s) {
   zeigeSitzung();
   if (!sitzung) return;
   const meta = sitzungMeta(s, await meineKennung(), sitzung.ablauf, sitzung.code);
+  if (sitzung.qr === false) meta.qr = false;
   const text = JSON.stringify(meta);
   if (text === sitzungText) return;
   try { await schreibeWurzel({ ['speeddating/' + sitzung.id + '/meta']: meta }); sitzungText = text; }
