@@ -21,6 +21,10 @@ function zeichne() {
   const qr = meta.qr !== false;
   document.title = meta.name + ' · Ablauf';
 
+  /* Farben zuerst: die Beitritts-Bühne übernimmt sie */
+  document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
+  document.body.classList.toggle('ruht', !laeuft);
+
   /* Nichts läuft: grosser Beitritt */
   const da = Object.keys(daten.da || {}).length;
   const titel = meta.pause && s ? 'Pause' : meta.pos >= n ? 'Danke!' : meta.name;
@@ -31,8 +35,6 @@ function zeichne() {
   f.replaceChildren(...schritte.map((_, i) => Object.assign(document.createElement('i'), { className: i <= meta.pos ? 'an' : '' })),
     Object.assign(document.createElement('span'), { textContent: laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : '' }));
   zeichneUhr();
-  document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
-  document.body.classList.toggle('ruht', !laeuft);
 
   const frage = $('frage');
   frage.hidden = !((laeuft && s.typ === 'checkin') || (!laeuft && (!qr || meta.pos >= n)));
