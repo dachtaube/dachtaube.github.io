@@ -3,8 +3,8 @@
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
    Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Warteschlangen liegen unter «schlangen/<id>», daneben «schlange-ablauf»,
-   «schlange-geheim» und «schlange-leiter» (Ablauf, Kursleitungs-Schlüssel,
-   weitere Kursleitungen). Regeln: feedbackboard/database.rules.json.
+   «schlange-geheim» und «schlange-leiter» (Ablauf, Lehrpersonen-Schlüssel,
+   weitere Lehrpersonen). Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – die Warteschlange lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
@@ -22,7 +22,7 @@ async function meineKennung() {
   return id;
 }
 
-/* Warteschlangen, die auf diesem Gerät erstellt wurden (Kursleitung) */
+/* Warteschlangen, die auf diesem Gerät erstellt wurden (Lehrperson) */
 const MEINE = 'schlange-meine';
 function meineSchlangen() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -279,7 +279,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Kursleitung: Ersteller oder wer den Kursleitungs-Link geöffnet hat */
+/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return meineSchlangen().some(u => u.id === id);

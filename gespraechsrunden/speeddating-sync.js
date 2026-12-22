@@ -5,7 +5,7 @@
    Eine Sitzung liegt unter «speeddating/<id>»:
      meta = { owner, titel, fragen (Text, eine Frage pro Zeile), n, r, w, t, k, ablauf, code }
      lauf = Startzeitpunkt der ersten Runde (Zahl, fehlt = nicht gestartet)
-   Lesen darf jede Person mit dem Link, schreiben nur die Kursleitung (Ersteller).
+   Lesen darf jede Person mit dem Link, schreiben nur die Lehrperson (Ersteller).
    Die Teilnehmenden schreiben nichts: Platz und Stichworte bleiben im Browser.
    Regeln: feedbackboard/database.rules.json. */
 'use strict';
@@ -50,7 +50,7 @@ async function holeToken() {
       anmeldung = { uid: d.user_id, idToken: d.id_token, refreshToken: d.refresh_token, ablauf: Date.now() + d.expires_in * 1000 };
     }
   }
-  /* Server kurz gestört: nicht gleich eine neue Kennung anlegen, sonst geht die Kursleitung verloren */
+  /* Server kurz gestört: nicht gleich eine neue Kennung anlegen, sonst geht die Lehrperson verloren */
   if (r && !r.ok && r.status !== 400) throw new Error('Anmeldung fehlgeschlagen (' + r.status + ')');
   if (!r || !r.ok) {
     r = await fetch(AUTH_BASIS + '/v1/accounts:signUp?key=' + API_KEY, {
@@ -89,7 +89,7 @@ async function leseSitzung(id) {
   return r.json();
 }
 
-/* ── Sitzungen dieser Kursleitung (nur auf diesem Gerät) ─── */
+/* ── Sitzungen dieser Lehrperson (nur auf diesem Gerät) ─── */
 function meineSitzungen() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
 }

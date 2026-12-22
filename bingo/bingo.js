@@ -28,7 +28,7 @@ addEventListener('resize', () => beamer && einpassen());
 starte();
 
 async function starte() {
-  if (!BINGO_ID.test(bingoId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Kursleitung verwenden.');
+  if (!BINGO_ID.test(bingoId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Lehrperson verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde(bingoId, { beiAenderung, beiStatus });
@@ -58,7 +58,7 @@ function beiAenderung(baum) {
   document.title = (m.titel || 'Eisbrecher-Bingo') + ' · Eisbrecher-Bingo';
 
   if (!beamer) {
-    /* Karte wurde von der Kursleitung entfernt (neue Runde): neue Karte holen */
+    /* Karte wurde von der Lehrperson entfernt (neue Runde): neue Karte holen */
     if (hatteKarte && !daten.spieler[ich] && beigetreten) { beigetreten = false; toast('Neue Runde: Du bekommst eine neue Karte.'); }
     if (!daten.spieler[ich] && !beigetreten && !m.gesperrt && ich && aussagenListe(m).length >= (m.groesse === 16 ? 16 : 9)) trittBei();
     hatteKarte = !!daten.spieler[ich];
@@ -132,7 +132,7 @@ function zeichne() {
   /* Wie oft habe ich anderen schon bestätigt? */
   const geholfen = spielerListe(daten).reduce((z, p) => z + Object.values(p.treffer).filter(k => k === s.kz).length, 0);
   $('hinweis').textContent = (st.bestaetigt === 0
-    ? 'Tippe ein Feld an, sobald dir jemand bestätigt hat, dass die Aussage auf ihn oder sie zutrifft.'
+    ? 'Trifft etwas auf jemanden zu? Feld antippen.'
     : 'Tippe ein bestätigtes Feld an, um die Bestätigung zurückzunehmen.')
     + (geholfen ? ' Du hast schon ' + mz(geholfen, 'Mal', 'Mal') + ' bestätigt.' : '');
   if (offenFeld !== null) aktualisiereBlatt();
@@ -158,7 +158,7 @@ function aktualisiereBlatt() {
   $('blatt-zurueck').hidden = !von;
   $('blatt-text').textContent = von
     ? 'Bestätigt von ' + von + '.'
-    : 'Frag jemanden, auf den das zutrifft. Die Person nennt dir ihr Kennzeichen (steht oben auf ihrem Handy). Gib es hier ein.';
+    : 'Gib das Kennzeichen der Person ein.';
 }
 function schliesseBlatt() {
   offenFeld = null;
@@ -173,7 +173,7 @@ async function bestaetige() {
   const fehler = t => { $('blatt-fehler').textContent = t; $('kz-feld').focus(); };
   if (!KZ_MUSTER.test(kz)) return fehler('Ein Kennzeichen hat 4 Buchstaben, z. B. TOBI.');
   if (kz === s.kz) return fehler('Das ist dein eigenes Kennzeichen. Frag eine andere Person.');
-  if (!spielerListe(daten).some(p => p.kz === kz)) return fehler('Dieses Kennzeichen gibt es nicht. Prüfe es auf dem Handy der anderen Person.');
+  if (!spielerListe(daten).some(p => p.kz === kz)) return fehler('Dieses Kennzeichen gibt es nicht. Prüfe es auf dem Gerät der anderen Person.');
   if (!daten.meta.mehrfach && Object.values(s.treffer).includes(kz)) return fehler('Diese Person hat dir schon ein Feld bestätigt. Such für jedes Feld eine andere Person.');
   const a = offenFeld;
   if (navigator.vibrate) navigator.vibrate(15);

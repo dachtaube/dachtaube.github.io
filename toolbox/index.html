@@ -38,14 +38,14 @@
       </div>
       <label class="mit-abstand" for="namen">Schüler:innen · <span id="anzahl">0</span></label>
       <textarea id="namen" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
-      <div class="hint">Ein Name pro Zeile. Die Klassen werden nur in diesem Browser gespeichert. Mit <span data-ic="export"></span> sicherst du eine Klasse als Datei, mit <span data-ic="import"></span> lädst du sie wieder.</div>
+      <div class="hint">Nur in diesem Browser gespeichert. <span data-ic="export"></span> sichern, <span data-ic="import"></span> laden.</div>
       <div id="anwesenheit" hidden>
         <div class="chip-leiste">
           <label>Anwesend · <span id="anw-zahl"></span></label>
           <button class="text-btn" id="alle-da">Alle anwesend</button>
         </div>
         <div class="chips" id="anw-liste"></div>
-        <div class="hint">Antippen, wer fehlt. Abwesende werden beim Mischen, Ziehen und Gruppenbilden ausgelassen, die Namensliste bleibt unverändert.</div>
+        <div class="hint">Antippen, wer fehlt.</div>
       </div>
     </div>
 
@@ -61,17 +61,17 @@
         <button class="btn btn-sec btn-icon" id="raum-import-btn" title="Raum importieren" aria-label="Raum importieren"><span data-ic="import"></span></button>
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
-      <div class="hint">Mit <span data-ic="plus"></span> legst du einen leeren Raum an. Mit <span data-ic="stift"></span> setzt du Tische: Über dem Plan wählst du Zweiertisch waagrecht oder senkrecht, Einzelplatz oder Entfernen und klickst ins Raster. Dort stellst du auch die Anzahl Reihen und Spalten ein. Das LP-Pult setzt du per Klick auf die Wandtafel. Änderungen gelten für den gewählten Raum und alle Klassen, die ihn nutzen. Willst du einen Raum nur für eine Klasse abändern, legst du zuerst mit <span data-ic="kopie"></span> eine Kopie an. Räume bleiben in diesem Browser gespeichert; mit <span data-ic="export"></span> sicherst du einen Raum als Datei.</div>
+      <div class="hint"><span data-ic="plus"></span> neuer Raum, <span data-ic="stift"></span> Tische setzen, <span data-ic="kopie"></span> Variante für eine Klasse, <span data-ic="export"></span> sichern. LP-Pult: Klick auf die Wandtafel. Änderungen gelten für alle Klassen mit diesem Raum.</div>
     </div>
 
     <div class="glass">
       <div class="karten-titel">Regeln</div>
       <label for="getrennt">Nicht nebeneinander</label>
       <textarea id="getrennt" class="klein" placeholder="Ben, Luca, Elif&#10;Nina: Fritz, Sofie"></textarea>
-      <div class="hint">«Ben, Luca, Elif»: Niemand aus dieser Gruppe sitzt neben einem anderen. «Nina: Fritz, Sofie»: Nina sitzt weder neben Fritz noch neben Sofie, Fritz und Sofie dürfen aber nebeneinander. «Neben» heisst am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Wenn möglich kommen sie zudem in verschiedene Raumhälften (links und rechts). Beim Gruppenbilden gilt die Regel auch.</div>
+      <div class="hint">«Ben, Luca, Elif»: alle drei getrennt. «Nina: Fritz, Sofie»: Nina weder neben Fritz noch Sofie. «Neben» heisst am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Gilt auch für Gruppen.</div>
       <label class="mit-abstand" for="zusammen">Am selben Tisch</label>
       <textarea id="zusammen" class="klein" placeholder="Mia, Noah&#10;Lina: Nina, Peter"></textarea>
-      <div class="hint">«Mia, Noah»: Die beiden sitzen am selben Zweiertisch. «Lina: Nina, Peter»: Lina sitzt mit Nina oder mit Peter zusammen. Eine Zeile pro Wunsch.</div>
+      <div class="hint">«Mia, Noah»: zusammen. «Lina: Nina, Peter»: Lina mit Nina oder Peter.</div>
       <div class="zeile mit-abstand" style="margin-top:1rem;margin-bottom:.5rem;justify-content:space-between">
         <label for="vorne" style="margin:0">Sitzen <span id="vorne-titel">vorne</span></label>
         <div class="umschalter" role="group" aria-label="Wo sitzen diese Personen?">
@@ -81,7 +81,6 @@
       </div>
       <textarea id="vorne" class="klein" placeholder="Chiara&#10;Jonas"></textarea>
       <div class="hint" id="vorne-hinweis"></div>
-      <div class="hint">Feste und frei gehaltene Plätze setzt du im Plan mit der Stecknadel <span data-ic="pin"></span>.</div>
       <div class="meldung" id="regel-meldung" hidden></div>
     </div>
 
@@ -136,7 +135,7 @@
         </div>
       </div>
       <div class="meldung nur-editor" id="misch-meldung" hidden></div>
-      <div class="hint nur-editor">Zum Tauschen zwei Plätze nacheinander antippen oder einen Namen auf einen anderen Platz ziehen. Die Stecknadel <span data-ic="pin"></span> hält eine Person beim nächsten Mischen an ihrem Platz oder hält einen freien Platz frei. <span data-ic="beamer"></span> öffnet ein eigenes Fenster für den zweiten Bildschirm, das hier alles live mitverfolgt. Mit gedrückter Umschalttaste wird stattdessen dieses Fenster zur Vollbildansicht.</div>
+      <div class="hint nur-editor">Tauschen: zwei Plätze antippen oder Namen ziehen. Stecknadel <span data-ic="pin"></span>: Platz bleibt beim Mischen. <span data-ic="beamer"></span> öffnet ein zweites Fenster (mit Umschalttaste: Vollbild hier).</div>
     </div>
 
     <div class="glass beamer-teil" id="los-box" data-teil="ziehen gruppen">
@@ -160,7 +159,7 @@
           <span class="zaehler" id="ziehen-rest"></span>
         </div>
         <div class="gezogen leer" id="gezogen">Noch niemand gezogen.</div>
-        <div class="hint">Jede Person kommt einmal dran, bis du zurücksetzt.</div>
+        <div class="hint">Jede Person einmal, bis zum Zurücksetzen.</div>
       </div>
       <div class="unterteil" id="teil-gruppen">
         <label for="gruppengroesse">Gruppen bilden</label>
@@ -171,7 +170,7 @@
           <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
         </div>
         <div class="gruppen" id="gruppen"></div>
-        <div class="hint">Bleibt jemand übrig, kommt die Person in eine bestehende Gruppe. Wer unter «Nicht nebeneinander» steht, kommt in verschiedene Gruppen, wer unter «Am selben Tisch» steht, in dieselbe.</div>
+        <div class="hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
       </div>
     </div>
 
@@ -201,7 +200,7 @@
         <label for="timer-ton">Signal</label>
         <select id="timer-ton"></select>
       </div>
-      <div class="hint">Am Ende ertönt das Signal und die Anzeige blinkt. Bei einer neuen Auswahl hörst du es kurz. Die Leertaste startet und pausiert auch im Beamer-Fenster.</div>
+      <div class="hint">Leertaste: Start und Pause.</div>
     </div>
 
     <div class="glass beamer-teil" id="klingel-box">
@@ -212,7 +211,7 @@
         <select id="klingel-ton" style="width:auto;flex:1;max-width:14rem"></select>
         <button class="btn btn-sec flyover-btn" data-fly="klingel" title="Kleines schwebendes Fenster öffnen, bleibt beim Wechsel zu anderen Tabs und Programmen sichtbar"><span data-ic="pip"></span>Flyover</button>
       </div>
-      <div class="hint">Die Taste § klingelt jederzeit, auch in der Beamer-Ansicht und im Flyover, ausser beim Schreiben in einem Feld. Ein offenes Flyover-Fenster zeigt beim Klingeln kurz «Ding-Dong!».</div>
+      <div class="hint">Die Taste § klingelt jederzeit (ausser beim Schreiben).</div>
     </div>
   </div>
 </main>

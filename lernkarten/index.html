@@ -19,7 +19,7 @@
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Lernkarten-Duell</h1>
-  <p class="lead">Teams treten mit Lernkarten gegeneinander an: Die Frage erscheint auf dem Beamer, geantwortet wird auf dem Handy. Am Ende zeigt die Auswertung die Teamwertung und die Karten, die am häufigsten falsch beantwortet wurden.</p>
+  <p class="lead">Teams treten gegeneinander an: Frage auf dem Beamer, Antwort auf dem eigenen Gerät.</p>
 </div>
 
 <main>
@@ -50,7 +50,7 @@
       <div class="zeile" style="margin-top:1rem">
         <button class="btn btn-sec btn-klein" id="teams-reset"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Teams zurücksetzen</button>
       </div>
-      <div class="hint">Lass diese Seite offen: Sie löst jede Frage von selbst auf. Weiter mit Leertaste oder →. «Teams zurücksetzen»: Alle wählen neu.</div>
+      <div class="hint">Seite offen lassen. Weiter mit Leertaste oder →.</div>
     </div>
 
     <div class="glass">
@@ -64,7 +64,7 @@
         <button class="btn btn-sec btn-icon" id="duell-import" title="Duell importieren" aria-label="Duell importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
         <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
-      <div class="hint">Mit ＋ beginnst du ein neues Duell. Frühere Duelle liegen in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du das Duell als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du eine Datei (auch .txt oder .csv) als neuen Entwurf.</div>
+      <div class="hint"><span class="ic ic-export" aria-hidden="true"></span> sichert, <span class="ic ic-import" aria-hidden="true"></span> lädt (auch .txt oder .csv).</div>
     </div>
 
     <div class="glass">
@@ -79,7 +79,7 @@
       <label class="steuer-label" for="karten" style="margin-top:1.1rem">Karten · <span id="anzahl">0</span></label>
       <textarea class="aussagen" id="karten" maxlength="20000" placeholder="Eine Karte pro Zeile: Frage; richtige Antwort; falsch 1; falsch 2; falsch 3&#10;Hauptstadt von Frankreich; Paris; Lyon; Brüssel; Genf&#10;6 × 7; 42; 36; 48; 49&#10;…"></textarea>
       <div class="hint" id="karten-hint"></div>
-      <div class="hint">Pro Zeile: Frage; richtige Antwort; bis zu drei falsche Antworten, getrennt mit Semikolon. Falsche Antworten braucht es nur für die Mehrfachauswahl. Aus Excel einfügen oder als CSV importieren: <button class="link-knopf" id="vorlage-csv" type="button">CSV-Vorlage herunterladen</button>. Mehrere richtige Antworten: «Wien | Vienna».</div>
+      <div class="hint">Frage; richtig; bis zu 3 falsche (nur für Mehrfachauswahl). Mehrere richtige: «Wien | Vienna». <button class="link-knopf" id="vorlage-csv" type="button">CSV-Vorlage</button></div>
     </div>
 
     <div class="glass">
@@ -93,17 +93,16 @@
       <div class="steuer-teil">
         <span class="steuer-label">Anzahl Teams</span>
         <div class="presets" id="teamzahl"></div>
-        <div class="hint">Alle wählen ihr Team auf dem Handy. Gewertet werden die Punkte je Person.</div>
+        <div class="hint">Gewertet: Punkte je Person.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Fragen je Runde</span>
         <div class="presets" id="anzahlen"></div>
-        <div class="hint">Die Karten werden jede Runde neu gemischt.</div>
       </div>
       <div class="steuer-teil" id="zeit-teil">
         <span class="steuer-label">Zeit je Frage</span>
         <div class="presets" id="zeiten"></div>
-        <div class="hint">Gilt für Mehrfachauswahl und freie Eingabe. Alle Einstellungen lassen sich auch während des Spiels ändern.</div>
+        <div class="hint">Nicht bei Selbsteinschätzung.</div>
       </div>
     </div>
   </div>
@@ -113,7 +112,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Duell erstellen</button>
-        <div class="hint">Danach gibt es Link, QR-Code und Code für die Teilnehmenden.</div>
+        <div class="hint">Du erhältst Link, QR-Code und Code.</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -132,22 +131,21 @@
           <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
-        <div class="hint">Änderungen gelten sofort, auch auf offenen Geräten. Gesteuert wird nur hier.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieses Duells. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="hint">Änderungen gelten sofort. Gesteuert wird nur hier.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Lehrpersonen-Link.</div>
         <div class="tipp" style="text-align:left">
           <strong><span class="ic ic-frage" aria-hidden="true"></span> Übungslink</strong><br>
-          Zum Üben allein, z. B. zu Hause: Die Karten erscheinen ohne Teams, die Antworten werden nirgends gespeichert. Der Link gilt, solange das Duell besteht.
+          Zum Üben zu Hause, ohne Speicherung.
           <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="ueben-btn"><span class="ic ic-link" aria-hidden="true"></span> Übungslink kopieren</button></div>
         </div>
         <div class="tipp" style="text-align:left">
-          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
-          Mit diesem Link steuerst du das Duell auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
-          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link</strong><br>
+          Damit steuerst du das Duell auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
-        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Das Duell funktioniert nur in diesem Browser
-        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+        <strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.
       </div>
     </div>
 
@@ -167,7 +165,7 @@
           <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
           <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
         </div>
-        <div class="hint">Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
+        <div class="hint">Gilt für alle Geräte und den Beamer.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Automatisch löschen nach</span>

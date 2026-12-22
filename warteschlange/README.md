@@ -2,7 +2,7 @@
 
 Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich per Link, QR-Code oder Code, wenn sie eine Frage haben oder fertig sind. Auf dem Beamer (hell in Dunkelblau, wie die Vorbereitung) steht gross, wer als Nächstes dran ist, darunter die ganze Reihenfolge als Zeitstrahl. Die Lehrperson markiert erledigte Meldungen, die nächste Person rückt nach.
 
-- `index.html` – Vorbereitung und Kontrollzentrum: Titel, Klassenliste (freiwillig), Auswahl («Ich bin fertig», «Dringende Frage»), Warteschlange erstellen, QR-Code, Code, Link, Beamer, «Als Nächstes» mit «Erledigt», alle entfernen, Anmelden offen/geschlossen, Signalton, Hell/Dunkel, automatisch löschen, Kursleitungs-Link, «Meine Warteschlangen»
+- `index.html` – Vorbereitung und Kontrollzentrum: Titel, Klassenliste (freiwillig), Auswahl («Ich bin fertig», «Dringende Frage»), Warteschlange erstellen, QR-Code, Code, Link, Beamer, «Als Nächstes» mit «Erledigt», alle entfernen, Anmelden offen/geschlossen, Signalton, Hell/Dunkel, automatisch löschen, Lehrpersonen-Link, «Meine Warteschlangen»
 - `schlange.html?s=<id>` – Seite für die Schüler:innen (`&beamer=1`: reine Anzeige für den Beamer, ohne Bedienelemente, mit QR-Code und Code in der Ecke, passt sich der Fenstergrösse an)
 - `strahl.js`, `strahl.css` – der Zeitstrahl (für alle Ansichten gleich: quer auf dem Beamer, untereinander auf dem Handy und im Kontrollzentrum)
 - `sync.js` – Datenbankadresse und Echtzeit-Abgleich
@@ -24,7 +24,7 @@ Gespeichert wird unter `schlangen/<id>` (Titel, Klassenliste, Einstellungen, Mel
 ## Datenschutz und Sicherheit
 - Kein Login. Mit Klassenliste liegen die Namen nur im Browser der Lehrperson (localStorage `schlange-namenliste-<id>`). In der Datenbank stehen nur Nummern (1, 2, 3 …), die Meldungen (Nummer, Art, Zeitpunkt, die zufällige Gerätekennung) und der Titel. Die Namen stehen im Link bzw. QR-Code hinter dem «#» (`#n=…`); Browser senden diesen Teil nie an einen Server. Handys merken die Liste in ihrem localStorage. Kontrollzentrum und Beamer-Fenster (gleicher Browser) lösen die Nummern lokal in Namen auf. Wer nur den Kurzcode benutzt, hat keine Namensliste und tippt den eigenen Vornamen selbst ein; dieser steht dann in der Datenbank. Ohne Klassenliste tippen die Schüler:innen selbst einen Namen ein; dieser liegt dann in der Datenbank.
 - Ältere Warteschlangen mit Namen in der Datenbank werden beim ersten Öffnen im Kontrollzentrum auf Nummern umgestellt.
-- Die Datenbankregeln prüfen: Titel, Klassenliste und Einstellungen nur durch die Kursleitung; melden, ändern und zurückziehen nur für das eigene Gerät; erledigen auch die Kursleitung. Die Zeit einer Meldung setzt die Datenbank selbst, niemand kann vordrängeln.
-- Automatisches Löschen nach 1 Tag bis 3 Monaten (Standard 1 Monat) oder nie. Die Frist beginnt jedes Mal neu, wenn die Kursleitung die Warteschlange im Kontrollzentrum öffnet.
+- Die Datenbankregeln prüfen: Titel, Klassenliste und Einstellungen nur durch die Lehrperson; melden, ändern und zurückziehen nur für das eigene Gerät; erledigen auch die Lehrperson. Die Zeit einer Meldung setzt die Datenbank selbst, niemand kann vordrängeln.
+- Automatisches Löschen nach 1 Tag bis 3 Monaten (Standard 1 Monat) oder nie. Die Frist beginnt jedes Mal neu, wenn die Lehrperson die Warteschlange im Kontrollzentrum öffnet.
 
 Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.

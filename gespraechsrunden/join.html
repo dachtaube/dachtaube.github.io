@@ -282,9 +282,7 @@ function starte(satz) {
   setzeMeilensteine();
   $('titel').textContent = satz.titel || 'Partnerinterview';
   $('untertitel').textContent =
-    'Tippe die Fragen an, die du im anschliessenden Interview nicht gestellt bekommen möchtest – sie ' +
-    'werden durchgestrichen. Unten kannst du eigene Fragen ergänzen. Wenn deine Auswahl steht, tippe ' +
-    'auf «Interview fixieren».';
+    'Tippe an, was du nicht gefragt werden möchtest.';
   document.title = $('titel').textContent + ' · Partnerinterview';
   zeichneListe();
   zeichneFooter();
@@ -300,7 +298,7 @@ function fehler(slug, zusatz) {
     '<li class="hinweis"><strong>Diesen Fragensatz gibt es nicht.</strong> ' +
     (zusatz ? esc(zusatz) + ' ' : '') +
     (slug ? 'Der Link verweist auf «' + esc(slug) + '», dazu ist hier nichts hinterlegt. ' : '') +
-    'Bitte prüfe den QR-Code oder frag die Kursleitung nach dem richtigen Link.</li>';
+    'Bitte prüfe den QR-Code oder frag die Lehrperson nach dem richtigen Link.</li>';
 }
 
 /* ── Fragenliste ─────────────────────────────────────────── */
@@ -374,8 +372,7 @@ function fixiere() {
   $('phase-tag').textContent = 'Interview';
   $('phase-tag').classList.add('interview');
   $('untertitel').textContent =
-    'Eine Person fragt, die andere erzählt. Startet den Timer – wenn er abgelaufen ist, ' +
-    'gebt euch eine kurze, ressourcenorientierte Rückmeldung.';
+    'Eine Person fragt, die andere erzählt. Am Ende kurz Rückmeldung geben.';
   zeichneListe();
   zeichneFooter();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -442,7 +439,7 @@ function setzeMeilensteine() {
   gemeldet.clear();
   const halb = Math.floor(dauer / 2);
   if (halb >= 120) {   // mindestens eine Minute Abstand zur Schlussmeldung
-    meilensteine.push({ bei: halb, wort: 'Halbzeit', satz: 'Die Hälfte der Zeit ist um – tauscht ihr schon, oder erzählt dieselbe Person weiter?' });
+    meilensteine.push({ bei: halb, wort: 'Halbzeit', satz: 'Tauschen oder weitererzählen?' });
   }
   if (dauer >= 120) {
     meilensteine.push({ bei: 60, wort: 'Noch eine Minute', satz: 'Kommt zu einem guten Schluss.' });

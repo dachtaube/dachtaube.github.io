@@ -199,13 +199,13 @@ async function start() {
   const m = location.hash.match(/s=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#s=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeSchlange(m[1], (meineSchlangen().find(u => u.id === m[1]) || {}).titel || '', k[1]);
-        toast('Du bist jetzt Kursleitung dieser Warteschlange.');
-      } else toast('Dieser Kursleitungs-Link ist ungültig oder die Warteschlange gibt es nicht mehr.');
+        toast('Du leitest jetzt diese Warteschlange.');
+      } else toast('Dieser Lehrpersonen-Link ist ungültig oder die Warteschlange gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeSchlange(m[1]); else ladeEntwurf();
@@ -312,8 +312,8 @@ function textGeaendert(feld) {
 function zeichneNamenHinweis() {
   const n = namenListe($('namen').value).length;
   $('namen-hint').textContent = n
-    ? n + (n === 1 ? ' Name' : ' Namen') + '. Die Schüler:innen tippen ihren Namen an. Die Namen stehen nur im Link bzw. QR-Code, nicht in der Datenbank.'
-    : 'Mit Klassenliste tippen die Schüler:innen ihren Namen an; die Namen stehen nur im Link bzw. QR-Code, nicht in der Datenbank. Leer lassen: Alle schreiben ihren Namen selbst.';
+    ? n + (n === 1 ? ' Name' : ' Namen') + '. Dieselben Klassen wie in der Toolbox. Die Namen bleiben ausserhalb der Datenbank.'
+    : 'Dieselben Klassen wie in der Toolbox. Leer: Alle schreiben ihren Namen selbst. Mit Liste bleiben die Namen ausserhalb der Datenbank.';
 }
 
 function zeichneEinstellungen() {
@@ -333,9 +333,9 @@ function zeichneEinstellungen() {
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   const f = FRISTEN.find(x => x.id === m.frist);
   $('frist-info').textContent = m.ablauf && f
-    ? 'Wird gelöscht, wenn du die Warteschlange ' + f.name + ' lang nicht im Kontrollzentrum öffnest (zurzeit am '
-      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + '). Gelöscht werden auch Titel und Klassenliste.'
-    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Warteschlangen» löschen.';
+    ? 'Wird nach ' + f.name.replace('Monate', 'Monaten') + ' ohne Öffnen gelöscht (zurzeit am '
+      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ').'
+    : 'Bleibt, bis du sie löschst.';
 }
 
 function setzeTon(an) {
@@ -509,12 +509,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['schlange-geheim/' + schlangeId]: k }); }
-    catch (e) { return toast('Für diese Warteschlange lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    catch (e) { return toast('Für diese Warteschlange lässt sich hier kein Lehrpersonen-Link erstellen.'); }
     merkeSchlange(schlangeId, stand.meta && stand.meta.titel, k);
   }
   const link = new URL('./#s=' + schlangeId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
 }
 
 /* ── Meine Warteschlangen──────────────────────────────────── */

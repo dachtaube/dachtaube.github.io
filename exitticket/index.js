@@ -72,13 +72,13 @@ async function start() {
   const m = location.hash.match(/t=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#t=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeTicket(m[1], (meineTickets().find(u => u.id === m[1]) || {}).frage || '', k[1]);
-        toast('Du bist jetzt Kursleitung dieses Exit-Tickets.');
-      } else toast('Dieser Kursleitungs-Link ist ungültig oder das Exit-Ticket gibt es nicht mehr.');
+        toast('Du leitest jetzt dieses Exit-Ticket.');
+      } else toast('Dieser Lehrpersonen-Link ist ungültig oder das Exit-Ticket gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeTicket(m[1]); else ladeEntwurf();
@@ -192,8 +192,8 @@ function zeichneEinstellungen() {
   $('weiss-btn').setAttribute('aria-pressed', m.darstellung === 'weiss');
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   $('frist-info').textContent = m.ablauf
-    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Antworten. Vorher exportieren, falls du das Ergebnis aufbewahren willst.'
-    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Exit-Tickets» löschen.';
+    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht. Vorher exportieren, falls nötig.'
+    : 'Bleibt, bis du es löschst.';
 }
 
 /* ── Fragen bearbeiten ────────────────────────────────────── */
@@ -518,12 +518,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['ticket-geheim/' + ticketId]: k }); }
-    catch (e) { return toast('Für dieses Exit-Ticket lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    catch (e) { return toast('Für dieses Exit-Ticket lässt sich hier kein Lehrpersonen-Link erstellen.'); }
     merkeTicket(ticketId, stand.meta && stand.meta.frage, k);
   }
   const link = new URL('./#t=' + ticketId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

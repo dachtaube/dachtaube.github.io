@@ -38,7 +38,7 @@ starte();
 
 async function starte() {
   if (!BOARD_ID.test(boardId)) {
-    melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
+    melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Lehrperson verwenden.');
     return;
   }
   try { ich = await meineKennung(); }
@@ -128,8 +128,8 @@ function zeichneMeta() {
   const h = document.createElement('p');
   h.className = 'hinweis';
   h.textContent = matchMedia('(pointer: coarse)').matches
-    ? 'Zettel vom Block aufs Board ziehen (oder Block antippen) und beschriften. Zum Ändern den Zettel zweimal antippen. Board verschieben: auf einer leeren Stelle wischen, zoomen mit zwei Fingern.'
-    : 'Zettel vom Block aufs Board ziehen (oder Block anklicken) und beschriften. Doppelklick auf einen Zettel zum Ändern. Board verschieben: auf eine leere Stelle klicken und ziehen.';
+    ? 'Block antippen oder ziehen. Zweimal tippen zum Ändern.'
+    : 'Block anklicken oder ziehen. Doppelklick zum Ändern.';
   p.appendChild(h);
   if (beamer) zeigeQrEcke(localStorage.getItem('feedbackboard-qr-ecke') !== 'aus');
 }

@@ -18,7 +18,7 @@
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Gesprächsrunden</h1>
-  <p class="lead">Zwei Modi: Beim <b>Partnerinterview</b> sind zwei Personen mit wechselnden Rollen unterwegs. Sie wählen auf dem Handy die Fragen aus, die sie gestellt bekommen möchten, und starten ihren eigenen Timer. Beim <b>Speeddating</b> (weiter unten einschalten) wechseln die Plätze nach jeder Runde.</p>
+  <p class="lead"><b>Partnerinterview:</b> zu zweit, mit eigenen Fragen und eigenem Timer. <b>Speeddating</b> (weiter unten einschalten): Plätze wechseln nach jeder Runde.</p>
 </div>
 
 <main>
@@ -36,8 +36,7 @@
         <input type="file" id="datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
       <div class="hint">
-        Die Auswahlliste zeigt die Fragensätze aus <code>saetze/</code>. Mit «Exportieren» sicherst du Titel, Fragen und Einstellungen als Datei, mit «Importieren» lädst du sie wieder
-        (auch eine .txt- oder .csv-Datei mit einer Frage pro Zeile). Eine exportierte Datei lässt sich auch unter <code>saetze/</code> ablegen und in <code>saetze/index.json</code> eintragen.
+        «Exportieren» sichert Titel, Fragen und Einstellungen. «Importieren» lädt sie wieder (auch .txt oder .csv).
       </div>
     </div>
 
@@ -50,7 +49,7 @@
       <div class="karten-titel">Fragen · <span id="anzahl">0 Fragen</span></div>
       <label for="fragen">Eine Frage pro Zeile</label>
       <textarea id="fragen" placeholder="Welches digitale Werkzeug setzt du bereits sicher ein?&#10;Welche analoge Stärke hilft dir auch im Digitalen weiter?&#10;…"></textarea>
-      <div class="hint">Leerzeilen werden ignoriert. Die Teilnehmenden sehen zuerst alle Fragen und streichen weg, was sie nicht gefragt werden möchten – eigene Fragen können sie dort ebenfalls ergänzen.</div>
+      <div class="hint">Die Teilnehmenden können Fragen streichen und eigene ergänzen.</div>
     </div>
 
     <div class="glass">
@@ -60,14 +59,14 @@
         <input type="text" inputmode="numeric" id="dauer" class="dauer-feld" value="5">
         <span class="einheit">Minuten</span>
       </div>
-      <div class="hint">Der Timer läuft auf dem Gerät der Teilnehmenden – sie starten ihn selbst, eine Zeiteingabe haben sie dort nicht.</div>
+      <div class="hint">Die Teilnehmenden starten den Timer selbst.</div>
       <div class="tipp" id="meldeplan"></div>
     </div>
 
     <div class="glass">
       <div class="karten-titel">Speeddating</div>
       <label class="schalter"><input type="checkbox" id="rl-an"> Speeddating statt Einzelinterview</label>
-      <div class="hint">Zwei Reihen sitzen sich gegenüber. Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter – so spricht jede Person in Reihe A mit allen in Reihe B, ohne Wiederholung. Jede Runde hat eine Leitfrage aus dem Fragensatz. Alle Handys laufen synchron: Du startest, die Handys und der Beamer folgen.</div>
+      <div class="hint">Zwei Reihen sitzen sich gegenüber, Reihe B rückt jede Runde einen Platz weiter. Du startest, alle Geräte und der Beamer folgen.</div>
       <div id="rl-optionen" hidden>
         <div class="tipp" id="sitzung-box" style="margin-top:1rem"></div>
         <div id="steuerung" hidden>
@@ -110,10 +109,9 @@
         <button class="btn btn-sec" id="karten-btn" hidden><span class="ic ic-drucker" aria-hidden="true"></span> Kärtchen</button>
       </div>
       <div class="status" id="status" hidden></div>
-      <div class="tipp" id="tipp" hidden></div>
       <div class="tipp" id="lokal" hidden></div>
       <div class="hint">
-        <span id="hint-kein-server">Kein Server, keine Sitzung – die Teilnehmenden brauchen nur diesen Link.</span>
+        <span id="hint-kein-server">Die Teilnehmenden brauchen nur diesen Link.</span>
       </div>
     </div>
   </div>

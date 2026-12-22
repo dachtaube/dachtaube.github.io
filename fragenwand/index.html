@@ -20,7 +20,7 @@
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Fragenwand</h1>
-  <p class="lead">Alle stellen ihre Fragen auf ihrem Gerät, bewerten die der anderen, und die Lehrperson sieht auf dem Beamer, was am meisten interessiert.</p>
+  <p class="lead">Alle stellen und bewerten Fragen. Der Beamer zeigt, was am meisten interessiert.</p>
 </div>
 
 <main>
@@ -60,7 +60,7 @@
         <button class="btn btn-sec btn-klein" id="export-btn"><span class="ic ic-export" aria-hidden="true"></span> Als Datei sichern</button>
         <button class="btn btn-sec btn-klein" id="alle-weg"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Alle löschen</button>
       </div>
-      <div class="hint">Mit «Beamer» zeigst du eine Frage gross, bis du zur Liste zurückkehrst. Vor der nächsten Lektion «Alle löschen»: Link, QR-Code und Code bleiben gleich.</div>
+      <div class="hint">«Alle löschen» behält Link und Code.</div>
     </div>
 
     <div class="glass">
@@ -76,7 +76,7 @@
           <button class="preset" id="gesperrt-nein">Offen</button>
           <button class="preset" id="gesperrt-ja"><span class="ic ic-schloss" aria-hidden="true"></span> Geschlossen</button>
         </div>
-        <div class="hint">Geschlossen: Niemand kann neue Fragen stellen, bewerten geht weiter.</div>
+        <div class="hint">Geschlossen: nur noch bewerten.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Freigabe</span>
@@ -84,7 +84,7 @@
           <button class="preset" id="moderation-nein">Sofort sichtbar</button>
           <button class="preset" id="moderation-ja">Erst prüfen</button>
         </div>
-        <div class="hint">Erst prüfen: Neue Fragen erscheinen zuerst nur bei dir und werden mit «Freigeben» für alle sichtbar.</div>
+        <div class="hint">Erst prüfen: sichtbar nach deiner Freigabe.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Namen</span>
@@ -92,7 +92,7 @@
           <button class="preset" id="anonym-ja">Anonym</button>
           <button class="preset" id="anonym-nein">Name freiwillig</button>
         </div>
-        <div class="hint">Anonym: Es gibt kein Namensfeld. Auch du siehst nicht, wer eine Frage gestellt hat.</div>
+        <div class="hint">Anonym: auch du siehst keine Namen.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Bewerten</span>
@@ -101,7 +101,7 @@
           <button class="preset" id="minus-nein"><span class="ic ic-hoch" aria-hidden="true"></span> Nur «Will ich auch wissen»</button>
           <button class="preset" id="minus-ja"><span class="ic ic-hoch" aria-hidden="true"></span><span class="ic ic-runter" aria-hidden="true"></span> Auch abwerten</button>
         </div>
-        <div class="hint">Beliebte Fragen rücken nach oben. Die eigene Frage lässt sich nicht selbst bewerten.</div>
+        <div class="hint">Eigene Fragen kann man nicht bewerten.</div>
       </div>
     </div>
 
@@ -117,7 +117,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Fragenwand erstellen</button>
-        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Klasse. Die Fragenwand lässt sich Lektion für Lektion wiederverwenden.</div>
+        <div class="hint">Du erhältst Link und QR-Code.</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -136,17 +136,16 @@
           <button class="btn btn-sec" id="neue-btn">＋ Neue Fragenwand</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
-        <div class="hint">Änderungen an Titel und Regeln werden sofort übernommen, auch auf offenen Geräten.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieser Fragenwand. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="hint">Änderungen gelten sofort.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Lehrpersonen-Link.</div>
         <div class="tipp" style="text-align:left">
-          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
-          Mit diesem Link steuerst du die Fragenwand auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
-          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link</strong><br>
+          Damit steuerst du die Fragenwand auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
-        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Die Fragenwand funktioniert nur in diesem Browser
-        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+        <strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.
       </div>
     </div>
 
@@ -159,7 +158,7 @@
           <button class="preset" id="ton-aus"><span class="ic ic-glocke-aus" aria-hidden="true"></span> Aus</button>
           <button class="btn btn-sec btn-klein" id="ton-test">Probehören</button>
         </div>
-        <div class="hint">Ein leiser Doppelton in diesem Fenster. Nach dem Neuladen einmal irgendwo auf die Seite klicken, sonst bleibt der Browser stumm.</div>
+        <div class="hint">Ein leiser Doppelton in diesem Fenster. Nach dem Neuladen einmal auf die Seite klicken.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Darstellung</span>
@@ -167,7 +166,7 @@
           <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
           <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
         </div>
-        <div class="hint">Gilt für alle Handys und die Beamer-Ansicht.</div>
+        <div class="hint">Gilt für alle Geräte und den Beamer.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Automatisch löschen nach</span>

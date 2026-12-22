@@ -19,7 +19,7 @@
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Wortwolke</h1>
-  <p class="lead">Eine Frage, ein Link: Die Teilnehmenden schicken Wörter oder kurze Antworten vom Handy, und auf dem Beamer wächst die Wolke live.</p>
+  <p class="lead">Eine Frage, alle antworten, die Wolke wächst live.</p>
 </div>
 
 <main>
@@ -37,12 +37,11 @@
           <button class="preset" id="modus-wolke">Wortwolke</button>
           <button class="preset" id="modus-karten">Karten</button>
         </div>
-        <div class="hint">Wortwolke: kurze Wörter, gleiche Wörter wachsen. Karten: längere Antworten, jede als eigene Karte. Lässt sich auch später umstellen.</div>
+        <div class="hint">Wortwolke für Wörter, Karten für längere Antworten.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Beiträge pro Person</span>
         <div class="presets" id="anzahl"></div>
-        <div class="hint">Wie viele Wörter oder Antworten jede Person höchstens einsenden darf. Teilnehmende können eigene Beiträge wieder zurückziehen. Die Grenze prüft nur die Seite.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Ergebnis auf dem Beamer</span>
@@ -50,7 +49,7 @@
           <button class="preset" id="ergebnis-live"><span class="ic ic-auge" aria-hidden="true"></span> Live sichtbar</button>
           <button class="preset" id="ergebnis-verborgen"><span class="ic ic-auge-zu" aria-hidden="true"></span> Verborgen</button>
         </div>
-        <div class="hint">Verborgen: Der Beamer zeigt nur, wie viele Beiträge eingegangen sind. Mit «Live sichtbar» deckst du das Ergebnis auf, auch mitten in der Stunde.</div>
+        <div class="hint">Verborgen: nur die Anzahl ist sichtbar.</div>
       </div>
     </div>
 
@@ -74,7 +73,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Wortwolke erstellen</button>
-        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Teilnehmenden. Die Wortwolke wird nach einem Monat automatisch gelöscht; die Frist lässt sich danach ändern.</div>
+        <div class="hint">Du erhältst Link und QR-Code. Automatisch gelöscht nach 1 Monat (änderbar).</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -93,17 +92,16 @@
           <button class="btn btn-sec" id="neue-btn">＋ Neue Wortwolke</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
-        <div class="hint">Änderungen an Frage und Einstellungen werden sofort übernommen, auch auf offenen Geräten.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieser Wortwolke. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="hint">Änderungen gelten sofort.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Lehrpersonen-Link.</div>
         <div class="tipp" style="text-align:left">
-          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
-          Mit diesem Link steuerst du die Wortwolke auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
-          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link</strong><br>
+          Damit steuerst du die Wortwolke auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
-        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Die Wortwolke funktioniert nur in diesem Browser
-        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+        <strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.
       </div>
     </div>
 
@@ -125,7 +123,7 @@
           <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
           <button class="preset" id="weiss-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Weiss</button>
         </div>
-        <div class="hint">Rosa, dunkel oder weiss. Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
+        <div class="hint">Gilt für alle Geräte und den Beamer.</div>
       </div>
       <div class="steuer-teil" id="stat-teil">
         <span class="steuer-label">Statistik auf dem Beamer</span>

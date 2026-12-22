@@ -1,6 +1,6 @@
 # Feedbackboard
 
-Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und Blöcke fest und teilt einen Link oder QR-Code. Die Teilnehmenden ziehen Zettel von den Blöcken aufs Board (Maus oder Finger, Antippen legt einen Zettel in die Mitte) und beschriften sie. Alle sehen die Änderungen sofort.
+Ein weisses Board mit farbigen Post-it-Blöcken. Die Lehrperson legt Titel und Blöcke fest und teilt einen Link oder QR-Code. Die Teilnehmenden ziehen Zettel von den Blöcken aufs Board (Maus oder Finger, Antippen legt einen Zettel in die Mitte) und beschriften sie. Alle sehen die Änderungen sofort.
 
 - `index.html` – Vorbereitung und Kontrollzentrum: Titel, Blöcke (Farbe und Beschriftung, bis 6), Anordnung (frei oder Spalten pro Block), Board erstellen, QR-Code, Link, Beamer, Einfrieren, Hell/Dunkel, Punkte, Zettelliste (ausblenden, löschen), Export, «Meine Boards»
 - `board.html?b=<id>` – das Board (`&beamer=1`: ruhige Ansicht für den Beamer)
@@ -10,22 +10,22 @@ Ein weisses Board mit farbigen Post-it-Blöcken. Die Kursleitung legt Titel und 
 - `../kurzcode.js` – Kurzcode für den Beitritt ohne QR-Code (gemeinsam mit der Umfrage)
 
 ## Beitritt mit Code (z. B. am Laptop)
-Jedes Board bekommt zusätzlich zum Link einen Code aus 5 Zeichen (ohne 0/O, 1/I/L). Er steht im Kontrollzentrum unter dem QR-Code, auf dem Beamer in der Ecke und bei «QR-Code gross». Teilnehmende geben ihn auf der Startseite (dachtaube.github.io) bei «Code eingeben» ein und landen direkt auf dem Board. Der Link funktioniert weiterhin. Boards von früher erhalten ihren Code, sobald die Kursleitung das Kontrollzentrum öffnet.
+Jedes Board bekommt zusätzlich zum Link einen Code aus 5 Zeichen (ohne 0/O, 1/I/L). Er steht im Kontrollzentrum unter dem QR-Code, auf dem Beamer in der Ecke und bei «QR-Code gross». Teilnehmende geben ihn auf der Startseite (dachtaube.github.io) bei «Code eingeben» ein und landen direkt auf dem Board. Der Link funktioniert weiterhin. Boards von früher erhalten ihren Code, sobald die Lehrperson das Kontrollzentrum öffnet.
 
 ## Bedienung auf dem Board
 - Zettel vom Block ziehen und loslassen, dann schreiben. Klick daneben speichert, leere Zettel verschwinden.
 - Doppelklick (Handy: gewählten Zettel nochmals antippen) zum Ändern; Entf löscht den gewählten Zettel.
-- Alle dürfen Zettel verschieben. Ändern und Löschen darf nur, wer den Zettel geschrieben hat, sowie die Kursleitung (der Browser, in dem das Board erstellt wurde).
+- Alle dürfen Zettel verschieben. Ändern und Löschen darf nur, wer den Zettel geschrieben hat, sowie die Lehrperson (der Browser, in dem das Board erstellt wurde).
 - Zettel lassen sich nur auf der Boardfläche (weisse Fläche) ablegen; am Rand bleiben sie hängen. Die Fläche wächst automatisch in Halbschritten mit der Zahl der Zettel und schrumpft nicht.
 - Leere Stelle ziehen verschiebt das Board; zoomen mit −/＋, Ctrl + Mausrad oder zwei Fingern; die Prozentzahl passt alles ein.
-- Die Kursleitung hat auf dem Board zusätzlich den Knopf «QR» sowie «Ausblenden» bei jedem Zettel; ausgeblendete Zettel sieht nur sie (blass).
+- Die Lehrperson hat auf dem Board zusätzlich den Knopf «QR» sowie «Ausblenden» bei jedem Zettel; ausgeblendete Zettel sieht nur sie (blass).
 
 ## Kontrollzentrum
 Nach «Board erstellen» (oder «Bearbeiten» unter «Meine Boards») steuert die Vorbereitungsseite das laufende Board:
 - **Beamer:** öffnet das Board in einem zweiten Fenster, ohne Werkzeuge, automatisch eingepasst, mit QR-Code in der Ecke (Knopf «QR» blendet ihn aus). Zoomt oder verschiebt man selbst, bleibt die Ansicht stehen, bis man auf die Prozentzahl klickt.
 - **Blöcke und Titel** lassen sich jederzeit ändern oder ergänzen.
 - **Anordnung:** «Frei» oder «Spalten pro Block». In Spalten bleiben Zettel in der Spalte ihres Blocks; beim Umstellen und nach Änderungen an den Blöcken werden sie eingeordnet.
-- **Zettel verschieben:** «Alle» (Standard), «Nur eigene» oder «Niemand» (die Kursleitung darf immer). «Nur eigene» wird auch von den Datenbankregeln erzwungen, «Niemand» nur von der Seite.
+- **Zettel verschieben:** «Alle» (Standard), «Nur eigene» oder «Niemand» (die Lehrperson darf immer). «Nur eigene» wird auch von den Datenbankregeln erzwungen, «Niemand» nur von der Seite.
 - **Aufräumen:** ordnet alle Zettel neu an (nach Block, in Reihen oder Spalten).
 - **Ansicht:** Zoom und Ausschnitt richten sich nach der Boardfläche, nicht nach der Lage der Zettel; auch der Beamer springt nur, wenn die Fläche wächst.
 - **Einfrieren:** Teilnehmende sehen das Board, können aber nichts mehr ändern.
@@ -34,7 +34,7 @@ Nach «Board erstellen» (oder «Bearbeiten» unter «Meine Boards») steuert di
 - **Zettel:** Liste aller Zettel, nach Punkten sortiert, zum Ausblenden oder Löschen.
 - **Export:** Bild (PNG) oder PDF/Drucken (Board als Bild und alle Zettel als Liste nach Block). Ausgeblendete Zettel fehlen.
 - **Automatisch löschen:** nach 1 Tag, 1 Woche, 1 Monat (Standard), 3 Monaten oder nie, jeweils ab dem Zeitpunkt der Wahl. Ab Ablauf lässt sich das Board nicht mehr öffnen (Datenbankregeln); beim nächsten Öffnen der Vorbereitung wird es endgültig gelöscht.
-- **Kursleitungs-Link:** holt die Kursleitungsrechte in einen anderen Browser (oder zurück, nachdem die Browserdaten gelöscht wurden). Gut aufbewahren und nicht weitergeben.
+- **Lehrpersonen-Link:** holt die Lehrpersonen-Rechte in einen anderen Browser (oder zurück, nachdem die Browserdaten gelöscht wurden). Gut aufbewahren und nicht weitergeben.
 
 ## Datenbank einrichten (einmalig, ca. 10 Minuten)
 GitHub Pages liefert nur statische Seiten aus. Für den Abgleich zwischen den Geräten braucht es deshalb eine kleine Datenbank. Verwendet wird die Firebase Realtime Database von Google (Gratisplan «Spark»: 1 GB Speicher, 10 GB Datenverkehr pro Monat, 100 gleichzeitige Verbindungen; für eine Klasse reicht das bei Weitem).
@@ -51,11 +51,11 @@ Ohne `DB_URL` läuft alles im **Testmodus**: Das Board lebt nur im eigenen Brows
 ## Datenschutz und Sicherheit
 - Kein Login, keine Namen. Gespeichert werden nur Titel, Blöcke und Zettel (Text, Farbe, Position, eine zufällige Gerätekennung).
 - Jeder Browser meldet sich anonym bei Firebase an (ohne Namen, ohne Passwort) und behält diese Kennung.
-- Wer den Link oder den Code kennt, kann das Board lesen und Zettel hinzufügen. Codes liegen unter `kurzcodes/<CODE>` (nur Art und Kennung der Sitzung); lesbar einzeln ohne Anmeldung, nicht auflistbar; vergeben und löschen nur durch die Kursleitung. Nach Ablauf oder Löschen der Sitzung wird der Code wieder frei.
+- Wer den Link oder den Code kennt, kann das Board lesen und Zettel hinzufügen. Codes liegen unter `kurzcodes/<CODE>` (nur Art und Kennung der Sitzung); lesbar einzeln ohne Anmeldung, nicht auflistbar; vergeben und löschen nur durch die Lehrperson. Nach Ablauf oder Löschen der Sitzung wird der Code wieder frei.
 - Die Board-Kennung ist zufällig (12 Zeichen), Boards lassen sich nicht auflisten.
-- Die Datenbankregeln prüfen die Rechte selbst: Titel, Blöcke, Einfrieren, Punkte-Einstellung, Ausblenden und Löschen des Boards nur durch die Kursleitung (die Kennung, mit der das Board erstellt wurde); Zettel ändern und löschen nur durch die Person, die ihn geschrieben hat, oder die Kursleitung; verschieben und bepunkten alle, solange das Board nicht eingefroren ist. Die Höchstzahl Punkte pro Person prüft nur die Seite.
-- Die Kursleitungsrechte gelten im Browser, in dem das Board erstellt wurde, und in jedem Browser, der den Kursleitungs-Link geöffnet hat. Der Schlüssel dazu liegt in der Datenbank unter `geheim/` und ist für niemanden lesbar; die Regeln vergleichen ihn nur.
-- Boards ohne Kursleitung (Browserdaten gelöscht, kein Kursleitungs-Link aufbewahrt) sind nach Ablauf nicht mehr lesbar, bleiben aber als Daten liegen, bis man sie in der Firebase-Konsole löscht (`boards`, `ablauf`, `geheim`, `leiter`).
+- Die Datenbankregeln prüfen die Rechte selbst: Titel, Blöcke, Einfrieren, Punkte-Einstellung, Ausblenden und Löschen des Boards nur durch die Lehrperson (die Kennung, mit der das Board erstellt wurde); Zettel ändern und löschen nur durch die Person, die ihn geschrieben hat, oder die Lehrperson; verschieben und bepunkten alle, solange das Board nicht eingefroren ist. Die Höchstzahl Punkte pro Person prüft nur die Seite.
+- Die Lehrpersonen-Rechte gelten im Browser, in dem das Board erstellt wurde, und in jedem Browser, der den Lehrpersonen-Link geöffnet hat. Der Schlüssel dazu liegt in der Datenbank unter `geheim/` und ist für niemanden lesbar; die Regeln vergleichen ihn nur.
+- Boards ohne Lehrperson (Browserdaten gelöscht, kein Lehrpersonen-Link aufbewahrt) sind nach Ablauf nicht mehr lesbar, bleiben aber als Daten liegen, bis man sie in der Firebase-Konsole löscht (`boards`, `ablauf`, `geheim`, `leiter`).
 - Boards in «Meine Boards» nach Gebrauch löschen. Die Daten liegen bei Google (Standort wie in Schritt 2 gewählt).
 
 Der QR-Code wird lokal im Browser erzeugt (`../qr.js`, Bibliothek qrcode-generator, MIT); der Link wird an keinen Drittdienst gesendet.

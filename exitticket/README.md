@@ -2,7 +2,7 @@
 
 Zum Schluss der Lektion beantwortet die Klasse 2 bis 4 kurze Fragen auf dem eigenen Gerät. Die Lehrperson sieht die Auswertung im Kontrollzentrum und zeigt sie anonym und gruppiert auf dem Beamer.
 
-- `index.html` – Vorbereitung und Kontrollzentrum: Vorlage wählen, Thema und Fragen (Ampel, Skala 1–5, Freitext) bearbeiten, Exit-Ticket erstellen, QR-Code, Link, Beamer, Antworten abschliessen, Auswertung mit Moderation, Hell/Dunkel, automatisch löschen, Export (PDF, CSV), Kursleitungs-Link, «Meine Exit-Tickets»
+- `index.html` – Vorbereitung und Kontrollzentrum: Vorlage wählen, Thema und Fragen (Ampel, Skala 1–5, Freitext) bearbeiten, Exit-Ticket erstellen, QR-Code, Link, Beamer, Antworten abschliessen, Auswertung mit Moderation, Hell/Dunkel, automatisch löschen, Export (PDF, CSV), Lehrpersonen-Link, «Meine Exit-Tickets»
 - `ticket.html?t=<id>` – Antwortseite für die Klasse (`&beamer=1`: Auswertung für den Beamer, ohne Bedienelemente, mit QR-Code in der Ecke, passt sich der Fenstergrösse an)
 - `sync.js` – Datenbankadresse, Echtzeit-Abgleich, Vorlagen und Auswertung
 - `../kurzcode.js` – Kurzcode für den Beitritt ohne QR-Code (gemeinsam mit den anderen Tools)
@@ -31,7 +31,7 @@ Gespeichert wird unter `tickets/<id>` (`meta` mit Thema, Einstellungen und Frage
 
 ## Datenschutz und Sicherheit
 - Kein Login, keine Namen. Eine Antwort ist nur mit der zufälligen, anonymen Kennung des Geräts verknüpft; die Lehrperson sieht diese Kennung nicht.
-- Thema, Fragen und Einstellungen nur durch die Kursleitung; jede Person kann nur ihre eigene Antwort schreiben, ändern oder zurückziehen. Das prüfen die Datenbankregeln.
+- Thema, Fragen und Einstellungen nur durch die Lehrperson; jede Person kann nur ihre eigene Antwort schreiben, ändern oder zurückziehen. Das prüfen die Datenbankregeln.
 - «Verborgen» und die Mindestanzahl blenden das Ergebnis nur in der Anzeige aus; wer Entwicklerwerkzeuge bedienen kann, könnte die Antworten trotzdem lesen.
 - Freitext kann Angaben über Personen enthalten. Die Lehrperson kann Antworten ausblenden oder löschen.
 - Automatisches Löschen nach 1 Tag bis 3 Monaten (Standard 1 Monat) oder nie. Exit-Tickets nach Gebrauch unter «Meine Exit-Tickets» löschen.

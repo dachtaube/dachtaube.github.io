@@ -7,12 +7,12 @@
 
    In der Datenbank: kurzcodes/<CODE> = { typ, id }, dazu in der Sitzung
    meta/code = <CODE>. Lesen darf jede Person (ohne Anmeldung), schreiben
-   nur die Kursleitung der Sitzung (Regeln: feedbackboard/database.rules.json).
+   nur die Lehrperson der Sitzung (Regeln: feedbackboard/database.rules.json).
 
    Neues Tool anschliessen:
    1. Unten bei KURZCODE_ZIELE einen Typ mit Pfad zur Teilnahmeseite ergänzen.
    2. In den Datenbankregeln unter «kurzcodes» denselben Typ zulassen und die
-      Kursleitung prüfen (wie bei «board» und «umfrage»), in meta «code» erlauben.
+      Lehrperson prüfen (wie bei «board» und «umfrage»), in meta «code» erlauben.
    3. Im Tool: Skript nach sync.js laden und vergebeKurzcode() aufrufen. */
 'use strict';
 
@@ -73,7 +73,7 @@ async function loeseKurzcode(text) {
   return new URL(KURZCODE_ZIELE[e.typ](e.id), KURZCODE_BASIS).href;
 }
 
-/* Code für eine Sitzung vergeben (nur Kursleitung).
+/* Code für eine Sitzung vergeben (nur Lehrperson).
    schreibe(aenderungen) ist schreibeWurzel() aus dem sync.js des Tools,
    wurzel z. B. 'boards/<id>' oder 'umfragen/<id>'. Ist ein Code schon
    vergeben, lehnt die Datenbank ab und es wird ein anderer versucht. */

@@ -19,7 +19,7 @@
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Eisbrecher-Bingo</h1>
-  <p class="lead">Wer kann was? Die Teilnehmenden suchen Personen, auf die eine Aussage zutrifft, und lassen sich das auf dem Handy bestätigen. Der Beamer zeigt Fortschritt und Überraschungen.</p>
+  <p class="lead">Wer kann was? Personen finden, auf die eine Aussage zutrifft.</p>
 </div>
 
 <main>
@@ -43,7 +43,7 @@
       <div class="zeile" style="margin-top:1rem">
         <button class="btn btn-sec btn-klein" id="neue-runde"><span class="ic ic-zuruecksetzen" aria-hidden="true"></span> Neue Runde</button>
       </div>
-      <div class="hint">«Neue Runde» entfernt alle Karten und Bestätigungen. Wer die Seite offen hat, bekommt sofort eine neue Karte. Link, QR-Code, Code und Aussagen bleiben gleich.</div>
+      <div class="hint">Neue Karten für alle, Link und Code bleiben.</div>
     </div>
 
     <div class="glass">
@@ -57,7 +57,7 @@
         <button class="btn btn-sec btn-icon" id="bingo-import" title="Bingo importieren" aria-label="Bingo importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
         <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
-      <div class="hint">Mit ＋ beginnst du ein neues Bingo mit eigenen Aussagen. Frühere Bingos findest du in der Auswahl, auf diesem Gerät gespeichert. Mit <span class="ic ic-export" aria-hidden="true"></span> sicherst du Titel, Aussagen und Einstellungen als Datei, mit <span class="ic ic-import" aria-hidden="true"></span> lädst du sie als neuen Entwurf (auch .txt oder .csv mit einer Aussage pro Zeile).</div>
+      <div class="hint"><span class="ic ic-export" aria-hidden="true"></span> sichert, <span class="ic ic-import" aria-hidden="true"></span> lädt (auch .txt oder .csv).</div>
     </div>
 
     <div class="glass">
@@ -72,7 +72,7 @@
       <label class="steuer-label" for="aussagen" style="margin-top:1.1rem">Aussagen · <span id="anzahl">0</span></label>
       <textarea class="aussagen" id="aussagen" maxlength="3200" placeholder="Eine Aussage pro Zeile&#10;spielt ein Instrument&#10;kann pfeifen&#10;…"></textarea>
       <div class="hint" id="aussagen-hint"></div>
-      <div class="hint">Jede Aussage beschreibt eine Person und beginnt mit dem Verb, z. B. «spielt ein Instrument» oder «hat heute schon jemanden gelobt». Auf den Karten und dem Beamer steht sie als eigener Satz mit grossem Anfangsbuchstaben, nach «Finde eine Person, auf die zutrifft:». Nur Vorlieben, Können und Erfahrungen, keine Angaben zu Alter, Familie oder Gesundheit.</div>
+      <div class="hint">Mit dem Verb beginnen, z. B. «spielt ein Instrument». Nichts zu Alter, Familie oder Gesundheit.</div>
     </div>
 
     <div class="glass">
@@ -83,7 +83,7 @@
           <button class="preset" id="g9">9 Felder (3 × 3)</button>
           <button class="preset" id="g16">16 Felder (4 × 4)</button>
         </div>
-        <div class="hint" id="groesse-hint">9 Felder passen für kurze Runden und kleine Gruppen. Die Grösse lässt sich nach dem Erstellen nicht mehr ändern.</div>
+        <div class="hint" id="groesse-hint">Nach dem Erstellen fest.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Dieselbe Person mehrfach bestätigen</span>
@@ -91,7 +91,6 @@
           <button class="preset" id="mehrfach-nein">Nein, immer andere Personen</button>
           <button class="preset" id="mehrfach-ja">Ja, erlaubt</button>
         </div>
-        <div class="hint">«Nein» zwingt alle zum Herumgehen: Jede Person darf pro Karte nur ein Feld bestätigen. Das prüft die Seite, nicht die Datenbank.</div>
       </div>
     </div>
   </div>
@@ -101,7 +100,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Bingo erstellen</button>
-        <div class="hint">Danach gibt es einen Link, einen QR-Code und einen Code für die Teilnehmenden. Das Bingo lässt sich mit «Neue Runde» wiederverwenden.</div>
+        <div class="hint">Du erhältst Link, QR-Code und Code.</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -120,17 +119,16 @@
           <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
-        <div class="hint">Titel und Einstellungen werden sofort übernommen, auch auf offenen Geräten.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieses Bingos. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="hint">Änderungen gelten sofort.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Lehrpersonen-Link.</div>
         <div class="tipp" style="text-align:left">
-          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
-          Mit diesem Link steuerst du das Bingo auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
-          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link</strong><br>
+          Damit steuerst du das Bingo auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
-        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Das Bingo funktioniert nur in diesem Browser
-        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+        <strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.
       </div>
     </div>
 
@@ -150,7 +148,7 @@
           <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
           <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
         </div>
-        <div class="hint">Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
+        <div class="hint">Gilt für alle Geräte und den Beamer.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Automatisch löschen nach</span>

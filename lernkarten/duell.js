@@ -313,7 +313,7 @@ function zeichneBeamer() {
   let basis = '';
   if (l.phase === 'bereit') {
     basis = mz(w.personen, 'Person', 'Personen') + ' dabei';
-    box.append(el('div', 'b-frage mittig', qrEcke ? 'Scanne den QR-Code oder gib den Code ein und wähle dein Team.' : 'Öffne das Duell auf deinem Handy und wähle dein Team.'));
+    box.append(el('div', 'b-frage mittig', qrEcke ? 'Scanne den QR-Code oder gib den Code ein und wähle dein Team.' : 'Öffne das Duell auf deinem Gerät und wähle dein Team.'));
     const t = el('div', 'b-teams');
     w.teams.forEach(x => {
       const c = el('div', 'b-team');
@@ -367,7 +367,7 @@ function zeichneBeamer() {
         });
         box.appendChild(op);
       } else if (l.phase === 'frage') {
-        box.append(el('div', 'b-hinweis', l.m === 'eingabe' ? 'Tippt die Antwort auf dem Handy ein.' : 'Überlegt euch die Antwort. Gleich kommt die Lösung.'));
+        box.append(el('div', 'b-hinweis', l.m === 'eingabe' ? 'Tippt die Antwort auf eurem Gerät ein.' : 'Überlegt euch die Antwort. Gleich kommt die Lösung.'));
       }
       if (l.phase === 'aufloesung') {
         if (l.m !== 'wahl') {

@@ -62,13 +62,13 @@ async function start() {
   const m = location.hash.match(/w=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Kursleitungs-Link: Rechte für diese Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Lehrpersonen-Link: Rechte für diese Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#w=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeWolke(m[1], (meineWolken().find(u => u.id === m[1]) || {}).frage || '', k[1]);
-        toast('Du bist jetzt Kursleitung dieser Wortwolke.');
-      } else toast('Dieser Kursleitungs-Link ist ungültig oder die Wortwolke gibt es nicht mehr.');
+        toast('Du leitest jetzt diese Wortwolke.');
+      } else toast('Dieser Lehrpersonen-Link ist ungültig oder die Wortwolke gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeWolke(m[1]); else ladeEntwurf();
@@ -174,8 +174,8 @@ function zeichneEinstellungen() {
   $('stat-teil').hidden = m.modus === 'karten';
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   $('frist-info').textContent = m.ablauf
-    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Beiträgen. Vorher exportieren, falls du das Ergebnis aufbewahren willst.'
-    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Wortwolken» löschen.';
+    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht. Vorher exportieren, falls nötig.'
+    : 'Bleibt, bis du sie löschst.';
 }
 
 /* ── Beiträge (Moderation) ────────────────────────────────── */
@@ -347,12 +347,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['wolke-geheim/' + wolkeId]: k }); }
-    catch (e) { return toast('Für diese Wortwolke lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    catch (e) { return toast('Für diese Wortwolke lässt sich hier kein Lehrpersonen-Link erstellen.'); }
     merkeWolke(wolkeId, stand.meta && stand.meta.frage, k);
   }
   const link = new URL('./#w=' + wolkeId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

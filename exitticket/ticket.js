@@ -78,7 +78,7 @@ function zeichneTeilnahme(erzwingen) {
   $('danke').hidden = zeigeForm || !mein || fragen.length === 0;
   $('aendern-btn').hidden = $('zurueck-btn').hidden = beendet();
   $('abbruch-btn').hidden = !(bearbeitet && mein);
-  $('info').textContent = zeigeForm ? 'Zum Schluss der Lektion: Antworte kurz und ehrlich. Deine Antwort ist anonym.'
+  $('info').textContent = zeigeForm ? 'Antworte kurz und ehrlich.'
     : beendet() ? (mein ? 'Danke fürs Mitmachen!' : '')
     : !fragen.length ? 'Die Fragen werden gerade vorbereitet …' : '';
   $('info').hidden = !$('info').textContent;

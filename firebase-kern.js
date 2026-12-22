@@ -62,7 +62,7 @@ async function holeToken() {
     }
   }
   /* Server kurz gestört: nicht gleich eine neue Kennung anlegen, sonst gehen
-     Kursleitung und eigene Beiträge verloren. Neu nur bei ungültiger Kennung (400). */
+     Lehrperson und eigene Beiträge verloren. Neu nur bei ungültiger Kennung (400). */
   if (r && !r.ok && r.status !== 400) throw new Error('Anmeldung fehlgeschlagen (' + r.status + ')');
   if (!r || !r.ok) {
     r = await fetch(AUTH_BASIS + '/v1/accounts:signUp?key=' + API_KEY, {

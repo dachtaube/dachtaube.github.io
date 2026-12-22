@@ -361,7 +361,6 @@ async function zeichneQR(s) {
       $('qr-bild').innerHTML = '';
       $('link-feld').textContent = 'Starte die Sitzung (Abschnitt Speeddating), dann erscheint hier der QR-Code.';
       st.hidden = true;
-      $('tipp').hidden = true;
       return;
     }
   }
@@ -373,30 +372,23 @@ async function zeichneQR(s) {
   $('link-feld').textContent = aktuellerLink;
 
   st.hidden = false;
-  const tipp = $('tipp');
   if (kurzerLink) {
     st.className = 'status kurz';
     st.textContent = s.rl && sitzung
       ? 'Kurzcode ' + sitzung.code + ' auf ' + kurzcodeAdresse() + ' – oder QR-Code scannen. Gestartet wird in der Vorbereitung.'
       : 'Grob gerasterter QR-Code – der lässt sich auch vom Beamer aus mühelos scannen.';
-    tipp.hidden = true;
   } else {
     st.className = 'status lang';
-    st.textContent = 'Dieser Fragensatz steckt komplett im QR-Code, deshalb ist er fein gerastert. '
-      + 'Zeig ihn mit «Gross zeigen» im Vollbild, dann scannt er zuverlässig.';
-    tipp.hidden = false;
-    tipp.innerHTML = 'Brauchst du ihn öfter? Mit «<span class="ic ic-download" aria-hidden="true"></span> JSON» herunterladen, die Datei unter '
-      + '<code>saetze/</code> ablegen und in <code>saetze/index.json</code> eintragen. Danach steht sie in der Auswahlliste – '
-      + 'und der QR-Code wird grob.';
+    st.textContent = 'Feiner QR-Code: am besten mit «Gross zeigen» scannen.';
   }
   $('lokal').hidden = !LOKAL;
   if (LOKAL) {
     $('lokal').className = 'status lang';
     $('lokal').innerHTML = PUBLIC_BASE
-      ? 'Diese Seite läuft lokal von der Festplatte. Telefone können solche Links nicht '
+      ? 'Diese Seite läuft lokal von der Festplatte. Andere Geräte können solche Links nicht '
         + 'öffnen, deshalb zeigt der QR-Code auf <code>' + PUBLIC_BASE + '</code> – der Fragensatz muss dort '
         + 'also veröffentlicht sein.'
-      : 'Diese Seite läuft lokal von der Festplatte – Telefone können diesen Link nicht öffnen. '
+      : 'Diese Seite läuft lokal von der Festplatte – andere Geräte können diesen Link nicht öffnen. '
         + 'Lade den Ordner auf einen Webserver (z. B. GitHub Pages) oder trag in presenter.html '
         + 'unter <code>PUBLIC_BASE</code> die öffentliche Adresse ein.';
   }
@@ -435,7 +427,7 @@ function zeigeSteuerung() {
   if (!sitzung) return;
   const st = steuerZustand(), { R } = planung();
   $('steuer-zeit').textContent = st.z === 'ende' ? '–' : mmss(st.rest);
-  $('steuer-text').textContent = st.z === 'bereit' ? 'Bereit. Mit «Los» starten die Handys und der Beamer gleichzeitig.'
+  $('steuer-text').textContent = st.z === 'bereit' ? 'Bereit. Mit «Los» starten alle Geräte und der Beamer gleichzeitig.'
     : st.z === 'ende' ? 'Alle Runden sind durch.'
     : (st.z === 'wechsel' ? 'Wechsel, gleich Runde ' + (st.k + 2) : 'Runde ' + (st.k + 1)) + ' von ' + R;
   $('st-los').hidden = !(st.z === 'bereit' || st.z === 'ende');
@@ -461,10 +453,9 @@ function zeigeSitzung() {
   $('sitzung-start').hidden = !!sitzung;
   $('sitzung-ende').hidden = !sitzung;
   $('sitzung-box').innerHTML = sitzung
-    ? 'Sitzung läuft, Kurzcode <b>' + sitzung.code + '</b>. Änderungen hier gelten sofort für alle Handys. '
-      + 'Die Sitzung läuft nach 24 Stunden ab. Gestartet wird hier unten, die Beamer-Ansicht zeigt nur an.'
-    : 'Noch keine Sitzung. Mit «Sitzung starten» entstehen QR-Code und Kurzcode, die Handys folgen dann deinem Start. '
-      + 'Gespeichert werden nur Fragen und Einstellungen, keine Namen und keine Antworten, und nur für 24 Stunden.';
+    ? 'Sitzung läuft, Kurzcode <b>' + sitzung.code + '</b>. Änderungen gelten sofort. Die Sitzung läuft 24 Stunden.'
+    : 'Noch keine Sitzung. Mit «Sitzung starten» entstehen QR-Code und Kurzcode. '
+      + 'Gespeichert werden nur Fragen und Einstellungen, keine Namen und keine Antworten, für 24 Stunden.';
 }
 
 /* Einstellungen in die laufende Sitzung schreiben, sobald sie sich ändern */

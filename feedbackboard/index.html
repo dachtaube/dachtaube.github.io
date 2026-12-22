@@ -19,7 +19,7 @@
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Feedbackboard</h1>
-  <p class="lead">Ein weisses Board mit Post-it-Blöcken: Die Teilnehmenden ziehen Zettel ab, kleben sie aufs Board und beschriften sie – alle gleichzeitig.</p>
+  <p class="lead">Alle kleben und beschriften gleichzeitig Post-its.</p>
 </div>
 
 <main>
@@ -33,14 +33,14 @@
       <div class="karten-titel">Post-it-Blöcke</div>
       <div id="bloecke"></div>
       <div class="zeile" style="margin-top:.9rem"><button class="btn btn-sec" id="block-neu">＋ Block</button></div>
-      <div class="hint">Jeder Block hat eine Farbe und eine Beschriftung, z. B. «Das nehme ich mit» oder «Kommentare zum Setting». Bis zu sechs Blöcke.</div>
+      <div class="hint">Bis zu sechs Blöcke.</div>
       <div style="margin-top:1.3rem">
         <span class="steuer-label">Anordnung auf dem Board</span>
         <div class="presets">
           <button class="preset" data-layout="frei">Frei</button>
           <button class="preset" data-layout="spalten">Spalten pro Block</button>
         </div>
-        <div class="hint">«Spalten pro Block»: Jeder Block bekommt eine Spalte mit Überschrift, die Zettel bleiben in der Spalte ihres Blocks. Beim Umstellen werden vorhandene Zettel eingeordnet.</div>
+        <div class="hint">Spalten: eine pro Block, mit Überschrift.</div>
       </div>
     </div>
 
@@ -48,7 +48,7 @@
       <div class="karten-titel">Zettel · <span id="zettel-anzahl">0</span></div>
       <div id="zettel-liste"></div>
       <div class="hint" id="zettel-leer">Noch keine Zettel auf dem Board.</div>
-      <div class="hint">Ausgeblendete Zettel sehen nur noch du (blass auf deinem Board) und diese Liste, nicht die Teilnehmenden und nicht der Beamer.</div>
+      <div class="hint">Ausgeblendete Zettel siehst nur du.</div>
     </div>
 
     <div class="glass" id="meine-box">
@@ -63,7 +63,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Board erstellen</button>
-        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Teilnehmenden. Das Board wird nach einem Monat automatisch gelöscht; die Frist lässt sich danach ändern.</div>
+        <div class="hint">Du erhältst Link und QR-Code. Automatisch gelöscht nach 1 Monat (änderbar).</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -82,18 +82,16 @@
           <button class="btn btn-sec" id="neu-btn">＋ Neues Board</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
-        <div class="hint">Änderungen an Titel und Blöcken werden sofort übernommen, auch auf offenen Boards.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieses Boards. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="hint">Änderungen gelten sofort.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Lehrpersonen-Link.</div>
         <div class="tipp" style="text-align:left">
-          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
-          Mit diesem Link steuerst du das Board auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren (z. B. an dich selbst mailen) und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
-          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link</strong><br>
+          Damit steuerst du das Board auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
-        <strong>Testmodus:</strong> Es ist noch keine Datenbank eingetragen. Das Board funktioniert nur in diesem Browser
-        (mehrere Tabs synchronisieren sich), andere Geräte sehen es nicht. Für den Unterricht in <code>sync.js</code> die
-        Adresse der Firebase-Datenbank bei <code>DB_URL</code> eintragen (Anleitung im README).
+        <strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.
       </div>
     </div>
     <div class="glass" id="steuerung" hidden>
@@ -113,9 +111,9 @@
           <button class="preset" data-v="eigene">Nur eigene</button>
           <button class="preset" data-v="aus">Niemand</button>
         </div>
-        <div class="hint">«Nur eigene»: Jede Person kann nur die eigenen Zettel verschieben. «Niemand»: Zettel bleiben, wo sie abgelegt wurden (du kannst sie weiterhin verschieben). Zettel lassen sich nur auf der Boardfläche ablegen; sie wächst automatisch mit der Zahl der Zettel.</div>
+        <div class="hint">Du kannst immer alle verschieben.</div>
         <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="aufraeumen-btn">Aufräumen</button></div>
-        <div class="hint">«Aufräumen» ordnet alle Zettel (auch ausgeblendete) neu an: geordnet nach Block, in Reihen bzw. in den Spalten. Ausgeblendete Zettel kommen ganz ans Ende und bleiben ausgeblendet.</div>
+        <div class="hint">Ordnet die Zettel nach Block.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Darstellung</span>
@@ -123,13 +121,13 @@
           <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
           <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
         </div>
-        <div class="hint">Gilt für das Board bei allen Teilnehmenden und in der Beamer-Ansicht. Dunkel blendet im abgedunkelten Raum weniger. Export und PDF bleiben hell.</div>
+        <div class="hint">Export bleibt hell.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Punkte pro Person</span>
         <div class="presets" id="punkte"></div>
         <div class="zeile" style="margin-top:.7rem"><button class="btn btn-sec btn-klein" id="punkte-weg">Alle Punkte entfernen</button></div>
-        <div class="hint">Jede Person verteilt so viele Punkte auf die Zettel, höchstens einen pro Zettel. Wird «Aus» gewählt, bleibt das Ergebnis auf den Zetteln stehen.</div>
+        <div class="hint">Höchstens ein Punkt pro Zettel.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Automatisch löschen nach</span>

@@ -73,13 +73,13 @@ async function start() {
   const m = location.hash.match(/b=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#b=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeBoard(m[1], (meineBoards().find(b => b.id === m[1]) || {}).titel || '', k[1]);
-        toast('Du bist jetzt Kursleitung dieses Boards.');
-      } else toast('Dieser Kursleitungs-Link ist ungültig oder das Board gibt es nicht mehr.');
+        toast('Du leitest jetzt dieses Board.');
+      } else toast('Dieser Lehrpersonen-Link ist ungültig oder das Board gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeBoard(m[1]); else ladeEntwurf();
@@ -329,8 +329,8 @@ function zeichneSteuerung() {
   const m = stand.meta;
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   $('frist-info').textContent = m.ablauf
-    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht, samt allen Zetteln. Vorher exportieren, falls du es aufbewahren willst.'
-    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Boards» löschen.';
+    ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht. Vorher exportieren, falls nötig.'
+    : 'Bleibt, bis du es löschst.';
   $('verschieben').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (m.verschieben || 'alle')));
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('frieren-btn').setAttribute('aria-pressed', !!m.gesperrt);
@@ -399,12 +399,12 @@ async function kopiereLeitungsLink() {
     /* Board von früher ohne Schlüssel: jetzt einen anlegen */
     k = neueId(24);
     try { await schreibeWurzel({ ['geheim/' + boardId]: k }); }
-    catch (e) { return toast('Für dieses Board lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    catch (e) { return toast('Für dieses Board lässt sich hier kein Lehrpersonen-Link erstellen.'); }
     merkeBoard(boardId, stand.meta && stand.meta.titel, k);
   }
   const link = new URL('./#b=' + boardId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

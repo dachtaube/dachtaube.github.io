@@ -19,7 +19,7 @@
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Umfrage</h1>
-  <p class="lead">Eine Frage, ein Link: Die Teilnehmenden stimmen auf dem Handy ab, schlagen eigene Antworten vor und sehen das Ergebnis live wachsen.</p>
+  <p class="lead">Abstimmen, Ergebnis live.</p>
 </div>
 
 <main>
@@ -36,7 +36,7 @@
         <input type="text" id="neu-text" maxlength="140" placeholder="Neue Antwort" style="flex:1;min-width:10rem">
         <button class="btn btn-sec" id="neu-btn">＋ Antwort</button>
       </div>
-      <div class="hint" id="antworten-hint">Leer lassen geht auch: Dann sammeln die Teilnehmenden zuerst Vorschläge und stimmen danach darüber ab.</div>
+      <div class="hint" id="antworten-hint">Ohne Antworten sammeln die Teilnehmenden zuerst Vorschläge.</div>
       <div style="margin-top:1.3rem">
         <span class="steuer-label">Eigene Vorschläge der Teilnehmenden</span>
         <div class="presets">
@@ -52,7 +52,7 @@
       <div class="steuer-teil">
         <span class="steuer-label">Stimmen pro Person</span>
         <div class="presets" id="punkte"></div>
-        <div class="hint">«1 Stimme»: eine Antwort wählen. Mit mehreren Stimmen verteilt jede Person ihre Stimmen auf verschiedene Antworten, höchstens eine pro Antwort.</div>
+        <div class="hint">Höchstens eine Stimme pro Antwort.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Ergebnis für die Teilnehmenden</span>
@@ -60,7 +60,7 @@
           <button class="preset" id="ergebnis-live"><span class="ic ic-auge" aria-hidden="true"></span> Live sichtbar</button>
           <button class="preset" id="ergebnis-verborgen"><span class="ic ic-auge-zu" aria-hidden="true"></span> Verborgen</button>
         </div>
-        <div class="hint">Verborgen: Teilnehmende und Beamer sehen nur, wie viele schon abgestimmt haben. Mit «Live sichtbar» deckst du das Ergebnis auf, auch mitten in der Stunde.</div>
+        <div class="hint">Verborgen: nur die Anzahl ist sichtbar.</div>
       </div>
     </div>
 
@@ -76,7 +76,7 @@
       <div class="karten-titel">Teilen</div>
       <div id="vor-erstellen">
         <button class="btn btn-link" id="erstellen-btn">Umfrage erstellen</button>
-        <div class="hint">Danach gibt es einen Link und einen QR-Code für die Teilnehmenden. Die Umfrage wird nach einem Monat automatisch gelöscht; die Frist lässt sich danach ändern.</div>
+        <div class="hint">Du erhältst Link und QR-Code. Automatisch gelöscht nach 1 Monat (änderbar).</div>
       </div>
       <div id="nach-erstellen" hidden>
         <div id="qr-bild"></div>
@@ -95,17 +95,16 @@
           <button class="btn btn-sec" id="neue-btn">＋ Neue Umfrage</button>
         </div>
         <div class="gespeichert" id="gespeichert"></div>
-        <div class="hint">Änderungen an Frage, Antworten und Einstellungen werden sofort übernommen, auch auf offenen Geräten.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Dieser Browser ist nicht Kursleitung dieser Umfrage. Änderungen werden nicht gespeichert. Öffne den Kursleitungs-Link, um die Rechte hierher zu holen.</div>
+        <div class="hint">Änderungen gelten sofort.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Lehrpersonen-Link.</div>
         <div class="tipp" style="text-align:left">
-          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link</strong><br>
-          Mit diesem Link steuerst du die Umfrage auch in einem anderen Browser oder nachdem du die Browserdaten gelöscht hast. Gut aufbewahren und nicht weitergeben: Wer ihn hat, ist ebenfalls Kursleitung.
-          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Kursleitungs-Link kopieren</button></div>
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link</strong><br>
+          Damit steuerst du die Umfrage auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>
-        <strong>Testmodus:</strong> Es ist keine Datenbank eingetragen. Die Umfrage funktioniert nur in diesem Browser
-        (mehrere Tabs synchronisieren sich). Für den Unterricht in <code>sync.js</code> die Adresse bei <code>DB_URL</code> eintragen.
+        <strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.
       </div>
     </div>
 
@@ -127,7 +126,7 @@
           <button class="preset" id="hell-btn"><span class="ic ic-sonne" aria-hidden="true"></span> Hell</button>
           <button class="preset" id="dunkel-btn"><span class="ic ic-mond" aria-hidden="true"></span> Dunkel</button>
         </div>
-        <div class="hint">Gilt für alle Teilnehmenden und die Beamer-Ansicht.</div>
+        <div class="hint">Gilt für alle Geräte und den Beamer.</div>
       </div>
       <div class="steuer-teil">
         <span class="steuer-label">Automatisch löschen nach</span>

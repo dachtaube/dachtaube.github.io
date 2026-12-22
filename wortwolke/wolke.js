@@ -26,7 +26,7 @@ addEventListener('resize', () => beamer && planeBeamer());
 starte();
 
 async function starte() {
-  if (!WOLKE_ID.test(wolkeId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
+  if (!WOLKE_ID.test(wolkeId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Lehrperson verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde(wolkeId, { beiAenderung, beiStatus });
@@ -93,8 +93,7 @@ function zeichneTeilnahme() {
   $('senden-btn').disabled = !darf || Object.keys(daten.beitraege).length >= MAX_BEITRAEGE;
   $('info').textContent = beendet() ? (meine.length ? 'Danke fürs Mitmachen!' : '')
     : rest <= 0 ? 'Danke! Du hast alles eingesendet.'
-    : kart ? 'Schreib deine Antwort und tippe auf «Senden». Das Ergebnis siehst du auf dem Beamer.'
-    : 'Schreib ein Wort oder einen kurzen Ausdruck. Je öfter ein Wort vorkommt, desto grösser erscheint es.';
+    : '';
   $('info').hidden = !$('info').textContent;
   $('zaehler').textContent = !beendet() ? (rest > 0 ? 'Noch ' + mz(rest, 'Beitrag', 'Beiträge') + ' möglich' : '') : '';
   $('zaehler').hidden = !$('zaehler').textContent;

@@ -165,13 +165,13 @@ async function start() {
   const m = location.hash.match(/d=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#d=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeDuell(m[1], (meineDuelle().find(u => u.id === m[1]) || {}).titel || '', k[1]);
-        toast('Du bist jetzt Kursleitung dieses Duells.');
-      } else toast('Dieser Kursleitungs-Link ist ungültig oder das Duell gibt es nicht mehr.');
+        toast('Du leitest jetzt dieses Duell.');
+      } else toast('Dieser Lehrpersonen-Link ist ungültig oder das Duell gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeDuell(m[1]); else ladeEntwurf();
@@ -333,9 +333,9 @@ function zeichneEinstellungen() {
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   const f = FRISTEN.find(x => x.id === m.frist);
   $('frist-info').textContent = m.ablauf && f
-    ? 'Wird gelöscht, wenn du das Duell ' + f.name + ' lang nicht im Kontrollzentrum öffnest (zurzeit am '
-      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + '). Gelöscht werden auch Teams und Antworten.'
-    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Duell» löschen.';
+    ? 'Wird nach ' + f.name.replace('Monate', 'Monaten') + ' ohne Öffnen gelöscht (zurzeit am '
+      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ').'
+    : 'Bleibt, bis du es löschst.';
 }
 
 /* ── Spiel steuern ────────────────────────────────────────── */
@@ -374,7 +374,7 @@ function zeichneSpiel() {
     gross = 'Runde beendet';
     klein = mz(w.fertig, 'Frage', 'Fragen') + ' gespielt';
     haupt = 'Neue Runde';
-    hint = 'Eine neue Runde behält die Teams und mischt die Karten neu. Die Antworten der letzten Runde werden entfernt: Exportiere die Auswertung vorher, wenn du sie behalten willst.';
+    hint = 'Neue Runde löscht die Antworten. Vorher exportieren, falls nötig.';
   }
   $('status-gross').textContent = gross;
   $('status-klein').textContent = klein;
@@ -623,12 +623,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['duell-geheim/' + duellId]: k }); }
-    catch (e) { return toast('Für dieses Duell lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    catch (e) { return toast('Für dieses Duell lässt sich hier kein Lehrpersonen-Link erstellen.'); }
     merkeDuell(duellId, stand.meta && stand.meta.titel, k);
   }
   const link = new URL('./#d=' + duellId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

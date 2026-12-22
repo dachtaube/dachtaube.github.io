@@ -4,7 +4,7 @@
    Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Fragenwände liegen unter «waende/<id>», daneben «wand-eingang»
    (Fragen, die auf Freigabe warten), «wand-ablauf», «wand-geheim» und
-   «wand-leiter» (Ablauf, Kursleitungs-Schlüssel, weitere Kursleitungen).
+   «wand-leiter» (Ablauf, Lehrpersonen-Schlüssel, weitere Lehrpersonen).
    Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – die Fragenwand lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
@@ -22,7 +22,7 @@ async function meineKennung() {
   return id;
 }
 
-/* Fragenwände, die auf diesem Gerät erstellt wurden (Kursleitung) */
+/* Fragenwände, die auf diesem Gerät erstellt wurden (Lehrperson) */
 const MEINE = 'wand-meine';
 function meineWaende() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -265,7 +265,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Kursleitung: Ersteller oder wer den Kursleitungs-Link geöffnet hat */
+/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return meineWaende().some(u => u.id === id);

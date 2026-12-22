@@ -129,13 +129,13 @@ async function start() {
   const m = location.hash.match(/b=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Kursleitungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#b=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeBingo(m[1], (meineBingos().find(u => u.id === m[1]) || {}).titel || '', k[1]);
-        toast('Du bist jetzt Kursleitung dieses Bingos.');
-      } else toast('Dieser Kursleitungs-Link ist ungültig oder das Bingo gibt es nicht mehr.');
+        toast('Du leitest jetzt dieses Bingo.');
+      } else toast('Dieser Lehrpersonen-Link ist ungültig oder das Bingo gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeBingo(m[1]); else ladeEntwurf();
@@ -258,9 +258,9 @@ function zeichneEinstellungen() {
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   const f = FRISTEN.find(x => x.id === m.frist);
   $('frist-info').textContent = m.ablauf && f
-    ? 'Wird gelöscht, wenn du das Bingo ' + f.name + ' lang nicht im Kontrollzentrum öffnest (zurzeit am '
-      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + '). Gelöscht werden auch Karten und Bestätigungen.'
-    : 'Wird nicht automatisch gelöscht. Bitte nach Gebrauch unter «Meine Bingos» löschen.';
+    ? 'Wird nach ' + f.name.replace('Monate', 'Monaten') + ' ohne Öffnen gelöscht (zurzeit am '
+      + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ').'
+    : 'Bleibt, bis du es löschst.';
 }
 
 /* ── Live-Zahlen ──────────────────────────────────────────── */
@@ -427,12 +427,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['bingo-geheim/' + bingoId]: k }); }
-    catch (e) { return toast('Für dieses Bingo lässt sich hier kein Kursleitungs-Link erstellen.'); }
+    catch (e) { return toast('Für dieses Bingo lässt sich hier kein Lehrpersonen-Link erstellen.'); }
     merkeBingo(bingoId, stand.meta && stand.meta.titel, k);
   }
   const link = new URL('./#b=' + bingoId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Kursleitungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Kursleitungs-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
 }
 
 /* ── Auswahl «Meine Bingos» ───────────────────────────────── */

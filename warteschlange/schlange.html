@@ -16,7 +16,7 @@
     --grund:#fff;--karte:#fff;--feld:#f4f4f1;
     --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
   }
-  /* Dunkelmodus (stellt die Kursleitung pro Warteschlange ein) */
+  /* Dunkelmodus (stellt die Lehrperson pro Warteschlange ein) */
   /* Hell: Grund in der Kachelfarbe (dunkles Blau), weisse Schrift, helle Signalfarben */
   body:not(.dunkel){--fg:#ffffff;--grund:#0027a9;--karte:#0027a9;--feld:#1a3db3;--linie:rgba(255,255,255,.28);--rot:#ff8f75;--gruen:#6fdc8c;--akzent:#ffffff;color-scheme:dark}
   body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--rot:#f07a62;--gruen:#5cc27a;color-scheme:dark}
@@ -186,9 +186,9 @@
   <section id="melden" hidden>
     <div class="hallo"><span>Hallo <strong id="mein-name"></strong></span><button class="link-knopf" id="name-aendern">Name ändern</button></div>
     <div id="wahl">
-      <button class="melden" id="melde-frage"><span class="ic ic-frage" aria-hidden="true"></span><span><b>Ich habe eine Frage</b><small>Die Lehrperson kommt der Reihe nach vorbei.</small></span></button>
-      <button class="melden" id="melde-dringend"><span class="ic ic-warnung" aria-hidden="true"></span><span><b>Dringende Frage</b><small>Ich komme ohne Hilfe gar nicht weiter.</small></span></button>
-      <button class="melden" id="melde-fertig"><span class="ic ic-haken" aria-hidden="true"></span><span><b>Ich bin fertig</b><small>Die Lehrperson schaut sich meine Arbeit an.</small></span></button>
+      <button class="melden" id="melde-frage"><span class="ic ic-frage" aria-hidden="true"></span><span><b>Ich habe eine Frage</b><small>Der Reihe nach.</small></span></button>
+      <button class="melden" id="melde-dringend"><span class="ic ic-warnung" aria-hidden="true"></span><span><b>Dringende Frage</b><small>Ich komme nicht weiter.</small></span></button>
+      <button class="melden" id="melde-fertig"><span class="ic ic-haken" aria-hidden="true"></span><span><b>Ich bin fertig</b><small>Bitte anschauen.</small></span></button>
     </div>
   </section>
 

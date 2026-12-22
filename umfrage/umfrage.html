@@ -16,7 +16,7 @@
     --grund:#63b85c;--karte:#5aad53;--feld:#6fc068;--balken:#c4e6c0;
     --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
   }
-  /* Dunkelmodus (stellt die Kursleitung pro Umfrage ein) */
+  /* Dunkelmodus (stellt die Lehrperson pro Umfrage ein) */
   body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--balken:color-mix(in srgb,var(--akzent) 68%,var(--grund));color-scheme:dark}
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -183,7 +183,7 @@ addEventListener('resize', () => beamer && einpassen());
 starte();
 
 async function starte() {
-  if (!UMFRAGE_ID.test(umfrageId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Kursleitung verwenden.');
+  if (!UMFRAGE_ID.test(umfrageId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Lehrperson verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde(umfrageId, { beiAenderung, beiStatus });
@@ -311,8 +311,8 @@ function zeichneAntworten() {
   else if (!liste.length) info = '';
   else if (max() === 1) info = meine.length ? 'Du kannst deine Wahl jederzeit ändern.' : 'Tippe auf eine Antwort.';
   else info = rest > 0 ? 'Du kannst ' + mz(max(), 'Stimme', 'Stimmen') + ' verteilen, höchstens eine pro Antwort. Noch ' + rest + ' übrig.'
-    : 'Alle Stimmen verteilt. Tippe auf eine gewählte Antwort, um eine Stimme zurückzunehmen.';
-  if (!beamer && !beendet() && verborgen() && liste.length) info += (info ? ' ' : '') + 'Das Ergebnis zeigt die Kursleitung später.';
+    : 'Alle Stimmen verteilt. Antippen nimmt zurück.';
+  if (!beamer && !beendet() && verborgen() && liste.length) info += (info ? ' ' : '') + 'Das Ergebnis zeigt die Lehrperson später.';
   $('info').textContent = info;
   $('info').hidden = !info;
   $('fuss').textContent = (zeigen ? mz(summe, 'Stimme', 'Stimmen') + ' · ' : '') + mz(personen, 'Person hat', 'Personen haben') + ' abgestimmt';

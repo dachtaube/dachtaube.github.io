@@ -3,8 +3,8 @@
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
    Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Umfragen liegen unter «umfragen/<id>», daneben «umfrage-ablauf»,
-   «umfrage-geheim» und «umfrage-leiter» (Ablauf, Kursleitungs-Schlüssel,
-   weitere Kursleitungen). Regeln: feedbackboard/database.rules.json.
+   «umfrage-geheim» und «umfrage-leiter» (Ablauf, Lehrpersonen-Schlüssel,
+   weitere Lehrpersonen). Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – die Umfrage lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
@@ -22,7 +22,7 @@ async function meineKennung() {
   return id;
 }
 
-/* Umfragen, die auf diesem Gerät erstellt wurden (Kursleitung) */
+/* Umfragen, die auf diesem Gerät erstellt wurden (Lehrperson) */
 const MEINE = 'umfrage-meine';
 function meineUmfragen() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -250,7 +250,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Kursleitung: Ersteller oder wer den Kursleitungs-Link geöffnet hat */
+/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return meineUmfragen().some(u => u.id === id);
