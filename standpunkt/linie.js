@@ -27,6 +27,7 @@ addEventListener('resize', () => beamer && daten.meta && zeichneBeamer());
     if (!daten.meta) return melde('Diese Standpunkt-Linie gibt es nicht (mehr).');
     zeigeInhalt();
     const m = daten.meta;
+    zeigeDarstellung(m);
     document.title = m.frage + ' · Standpunkt-Linie';
     $('titel').textContent = m.frage;
     qr = { link: new URL('linie.html?s=' + sitzungId, location.href).href, code: m.code, titel: m.frage, beschreibung: 'zur Standpunkt-Linie' };
@@ -61,9 +62,9 @@ function zeichneBeamer() {
     const n = m.runde === 2 ? liste.filter(p => istPunkt(p.b)).length : ersteRunde(liste).length;
     const warte = document.createElement('div');
     warte.className = 'warte';
-    warte.innerHTML = '<div class="warte-zahl"></div><div class="warte-einheit"></div>';
+    warte.innerHTML = '<div class="warte-zahl"></div><div class="warte-einheit"></div><p class="warte-satz">Das Ergebnis wird später aufgedeckt.</p>';
     warte.firstChild.textContent = n;
-    warte.lastChild.textContent = m.runde === 2 ? 'neu gesetzt' : n === 1 ? 'Punkt gesetzt' : 'Punkte gesetzt';
+    warte.children[1].textContent = m.runde === 2 ? 'neu gesetzt' : n === 1 ? 'Punkt gesetzt' : 'Punkte gesetzt';
     const svg = flaeche.querySelector('svg');
     if (svg) SV.vergiss(svg);
     flaeche.replaceChildren(warte);
@@ -77,5 +78,5 @@ function zeichneBeamer() {
     flaeche.replaceChildren(svg);
   }
   svg.setAttribute('aria-label', 'Verteilung der Punkte zwischen Nein und Ja');
-  SV.zeichne(svg, { ansicht: ansichtVon(m), runde: m.runde === 2 ? 2 : 1, paare: paare(liste), erste: ersteRunde(liste), links: 'Nein', rechts: 'Ja', marke: m.frage });
+  SV.zeichne(svg, { ansicht: ansichtVon(m), runde: m.runde === 2 ? 2 : 1, paare: paare(liste), erste: ersteRunde(liste), links: 'Nein', rechts: 'Ja', marke: m.frage, darstellung: m.darstellung });
 }

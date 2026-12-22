@@ -54,8 +54,14 @@ input[type=range]:disabled{opacity:.6;cursor:default}
 .warte{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .warte-zahl{font-weight:800;font-size:clamp(5rem,16vw,15rem);line-height:.95;font-variant-numeric:tabular-nums}
 .warte-einheit{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:clamp(1.2rem,2.6vw,2.6rem)}
+.warte-satz{font-weight:700;font-size:clamp(1.3rem,2.8vw,2.8rem);line-height:1.25;margin-top:clamp(.6rem,2vh,1.6rem)}
 #flaeche{flex:1;min-height:0;display:flex;flex-direction:column}
 #flaeche svg{flex:1;min-height:0;width:100%;font-family:var(--sans);font-weight:700}
+body.m-weiss{--fg:#1c1c1c;--grund:#ffffff;--kopf:#146c68;--karte:#eef6f5;--feld:#dcecea;--rand:#c3dedb;color-scheme:light}
+body.m-weiss .btn:not(.sec){background:#146c68;border-color:#146c68;color:#fff}
+body.m-dunkel{--fg:#f2f2f2;--grund:#26282b;--kopf:#2f3236;--karte:#2f3236;--feld:#3a3d42;--rand:#4a4d52;color-scheme:dark}
+body.m-dunkel .btn:not(.sec){background:#2fb3a6;border-color:#2fb3a6;color:#1c1c1c}
+body.m-dunkel h1{border-bottom:.09em solid #2fb3a6;padding-bottom:.12em;align-self:flex-start}
 body.beamer{height:100vh;overflow:hidden}
 body.beamer main{max-width:none;min-height:0;overflow:hidden;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px))}
 body.beamer .kopf{display:none}

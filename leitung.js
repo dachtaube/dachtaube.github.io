@@ -13,6 +13,7 @@
    }) */
 'use strict';
 const $ = id => document.getElementById(id);
+const DARSTELLUNGEN = ['farbe', 'dunkel', 'weiss'];
 
 function leitung(cfg) {
   const L = { id: null, meta: null, baum: {} };
@@ -25,7 +26,7 @@ function leitung(cfg) {
     const a = Object.assign({}, weitere);
     for (const [n, w] of Object.entries(werte)) a[meta() + '/' + n] = w;
     const ok = await speichere(a);
-    $('gespeichert').textContent = ok ? '✓ Gespeichert' : 'Nicht gespeichert';
+    $('gespeichert').innerHTML = '<span class="ic ' + (ok ? 'ic-haken' : 'ic-warnung') + '" aria-hidden="true"></span> ' + (ok ? 'Gespeichert' : 'Nicht gespeichert');
     return ok;
   };
 
@@ -72,6 +73,7 @@ function leitung(cfg) {
       $('code-wert').textContent = L.meta.code || '';
       $('code-adresse').textContent = kurzcodeAdresse();
       zeichneQrSchalter(L.meta.qr !== false);
+      for (const k of DARSTELLUNGEN) $(k + '-btn').setAttribute('aria-pressed', (L.meta.darstellung || 'farbe') === k);
       cfg.zeige(L.meta, baum);
     }, beiStatus: (text, ok) => { if (!ok) $('gespeichert').textContent = text; } });
   }
@@ -128,6 +130,7 @@ function leitung(cfg) {
       };
       el.append(name,
         knopf('Bearbeiten', () => { location.hash = cfg.hash + '=' + u.id; scrollTo({ top: 0, behavior: 'smooth' }); }),
+        Object.assign(document.createElement('a'), { className: 'btn btn-sec btn-klein', textContent: 'Öffnen', href: link(u.id), target: '_blank' }),
         knopf('Löschen', async () => {
           if (!confirm('«' + (u.titel || cfg.sache) + '» endgültig löschen?')) return;
           try {
@@ -155,6 +158,7 @@ function leitung(cfg) {
   }
 
   $('testmodus').hidden = !!DB_URL;
+  for (const k of DARSTELLUNGEN) $(k + '-btn').addEventListener('click', () => L.meta && L.setze({ darstellung: k }));
   $('erstellen-btn').addEventListener('click', erstelle);
   $('kopieren-btn').addEventListener('click', () => kopiere(link(L.id), 'Link kopiert.'));
   $('neue-btn').addEventListener('click', () => { location.hash = ''; });

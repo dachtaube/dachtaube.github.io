@@ -486,6 +486,9 @@
           "zeigen": {
             ".validate": "newData.isBoolean()"
           },
+          "darstellung": {
+            ".validate": "newData.val() === 'farbe' || newData.val() === 'dunkel' || newData.val() === 'weiss'"
+          },
           "qr": {
             ".validate": "newData.isBoolean()"
           },
@@ -561,6 +564,9 @@
             },
             "t": {
               ".validate": "newData.isNumber()"
+            },
+            "darstellung": {
+              ".validate": "newData.val() === 'farbe' || newData.val() === 'dunkel' || newData.val() === 'weiss'"
             },
             "qr": {
               ".validate": "newData.isBoolean()"

@@ -19,6 +19,7 @@ function zeige(a) {
     marken = baum.marken || {};
     if (!meta || meta.ablauf < Date.now()) return melde('Diese Briefrunde gibt es nicht (mehr).');
     zeigeInhalt();
+    zeigeDarstellung(meta);
     document.title = meta.frage + ' · Brief an mich';
     $('titel').textContent = meta.frage;
     qr = { link: new URL('brief.html?b=' + sitzungId, location.href).href, code: meta.code, titel: meta.frage, beschreibung: 'zum Brief an mich' };
@@ -32,25 +33,17 @@ function zeige(a) {
 addEventListener('resize', () => beamer && meta && zeichneBeamer());
 
 function zeichneBeamer() {
-  const f = $('flaeche'), n = Object.keys(marken).length;
+  const f = $('flaeche'), n = Object.keys(marken).length, qrAn = meta.qr !== false;
   f.hidden = false;
   einzeilig($('titel'), .5);
+  beitrittsBuehne(!n && qrAn, { titel: meta.frage, link: qr.link, code: meta.code, beschreibung: qr.beschreibung });
+  zeigeQrEcke(qrAn && n > 0);
   const zahl = document.createElement('div');
-  zahl.className = 'zahl';
-  zahl.innerHTML = '<strong></strong><span></span>';
+  zahl.className = 'warte';
+  zahl.innerHTML = '<div class="warte-zahl"></div><div class="warte-einheit"></div>';
   zahl.children[0].textContent = n;
   zahl.children[1].textContent = n === 1 ? 'Brief versiegelt' : 'Briefe versiegelt';
-  if (meta.qr !== false) {
-    if (meta.code) {
-      const c = document.createElement('small');
-      c.append('Code auf ' + kurzcodeAdresse(), codeFett(meta.code));
-      zahl.appendChild(c);
-    }
-    const bild = document.createElement('div');
-    bild.className = 'bild';
-    bild.appendChild(qrBildFuer(qr.link, qr.beschreibung));
-    f.replaceChildren(bild, zahl);
-  } else f.replaceChildren(zahl);
+  f.replaceChildren(zahl);
 }
 
 $('schreiben').addEventListener('submit', async e => {

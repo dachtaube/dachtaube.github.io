@@ -15,6 +15,9 @@ function melde(text) {
   $('inhalt').hidden = true;
   $('meldung').firstElementChild.textContent = text;
 }
+function zeigeDarstellung(meta) {
+  for (const k of ['weiss', 'dunkel']) document.body.classList.toggle('m-' + k, meta.darstellung === k);
+}
 function zeigeInhalt() {
   $('meldung').hidden = true;
   $('inhalt').hidden = false;

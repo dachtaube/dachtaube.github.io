@@ -4,13 +4,19 @@
 'use strict';
 
 const SV = (() => {
-  const W = '#ffffff', D = '#1c1c1c', M = '#8fd3c3';
+  const FARBEN = {   // Schrift, Nein, Ja, Mitte
+    farbe: ['#ffffff', '#ffffff', '#1c1c1c', '#8fd3c3'],
+    dunkel: ['#f2f2f2', '#f2f2f2', '#2fb3a6', '#8a8f94'],
+    weiss: ['#1c1c1c', '#9a9a9a', '#146c68', '#b9ddd7']
+  };
+  const NAMEN = { farbe: ['Dunkel', 'Weiss'], dunkel: ['Grün', 'Weiss'], weiss: ['Grün', 'Grau'] };   // Ja, Nein
+  let S, W, D, M;
   const X = v => 150 + v * 130;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const cl = t => Math.max(0, Math.min(1, t));
   const lerp = (a, b, t) => a + (b - a) * t;
   const esc = t => String(t).replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
-  const T = (x, y, t, s = 28, a = 'middle', o = 1) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${W}" opacity="${o}">${esc(t)}</text>`;
+  const T = (x, y, t, s = 28, a = 'middle', o = 1) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${S}" opacity="${o}">${esc(t)}</text>`;
   const zaehle = (liste, v) => liste.filter(x => x === v).length;
   const enden = (d, y) => T(X(0), y, d.links, 40, 'start') + T(X(10), y, d.rechts, 40, 'end');
   const fuss = t => T(20, 685, t.toUpperCase(), 22, 'start', .9);
@@ -50,7 +56,7 @@ const SV = (() => {
       s += `<rect x="${X(0)}" y="588" width="1300" height="6" fill="${D}"/>` + enden(d, 645);
       if (d.runde === 2) {
         s += T(20, 30, t > 2200 ? 'gestrichelt: vorher' : 'vorher', 28, 'start');
-        if (t > 2200) s += T(20, 70, 'dunkel: nachher', 28, 'start');
+        if (t > 2200) s += T(20, 70, 'gefüllt: nachher', 28, 'start');
       }
       return s + fuss(d.runde === 2 && t > 3800 ? summe(d) : personen(erste.length));
     } },
@@ -96,7 +102,7 @@ const SV = (() => {
       });
       const b = bilanz(d), fertig = t >= this.dauer(d) - 200;
       return s + T(20, 100, 'vorher', 28, 'start') + T(20, 550, 'nachher', 28, 'start') + enden(d, 625)
-        + fuss(fertig ? `Dunkel: ${b.auf} Richtung ${d.rechts} · Weiss: ${b.ab} Richtung ${d.links} · Blass: ${b.gleich} unverändert` : personen(d.paare.length));
+        + fuss(fertig ? `${(NAMEN[d.darstellung] || NAMEN.farbe)[0]}: ${b.auf} Richtung ${d.rechts} · ${(NAMEN[d.darstellung] || NAMEN.farbe)[1]}: ${b.ab} Richtung ${d.links} · Blass: ${b.gleich} unverändert` : personen(d.paare.length));
     } },
 
     kometen: { dauer: () => 4800, zeichne(d, t) {
@@ -118,7 +124,7 @@ const SV = (() => {
   function zeichne(svg, d) {
     const nurPunkte = d.runde !== 2 && d.ansicht !== 'huegel';
     const a = nurPunkte ? { dauer: () => 1400, zeichne: punkte } : ANSICHTEN[d.ansicht];
-    const marke = [d.ansicht, d.runde, d.links, d.rechts, d.marke].join('|');
+    const marke = [d.ansicht, d.runde, d.links, d.rechts, d.marke].join('|');   // Farbwechsel ohne neue Animation
     let z = laufend.get(svg);
     if (!z || z.marke !== marke) {
       if (z) cancelAnimationFrame(z.raf);
@@ -131,6 +137,7 @@ const SV = (() => {
     const schritt = jetzt => {
       if (z.start === null) z.start = jetzt;
       const dauer = z.a.dauer(z.d), t = Math.min(dauer, jetzt - z.start);
+      [S, W, D, M] = FARBEN[z.d.darstellung] || FARBEN.farbe;
       svg.innerHTML = z.a.zeichne(z.d, t);
       if (t < dauer) z.raf = requestAnimationFrame(schritt);
     };
