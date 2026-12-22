@@ -25,7 +25,7 @@
 .f-info b{font-weight:800}
 .f-marke{display:inline-flex;align-items:center;gap:.3em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.92em;opacity:1}
 .f-marke.gruen{color:var(--gruen)}
-.f-antwort{border-left:.25em solid var(--fg);padding:.35em 0 .35em .8em;font-family:var(--serif);font-style:italic;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.f-antwort{border-left:.25em solid var(--fg);padding:.35em 0 .35em .8em;font-family:var(--sans);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .f-antwort span{display:block;font-family:var(--sans);font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.7em;opacity:.7;margin-bottom:.2em}
 
 .f-aktionen{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.2em}
@@ -41,6 +41,6 @@
 .f-antwort-form{display:flex;flex-direction:column;gap:.45em}
 .f-antwort-form textarea{width:100%;min-height:5rem;font:400 1rem var(--sans);color:var(--fg);background:transparent;border:.14em solid var(--fg);border-radius:.45em;padding:.55em .75em;resize:vertical;line-height:1.4}
 .f-antwort-form textarea:focus{outline:.15em solid var(--fg);outline-offset:.1em}
-.fragen-leer{font-family:var(--serif);font-style:italic;line-height:1.45;opacity:.8;padding:.6em 0}
+.fragen-leer{font-family:var(--sans);line-height:1.45;opacity:.8;padding:.6em 0}
 
 @media (prefers-reduced-motion:reduce){.f-knopf,.f-pfeil{transition:none}}

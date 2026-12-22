@@ -49,6 +49,6 @@
 }
 .strahl .erledigt:hover{transform:translateY(-2px)}
 .strahl .erledigt:focus-visible{outline:.2em solid currentColor;outline-offset:.15em}
-.strahl-leer{font-family:var(--serif,serif);font-style:italic;opacity:.8}
+.strahl-leer{font-family:var(--sans,sans-serif);opacity:.8}
 .strahl-leer[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.strahl .kreis,.strahl .erledigt{transition:none}}

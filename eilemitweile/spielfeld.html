@@ -11,14 +11,13 @@
   :root{
     --bg:#26282b;--fg:#f2f2f2;
     --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
-    --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:var(--sans);background:var(--bg);color:var(--fg);min-height:100vh;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
   .kopf{width:100%;max-width:70rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
   .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.85}
   .title{font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.8rem,7vw,3.4rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start}
-  .lead{font-family:var(--serif);font-style:italic;font-size:1.15rem;line-height:1.35;max-width:44rem}
+  .lead{font-family:var(--sans);font-size:1.15rem;line-height:1.35;max-width:44rem}
   .zeile{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
   .btn{display:inline-flex;align-items:center;gap:.5em;text-decoration:none;font:800 .875rem var(--sans);text-transform:uppercase;letter-spacing:.08em;min-height:2.8rem;padding:.6em 1.1em;border:.14em solid var(--fg);border-radius:.45em;background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s}
   .btn:hover{transform:translateY(-2px)}
@@ -62,7 +61,7 @@
 /* Das Brett wird aus einer kleinen Tabelle gezeichnet. */
 const C = 74, OFF = 14, W = 842;
 const DARK = '#1c1c1c', PAPIER = '#f3f5c7', ROT = '#c7d200', TUERKIS = '#8d9800', INDIGO = '#5d6500', LIMETTE = '#e0ea4e', ORANGE = '#1c1c1c', WECHSEL = '#c2410c';
-const SANS = "'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif", SERIF = "'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif";
+const SANS = "'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif";
 const X = col => OFF + col * C, MITTE = OFF + 5.5 * C;
 
 /* Felder: Nummer -> [Spalte, Zeile, Symbol]; ? Wahrheit, ! Pflicht, * Wahl, ~ Wechsel, v < ^ > Treppe */
@@ -149,7 +148,7 @@ function zeichne() {
   s += el('text', {x: tx, y: 108, 'font-family': SANS, 'font-weight': 800, 'font-size': 52, fill: DARK}, 'EILE');
   s += el('text', {x: tx, y: 156, 'font-family': SANS, 'font-weight': 800, 'font-size': 41, fill: DARK}, 'MIT WEILE');
   s += el('rect', {x: tx, y: 168, width: 262, height: 5, fill: DARK});
-  s += el('text', {x: tx, y: 204, 'font-family': SERIF, 'font-style': 'italic', 'font-size': 20, fill: DARK}, '– bloss andersrum.');
+  s += el('text', {x: tx, y: 204, 'font-family': SANS, 'font-size': 20, fill: DARK}, '– bloss andersrum.');
 
   /* QR-Code (oben rechts) */
   const q = 4.5, qs = 29 * q, bx = 678 - (qs + 28) / 2, by = 46;
@@ -194,7 +193,7 @@ function zeichne() {
 }
 
 /* Erst zeichnen, wenn die Schrift da ist: Zeilenumbrüche werden daran gemessen */
-Promise.all(['400 11px "IBM Plex Sans"', '700 11px "IBM Plex Sans"', 'italic 400 20px "IBM Plex Serif"'].map(f => document.fonts.load(f))).then(zeichne, zeichne);
+Promise.all(['400 11px "IBM Plex Sans"', '700 11px "IBM Plex Sans"'].map(f => document.fonts.load(f))).then(zeichne, zeichne);
 document.getElementById('druck-btn').addEventListener('click', () => window.print());
 </script>
 </body>

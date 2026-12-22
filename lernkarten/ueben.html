@@ -11,7 +11,6 @@
   :root{
     --fg:#1c1c1c;--linie:rgba(28,28,28,.35);
     --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
-    --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
     --grund:#8fc1ef;--karte:rgba(28,28,28,.07);--feld:rgba(28,28,28,.06);
     --ok-bg:#1c1c1c;--ok-fg:#ffffff;--rot:#9c2a18;
   }
@@ -31,7 +30,7 @@
   main{flex:1;width:100%;max-width:34rem;margin:0 auto;padding:1.3rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
   h1{font-weight:800;font-size:clamp(1.4rem,5vw,2rem);line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
   .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;opacity:.75}
-  .hinweis{font-family:var(--serif);font-style:italic;font-size:.95rem;line-height:1.4;opacity:.9}
+  .hinweis{font-family:var(--sans);font-size:.95rem;line-height:1.4;opacity:.9}
   .btn{font:800 .85rem var(--sans);text-transform:uppercase;letter-spacing:.08em;min-height:3rem;padding:.6em 1.1em;border:.14em solid var(--fg);border-radius:.45em;background:transparent;color:var(--fg);cursor:pointer;
     display:inline-flex;align-items:center;justify-content:center;gap:.45em;transition:transform .12s ease}
   .btn:hover{transform:translateY(-2px)}
@@ -42,7 +41,7 @@
   .modi{display:flex;flex-direction:column;gap:.5rem}
   .modus{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.6rem .8rem;border:.14em solid var(--fg);border-radius:.6rem;background:transparent;cursor:pointer;transition:background .2s,color .2s}
   .modus b{font-weight:800}
-  .modus small{font-family:var(--serif);font-style:italic;font-size:.85rem;line-height:1.3;opacity:.9}
+  .modus small{font-family:var(--sans);font-size:.85rem;line-height:1.3;opacity:.9}
   .modus[aria-pressed=true]{background:var(--fg);color:var(--grund)}
   .frage-karte{background:var(--karte);border:2px solid var(--linie);border-radius:.8rem;padding:1rem}
   .frage-karte .nr{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;opacity:.8;margin-bottom:.4rem;font-variant-numeric:tabular-nums}
@@ -78,7 +77,7 @@
   .nochmal .z b{display:block;font-weight:800;overflow-wrap:anywhere}
   .nochmal .z span{font-size:.9rem;opacity:.85;overflow-wrap:anywhere}
   #meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
-  #meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+  #meldung p{font-family:var(--sans);font-size:1.2rem;max-width:30rem;line-height:1.4}
   .zur{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;color:inherit;text-decoration:none}
   .zur:hover{text-decoration:underline}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

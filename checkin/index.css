@@ -2,7 +2,6 @@
   --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
   --bg:#ef6f53;--fg:#1c1c1c;
   --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   --line:color-mix(in srgb,var(--fg) 28%,transparent);
   --soft:color-mix(in srgb,var(--fg) 7%,transparent);
 }
@@ -28,7 +27,7 @@ button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
   font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
   font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
 }
-.lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+.lead{font-family:var(--sans);font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
 
 main{
   flex:1 0 auto;width:100%;max-width:84rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
@@ -39,7 +38,7 @@ main{
 .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
 .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
 .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+.hint{font-family:var(--sans);font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
 
 label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8;margin-bottom:.5rem}
 label.mit-abstand{margin-top:1rem}
@@ -97,8 +96,8 @@ textarea::placeholder{color:var(--fg);opacity:.5}
 .frage.zurueck{animation:zurueck .35s cubic-bezier(.2,.8,.3,1)}
 @keyframes rein{from{opacity:0;transform:translateX(2.5rem)}to{opacity:1;transform:none}}
 @keyframes zurueck{from{opacity:0;transform:translateX(-2.5rem)}to{opacity:1;transform:none}}
-.karte-fuss{font-family:var(--serif);font-style:italic;font-size:var(--fs-mittel);opacity:.7}
-.leere{font-family:var(--serif);font-style:italic;font-weight:400;font-size:var(--fs-gross)}
+.karte-fuss{font-family:var(--sans);font-size:var(--fs-mittel);opacity:.7}
+.leere{font-family:var(--sans);font-weight:400;font-size:var(--fs-gross)}
 
 .steuerung{display:flex;gap:.6rem;flex-wrap:wrap}
 .steuerung .btn-voll{flex:1;min-width:12rem;font-size:var(--fs-text);min-height:3.2rem}
@@ -121,7 +120,7 @@ textarea::placeholder{color:var(--fg);opacity:.5}
 #beamer .zaehler{font-size:clamp(.8rem,1.6vw,1.1rem)}
 #beamer .frage{font-size:clamp(2rem,6.2vw,6rem);line-height:1.12;max-width:min(92vw,80rem);margin:0 auto;width:100%}
 #beamer .b-fuss{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-#beamer .b-tipp{font-family:var(--serif);font-style:italic;font-size:clamp(.9rem,1.5vw,1.2rem);opacity:.75}
+#beamer .b-tipp{font-family:var(--sans);font-size:clamp(.9rem,1.5vw,1.2rem);opacity:.75}
 #beamer .zeile .btn{background:transparent}
 #beamer .zeile .btn-voll{background:var(--fg);color:var(--bg)}
 /* Eigenes Beamer-Fenster (?beamer=1): nur die Frage, keine Bedienung */

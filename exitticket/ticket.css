@@ -1,7 +1,6 @@
 :root{
   --fg:#1c1c1c;--akzent:#a99bf0;--linie:#1c1c1c;
   --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   /* Lavendel (Standard): Vollfläche wie die anderen Tools */
   --grund:#a99bf0;--kopf:#9b8bea;--karte:color-mix(in srgb,#1c1c1c 8%,transparent);--feld:color-mix(in srgb,#1c1c1c 11%,transparent);--rand:color-mix(in srgb,#1c1c1c 32%,transparent);
   --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
@@ -32,7 +31,7 @@ button,input,textarea{font-family:inherit;color:inherit}
 
 main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
 h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
-.info{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.9}
+.info{font-family:var(--sans);font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.9}
 .sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
 
 /* Formular (Teilnehmende) */
@@ -60,7 +59,7 @@ textarea::placeholder{color:var(--fg);opacity:.5}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.sec{background:transparent;color:var(--fg)}
 .btn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.danke{font-family:var(--serif);font-style:italic;font-size:1.25rem;line-height:1.4}
+.danke{font-family:var(--sans);font-size:1.25rem;line-height:1.4}
 .hinweis{font-size:.8rem;line-height:1.4;opacity:.85}
 .fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
 
@@ -81,7 +80,7 @@ body.beamer .enden{font-size:clamp(.85rem,1.5vw,1.4rem)}
 .tafel-titel{font-weight:800;line-height:1.2;font-size:clamp(1.15rem,2.4vw,2.3rem);overflow-wrap:anywhere}
 .tafel-titel .frage-nr{font-size:.6em}
 .tafel-info{font-weight:800;font-size:clamp(.9rem,1.7vw,1.6rem);letter-spacing:.06em;text-transform:uppercase;opacity:.8;font-variant-numeric:tabular-nums}
-.tafel-leer{font-family:var(--serif);font-style:italic;font-size:clamp(1rem,1.7vw,1.5rem);opacity:.75;margin:auto 0}
+.tafel-leer{font-family:var(--sans);font-size:clamp(1rem,1.7vw,1.5rem);opacity:.75;margin:auto 0}
 /* Ampel: drei Zeilen mit Balken */
 .reihen{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:.6rem}
 .reihe{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.2rem .7rem;font-weight:800;font-size:clamp(1rem,2.1vw,2rem)}
@@ -109,7 +108,7 @@ body.beamer .enden{font-size:clamp(.85rem,1.5vw,1.4rem)}
 .eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
 
 #meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
-#meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+#meldung p{font-family:var(--sans);font-size:1.2rem;max-width:30rem;line-height:1.4}
 .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
   padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}

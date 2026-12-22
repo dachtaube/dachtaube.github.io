@@ -1,7 +1,6 @@
 :root{
   --fg:#1c1c1c;--akzent:#f2b705;--panel:#f4f4f1;--linie:#e2e2dc;
   --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   --zettel-w:200px;--zettel-h:150px;
   --grund:#fff;--karte:#fff;--raster:#d6d6d0;--spaltenlinie:#d4d4cc;--mix:22%;--gegen:#fff;
 }
@@ -44,7 +43,7 @@ body.dunkel #brett{box-shadow:0 0 0 .35rem var(--linie),0 0 0 100000px rgba(0,0,
   background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.04))}
 .zettel .text{width:100%;max-height:100%;overflow:hidden;overflow-wrap:normal;white-space:pre-wrap}
 .zettel.eng .text,.zettel.eng textarea{overflow-wrap:anywhere}
-.zettel .text:empty::before{content:'Doppelklick zum Schreiben';opacity:.45;font-style:italic;font-family:var(--serif)}
+.zettel .text:empty::before{content:'Doppelklick zum Schreiben';opacity:.45;font-family:var(--sans)}
 .zettel.gewaehlt{outline:2px solid #3b6ef5;outline-offset:3px}
 .zettel.gezogen{cursor:grabbing;box-shadow:0 2px 3px rgba(0,0,0,.1),0 18px 28px -8px rgba(0,0,0,.35)}
 .zettel textarea{width:100%;height:100%;border:0;outline:0;background:transparent;resize:none;text-align:center;font:inherit;line-height:inherit;
@@ -75,7 +74,7 @@ body.dunkel #brett{box-shadow:0 0 0 .35rem var(--linie),0 0 0 100000px rgba(0,0,
 @keyframes nachwachsen{from{filter:brightness(1.1) saturate(1.1)}}
 @keyframes ecke{from{width:0;height:0}}
 .block:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
-.hinweis{font-family:var(--serif);font-style:italic;font-size:.88rem;line-height:1.4;opacity:.75}
+.hinweis{font-family:var(--sans);font-size:.88rem;line-height:1.4;opacity:.75}
 body.dunkel .hinweis,body.dunkel .status{opacity:.9}
 body.dunkel .spalte h2{text-shadow:0 1px 2px rgba(0,0,0,.35)}
 
@@ -133,7 +132,7 @@ body.beamer .status span{display:none}
 
 /* Meldungen */
 #meldung{position:absolute;inset:0;display:grid;place-items:center;z-index:30;background:var(--grund);padding:2rem;text-align:center}
-#meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+#meldung p{font-family:var(--sans);font-size:1.2rem;max-width:30rem;line-height:1.4}
 #meldung a{color:inherit}
 .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
   padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}

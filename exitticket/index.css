@@ -2,7 +2,6 @@
   --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
   --bg:#a99bf0;--fg:#1c1c1c;
   --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
-  --serif:'IBM Plex Serif','DejaVu Serif',Georgia,'Times New Roman',serif;
   --line:color-mix(in srgb,var(--fg) 28%,transparent);
   --soft:color-mix(in srgb,var(--fg) 7%,transparent);
 }
@@ -35,7 +34,7 @@ a{color:inherit}
   font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
   font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
 }
-.lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+.lead{font-family:var(--sans);font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
 
 main{
   flex:1 0 auto;width:100%;max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
@@ -46,7 +45,7 @@ main{
 .glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
 .karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
 .karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+.hint{font-family:var(--sans);font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
 .hint code,.tipp code{font-family:var(--sans);font-style:normal;font-size:.85em;background:var(--soft);padding:.05em .35em;border-radius:.3em}
 
 input[type=text],textarea{
@@ -176,7 +175,7 @@ body.beamer .lizenz{display:none}
 .vorlagen{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.6rem}
 .vorlage{display:flex;flex-direction:column;gap:.25rem;text-align:left;padding:.7rem .8rem;border:.14em solid var(--fg);border-radius:.55rem;background:transparent;cursor:pointer;min-height:5rem}
 .vorlage b{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-mittel)}
-.vorlage span{font-family:var(--serif);font-style:italic;font-size:var(--fs-klein);line-height:1.35}
+.vorlage span{font-family:var(--sans);font-size:var(--fs-klein);line-height:1.35}
 .vorlage[aria-pressed=true],.vorlage:hover{background:var(--fg);color:var(--bg)}
 .vorlage:focus-visible,.typ:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
 /* Auswertung */
@@ -199,5 +198,5 @@ body.beamer .lizenz{display:none}
 .skala-reihe div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-weight:800;font-size:var(--fs-mittel);gap:.2rem;font-variant-numeric:tabular-nums}
 .skala-reihe div span{display:block;width:100%;background:var(--fg);border-radius:.3rem .3rem 0 0;min-height:2px;transition:height .5s ease}
 .reg-tiefe{display:flex;flex-direction:column}
-.fehlt{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);opacity:.85}
+.fehlt{font-family:var(--sans);font-size:var(--fs-text);opacity:.85}
 #titel{min-height:4.6rem}

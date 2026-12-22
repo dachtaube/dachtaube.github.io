@@ -25,7 +25,8 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 
 ## Schrift
 
-- IBM Plex Sans (`--sans`) und IBM Plex Serif (`--serif`), selbst gehostet in `schriften/`. Jede Seite bindet `schriften/schrift.css` ein, neue Seiten ebenso. Keine Schriften von fremden Servern laden (Datenschutz).
+- Eine einzige Schrift: IBM Plex Sans (`--sans`), selbst gehostet in `schriften/`. Jede Seite bindet `schriften/schrift.css` ein, neue Seiten ebenso. Keine Schriften von fremden Servern laden (Datenschutz).
+- Keine Kursive und keine Serifenschrift.
 - Vorhanden sind nur die Gewichte 400 und 700 (600 bis 900 nutzen 700).
 
 ## Texte
