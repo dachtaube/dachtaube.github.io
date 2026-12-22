@@ -11,7 +11,7 @@ const speichere = () => { try { localStorage.setItem(ENTWURF, JSON.stringify(ent
 
 function start() {
   const p = new URLSearchParams(location.search);
-  const neu = (p.get('neu') || '').split(',').filter(t => ARTEN[t]).slice(0, MAX_SCHRITTE);
+  const neu = (p.get('neu') || '').split(',').filter(t => SCHRITT_ARTEN.includes(t)).slice(0, MAX_SCHRITTE);
   if (p.has('neu') || p.has('tb')) {
     entwurf = { name: '', toolbox: p.get('tb') === '1', schritte: neu.map(neuerSchritt) };
     speichere();
@@ -27,7 +27,7 @@ function start() {
 function zeichneAlles() {
   $('name').value = entwurf.name;
   $('toolbox').checked = !!entwurf.toolbox;
-  $('fragen').checked = !!entwurf.fragen;
+  NEBEN.forEach(n => { $(n.wahl).checked = !!entwurf[n.wahl]; });
   zeichneSchritte();
   zeichneEinstellungen();
 }
@@ -75,7 +75,7 @@ sortierbar($('schritte'), {
   }
 });
 
-Object.keys(ARTEN).forEach(typ => {
+SCHRITT_ARTEN.forEach(typ => {
   const b = knopf('btn btn-sec dazu-knopf', '＋ ' + ARTEN[typ].name, () => {
     if (entwurf.schritte.length >= MAX_SCHRITTE) return toast('Höchstens ' + MAX_SCHRITTE + ' Schritte.');
     wahl = entwurf.schritte.push(neuerSchritt(typ)) - 1;
@@ -97,7 +97,7 @@ function zeichneEinstellungen() {
 
 $('name').addEventListener('input', () => { entwurf.name = $('name').value; speichere(); });
 $('toolbox').addEventListener('change', () => { entwurf.toolbox = $('toolbox').checked; speichere(); });
-$('fragen').addEventListener('change', () => { entwurf.fragen = $('fragen').checked; speichere(); });
+NEBEN.forEach(n => $(n.wahl).addEventListener('change', () => { entwurf[n.wahl] = $(n.wahl).checked; speichere(); }));
 
 /* ── Speichern und laden ──────────────────────────────────── */
 $('speichern-btn').addEventListener('click', () => {
@@ -161,7 +161,7 @@ $('export-btn').addEventListener('click', () => {
 
 /* Fremde Datei: nur bekannte Felder mit passender Art übernehmen */
 function sauberSchritt(roh) {
-  if (!roh || !ARTEN[roh.typ]) return null;
+  if (!roh || !SCHRITT_ARTEN.includes(roh.typ)) return null;
   const s = neuerSchritt(roh.typ);
   for (const k in s) if (k !== 'fragen' && typeof roh[k] === typeof s[k]) s[k] = typeof s[k] === 'string' ? roh[k].slice(0, k === 'karten' ? 30000 : 4000) : roh[k];
   if (!MINUTEN.includes(s.min)) s.min = 0;
@@ -180,7 +180,7 @@ $('import-datei').addEventListener('change', async () => {
   try {
     if (datei.size > 2000000) throw new Error('zu gross');
     neu = JSON.parse(await datei.text()).ablaeufe.map(a => ({
-      name: sauber(a.name, 80) || 'Ablauf', toolbox: !!a.toolbox, fragen: !!a.fragen,
+      name: sauber(a.name, 80) || 'Ablauf', toolbox: !!a.toolbox, fragen: !!a.fragen, schlange: !!a.schlange,
       schritte: a.schritte.map(sauberSchritt).filter(Boolean).slice(0, MAX_SCHRITTE)
     })).filter(a => a.schritte.length);
   } catch (e) { neu = []; }

@@ -40,21 +40,21 @@ function zeichne() {
   frage.hidden = !((laeuft && s.typ === 'checkin') || (!laeuft && (!qr || meta.pos >= n)));
   frage.textContent = laeuft ? s.frage : titel;
 
-  /* Die Fragenwand nebenbei kann anstelle der Aktivität gezeigt werden */
-  const wand = !!meta.wand && !!meta.wandzeigen;
-  if (wand) { frage.hidden = true; beitrittsBuehne(false, {}); f.hidden = true; }
+  /* Was nebenbei läuft, kann anstelle der Aktivität gezeigt werden */
+  const extra = NEBEN.find(x => meta[x.id] && meta[x.zeigen]);
+  if (extra) { frage.hidden = true; beitrittsBuehne(false, {}); f.hidden = true; }
   const rahmen = $('aktivitaet');
-  const seite = wand || (laeuft && s.typ !== 'checkin');
+  const seite = !!extra || (laeuft && s.typ !== 'checkin');
   rahmen.hidden = !seite;
   if (seite) {
-    const art = wand ? ARTEN.fragenwand : ARTEN[s.typ];
-    const ziel = art.seite + art.teil + (wand ? meta.wand : s.id) + '&beamer=1&raum=' + raumId + '&rc=' + (meta.code || '') + '&qr=' + (qr ? 1 : 0);
+    const art = ARTEN[extra ? extra.typ : s.typ];
+    const ziel = art.seite + art.teil + (extra ? meta[extra.id] : s.id) + '&beamer=1&raum=' + raumId + '&rc=' + (meta.code || '') + '&qr=' + (qr ? 1 : 0);
     if (rahmen.dataset.ziel !== ziel) { rahmen.dataset.ziel = ziel; rahmen.src = ziel; }
   } else if (rahmen.dataset.ziel) { rahmen.dataset.ziel = ''; rahmen.src = 'about:blank'; }
 
   /* Die Tools zeigen ihren QR-Code selbst; beim Check-in zeigt ihn diese Seite */
   const ecke = $('qr-ecke');
-  ecke.hidden = !(laeuft && s.typ === 'checkin' && qr && !wand);
+  ecke.hidden = !(laeuft && s.typ === 'checkin' && qr && !extra);
   if (!ecke.hidden && ecke.dataset.code !== (meta.code || '-')) {
     ecke.dataset.code = meta.code || '-';
     const bild = qrBildFuer(mitLink(), 'zum Ablauf');

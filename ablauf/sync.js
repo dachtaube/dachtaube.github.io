@@ -20,8 +20,18 @@ const ARTEN = {
   fragenwand: art('Fragenwand', '#f08a24', 'wand', { seite: '../fragenwand/', teil: 'frage.html?w=', hash: 'w', sammlung: 'waende', test: id => 'wand-test-waende/' + id }),
   board: art('Feedbackboard', '#f2b705', 'feedbackboard', { seite: '../feedbackboard/', teil: 'board.html?b=', hash: 'b', sammlung: 'boards', geheim: 'geheim', frist: 'ablauf', leiter: 'leiter' }),
   duell: art('Lernkarten-Duell', '#8fc1ef', 'duell', { seite: '../lernkarten/', teil: 'duell.html?d=', hash: 'd', sammlung: 'duelle' }),
-  bingo: art('Bingo', '#d9c28f', 'bingo', { seite: '../bingo/', teil: 'bingo.html?b=', hash: 'b', sammlung: 'bingos' })
+  bingo: art('Bingo', '#d9c28f', 'bingo', { seite: '../bingo/', teil: 'bingo.html?b=', hash: 'b', sammlung: 'bingos' }),
+  /* nur nebenbei, kein Schritt */
+  schlange: art('Warteschlange', '#0027a9', 'schlange', { seite: '../warteschlange/', teil: 'schlange.html?s=', hash: 's', sammlung: 'schlangen' })
 };
+
+const SCHRITT_ARTEN = Object.keys(ARTEN).filter(t => t !== 'schlange');
+
+/* Läuft nebenbei: Feld im Entwurf, in «meta» die Sitzung und «auf dem Beamer» */
+const NEBEN = [
+  { typ: 'fragenwand', wahl: 'fragen', id: 'wand', zeigen: 'wandzeigen', titel: 'Fragen', knopf: 'Fragen', geraet: 'Frage stellen', eintraege: 'fragen', offen: f => !f.beantwortet },
+  { typ: 'schlange', wahl: 'schlange', id: 'schlange', zeigen: 'schlangezeigen', titel: 'Warteschlange', knopf: 'Warteschlange', geraet: 'Melden', eintraege: 'meldungen', offen: () => true }
+];
 
 const sauber = (t, max) => String(t == null ? '' : t).replace(/[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -254,6 +264,7 @@ function neueSitzung(s, ich, jetzt, aenderungen) {
   if (s.typ === 'duell') {
     Object.assign(m, { titel, karten: kartenObjekt(kartenAusText(s.karten).karten), modus: s.modus, teams: s.teams, anzahl: s.anzahl, zeit: s.zeit, fuellen: true, qr: true, darstellung: 'hell' });
   }
+  if (s.typ === 'schlange') Object.assign(m, { titel, namen: '', fertig: true, dringend: true, darstellung: 'hell' });
   if (s.typ === 'bingo') {
     Object.assign(m, { titel, groesse: s.groesse === 16 ? 16 : 9, mehrfach: false, vorlage: 'eigene', aussagen: Object.assign({}, aussagenAusText(s.aussagen, 80, 40)), darstellung: 'hell' });
   }
@@ -282,9 +293,9 @@ async function erzeugeRaum(entwurf) {
   const jetzt = Date.now(), id = neueId(12);
   const aenderungen = {};
   const teileListe = entwurf.schritte.map(s => neueSitzung(s, ich, jetzt, aenderungen));
-  const wand = entwurf.fragen ? neueSitzung({ typ: 'fragenwand', frage: 'Fragen', anonym: true }, ich, jetzt, aenderungen) : null;
+  const neben = NEBEN.filter(n => entwurf[n.wahl]).map(n => [n, neueSitzung({ typ: n.typ, frage: n.titel, anonym: true }, ich, jetzt, aenderungen)]);
   const meta = { name: sauber(entwurf.name, 80) || 'Ablauf', owner: ich, t: jetzt, ablauf: jetzt + RAUM_FRIST, pos: -1, pause: false, qr: true, toolbox: !!entwurf.toolbox };
-  if (wand) meta.wand = wand.schritt.id;
+  neben.forEach(([n, t]) => { meta[n.id] = t.schritt.id; });
   aenderungen['raeume/' + id + '/meta'] = meta;
   aenderungen['raeume/' + id + '/schritte'] = teileListe.map(t => t.schritt);
   aenderungen['raum-ablauf/' + id] = meta.ablauf;
@@ -296,7 +307,7 @@ async function erzeugeRaum(entwurf) {
     catch (e) { if (versuch >= 4) throw e; }
   }
   teileListe.forEach(t => t.merke());
-  if (wand) wand.merke();
+  neben.forEach(([, t]) => t.merke());
   const liste = meineRaeume().filter(r => r.ablauf > jetzt);
   liste.unshift({ id, name: meta.name, t: jetzt, ablauf: meta.ablauf });
   localStorage.setItem('raum-meine', JSON.stringify(liste.slice(0, 20)));
@@ -367,8 +378,8 @@ async function uebernimmSitzungen(raum, schritte) {
   return alle;
 }
 
-/* Alle Sitzungen eines Raums: die der Schritte und die Fragenwand nebenbei */
-const sitzungen = (meta, schritte) => schritte.filter(s => s.id).concat(meta.wand ? [{ typ: 'fragenwand', id: meta.wand, titel: 'Fragen' }] : []);
+/* Alle Sitzungen eines Raums: die der Schritte und was nebenbei läuft */
+const sitzungen = (meta, schritte) => schritte.filter(s => s.id).concat(NEBEN.filter(n => meta[n.id]).map(n => ({ typ: n.typ, id: meta[n.id], titel: n.titel })));
 
 /* Steuerungs-Link für den Raum: Schlüssel anlegen und die der Sitzungen hinterlegen */
 async function steuerungsLink(id, meta, schritte) {

@@ -297,6 +297,7 @@ const meineMeldung = () => ich && daten.meldungen[ich] && typeof daten.meldungen
 const geschlossen = () => !!daten.meta.gesperrt;
 
 function beiAenderung(baum) {
+  raumMeta(baum.meta);
   daten = { meta: baum.meta || null, meldungen: baum.meldungen || {} };
   if (!daten.meta) return zeigeMeldung('Diese Warteschlange gibt es nicht (mehr). Vielleicht wurde sie gelöscht oder ist abgelaufen.');
   const m = daten.meta;
@@ -449,7 +450,7 @@ function einpassen() {
 }
 
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
-const teilnahmeLink = () => new URL('schlange.html?s=' + schlangeId, location.href).href + namenFragment(schlangeId);
+const teilnahmeLink = () => raumLink(new URL('schlange.html?s=' + schlangeId, location.href).href + namenFragment(schlangeId));
 
 function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Warteschlange'); }
 

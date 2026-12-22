@@ -2,7 +2,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const raumId = new URLSearchParams(location.search).get('r') || '';
-let wandOffen = false, letzterBaum = {};
+let offen = null, letzterBaum = {};
 let zuletzt = null, wechselTimer = null, gemeldet = false, ich = null, live = null;
 
 function zeigeWarten(titel, text) {
@@ -33,19 +33,26 @@ function zeichne(baum) {
   const seite = laeuft && s.typ !== 'checkin';
   rahmen.hidden = !seite;
   $('warten').hidden = seite;
-  /* Die Fragenwand nebenbei liegt über der Aktivität, diese bleibt geladen */
-  const mitWand = !!meta && !!meta.wand && meta.pos < n;
-  if (!mitWand) wandOffen = false;
-  const knopfFragen = $('fragen-btn'), wand = $('wand');
-  knopfFragen.hidden = !mitWand;
-  knopfFragen.textContent = wandOffen ? '← Zurück' : 'Frage stellen';
-  knopfFragen.setAttribute('aria-pressed', wandOffen);
-  wand.hidden = !wandOffen;
-  if (!wandOffen && wand.dataset.ziel) { wand.dataset.ziel = ''; wand.src = 'about:blank'; }
-  if (wandOffen) {
+  /* Was nebenbei läuft, liegt über der Aktivität; diese bleibt geladen */
+  const da = NEBEN.filter(x => meta && meta[x.id] && meta.pos < n);
+  if (!da.includes(offen)) offen = null;
+  const leiste = $('neben-knoepfe');
+  leiste.hidden = !da.length;
+  leiste.replaceChildren(...(offen ? [offen] : da).map(x => {
+    const k = document.createElement('button');
+    k.type = 'button';
+    k.id = x.wahl + '-btn';
+    k.textContent = offen ? '← Zurück' : x.geraet;
+    k.addEventListener('click', () => { offen = offen ? null : x; zeichne(letzterBaum); });
+    return k;
+  }));
+  const extra = $('nebenbei');
+  extra.hidden = !offen;
+  if (!offen && extra.dataset.ziel) { extra.dataset.ziel = ''; extra.src = 'about:blank'; }
+  if (offen) {
     rahmen.hidden = $('warten').hidden = true;
-    const ziel = ARTEN.fragenwand.seite + ARTEN.fragenwand.teil + meta.wand + '&ablauf=1';
-    if (wand.dataset.ziel !== ziel) { wand.dataset.ziel = ziel; wand.src = ziel; }
+    const ziel = ARTEN[offen.typ].seite + ARTEN[offen.typ].teil + meta[offen.id] + '&ablauf=1';
+    if (extra.dataset.ziel !== ziel) { extra.dataset.ziel = ziel; extra.src = ziel; }
   }
   $('stelle').textContent = laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : 'Holodeck';
   document.body.classList.toggle('ruht', !laeuft);
@@ -70,7 +77,5 @@ function zeichne(baum) {
   }
   if (meta) zuletzt = jetzt || zuletzt || '';
 }
-
-$('fragen-btn').addEventListener('click', () => { wandOffen = !wandOffen; zeichne(letzterBaum); });
 
 starte();

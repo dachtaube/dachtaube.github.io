@@ -7,7 +7,7 @@ let meta = null, schritte = [], dabei = 0;
 let live = null, leitung = false;
 let toolboxAuf = false;   // während einer Aktivität von Hand geöffnet
 let pruefung = null, versucht = null;
-let fragenAuf = false, fragenZahl = 0, fragenTimer = null;
+let nebenAuf = null, zaehlTimer = null;
 
 const laeuft = () => meta.pos >= 0 && meta.pos < schritte.length && !meta.pause;
 const mitLink = () => new URL('mit.html?r=' + raumId, location.href).href;
@@ -65,16 +65,66 @@ function gehe(pos, pause = false) {
   live.ergaenze('meta', aendern);
 }
 
-/* Offene Fragen an der Fragenwand nebenbei, als Zahl am Knopf */
-async function zaehleFragen() {
-  const art = ARTEN.fragenwand;
-  let fragen = {};
-  try {
-    if (!DB_URL) fragen = (JSON.parse(localStorage.getItem(art.test(meta.wand))) || {}).fragen || {};
-    else fragen = await dbHole(art.sammlung + '/' + meta.wand + '/fragen') || {};
-  } catch (e) { return; }
-  const n = Object.values(fragen).filter(f => f && !f.beantwortet).length;
-  if (n !== fragenZahl) { fragenZahl = n; $('fragen-btn').textContent = 'Fragen' + (n ? ' (' + n + ')' : ''); }
+/* ── Nebenbei: Fragenwand und Warteschlange ───────────────── */
+const neben = NEBEN.map(n => {
+  const knopfAuf = document.createElement('button'), beamer = document.createElement('button'), seite = document.createElement('iframe');
+  knopfAuf.className = beamer.className = 'btn btn-sec btn-klein';
+  knopfAuf.id = n.wahl + '-btn';
+  beamer.id = n.wahl + '-beamer-btn';
+  seite.id = n.wahl + '-seite';
+  seite.className = 'eingebettet';
+  seite.title = n.titel;
+  $('neben-knoepfe').append(knopfAuf, beamer);
+  $('neben-seiten').append(seite);
+  const x = { ...n, knopfAuf, beamer, seite, zahl: 0 };
+  knopfAuf.addEventListener('click', () => { nebenAuf = nebenAuf === x ? null : x; zeichne(); });
+  /* Auf dem Beamer ist höchstens eines davon */
+  beamer.addEventListener('click', () => {
+    const an = !meta[n.zeigen], aendern = {};
+    NEBEN.forEach(m => { if (meta[m.zeigen]) aendern[m.zeigen] = false; });
+    aendern[n.zeigen] = an;
+    live.ergaenze('meta', aendern);
+  });
+  return x;
+});
+
+document.querySelectorAll('iframe').forEach(f => f.addEventListener('load', () => {
+  const b = f.contentDocument && f.contentDocument.body;
+  if (!b) return;
+  const passe = () => { if (b.offsetHeight) f.style.height = b.offsetHeight + 'px'; };
+  new ResizeObserver(passe).observe(b);
+}));
+
+/* Offene Einträge als Zahl am Knopf */
+function beschrifte(x) { x.knopfAuf.textContent = x.knopf + (x.zahl ? ' (' + x.zahl + ')' : ''); }
+async function zaehle() {
+  for (const x of neben) {
+    const id = meta[x.id];
+    if (!id) continue;
+    const art = ARTEN[x.typ];
+    let e = {};
+    try {
+      if (!DB_URL) e = (JSON.parse(localStorage.getItem(art.test(id))) || {})[x.eintraege] || {};
+      else e = await dbHole(art.sammlung + '/' + id + '/' + x.eintraege) || {};
+    } catch (f) { continue; }
+    x.zahl = Object.values(e).filter(v => v && x.offen(v)).length;
+    beschrifte(x);
+  }
+}
+
+function zeichneNeben() {
+  for (const x of neben) {
+    const id = meta[x.id], auf = !!id && nebenAuf === x;
+    x.knopfAuf.hidden = x.beamer.hidden = !id;
+    beschrifte(x);
+    x.knopfAuf.setAttribute('aria-pressed', auf);
+    x.beamer.setAttribute('aria-pressed', !!meta[x.zeigen]);
+    x.beamer.textContent = meta[x.zeigen] ? x.titel + ' vom Beamer nehmen' : x.titel + ' auf den Beamer';
+    x.seite.hidden = !auf;
+    if (auf) zeigeSeite(x.seite, ARTEN[x.typ].seite + 'index.html?imraum=1#' + ARTEN[x.typ].hash + '=' + id);
+    else if (x.seite.dataset.ziel) { x.seite.dataset.ziel = ''; x.seite.src = 'about:blank'; }   // geschlossen: Verbindung freigeben
+  }
+  if (NEBEN.some(n => meta[n.id]) && !zaehlTimer) { zaehlTimer = setInterval(zaehle, 8000); zaehle(); }
 }
 
 /* ── Timer ────────────────────────────────────────────────── */
@@ -101,12 +151,7 @@ function zeigeSeite(rahmen, ziel) {
   rahmen.style.height = '30rem';
   rahmen.src = ziel;
 }
-document.querySelectorAll('iframe').forEach(f => f.addEventListener('load', () => {
-  const b = f.contentDocument && f.contentDocument.body;
-  if (!b) return;
-  const passe = () => { if (b.offsetHeight) f.style.height = b.offsetHeight + 'px'; };
-  new ResizeObserver(passe).observe(b);
-}));
+
 
 let ziehtChips = false;
 function zeichne() {
@@ -146,15 +191,7 @@ function zeichne() {
   $('uhr-laeuft').hidden = !meta.uhr;
   zeichneUhr();
 
-  $('fragen-btn').hidden = $('fragen-beamer-btn').hidden = !meta.wand;
-  $('fragen-btn').textContent = 'Fragen' + (fragenZahl ? ' (' + fragenZahl + ')' : '');
-  $('fragen-btn').setAttribute('aria-pressed', fragenAuf);
-  $('fragen-beamer-btn').setAttribute('aria-pressed', !!meta.wandzeigen);
-  $('fragen-beamer-btn').textContent = meta.wandzeigen ? 'Fragen vom Beamer nehmen' : 'Fragen auf den Beamer';
-  $('fragenwand').hidden = !(meta.wand && fragenAuf);
-  if (meta.wand && fragenAuf) zeigeSeite($('fragenwand'), '../fragenwand/index.html?imraum=1#w=' + meta.wand);
-  else if ($('fragenwand').dataset.ziel) { $('fragenwand').dataset.ziel = ''; $('fragenwand').src = 'about:blank'; }   // geschlossen: Verbindung freigeben
-  if (meta.wand && !fragenTimer) { fragenTimer = setInterval(zaehleFragen, 8000); zaehleFragen(); }
+  zeichneNeben();
 
   /* Aktivität: die Vorbereitungsseite des Tools, auf die Steuerung reduziert */
   const art = jetzt && ARTEN[jetzt.typ];
@@ -212,8 +249,6 @@ $('weiter-btn').addEventListener('click', () => gehe(meta.pause && schritte[meta
 $('zurueck-btn').addEventListener('click', () => gehe(meta.pos - 1));
 $('pause-btn').addEventListener('click', () => gehe(meta.pos, true));
 $('toolbox-btn').addEventListener('click', () => { toolboxAuf = !toolboxAuf; zeichne(); });
-$('fragen-btn').addEventListener('click', () => { fragenAuf = !fragenAuf; zeichne(); });
-$('fragen-beamer-btn').addEventListener('click', () => live.ergaenze('meta', { wandzeigen: !meta.wandzeigen }));
 $('qr-btn').addEventListener('click', () => live.ergaenze('meta', { qr: meta.qr === false }));
 $('checkin-andere').addEventListener('click', () => {
   const s = schritte[meta.pos];
@@ -240,7 +275,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay')
 
 /* ── Schritt spontan ergänzen ─────────────────────────────── */
 let neuer = null;
-Object.keys(ARTEN).forEach(typ => {
+SCHRITT_ARTEN.forEach(typ => {
   const b = knopf('btn btn-sec btn-klein dazu-knopf', ARTEN[typ].name, () => waehleNeu(typ));
   b.style.setProperty('--c', ARTEN[typ].farbe);
   b.dataset.typ = typ;
