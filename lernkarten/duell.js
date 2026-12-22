@@ -62,6 +62,7 @@ const kartenMapNeu = () => new Map(kartenListe(daten.meta));
 const karteVon = k => new Map(kartenListe(daten.meta)).get(k) || null;
 
 function beiAenderung(baum) {
+  raumMeta(baum.meta);
   daten = { meta: baum.meta || null, spieler: baum.spieler || {}, lauf: baum.lauf || null, antw: baum.antw || {} };
   if (!daten.meta) return melde('Dieses Duell gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
   $('meldung').hidden = true;
@@ -395,7 +396,7 @@ function zeichneBeamer() {
 }
 
 /* ── QR-Code ──────────────────────────────────────────────── */
-const teilnahmeLink = () => new URL('duell.html?d=' + duellId, location.href).href;
+const teilnahmeLink = () => raumLink(new URL('duell.html?d=' + duellId, location.href).href);
 
 function qrBild() { return qrBildFuer(teilnahmeLink(), 'zum Lernkarten-Duell'); }
 

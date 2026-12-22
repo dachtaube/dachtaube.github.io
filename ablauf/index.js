@@ -27,11 +27,12 @@ function start() {
 function zeichneAlles() {
   $('name').value = entwurf.name;
   $('toolbox').checked = !!entwurf.toolbox;
+  $('fragen').checked = !!entwurf.fragen;
   zeichneSchritte();
   zeichneEinstellungen();
 }
 
-const untertitel = s => s.typ === 'checkin' ? 'Zufallsfrage zum ' + (s.art === 'out' ? 'Abschliessen' : 'Ankommen') : (s.frage || 'Noch ohne Frage');
+const untertitel = s => s.typ === 'checkin' ? 'Zufallsfrage zum ' + (s.art === 'out' ? 'Abschliessen' : 'Ankommen') : (s.frage || (['wortwolke', 'umfrage', 'exitticket'].includes(s.typ) ? 'Noch ohne Frage' : 'Noch ohne Titel'));
 
 function zeichneSchritte() {
   const box = $('schritte');
@@ -96,6 +97,7 @@ function zeichneEinstellungen() {
 
 $('name').addEventListener('input', () => { entwurf.name = $('name').value; speichere(); });
 $('toolbox').addEventListener('change', () => { entwurf.toolbox = $('toolbox').checked; speichere(); });
+$('fragen').addEventListener('change', () => { entwurf.fragen = $('fragen').checked; speichere(); });
 
 /* ── Speichern und laden ──────────────────────────────────── */
 $('speichern-btn').addEventListener('click', () => {
@@ -161,7 +163,7 @@ $('export-btn').addEventListener('click', () => {
 function sauberSchritt(roh) {
   if (!roh || !ARTEN[roh.typ]) return null;
   const s = neuerSchritt(roh.typ);
-  for (const k in s) if (k !== 'fragen' && typeof roh[k] === typeof s[k]) s[k] = typeof s[k] === 'string' ? roh[k].slice(0, 2000) : roh[k];
+  for (const k in s) if (k !== 'fragen' && typeof roh[k] === typeof s[k]) s[k] = typeof s[k] === 'string' ? roh[k].slice(0, k === 'karten' ? 30000 : 4000) : roh[k];
   if (!MINUTEN.includes(s.min)) s.min = 0;
   if (roh.typ === 'exitticket' && Array.isArray(roh.fragen)) {
     s.fragen = roh.fragen.filter(q => q && FRAGETYPEN.some(([t]) => t === q.typ)).slice(0, 4).map(q => ({ typ: q.typ, text: String(q.text || '').slice(0, 160) }));
@@ -176,9 +178,9 @@ $('import-datei').addEventListener('change', async () => {
   if (!datei) return;
   let neu = [];
   try {
-    if (datei.size > 500000) throw new Error('zu gross');
+    if (datei.size > 2000000) throw new Error('zu gross');
     neu = JSON.parse(await datei.text()).ablaeufe.map(a => ({
-      name: sauber(a.name, 80) || 'Ablauf', toolbox: !!a.toolbox,
+      name: sauber(a.name, 80) || 'Ablauf', toolbox: !!a.toolbox, fragen: !!a.fragen,
       schritte: a.schritte.map(sauberSchritt).filter(Boolean).slice(0, MAX_SCHRITTE)
     })).filter(a => a.schritte.length);
   } catch (e) { neu = []; }

@@ -30,6 +30,8 @@
     <button class="btn btn-sec btn-klein" id="zurueck-btn">← Zurück</button>
     <button class="btn btn-sec btn-klein" id="pause-btn">Pause</button>
     <button class="btn btn-sec btn-klein" id="toolbox-btn" aria-pressed="false">Toolbox</button>
+    <button class="btn btn-sec btn-klein" id="fragen-btn" aria-pressed="false" hidden>Fragen</button>
+    <button class="btn btn-sec btn-klein" id="fragen-beamer-btn" aria-pressed="false" hidden>Fragen auf den Beamer</button>
     <button class="btn btn-sec btn-klein" id="dazu-btn">＋ Schritt</button>
     <a class="btn btn-sec btn-klein" id="ergebnis-btn" target="_blank" rel="noopener">Ergebnisse</a>
     <button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Steuerungs-Link</button>
@@ -57,6 +59,7 @@
     <p id="checkin-frage"></p>
     <button class="btn btn-sec" id="checkin-andere">Andere Frage →</button>
   </div>
+  <iframe id="fragenwand" class="eingebettet" title="Fragenwand" hidden></iframe>
   <iframe id="toolbox" class="eingebettet" title="Toolbox" hidden allow="autoplay"></iframe>
   <iframe id="aktivitaet" class="eingebettet" title="Aktivität steuern" hidden></iframe>
 </div>
@@ -74,6 +77,9 @@
 <script src="../qr.js"></script>
 <script src="../checkin/fragen.js"></script>
 <script src="../exitticket/vorlagen.js"></script>
+<script src="../lernkarten/karten.js"></script>
+<script src="../lernkarten/vorlagen.js"></script>
+<script src="../bingo/vorlagen.js"></script>
 <script src="sync.js"></script>
 <script src="einstellungen.js"></script>
 <script src="sortieren.js"></script>

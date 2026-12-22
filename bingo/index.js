@@ -94,7 +94,7 @@ $('neue-runde').addEventListener('click', () => {
   if (!confirm('Alle ' + n + ' Karten mit den Bestätigungen entfernen und neu beginnen?')) return;
   live.schreibe('spieler', null);
 });
-VORLAGEN.forEach(v => {
+BINGO_VORLAGEN.forEach(v => {
   const b = document.createElement('button');
   b.className = 'vorlage';
   b.dataset.vorlage = v.id;
@@ -149,7 +149,7 @@ function ladeEntwurf() {
   bingoId = null;
   try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
   if (!entwurf || typeof entwurf !== 'object') {
-    const v = VORLAGEN[0];
+    const v = BINGO_VORLAGEN[0];
     entwurf = { titel: '', vorlage: v.id, aussagen: v.aussagen.join('\n'), groesse: 9, mehrfach: false };
   }
   $('titel').value = entwurf.titel || '';

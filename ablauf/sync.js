@@ -10,12 +10,17 @@
 const RAUM_ID = /^[a-z0-9]{12}$/;
 const RAUM_FRIST = 30 * 864e5;   // wie die Sitzungen der Tools: 1 Monat
 
-/* Die Aktivitäten, die in einen Ablauf passen */
+/* Die Aktivitäten, die in einen Ablauf passen. «meine», «geraet» und die Knoten sind die des Tools. */
+const art = (name, farbe, praefix, rest) => Object.assign({ name, farbe, praefix, geheim: praefix + '-geheim', frist: praefix + '-ablauf', leiter: praefix + '-leiter', geraet: praefix + '-geraet', meine: praefix + '-meine', test: id => praefix + '-test-' + id }, rest);
 const ARTEN = {
   checkin: { name: 'Check-in', farbe: '#ef6f53' },
-  wortwolke: { name: 'Wortwolke', farbe: '#e66fa5', seite: '../wortwolke/', teil: 'wolke.html?w=', hash: 'w', praefix: 'wolke', sammlung: 'wolken', meine: 'wolke-meine' },
-  umfrage: { name: 'Umfrage', farbe: '#63b85c', seite: '../umfrage/', teil: 'umfrage.html?u=', hash: 'u', praefix: 'umfrage', sammlung: 'umfragen', meine: 'umfrage-meine' },
-  exitticket: { name: 'Exit-Ticket', farbe: '#a99bf0', seite: '../exitticket/', teil: 'ticket.html?t=', hash: 't', praefix: 'ticket', sammlung: 'tickets', meine: 'ticket-meine' }
+  wortwolke: art('Wortwolke', '#e66fa5', 'wolke', { seite: '../wortwolke/', teil: 'wolke.html?w=', hash: 'w', sammlung: 'wolken' }),
+  umfrage: art('Umfrage', '#63b85c', 'umfrage', { seite: '../umfrage/', teil: 'umfrage.html?u=', hash: 'u', sammlung: 'umfragen' }),
+  exitticket: art('Exit-Ticket', '#a99bf0', 'ticket', { seite: '../exitticket/', teil: 'ticket.html?t=', hash: 't', sammlung: 'tickets' }),
+  fragenwand: art('Fragenwand', '#f08a24', 'wand', { seite: '../fragenwand/', teil: 'frage.html?w=', hash: 'w', sammlung: 'waende', test: id => 'wand-test-waende/' + id }),
+  board: art('Feedbackboard', '#f2b705', 'feedbackboard', { seite: '../feedbackboard/', teil: 'board.html?b=', hash: 'b', sammlung: 'boards', geheim: 'geheim', frist: 'ablauf', leiter: 'leiter' }),
+  duell: art('Lernkarten-Duell', '#8fc1ef', 'duell', { seite: '../lernkarten/', teil: 'duell.html?d=', hash: 'd', sammlung: 'duelle' }),
+  bingo: art('Bingo', '#d9c28f', 'bingo', { seite: '../bingo/', teil: 'bingo.html?b=', hash: 'b', sammlung: 'bingos' })
 };
 
 const sauber = (t, max) => String(t == null ? '' : t).replace(/[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -191,9 +196,9 @@ async function raumSchreibe(aenderungen) {
     for (const [pfad, wert] of Object.entries(aenderungen)) {
       const t = teile(pfad);
       if (t[0] === 'kurzcodes') continue;   // Kurzcodes gibt es nur mit Datenbank
-      const praefix = { wolken: 'wolke', umfragen: 'umfrage', tickets: 'ticket', raeume: 'raum' }[t[0]] || t[0].split('-')[0];
-      const sammlung = !t[0].includes('-');
-      const k = praefix + '-test-' + (sammlung ? t[1] : t[0]);
+      const a = Object.values(ARTEN).find(x => x.sammlung === t[0]);
+      const sammlung = !!a || t[0] === 'raeume';
+      const k = a ? a.test(t[1]) : t[0] === 'raeume' ? 'raum-test-' + t[1] : t[0].split('-')[0] + '-test-' + t[0];
       const rest = t.slice(sammlung ? 2 : 1).join('/');
       let baum = {};
       try { baum = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
@@ -211,7 +216,7 @@ async function raumSchreibe(aenderungen) {
 /* Kennung, unter der das Tool die Leitung führt (Testmodus: eigene je Tool) */
 function toolKennung(art, ich) {
   if (DB_URL && API_KEY) return ich;
-  const n = art.praefix + '-geraet';
+  const n = art.geraet;
   let id = localStorage.getItem(n);
   if (!id) { id = neueId(16); localStorage.setItem(n, id); }
   return id;
@@ -226,23 +231,35 @@ function neueSitzung(s, ich, jetzt, aenderungen) {
   if (s.typ === 'checkin') {
     return { schritt: mitUhr({ typ: 'checkin', titel: s.art === 'out' ? 'Check-out' : 'Check-in', art: s.art, fokus: s.fokus, eigene: String(s.eigene || '').slice(0, 2000), frage: s.frage }, s), merke: () => {} };
   }
-  const art = ARTEN[s.typ], id = neueId(12), k = neueId(24), titel = sauber(s.frage, 200);
-  const m = { frage: titel, owner: toolKennung(art, ich), t: jetzt, gesperrt: false, frist: '1m', ablauf: jetzt + RAUM_FRIST };
+  const art = ARTEN[s.typ], id = neueId(12), k = neueId(24), titel = sauber(s.frage, s.typ === 'wortwolke' || s.typ === 'umfrage' || s.typ === 'exitticket' ? 200 : 120);
+  const m = { owner: toolKennung(art, ich), t: jetzt, gesperrt: false, frist: '1m', ablauf: jetzt + RAUM_FRIST };
   const wurzel = art.sammlung + '/' + id;
   const verborgen = s.ergebnisse === 'verborgen' ? 'verborgen' : 'live';
-  if (s.typ === 'wortwolke') Object.assign(m, { modus: s.modus === 'karten' ? 'karten' : 'wolke', anzahl: s.anzahl || 3, ergebnisse: verborgen, darstellung: 'rosa' });
+  if (s.typ === 'wortwolke') Object.assign(m, { frage: titel, modus: s.modus === 'karten' ? 'karten' : 'wolke', anzahl: s.anzahl || 3, ergebnisse: verborgen, darstellung: 'rosa' });
   if (s.typ === 'umfrage') {
-    Object.assign(m, { punkte: s.punkte || 1, vorschlaege: !!s.vorschlaege, ergebnisse: verborgen, darstellung: 'hell' });
+    Object.assign(m, { frage: titel, punkte: s.punkte || 1, vorschlaege: !!s.vorschlaege, ergebnisse: verborgen, darstellung: 'hell' });
     zeilen(s.antworten).forEach((text, i) => { aenderungen[wurzel + '/antworten/' + neueId(10)] = { text: text.slice(0, 140), von: m.owner, t: jetzt + i, aus: false }; });
   }
   if (s.typ === 'exitticket') {
     const fragen = {};
     s.fragen.filter(q => sauber(q.text, 160)).slice(0, 4).forEach((q, i) => { fragen['f' + (i + 1)] = { typ: q.typ, text: sauber(q.text, 160) }; });
-    Object.assign(m, { fragen, ergebnisse: verborgen, mindest: 3, texte: 'zeigen', darstellung: 'lila' });
+    Object.assign(m, { frage: titel, fragen, ergebnisse: verborgen, mindest: 3, texte: 'zeigen', darstellung: 'lila' });
+  }
+  if (s.typ === 'fragenwand') Object.assign(m, { titel, moderation: !!s.moderation, anonym: s.anonym !== false, abstimmen: true, minus: false, darstellung: 'hell' });
+  if (s.typ === 'board') {
+    const farben = ['gruen', 'rosa', 'gelb', 'blau', 'orange', 'violett'];
+    const bloecke = zeilen(s.bloecke).slice(0, 6).map((text, i) => ({ id: neueId(6), farbe: farben[i], text: text.slice(0, 80) }));
+    Object.assign(m, { titel, bloecke, layout: s.layout === 'spalten' ? 'spalten' : 'frei', punkte: 0 });
+  }
+  if (s.typ === 'duell') {
+    Object.assign(m, { titel, karten: kartenObjekt(kartenAusText(s.karten).karten), modus: s.modus, teams: s.teams, anzahl: s.anzahl, zeit: s.zeit, fuellen: true, qr: true, darstellung: 'hell' });
+  }
+  if (s.typ === 'bingo') {
+    Object.assign(m, { titel, groesse: s.groesse === 16 ? 16 : 9, mehrfach: false, vorlage: 'eigene', aussagen: Object.assign({}, aussagenAusText(s.aussagen, 80, 40)), darstellung: 'hell' });
   }
   aenderungen[wurzel + '/meta'] = m;
-  aenderungen[art.praefix + '-ablauf/' + id] = m.ablauf;
-  aenderungen[art.praefix + '-geheim/' + id] = k;
+  aenderungen[art.frist + '/' + id] = m.ablauf;
+  aenderungen[art.geheim + '/' + id] = k;
   return { schritt: mitUhr({ typ: s.typ, id, titel }, s), k, merke: () => merkeSitzung(art, id, titel, k) };
 }
 
@@ -252,7 +269,7 @@ function meineSitzungen(art) {
 }
 function merkeSitzung(art, id, titel, k) {
   const liste = meineSitzungen(art).filter(e => e.id !== id);
-  liste.unshift({ id, frage: titel, t: Date.now(), k });
+  liste.unshift({ id, frage: titel, titel, t: Date.now(), k });
   localStorage.setItem(art.meine, JSON.stringify(liste));
 }
 
@@ -265,7 +282,9 @@ async function erzeugeRaum(entwurf) {
   const jetzt = Date.now(), id = neueId(12);
   const aenderungen = {};
   const teileListe = entwurf.schritte.map(s => neueSitzung(s, ich, jetzt, aenderungen));
+  const wand = entwurf.fragen ? neueSitzung({ typ: 'fragenwand', frage: 'Fragen', anonym: true }, ich, jetzt, aenderungen) : null;
   const meta = { name: sauber(entwurf.name, 80) || 'Ablauf', owner: ich, t: jetzt, ablauf: jetzt + RAUM_FRIST, pos: -1, pause: false, qr: true, toolbox: !!entwurf.toolbox };
+  if (wand) meta.wand = wand.schritt.id;
   aenderungen['raeume/' + id + '/meta'] = meta;
   aenderungen['raeume/' + id + '/schritte'] = teileListe.map(t => t.schritt);
   aenderungen['raum-ablauf/' + id] = meta.ablauf;
@@ -277,6 +296,7 @@ async function erzeugeRaum(entwurf) {
     catch (e) { if (versuch >= 4) throw e; }
   }
   teileListe.forEach(t => t.merke());
+  if (wand) wand.merke();
   const liste = meineRaeume().filter(r => r.ablauf > jetzt);
   liste.unshift({ id, name: meta.name, t: jetzt, ablauf: meta.ablauf });
   localStorage.setItem('raum-meine', JSON.stringify(liste.slice(0, 20)));
@@ -341,11 +361,14 @@ async function uebernimmSitzungen(raum, schritte) {
   let alle = true;
   for (const s of fehlen) {
     const art = ARTEN[s.typ], k = schluessel[s.id];
-    if (k && await dbSetze(art.praefix + '-leiter/' + s.id + '/' + ich, k)) merkeSitzung(art, s.id, s.titel, k);
+    if (k && await dbSetze(art.leiter + '/' + s.id + '/' + ich, k)) merkeSitzung(art, s.id, s.titel, k);
     else alle = false;
   }
   return alle;
 }
+
+/* Alle Sitzungen eines Raums: die der Schritte und die Fragenwand nebenbei */
+const sitzungen = (meta, schritte) => schritte.filter(s => s.id).concat(meta.wand ? [{ typ: 'fragenwand', id: meta.wand, titel: 'Fragen' }] : []);
 
 /* Steuerungs-Link für den Raum: Schlüssel anlegen und die der Sitzungen hinterlegen */
 async function steuerungsLink(id, meta, schritte) {
@@ -358,7 +381,7 @@ async function steuerungsLink(id, meta, schritte) {
     merkeRaum(id, { k, name: meta.name, t: meta.t, ablauf: meta.ablauf });
   }
   const aenderungen = {};
-  schritte.filter(s => s.id).forEach(s => {
+  sitzungen(meta, schritte).forEach(s => {
     const e = meineSitzungen(ARTEN[s.typ]).find(x => x.id === s.id);
     if (e && e.k) aenderungen['raum-schluessel/' + id + '/' + s.id] = e.k;
   });

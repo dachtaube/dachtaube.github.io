@@ -132,7 +132,7 @@ ZEITEN.forEach(n => {
   b.addEventListener('click', () => setze({ zeit: n }));
   $('zeiten').appendChild(b);
 });
-VORLAGEN.forEach(v => {
+DUELL_VORLAGEN.forEach(v => {
   const b = document.createElement('button');
   b.className = 'vorlage';
   b.dataset.vorlage = v.id;
@@ -145,7 +145,7 @@ VORLAGEN.forEach(v => {
     entwurf.vorlage = v.id;
     entwurf.karten = v.karten;
     /* Titel folgt der Vorlage, ausser er wurde selbst geschrieben */
-    if (!entwurf.titel.trim() || VORLAGEN.some(x => x.name === entwurf.titel.trim())) { entwurf.titel = v.karten ? v.name : ''; $('titel').value = entwurf.titel; }
+    if (!entwurf.titel.trim() || DUELL_VORLAGEN.some(x => x.name === entwurf.titel.trim())) { entwurf.titel = v.karten ? v.name : ''; $('titel').value = entwurf.titel; }
     speichereEntwurf();
     $('karten').value = entwurf.karten;
     if (!v.karten) $('karten').focus();
@@ -186,7 +186,7 @@ function ladeEntwurf() {
   duellId = null;
   try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
   if (!entwurf || typeof entwurf !== 'object' || typeof entwurf.karten !== 'string') {
-    const v = VORLAGEN[1];
+    const v = DUELL_VORLAGEN[1];
     entwurf = { titel: v.name, vorlage: v.id, karten: v.karten, modus: STANDARD_MODUS, teams: STANDARD_TEAMS, anzahl: STANDARD_ANZAHL, zeit: STANDARD_ZEIT };
   }
   $('titel').value = entwurf.titel || '';

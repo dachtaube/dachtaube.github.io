@@ -48,3 +48,4 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #neu-felder:not(:empty){margin:1.2rem 0}
 #uhr,#uhr-laeuft{align-items:center}
 #uhr .steuer-label{margin:0}
+.schalter+.schalter{margin-top:.8rem}

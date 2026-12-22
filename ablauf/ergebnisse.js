@@ -75,6 +75,46 @@ function zeigeExitticket(box, baum) {
   });
 }
 
+function zeigeFragenwand(box, baum) {
+  const f = eintraege(baum.fragen).filter(o => typeof o.text === 'string')
+    .map(o => [sauber(o.text, 500) + (o.name ? ' (' + sauber(o.name, 30) + ')' : ''), Object.values(o.stimmen || {}).reduce((a, b) => a + (Number(b) || 0), 0), sauber(o.antwort, 1000)])
+    .sort((a, b) => b[1] - a[1]);
+  if (!f.length) return box.append(el('p', 'Keine Fragen.', 'wenig'));
+  box.append(liste(f.map(([text, n, antwort]) => text + (n ? ' · ' + n : '') + (antwort ? ' → ' + antwort : ''))));
+}
+
+function zeigeBoard(box, baum) {
+  const bloecke = Object.values((baum.meta || {}).bloecke || {});
+  const zettel = eintraege(baum.notes).filter(o => !o.aus && sauber(o.text, 300));
+  if (!zettel.length) return box.append(el('p', 'Keine Zettel.', 'wenig'));
+  const vergeben = new Set();
+  const gruppe = (titel, z) => {
+    if (!z.length) return;
+    box.append(el('h3', titel), liste(z.map(o => { const n = Object.keys(o.stimmen || {}).length; return sauber(o.text, 300) + (n ? ' · ' + n : ''); })));
+  };
+  /* Zuordnung wie im Board: Kennung, Nummer, sonst Farbe */
+  const blockVon = o => {
+    let i = bloecke.findIndex(b => b.id && b.id === o.block);
+    if (i < 0 && typeof o.block === 'number' && bloecke[o.block]) i = o.block;
+    return i < 0 ? bloecke.findIndex(b => b.farbe === o.farbe) : i;
+  };
+  bloecke.forEach((b, i) => {
+    const z = zettel.filter(o => blockVon(o) === i);
+    z.forEach(o => vergeben.add(o));
+    gruppe(sauber(b.text, 80) || 'Zettel', z);
+  });
+  gruppe('Weitere', zettel.filter(o => !vergeben.has(o)));
+}
+
+/* Rangliste und Häufigkeiten zeigt das Tool selbst; hier steht, was gespielt wurde */
+function zeigeSpiel(box, baum, punkte) {
+  const n = Object.keys(baum.spieler || {}).length;
+  box.append(el('p', n + (n === 1 ? ' Person hat' : ' Personen haben') + ' mitgespielt.'), liste(punkte));
+}
+const zeigeDuell = (box, baum) => zeigeSpiel(box, baum, Object.values((baum.meta || {}).karten || {}).map(c => sauber(c.f, 160) + ' → ' + sauber(c.a, 100)));
+const zeigeBingo = (box, baum) => zeigeSpiel(box, baum, Object.values((baum.meta || {}).aussagen || {}).map(t => sauber(t, 80)));
+const ZEIGE = { wortwolke: zeigeWortwolke, umfrage: zeigeUmfrage, exitticket: zeigeExitticket, fragenwand: zeigeFragenwand, board: zeigeBoard, duell: zeigeDuell, bingo: zeigeBingo };
+
 async function starte() {
   const melde = t => $('inhalt').replaceChildren(el('p', t));
   if (!RAUM_ID.test(raumId)) return melde('Dieser Link ist unvollständig.');
@@ -83,15 +123,17 @@ async function starte() {
     if (!raum.meta) return melde('Diesen Ablauf gibt es nicht (mehr).');
     if (!await binRaumLeitung(raumId, raum.meta, await raumKennung())) return melde('Die Ergebnisse sieht nur die Leitung.');
     const teile = [];
-    for (const [i, s] of schrittListe(raum).entries()) {
+    const reihe = schrittListe(raum);
+    if (raum.meta.wand) reihe.push({ typ: 'fragenwand', id: raum.meta.wand, titel: 'Fragen zwischendurch' });
+    for (const [i, s] of reihe.entries()) {
       const box = el('section'), art = ARTEN[s.typ];
       const h = el('h2');
       h.append(el('small', (i + 1) + ' · ' + art.name), s.typ === 'checkin' ? s.frage : s.titel);
       box.append(h);
       if (s.id) {
-        const baum = await lade(art.sammlung + '/' + s.id, art.praefix + '-test-' + s.id);
+        const baum = await lade(art.sammlung + '/' + s.id, art.test(s.id));
         if (!baum.meta) box.append(el('p', 'Nicht mehr vorhanden.', 'wenig'));
-        else ({ wortwolke: zeigeWortwolke, umfrage: zeigeUmfrage, exitticket: zeigeExitticket })[s.typ](box, baum);
+        else ZEIGE[s.typ](box, baum);
       }
       teile.push(box);
     }

@@ -7,6 +7,7 @@ let meta = null, schritte = [], dabei = 0;
 let live = null, leitung = false;
 let toolboxAuf = false;   // während einer Aktivität von Hand geöffnet
 let pruefung = null, versucht = null;
+let fragenAuf = false, fragenZahl = 0, fragenTimer = null;
 
 const laeuft = () => meta.pos >= 0 && meta.pos < schritte.length && !meta.pause;
 const mitLink = () => new URL('mit.html?r=' + raumId, location.href).href;
@@ -62,6 +63,18 @@ function gehe(pos, pause = false) {
   } else if (s && s.min) aendern.uhr = Date.now() + s.min * 60000;
   else if (rest) aendern.uhr = null;
   live.ergaenze('meta', aendern);
+}
+
+/* Offene Fragen an der Fragenwand nebenbei, als Zahl am Knopf */
+async function zaehleFragen() {
+  const art = ARTEN.fragenwand;
+  let fragen = {};
+  try {
+    if (!DB_URL) fragen = (JSON.parse(localStorage.getItem(art.test(meta.wand))) || {}).fragen || {};
+    else fragen = await dbHole(art.sammlung + '/' + meta.wand + '/fragen') || {};
+  } catch (e) { return; }
+  const n = Object.values(fragen).filter(f => f && !f.beantwortet).length;
+  if (n !== fragenZahl) { fragenZahl = n; $('fragen-btn').textContent = 'Fragen' + (n ? ' (' + n + ')' : ''); }
 }
 
 /* ── Timer ────────────────────────────────────────────────── */
@@ -133,14 +146,25 @@ function zeichne() {
   $('uhr-laeuft').hidden = !meta.uhr;
   zeichneUhr();
 
+  $('fragen-btn').hidden = $('fragen-beamer-btn').hidden = !meta.wand;
+  $('fragen-btn').textContent = 'Fragen' + (fragenZahl ? ' (' + fragenZahl + ')' : '');
+  $('fragen-btn').setAttribute('aria-pressed', fragenAuf);
+  $('fragen-beamer-btn').setAttribute('aria-pressed', !!meta.wandzeigen);
+  $('fragen-beamer-btn').textContent = meta.wandzeigen ? 'Fragen vom Beamer nehmen' : 'Fragen auf den Beamer';
+  $('fragenwand').hidden = !(meta.wand && fragenAuf);
+  if (meta.wand && fragenAuf) zeigeSeite($('fragenwand'), '../fragenwand/index.html?imraum=1#w=' + meta.wand);
+  else if ($('fragenwand').dataset.ziel) { $('fragenwand').dataset.ziel = ''; $('fragenwand').src = 'about:blank'; }   // geschlossen: Verbindung freigeben
+  if (meta.wand && !fragenTimer) { fragenTimer = setInterval(zaehleFragen, 8000); zaehleFragen(); }
+
   /* Aktivität: die Vorbereitungsseite des Tools, auf die Steuerung reduziert */
   const art = jetzt && ARTEN[jetzt.typ];
   let mitSeite = laeuft() && jetzt.typ !== 'checkin';
   /* Auf einem anderen Gerät angelegt: zuerst die Leitung der Sitzung übernehmen */
-  if (mitSeite && fehlendeSitzungen([jetzt]).length && versucht !== jetzt.id) {
-    versucht = jetzt.id;
-    mitSeite = false;
-    uebernimmSitzungen(raumId, schritte).catch(() => false).then(ok => {
+  const offen = fehlendeSitzungen(sitzungen(meta, schritte));
+  if (offen.length && versucht !== offen.map(s => s.id).join()) {
+    versucht = offen.map(s => s.id).join();
+    if (mitSeite && offen.some(s => s.id === jetzt.id)) mitSeite = false;
+    uebernimmSitzungen(raumId, sitzungen(meta, schritte)).catch(() => false).then(ok => {
       if (!ok) toast('Nicht alle Schritte lassen sich hier einstellen. Den Steuerungs-Link neu kopieren.', 5000);
       zeichne();
     });
@@ -188,6 +212,8 @@ $('weiter-btn').addEventListener('click', () => gehe(meta.pause && schritte[meta
 $('zurueck-btn').addEventListener('click', () => gehe(meta.pos - 1));
 $('pause-btn').addEventListener('click', () => gehe(meta.pos, true));
 $('toolbox-btn').addEventListener('click', () => { toolboxAuf = !toolboxAuf; zeichne(); });
+$('fragen-btn').addEventListener('click', () => { fragenAuf = !fragenAuf; zeichne(); });
+$('fragen-beamer-btn').addEventListener('click', () => live.ergaenze('meta', { wandzeigen: !meta.wandzeigen }));
 $('qr-btn').addEventListener('click', () => live.ergaenze('meta', { qr: meta.qr === false }));
 $('checkin-andere').addEventListener('click', () => {
   const s = schritte[meta.pos];

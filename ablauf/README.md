@@ -23,6 +23,8 @@ siehe `gemeinsam.js`). Die Toolbox ist ebenso eingebettet und nutzt dieselben Li
 `index.js` (Einstellungen), in den Datenbankregeln unter `raeume/…/typ` und mit
 `data-ablauf` an der Kachel.
 
+**Fragenwand nebenbei:** eine eigene Sitzung je Raum (`meta/wand`), `meta/wandzeigen` legt sie auf den Beamer.
+
 **Timer:** `min` am Schritt, im Raum `meta/uhr` (Ende in ms, negativ: angehalten).
 
 **Zweites Gerät:** Der Steuerungs-Link trägt den Schlüssel aus `raum-geheim`; die

@@ -6,7 +6,7 @@
    Formulierung: Satzrest mit dem Verb zuerst («spielt ein Instrument»). Angezeigt wird er als eigener Satz mit grossem Anfangsbuchstaben. */
 'use strict';
 
-const VORLAGEN = [
+const BINGO_VORLAGEN = [
   {
     id: 'schule',
     name: 'Schulklasse',

@@ -11,14 +11,14 @@ const ABLAUF = new URLSearchParams(location.search);
 if (ABLAUF.has('imraum')) {
   document.documentElement.classList.add('imraum');
   const stil = document.createElement('style');
-  stil.textContent = 'html.imraum .kopf,html.imraum .lizenz,html.imraum #qr-box,html.imraum #meine-box,html.imraum #vorlagen-box{display:none!important}'
+  stil.textContent = 'html.imraum .kopf,html.imraum .lizenz,html.imraum #qr-box,html.imraum #meine-box,html.imraum #vorlagen-box,html.imraum .nur-eigen{display:none!important}'
     + 'html.imraum,html.imraum body{min-height:0}html.imraum body{border-radius:1rem}html.imraum main{padding-top:.5rem;padding-bottom:1.5rem}';
   document.head.appendChild(stil);
 }
 /* Teilnehmende im Ablauf («&ablauf=1»): ohne Kopfzeile des Tools, die Seite darüber zeigt sie schon */
 if (ABLAUF.has('ablauf')) {
   const stil = document.createElement('style');
-  stil.textContent = '.kopf{display:none!important}';
+  stil.textContent = '.kopf:not(.bleibt){display:none!important}.kopf.bleibt h1,.kopf.bleibt .status:not(.aus){visibility:hidden}';
   document.head.appendChild(stil);
 }
 /* Teilnahme-Link: im Ablauf der Link in den Raum */

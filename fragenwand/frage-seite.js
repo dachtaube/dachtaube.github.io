@@ -56,6 +56,7 @@ function zeigeMeldung(text) {
 const geschlossen = () => !!daten.meta.gesperrt;
 
 function beiAenderung(baum) {
+  raumMeta(baum.meta);
   if (beamer) qrEcke = !(baum.meta && baum.meta.qr === false);
   daten = { meta: baum.meta || null, fragen: baum.fragen || {} };
   if (!daten.meta) return zeigeMeldung('Diese Fragenwand gibt es nicht (mehr). Vielleicht wurde sie gelöscht oder ist abgelaufen.');
@@ -231,7 +232,7 @@ function einpassen() {
 }
 
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
-const teilnahmeLink = () => new URL('frage.html?w=' + wandId, location.href).href;
+const teilnahmeLink = () => raumLink(new URL('frage.html?w=' + wandId, location.href).href);
 
 function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Fragenwand'); }
 

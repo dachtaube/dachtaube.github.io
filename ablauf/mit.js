@@ -2,6 +2,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const raumId = new URLSearchParams(location.search).get('r') || '';
+let wandOffen = false, letzterBaum = {};
 let zuletzt = null, wechselTimer = null, gemeldet = false, ich = null, live = null;
 
 function zeigeWarten(titel, text) {
@@ -19,6 +20,7 @@ async function starte() {
 }
 
 function zeichne(baum) {
+  letzterBaum = baum;
   const meta = baum.meta;
   const schritte = schrittListe(baum), n = schritte.length;
   const s = meta && schritte[meta.pos];
@@ -31,6 +33,20 @@ function zeichne(baum) {
   const seite = laeuft && s.typ !== 'checkin';
   rahmen.hidden = !seite;
   $('warten').hidden = seite;
+  /* Die Fragenwand nebenbei liegt über der Aktivität, diese bleibt geladen */
+  const mitWand = !!meta && !!meta.wand && meta.pos < n;
+  if (!mitWand) wandOffen = false;
+  const knopfFragen = $('fragen-btn'), wand = $('wand');
+  knopfFragen.hidden = !mitWand;
+  knopfFragen.textContent = wandOffen ? '← Zurück' : 'Frage stellen';
+  knopfFragen.setAttribute('aria-pressed', wandOffen);
+  wand.hidden = !wandOffen;
+  if (!wandOffen && wand.dataset.ziel) { wand.dataset.ziel = ''; wand.src = 'about:blank'; }
+  if (wandOffen) {
+    rahmen.hidden = $('warten').hidden = true;
+    const ziel = ARTEN.fragenwand.seite + ARTEN.fragenwand.teil + meta.wand + '&ablauf=1';
+    if (wand.dataset.ziel !== ziel) { wand.dataset.ziel = ziel; wand.src = ziel; }
+  }
   $('stelle').textContent = laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : 'Holodeck';
   document.body.classList.toggle('ruht', !laeuft);
   document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
@@ -54,5 +70,7 @@ function zeichne(baum) {
   }
   if (meta) zuletzt = jetzt || zuletzt || '';
 }
+
+$('fragen-btn').addEventListener('click', () => { wandOffen = !wandOffen; zeichne(letzterBaum); });
 
 starte();

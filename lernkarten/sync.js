@@ -11,7 +11,6 @@
 'use strict';
 
 const DUELL_ID = /^[a-z0-9]{12}$/;
-const MAX_TITEL = 120, MAX_FRAGE = 160, MAX_ANTWORT = 100, MAX_KARTEN = 100, MIN_KARTEN = 2;
 
 const duellUrl = (id, pfad, token) => wurzelUrl('duelle/' + id + (pfad ? '/' + pfad : ''), token);
 
@@ -297,16 +296,9 @@ const TEAMS = [
 const STANDARD_TEAMS = 2;
 const OPTIONSBUCHSTABEN = ['A', 'B', 'C', 'D'];
 
-/* Text für die Anzeige säubern: Steuerzeichen, unsichtbare Zeichen und Umkehrzeichen (Bidi) entfernen,
-   Leerraum zusammenfassen. Gilt für Eingabe und fremde Beiträge, denn die Datenbank prüft nur Länge und Typ. */
-const UNSICHTBAR = /[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
-const bereinigeText = t => String(t == null ? '' : t).replace(UNSICHTBAR, ' ').replace(/\s+/g, ' ').trim();
-
 /* Einträge eines Zweigs, egal ob Objekt oder (von Firebase aus Zahlenschlüsseln gebildetes) Feld */
 const eintraege = o => (o && typeof o === 'object') ? Object.entries(o).filter(([, v]) => v !== null && v !== undefined) : [];
 
-const MAX_FALSCH = 3;
-const FALSCH_FELDER = ['x1', 'x2', 'x3'];
 function kartenListe(meta) {
   return eintraege(meta && meta.karten)
     .filter(([k, c]) => /^\d+$/.test(k) && c && typeof c.f === 'string' && typeof c.a === 'string' && c.f.trim() && c.a.trim())
@@ -317,54 +309,6 @@ function kartenListe(meta) {
     .sort((x, y) => x[0] - y[0]);
 }
 
-/* Eine CSV- oder Textzeile in Felder teilen: Trenner ; oder Tabulator, Felder dürfen in Anführungszeichen stehen */
-function zeileTeilen(zeile) {
-  const felder = [];
-  let f = '', quote = false;
-  for (let i = 0; i < zeile.length; i++) {
-    const z = zeile[i];
-    if (quote) {
-      if (z === '"' && zeile[i + 1] === '"') { f += '"'; i++; }
-      else if (z === '"') quote = false;
-      else f += z;
-    } else if (z === '"' && !f.trim()) { quote = true; f = ''; }
-    else if (z === ';' || z === '\t') { felder.push(f); f = ''; }
-    else f += z;
-  }
-  felder.push(f);
-  return felder.map(t => bereinigeText(t).replace(/^'(?=[=+\-@])/, ''));
-}
-
-/* Textliste «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» (eine Karte pro Zeile, Falschantworten sind freiwillig).
-   Eine Kopfzeile wie in der CSV-Vorlage wird übersprungen. */
-function kartenAusText(text) {
-  const karten = [];
-  let uebersprungen = 0;
-  let erste = true;
-  for (const zeile of String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    if (!zeile.trim()) continue;
-    const t = zeileTeilen(zeile);
-    if (erste) {
-      erste = false;
-      if (/^frage$/i.test(t[0]) && /^(richtige )?antwort/i.test(t[1] || '')) continue;
-    }
-    const f = (t[0] || '').slice(0, MAX_FRAGE), a = (t[1] || '').slice(0, MAX_ANTWORT);
-    if (!f || !a) { uebersprungen++; continue; }
-    if (karten.length < MAX_KARTEN) karten.push({ f, a, w: t.slice(2, 2 + MAX_FALSCH).map(x => x.slice(0, MAX_ANTWORT)) });
-  }
-  return { karten, uebersprungen };
-}
-const textFeld = t => /[;"\t]/.test(t) || /^\s|\s$/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-const kartenAlsText = liste => liste.map(c => {
-  const w = (c.w || []).map(x => x || '');
-  while (w.length && !w[w.length - 1]) w.pop();
-  return [c.f, c.a].concat(w).map(textFeld).join('; ');
-}).join('\n');
-const kartenObjekt = liste => Object.assign({}, liste.slice(0, MAX_KARTEN).map(c => {
-  const o = { f: c.f, a: c.a };
-  (c.w || []).slice(0, MAX_FALSCH).forEach((x, i) => { if (x) o[FALSCH_FELDER[i]] = x; });
-  return o;
-}));
 /* Vorlage zum Herunterladen (CSV mit Semikolon, öffnet sich in Excel und Google Tabellen) */
 const CSV_VORLAGE = [
   ['Frage', 'Richtige Antwort', 'Falsch 1', 'Falsch 2', 'Falsch 3'],
@@ -547,24 +491,6 @@ function frageStand(baum) {
   }
   return { geantwortet: a.length, personen: spieler.length, verteilung, richtig, gewusst };
 }
-
-/* Vorlagen */
-const VORLAGEN = [
-  { id: 'eigene', name: 'Eigene Karten', text: 'Leer beginnen und die Karten selbst eintragen.', karten: '' },
-  { id: 'hauptstaedte', name: 'Hauptstädte Europas', text: 'Beispiel mit zwölf Karten.', karten: [
-    ['Hauptstadt von Frankreich', 'Paris', 'Lyon', 'Brüssel', 'Genf'], ['Hauptstadt von Italien', 'Rom', 'Mailand', 'Neapel', 'Turin'],
-    ['Hauptstadt von Spanien', 'Madrid', 'Barcelona', 'Lissabon', 'Sevilla'], ['Hauptstadt von Österreich', 'Wien', 'Salzburg', 'Graz', 'Budapest'],
-    ['Hauptstadt von Polen', 'Warschau', 'Krakau', 'Prag', 'Danzig'], ['Hauptstadt von Portugal', 'Lissabon', 'Porto', 'Madrid', 'Faro'],
-    ['Hauptstadt von Griechenland', 'Athen', 'Sparta', 'Thessaloniki', 'Rom'], ['Hauptstadt von Schweden', 'Stockholm', 'Göteborg', 'Oslo', 'Malmö'],
-    ['Hauptstadt von Norwegen', 'Oslo', 'Bergen', 'Stockholm', 'Helsinki'], ['Hauptstadt von Irland', 'Dublin', 'Cork', 'Belfast', 'Galway'],
-    ['Hauptstadt von Ungarn', 'Budapest', 'Wien', 'Bukarest', 'Debrecen'], ['Hauptstadt von Tschechien', 'Prag', 'Brünn', 'Bratislava', 'Warschau']
-  ].map(c => c.join('; ')).join('\n') },
-  { id: 'einmaleins', name: 'Kleines Einmaleins', text: 'Beispiel mit zwölf Rechnungen.', karten: [
-    ['6 × 7', '42', '36', '48', '49'], ['8 × 9', '72', '63', '81', '64'], ['7 × 8', '56', '54', '48', '63'], ['9 × 6', '54', '56', '63', '48'],
-    ['12 × 12', '144', '124', '132', '148'], ['11 × 11', '121', '111', '110', '131'], ['4 × 13', '52', '42', '56', '48'], ['15 × 6', '90', '80', '96', '84'],
-    ['14 × 5', '70', '75', '64', '60'], ['9 × 9', '81', '72', '99', '90'], ['7 × 7', '49', '42', '56', '47'], ['8 × 12', '96', '86', '108', '92']
-  ].map(c => c.join('; ')).join('\n') }
-];
 
 /* Rangfolge als Text, z. B. «Team Rot» */
 const teamName = n => 'Team ' + ((TEAMS[n - 1] || {}).name || n);

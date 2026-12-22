@@ -56,6 +56,7 @@ function beiStatus(text, ok) {
 }
 
 function beiAenderung(baum, pfad) {
+  raumMeta(baum.meta);
   daten = { meta: baum.meta || null, notes: baum.notes || {} };
   if (!daten.meta) {
     melde('Dieses Board gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
@@ -688,7 +689,7 @@ window.addEventListener('resize', () => {
 });
 
 /* ── QR-Code ──────────────────────────────────────────────── */
-const teilnahmeLink = () => new URL('board.html?b=' + boardId, location.href).href;
+const teilnahmeLink = () => raumLink(new URL('board.html?b=' + boardId, location.href).href);
 function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zum Board'); }
 function zeigeQrGross() {
   $('overlay-titel').textContent = (daten.meta && daten.meta.titel) || 'Feedbackboard';

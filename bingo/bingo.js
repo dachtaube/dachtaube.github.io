@@ -48,6 +48,7 @@ function zeigeMeldung(text) {
 const meine = () => ich && daten.spieler[ich] ? spielerListe(daten).find(s => s.uid === ich) || null : null;
 
 function beiAenderung(baum) {
+  raumMeta(baum.meta);
   daten = { meta: baum.meta || null, spieler: baum.spieler || {} };
   if (!daten.meta) return zeigeMeldung('Dieses Bingo gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
   const m = daten.meta;
@@ -253,7 +254,7 @@ function einpassen() {
 }
 
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
-const teilnahmeLink = () => new URL('bingo.html?b=' + bingoId, location.href).href;
+const teilnahmeLink = () => raumLink(new URL('bingo.html?b=' + bingoId, location.href).href);
 
 function qrBild() { return qrBildFuer(teilnahmeLink(), 'zum Bingo'); }
 function zeigeQrEcke(an) {
