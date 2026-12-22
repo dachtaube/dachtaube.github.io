@@ -190,6 +190,7 @@ function zeichneBeamer() {
   $('wolke').hidden = kartenModus() || !zeigen;
   $('karten').hidden = !kartenModus() || !zeigen;
   if (zeigen && kartenModus()) zeichneKarten(liste);
+  beitrittsBuehne(!liste.length && qrEcke && !daten.meta.gesperrt, { titel: daten.meta.frage || 'Wortwolke', link: teilnahmeLink(), code: daten.meta.code, beschreibung: 'zur Wortwolke' });
   einpassen();
 }
 

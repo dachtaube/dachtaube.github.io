@@ -202,6 +202,7 @@ function zeichneBeamer() {
   $('b-reihen').textContent = w.mitReihe;
   $('b-voll').textContent = w.voll;
 
+  beitrittsBuehne(!w.personen && qrEcke && !daten.meta.gesperrt, { titel: daten.meta.titel || 'Eisbrecher-Bingo', link: teilnahmeLink(), code: daten.meta.code, beschreibung: 'zum Bingo' });
   const u = w.ueberraschung;
   $('b-ueber').hidden = !u;
   if (u) {

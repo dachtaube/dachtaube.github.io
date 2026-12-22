@@ -48,3 +48,57 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, wach, { passive: true }));
 });
+
+/* ── Beamer: Beitritts-Bühne ──────────────────────────────
+   Solange noch niemand mitgemacht hat, füllt der Beitritt die ganze Fläche:
+   grosser QR-Code, grosser Code. Mit dem ersten Beitrag verschwindet die Bühne
+   und das Tool zeigt wie gewohnt den QR-Code klein in der Ecke. */
+function beitrittsBuehne(an, { titel, link, code, beschreibung }) {
+  let b = document.getElementById('buehne');
+  document.body.classList.toggle('buehne-an', an);
+  if (!an) { if (b) b.hidden = true; return; }
+  if (!b) {
+    const stil = document.createElement('style');
+    stil.textContent = '#buehne{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;gap:5vw;padding:5vh 5vw;cursor:default}'
+      + '#buehne[hidden]{display:none}'
+      + '#buehne .bild{flex:none;background:#fff;padding:2.2vh;border-radius:2.4vh;border:.6vh solid #1c1c1c;line-height:0}'
+      + '#buehne .bild img{width:min(68vh,42vw);height:auto;aspect-ratio:1;image-rendering:pixelated}'
+      + '#buehne .text{display:flex;flex-direction:column;gap:2.5vh;min-width:0;font-weight:800}'
+      + '#buehne h2{font-size:clamp(2rem,4.6vw,5rem);line-height:1.1;overflow-wrap:break-word;text-wrap:balance}'
+      + '#buehne small{font-size:clamp(.9rem,1.6vw,1.7rem);text-transform:uppercase;letter-spacing:.16em;margin-top:3vh}'
+      + '#buehne strong{font-size:clamp(3rem,9vw,10rem);line-height:1;letter-spacing:.12em;font-variant-numeric:tabular-nums}'
+      + '#buehne span{font-size:clamp(1rem,2.2vw,2.3rem)}'
+      + 'body.buehne-an #qr-ecke{display:none}';
+    document.head.appendChild(stil);
+    b = document.createElement('div');
+    b.id = 'buehne';
+    document.body.appendChild(b);
+  }
+  b.hidden = false;
+  /* Grund und Schrift wie die Seite, auch nach einem Wechsel der Darstellung */
+  const s = getComputedStyle(document.body);
+  b.style.background = s.backgroundColor;
+  b.style.color = s.color;
+  const stand = [titel, link, code].join('|');
+  if (b.dataset.stand === stand) return;
+  b.dataset.stand = stand;
+  b.innerHTML = '';
+  const bild = document.createElement('div');
+  bild.className = 'bild';
+  bild.appendChild(qrBildFuer(link, beschreibung));
+  const text = document.createElement('div');
+  text.className = 'text';
+  const h = document.createElement('h2');
+  h.textContent = titel;
+  const k = document.createElement('small');
+  k.textContent = code ? 'Mitmachen: QR-Code scannen oder Code eingeben' : 'Mitmachen: QR-Code scannen';
+  text.append(h, k);
+  if (code) {
+    const c = document.createElement('strong');
+    c.textContent = code;
+    const a = document.createElement('span');
+    a.textContent = 'auf ' + kurzcodeAdresse();
+    text.append(c, a);
+  }
+  b.append(bild, text);
+}

@@ -199,6 +199,7 @@ function zeichneBeamer() {
   $('fuss').hidden = verborgen() || liste.length < mindest;
   flaeche.innerHTML = '';
   $('info').hidden = true;
+  beitrittsBuehne(!liste.length && m.qr !== false && !beendet(), { titel: m.frage || 'Exit-Ticket', link: teilnahmeLink(), code: m.code, beschreibung: 'zum Exit-Ticket' });
   /* Warten: eine grosse Zahl und ein kurzer Satz, auch von hinten im Raum lesbar */
   const warte = (zahl, einheit, satz) => {
     flaeche.style.setProperty('--spalten', 1);

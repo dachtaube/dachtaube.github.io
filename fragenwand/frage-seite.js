@@ -203,6 +203,7 @@ function zeichneBeamer(alle) {
       : (m.gesperrt ? 'Geschlossen' : 'Fragen? Scanne den QR-Code.');
     $('leer').hidden = true;
   }
+  beitrittsBuehne(!alle.length && qrEcke && !daten.meta.gesperrt, { titel: daten.meta.titel || 'Fragenwand', link: teilnahmeLink(), code: daten.meta.code, beschreibung: 'zur Fragenwand' });
   zeigeQrEcke(qrEcke);
 }
 
