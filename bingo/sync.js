@@ -1,4 +1,4 @@
-/* Kursstart-Bingo – gemeinsame Daten und Echtzeit-Abgleich
+/* Eisbrecher-Bingo – gemeinsame Daten und Echtzeit-Abgleich
    ─────────────────────────────────────────────────────────
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
    Feedbackboard (DB_URL und API_KEY wie in feedbackboard/sync.js).

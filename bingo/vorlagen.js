@@ -1,4 +1,4 @@
-/* Kursstart-Bingo – Vorlagen
+/* Eisbrecher-Bingo – Vorlagen
    ─────────────────────────────────────────────────────────
    Aussagen zum Kennenlernen. Bewusst ohne persönliche Angaben wie Alter,
    Familie, Wohnort oder Gesundheit: Es geht um Vorlieben, Können und
