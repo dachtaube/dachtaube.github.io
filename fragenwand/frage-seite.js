@@ -213,7 +213,7 @@ function einpassen() {
   const root = document.documentElement;
   const main = $('inhalt');
   const ol = $('fragen');
-  const passt = () => main.scrollHeight <= main.clientHeight + 1 && main.scrollWidth <= main.clientWidth + 1;
+  const passt = () => (einzeilig($('titel')), true) && main.scrollHeight <= main.clientHeight + 1 && main.scrollWidth <= main.clientWidth + 1;
   Array.from(ol.children).forEach(li => li.hidden = false);
   let s = document.body.classList.contains('fokus') ? 1.4 : 1.2;
   root.style.setProperty('--s', s);

@@ -66,7 +66,7 @@ body.beamer .zeile-unten{display:none}
 body.beamer{height:100vh;overflow:hidden}
 body.beamer main{max-width:none;min-height:0;overflow:hidden;gap:calc(var(--s) * 1.6rem);font-size:calc(var(--s) * clamp(1rem,1.9vw,1.6rem));
   padding:clamp(1.2rem,4vh,3rem) clamp(1.2rem,4.5vw,4rem);padding-right:calc(clamp(1.2rem,4.5vw,4rem) + var(--qr-platz,0px))}
-body.beamer h1{font-size:1.1em;opacity:.7;letter-spacing:.02em}
+body.beamer h1{font-size:2em;letter-spacing:-.01em;margin-right:calc(-1 * var(--qr-platz,0px))}
 body.beamer #fragen{font-size:1.15em}
 body.beamer .frage{padding:.7em 1em .75em .6em}
 body.beamer .f-text{font-size:1.3em}
