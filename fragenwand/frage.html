@@ -137,6 +137,10 @@
   .ic-hoch{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E")}
   .ic-runter{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M19 12l-7 7-7-7'/%3E%3C/svg%3E")}
   .ic-uhr{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+  .lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1rem 1.4rem;font-size:.72rem;opacity:.7}
+  .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+  .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+  body.beamer .lizenz{display:none}
 </style>
 </head>
 <body>
@@ -191,6 +195,8 @@
     <div class="zeile-unten"><button class="btn" id="herunter-btn"><span class="ic ic-export" aria-hidden="true"></span> Beantwortete Fragen herunterladen</button></div>
   </section>
 </main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
 <div id="qr-ecke" hidden title="Gross zeigen"></div>
 <div id="overlay">
