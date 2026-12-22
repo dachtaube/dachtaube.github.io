@@ -30,7 +30,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 
 ## Aufbau und gemeinsamer Code
 
-- Jede Seite hat ihre Teile in eigenen Dateien: `<seite>.html` (Struktur), `<seite>.css`, `<seite>.js`. Die Vorbereitungsseite eines Tools heisst `index`, die Seite für Teilnehmende z. B. `wolke`, `ticket`, `duell`.
+- Grössere Seiten haben ihre Teile in eigenen Dateien: `<seite>.html` (Struktur), `<seite>.css`, `<seite>.js`. Die Vorbereitungsseite eines Tools heisst `index`, die Seite für Teilnehmende z. B. `wolke`, `ticket`, `duell`.
 - `firebase-kern.js` (Wurzel): Adresse und Schlüssel der Datenbank, anonyme Anmeldung, Zeitstempel, Datenbaum-Hilfen. Wird vor dem `sync.js` des Tools geladen. `DB_URL` leer = Testmodus ohne Datenbank.
 - `gemeinsam.js` (Wurzel): `toast`, `codeFett`, `qrBildFuer`. Braucht ein Element mit der Kennung `toast`.
 - `kurzcode.js`, `qr.js`, `statistik.js`: Kurzcode, QR-Code, Nutzungszähler.
