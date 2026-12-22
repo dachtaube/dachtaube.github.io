@@ -6,8 +6,19 @@
   let reihe = [], toolbox = false, waehlt = false;
 
   try {
-    $('ablauf-meine').hidden = !['ablauf-meine', 'raum-meine'].some(n => (JSON.parse(localStorage.getItem(n)) || []).length);
+    /* Mit Gespeichertem: ein Knopf «Abläufe», der beide Wege ausfährt */
+    if (['ablauf-meine', 'raum-meine'].some(n => (JSON.parse(localStorage.getItem(n)) || []).length)) {
+      $('ablauf-meine').hidden = $('ablauf-menue').hidden = false;
+      $('ablauf-knopf').textContent = 'Neu zusammenstellen';
+      $('ablauf-gruppe').classList.add('mit-liste');
+    }
   } catch (e) {}
+
+  function klappe(offen) {
+    $('ablauf-gruppe').classList.toggle('offen', offen);
+    $('ablauf-menue').setAttribute('aria-expanded', offen);
+  }
+  $('ablauf-menue').addEventListener('click', () => klappe(!$('ablauf-gruppe').classList.contains('offen')));
 
   function zeichne() {
     document.body.classList.toggle('waehlen', waehlt);
@@ -45,7 +56,7 @@
   }
 
   $('ablauf-knopf').addEventListener('click', () => { waehlt = true; zeichne(); });
-  $('ablauf-abbrechen').addEventListener('click', () => { waehlt = false; reihe = []; toolbox = false; zeichne(); });
+  $('ablauf-abbrechen').addEventListener('click', () => { waehlt = false; reihe = []; toolbox = false; klappe(false); zeichne(); });
   $('ablauf-los').addEventListener('click', () => {
     location.href = 'ablauf/index.html?neu=' + reihe.join(',') + '&tb=' + (toolbox ? 1 : 0);
   });
@@ -63,5 +74,5 @@
     k.addEventListener('keydown', e => { if (e.key === ' ') waehle(e); });
   });
   /* «Zurück» aus der Planung: wieder die normale Startseite */
-  addEventListener('pageshow', e => { if (e.persisted) { waehlt = false; reihe = []; toolbox = false; zeichne(); } });
+  addEventListener('pageshow', e => { if (e.persisted) { waehlt = false; reihe = []; toolbox = false; klappe(false); zeichne(); } });
 })();
