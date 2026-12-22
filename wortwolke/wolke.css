@@ -53,7 +53,7 @@ h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-heig
 
 /* Beamer: Wolke oder Karten, so gross wie möglich, ohne Scrollen */
 body.beamer{height:100vh;overflow:hidden}
-body.beamer main{max-width:none;min-height:0;overflow:hidden;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
+body.beamer main{max-width:none;min-height:0;overflow:hidden;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + max(var(--qr-platz,0px),var(--stat-platz,0px)));justify-content:flex-start}
 body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem))}
 body.beamer .fuss{font-size:clamp(.85rem,1.4vw,1.2rem)}
 #flaeche{flex:1;min-height:0;position:relative;overflow:hidden}
@@ -62,10 +62,10 @@ body.beamer .fuss{font-size:clamp(.85rem,1.4vw,1.2rem)}
   transition:left .8s cubic-bezier(.3,.7,.3,1),top .8s cubic-bezier(.3,.7,.3,1),font-size .8s cubic-bezier(.3,.7,.3,1),transform .8s cubic-bezier(.3,.7,.3,1),color .6s ease,opacity .5s ease}
 .wort.neu{opacity:0}
 /* Statistik neben der Wolke (nur Beamer) */
-#stat{position:fixed;z-index:11;right:16px;bottom:calc(16px + var(--qr-h,0px));top:4.6rem;width:calc(clamp(120px,18vmin,240px) + 26px);justify-content:flex-end;display:flex;flex-direction:column;gap:.6rem;overflow:hidden}
-.stat-titel{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(.6rem,1.5vmin,.8rem);opacity:.85}
+#stat{position:fixed;z-index:11;right:16px;bottom:calc(16px + var(--qr-h,0px));top:4.6rem;width:clamp(200px,20vw,380px);justify-content:flex-end;display:flex;flex-direction:column;gap:.6rem;overflow:hidden}
+.stat-titel{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(.75rem,1.1vw,1.15rem);opacity:.85}
 #stat-liste{display:flex;flex-direction:column;gap:clamp(.35rem,1.2vh,.6rem)}
-.stat-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:.45rem;row-gap:.15rem;font-weight:800;font-size:clamp(.72rem,2vmin,1rem);line-height:1.15}
+.stat-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:.45rem;row-gap:.15rem;font-weight:800;font-size:clamp(.95rem,1.45vw,1.5rem);line-height:1.15}
 .stat-zeile i{width:.8em;height:.8em;border-radius:.2em;background:currentColor;flex:none}
 .stat-zeile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat-zeile b{font-variant-numeric:tabular-nums;opacity:.85}

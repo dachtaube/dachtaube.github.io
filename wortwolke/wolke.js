@@ -155,6 +155,7 @@ function zeichneStatistik(liste, zeigen) {
   const art = daten.meta.statistik === 'aus' || daten.meta.statistik === 'klein' ? daten.meta.statistik : 'gross';
   const an = beamer && zeigen && !kartenModus() && art !== 'aus';
   $('stat').hidden = !an;
+  document.body.style.setProperty('--stat-platz', an ? ($('stat').offsetWidth + 16) + 'px' : '0px');
   if (!an) return;
   let ws = woerter(liste);
   if (art === 'klein') ws = ws.slice().reverse();
