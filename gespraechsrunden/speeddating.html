@@ -109,6 +109,8 @@
   body.beamer #beamer{padding-right:calc(4vw + var(--qr-platz,0px))}
   #qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}
   #qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1;image-rendering:pixelated}
+  .eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
+  .eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
 
   @keyframes rise{from{opacity:0;transform:translateY(2vh)}to{opacity:1;transform:none}}
   .rise{animation:rise .45s ease both}
@@ -341,6 +343,10 @@ function zeigeQr(st) {
   beitrittsBuehne(gross, { titel, link, code: sitzungsCode, beschreibung: 'zum Speeddating' });
   const e = $('qr-ecke');
   if (!e.firstChild) { const img = qrBildFuer(link, 'zum Speeddating'); img.addEventListener('load', () => zeigeQr(zustand())); e.appendChild(img); }
+  if (sitzungsCode && !e.querySelector('.eck-code')) {
+    const c = document.createElement('div'); c.className = 'eck-code';
+    c.append(kurzcodeAdresse(), codeFett(sitzungsCode)); e.appendChild(c);
+  }
   e.hidden = gross || !qrAn;
   document.body.style.setProperty('--qr-platz', e.hidden ? '0px' : (e.offsetWidth + 16) + 'px');
 }
