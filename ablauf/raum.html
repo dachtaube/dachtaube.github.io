@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Ablauf steuern</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="../wortwolke/index.css">
+<link rel="stylesheet" href="ablauf.css">
+<script src="../gemeinsam.js"></script>
+</head>
+<body>
+
+<div class="leiste">
+  <a class="zur-planung" href="index.html" title="Zurück zur Planung" aria-label="Zurück zur Planung">←</a>
+  <h1 id="name">Ablauf</h1>
+  <button class="btn btn-sec btn-klein" id="code-btn" title="QR-Code gross zeigen"><span id="dabei">0</span> dabei · <span id="code">…</span></button>
+  <button class="btn btn-sec btn-klein" id="beamer-btn"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+  <button class="btn btn-sec btn-klein" id="qr-btn" aria-pressed="true">QR-Code auf Beamer ausblenden</button>
+</div>
+
+<div class="raum" id="meldung" hidden><p class="lead"></p></div>
+
+<div class="raum" id="raum" hidden>
+  <div id="chips" aria-label="Schritte. Antippen springt hin, Ziehen ordnet um."></div>
+  <button class="btn btn-link gross" id="weiter-btn"></button>
+  <div class="zeile">
+    <button class="btn btn-sec btn-klein" id="zurueck-btn">← Zurück</button>
+    <button class="btn btn-sec btn-klein" id="pause-btn">Pause</button>
+    <button class="btn btn-sec btn-klein" id="toolbox-btn" aria-pressed="false">Toolbox</button>
+  </div>
+  <div class="kicker" id="lage"></div>
+  <div class="buehne-checkin" id="checkin" hidden>
+    <p id="checkin-frage"></p>
+    <button class="btn btn-sec" id="checkin-andere">Andere Frage →</button>
+  </div>
+  <iframe id="toolbox" class="eingebettet" title="Toolbox" hidden allow="autoplay"></iframe>
+  <iframe id="aktivitaet" class="eingebettet" title="Aktivität steuern" hidden></iframe>
+</div>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../firebase-kern.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="../qr.js"></script>
+<script src="../checkin/fragen.js"></script>
+<script src="sync.js"></script>
+<script src="sortieren.js"></script>
+<script src="raum.js"></script>
+</body>
+</html>

@@ -91,9 +91,25 @@
   footer a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
   footer a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-  /* Tools mit eigener Herkunft: feine weisse Linie mit Abstand */
-  .kachel.fremd{outline:1px solid rgba(255,255,255,.85);outline-offset:9px}
-  footer .weiss{display:inline-block;width:1.5rem;height:.9rem;border-radius:.2rem;outline:1px solid rgba(255,255,255,.85);outline-offset:2px;background:var(--fg);opacity:.35;margin:0 .5rem 0 .2rem;vertical-align:-.1em}
+  /* Tools mit eigener Herkunft: Vermerk auf der Kachel */
+  .kachel .von{font-size:.75rem;font-weight:700;border-top:1.5px solid currentColor;padding-top:.5rem;line-height:1.35}
+
+  /* Ablauf zusammenstellen: Kacheln in der gewünschten Reihenfolge antippen */
+  .ablauf-start{width:100%;max-width:84rem;margin:0 auto;padding:1.2rem 1.2rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem}
+  .ablauf-knopf{display:inline-flex;align-items:center;min-height:3rem;padding:0 1.1em;cursor:pointer;font:800 .8rem var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--fg);background:transparent;border:.14em solid var(--fg);border-radius:.45em;text-decoration:none}
+  .ablauf-start a.meine{color:inherit;font-weight:700;font-size:.9rem}
+  .ablauf-leiste{position:sticky;top:0;z-index:5;width:100%;max-width:84rem;margin:0 auto;padding:1.2rem 1.2rem 0}
+  .ablauf-leiste > div{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem;background:var(--fg);color:var(--bg);border-radius:.8rem;padding:.7rem .7rem .7rem 1.3rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .ablauf-leiste p{flex:1;min-width:14rem}
+  .ablauf-leiste button{font:800 .8rem var(--sans);text-transform:uppercase;letter-spacing:.1em;border:0;border-radius:.5rem;min-height:2.8rem;padding:0 1.4rem;cursor:pointer;background:var(--bg);color:var(--fg)}
+  .ablauf-leiste button.still{background:transparent;color:var(--bg);text-decoration:underline;padding:0 .4rem}
+  .ablauf-leiste button:disabled{opacity:.4;cursor:default}
+  [hidden]{display:none!important}
+  .kachel{position:relative}
+  body.waehlen .kachel:not([data-ablauf]){opacity:.3;pointer-events:none}
+  .wahl-nr{position:absolute;top:1.4rem;right:1.4rem;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.3rem;border:.16em dashed currentColor}
+  .kachel[aria-pressed=true] .wahl-nr{background:#1c1c1c;border:.16em solid #1c1c1c;color:#fff}
+  .ablauf-knopf:focus-visible,.ablauf-leiste button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
 </style>
 <script src="statistik.js" data-tool="startseite" defer></script>
 </head>
@@ -114,8 +130,20 @@
     </form>
 </div>
 
+<div class="ablauf-start" id="ablauf-start">
+  <button type="button" class="ablauf-knopf" id="ablauf-knopf">Ablauf zusammenstellen</button>
+  <a class="meine" href="ablauf/" id="ablauf-meine" hidden>Meine Abläufe</a>
+</div>
+<div class="ablauf-leiste" id="ablauf-leiste" hidden>
+  <div>
+    <p aria-live="polite" id="ablauf-text"></p>
+    <button type="button" class="still" id="ablauf-abbrechen">Abbrechen</button>
+    <button type="button" id="ablauf-los" disabled>Los →</button>
+  </div>
+</div>
+
 <main>
-  <a class="kachel tuerkis" href="toolbox/">
+  <a class="kachel tuerkis" data-ablauf="toolbox" href="toolbox/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg></span>
     <span class="kicker">Organisation im Raum</span>
     <h2>Toolbox</h2>
@@ -132,7 +160,7 @@
     <p>Alle kleben gleichzeitig Zettel aufs Board.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel koralle" href="checkin/">
+  <a class="kachel koralle" data-ablauf="checkin" href="checkin/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
     <span class="kicker">Ankommen und Abschliessen</span>
     <h2>Check-in</h2>
@@ -140,7 +168,7 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel gruen" href="umfrage/">
+  <a class="kachel gruen" data-ablauf="umfrage" href="umfrage/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6"/><path d="M3 12h14"/><path d="M3 19h10"/></svg></span>
     <span class="kicker">Abstimmung</span>
     <h2>Umfrage</h2>
@@ -161,7 +189,7 @@
     <p>Fragen stellen und bewerten, die wichtigsten stehen oben.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel rosa" href="wortwolke/">
+  <a class="kachel rosa" data-ablauf="wortwolke" href="wortwolke/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>
     <span class="kicker">Sammeln und zeigen</span>
     <h2>Wortwolke</h2>
@@ -169,7 +197,7 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel lavendel" href="exitticket/">
+  <a class="kachel lavendel" data-ablauf="exitticket" href="exitticket/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
     <span class="kicker">Zum Abschluss</span>
     <h2>Exit-Ticket</h2>
@@ -193,25 +221,27 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel violett fremd" href="gespraechsrunden/">
+  <a class="kachel violett" href="gespraechsrunden/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg></span>
     <span class="kicker">Gespräch</span>
     <h2>Gesprächsrunden</h2>
     <p>Partnerinterview oder Speeddating mit Fragen und Timer.</p>
+    <span class="von">Partnerinterview nach David Halser · CC BY-SA 4.0</span>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel limette fremd" href="eilemitweile/">
+  <a class="kachel limette" href="eilemitweile/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg></span>
     <span class="kicker">Spiel für Begegnungen</span>
     <h2>Eile mit Weile</h2>
     <p>Brettspiel mit Wahrheit, Pflicht und viel Anerkennung.</p>
+    <span class="von">Spielidee von David Halser · CC BY-SA 4.0</span>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 </main>
 
 
 
-<footer>dachtaube.github.io · © dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a>, <i class="weiss" aria-hidden="true"></i>weiss umrandete Tools <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-SA 4.0</a>, teilweise nach Material von David Halser · <a href="datenschutz.html">Datenschutz</a></footer>
+<footer>dachtaube.github.io · © dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a>, Tools nach David Halser <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-SA 4.0</a> · <a href="datenschutz.html">Datenschutz</a></footer>
 
 <script src="kurzcode.js"></script>
 <script>
@@ -257,5 +287,6 @@ try { hash = decodeURIComponent(hash); } catch (e) { /* ungültige Kodierung: so
 const ausAdresse = kurzcodeNormal(hash);
 if (istKurzcode(ausAdresse)) { eingabe.value = ausAdresse; tritBei(); }
 </script>
+<script src="ablauf/auswahl.js"></script>
 </body>
 </html>

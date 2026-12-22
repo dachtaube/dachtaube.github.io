@@ -4,6 +4,32 @@
    Die Seite braucht dafür ein Element mit der Kennung «toast». */
 'use strict';
 
+/* ── Im Ablauf eingebettet ────────────────────────────────
+   Steuerung («?imraum=1»): nur Einstellungen und Live-Steuerung des Tools.
+   Beamer («?raum=<id>&rc=<code>&qr=0|1»): QR-Code und Code führen in den Ablauf. */
+const ABLAUF = new URLSearchParams(location.search);
+if (ABLAUF.has('imraum')) {
+  document.documentElement.classList.add('imraum');
+  const stil = document.createElement('style');
+  stil.textContent = 'html.imraum .kopf,html.imraum .lizenz,html.imraum #qr-box,html.imraum #meine-box,html.imraum #vorlagen-box{display:none!important}'
+    + 'html.imraum,html.imraum body{min-height:0}html.imraum body{border-radius:1rem}html.imraum main{padding-top:.5rem;padding-bottom:1.5rem}';
+  document.head.appendChild(stil);
+}
+/* Teilnehmende im Ablauf («&ablauf=1»): ohne Kopfzeile des Tools, die Seite darüber zeigt sie schon */
+if (ABLAUF.has('ablauf')) {
+  const stil = document.createElement('style');
+  stil.textContent = '.kopf{display:none!important}';
+  document.head.appendChild(stil);
+}
+/* Teilnahme-Link: im Ablauf der Link in den Raum */
+const raumLink = eigener => ABLAUF.get('raum') ? new URL('../ablauf/mit.html?r=' + encodeURIComponent(ABLAUF.get('raum')), location.href).href : eigener;
+/* Code und QR-Schalter gelten im Ablauf für den ganzen Raum */
+function raumMeta(meta) {
+  if (!meta || !ABLAUF.get('raum')) return;
+  meta.code = ABLAUF.get('rc') || undefined;
+  meta.qr = ABLAUF.get('qr') !== '0';
+}
+
 /* Kurze Meldung unten am Bildschirm */
 let toastTimer = null;
 function toast(text, dauerMs = 2600) {
@@ -75,6 +101,7 @@ function einzeilig(h, min = .55) {
    grosser QR-Code, grosser Code. Mit dem ersten Beitrag verschwindet die Bühne
    und das Tool zeigt wie gewohnt den QR-Code klein in der Ecke. */
 function beitrittsBuehne(an, { titel, link, code, beschreibung }) {
+  if (ABLAUF.get('raum')) an = false;   // im Ablauf sind alle schon beigetreten
   let b = document.getElementById('buehne');
   document.body.classList.toggle('buehne-an', an);
   if (!an) { if (b) b.hidden = true; return; }

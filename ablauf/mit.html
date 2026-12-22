@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Ablauf</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="raum.css">
+<script src="../gemeinsam.js"></script>
+</head>
+<body class="mit ruht">
+<div id="kopfleiste"><span id="stelle">Holodeck</span><span id="status">verbinde …</span></div>
+<div id="warten"><h1 id="titel">…</h1><p id="text"></p></div>
+<iframe id="aktivitaet" title="Aktivität" hidden></iframe>
+<div id="wechsel" hidden><span>→</span><h2></h2></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../firebase-kern.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="sync.js"></script>
+<script src="mit.js"></script>
+</body>
+</html>

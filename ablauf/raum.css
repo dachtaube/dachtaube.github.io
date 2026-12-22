@@ -1,0 +1,30 @@
+/* Beamer und Gerät im Ablauf */
+:root{--sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;--grund:#26282b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--grund);color:#1c1c1c;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+body.ruht{color:#f2f2f2}
+iframe{flex:1;width:100%;min-height:0;border:0;display:block}
+h1,h2{line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+
+/* Gerät */
+#kopfleiste{display:flex;justify-content:space-between;gap:1rem;padding:.6rem .9rem;background:rgba(0,0,0,.1);font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+#warten{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;text-align:center}
+#warten h1{font-size:clamp(1.5rem,6vw,2.4rem)}
+#warten p{font-size:1.1rem;line-height:1.4}
+#wechsel{position:fixed;inset:0;z-index:30;background:var(--grund);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;text-align:center}
+#wechsel span{font-size:4rem;font-weight:700}
+
+/* Beamer */
+#fortschritt{display:flex;align-items:center;gap:.5rem;padding:1.1rem clamp(1.2rem,4vw,4rem) 0;font-weight:700;font-size:clamp(.8rem,1.2vw,1.1rem);letter-spacing:.14em;text-transform:uppercase}
+#fortschritt i{width:2.6rem;height:.45rem;border-radius:9px;background:#1c1c1c;opacity:.25}
+#fortschritt i.an{opacity:1}
+#fortschritt span{margin-left:.6rem}
+body.beamer #frage{flex:1;display:flex;align-items:center;justify-content:center;padding:4vh 8vw;text-align:center;font-weight:700;font-size:clamp(2rem,5.5vw,6rem);line-height:1.15;text-wrap:balance}
+#qr-ecke{position:fixed;right:16px;bottom:16px;background:#fff;color:#1c1c1c;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;text-align:center;font-weight:700;font-size:.8rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#qr-ecke img{display:block;width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+#qr-ecke b{display:block;font-size:2.2em;letter-spacing:.16em}
+#meldung{position:fixed;inset:0;display:grid;place-items:center;padding:2rem;text-align:center;font-size:1.3rem;background:var(--grund)}
+.toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%);background:#1c1c1c;color:#fff;font-weight:700;padding:.7em 1.1em;border-radius:99px;z-index:95;opacity:0;pointer-events:none}
+.toast.show{opacity:1}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Ablauf · Beamer</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="raum.css">
+<script src="../gemeinsam.js"></script>
+</head>
+<body class="beamer">
+<div id="fortschritt"></div>
+<div id="frage" hidden></div>
+<iframe id="aktivitaet" title="Aktivität" hidden></iframe>
+<div id="qr-ecke" hidden></div>
+<div id="meldung" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../firebase-kern.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="../qr.js"></script>
+<script src="sync.js"></script>
+<script src="beamer.js"></script>
+</body>
+</html>

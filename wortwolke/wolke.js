@@ -54,6 +54,7 @@ const bereinige = t => bereinigeText(t).slice(0, maxLaenge()).trim();
 
 function beiAenderung(baum) {
   daten = { meta: baum.meta || null, beitraege: baum.beitraege || {} };
+  raumMeta(daten.meta);
   if (!daten.meta) return melde('Diese Wortwolke gibt es nicht (mehr). Vielleicht wurde sie gelöscht oder ist abgelaufen.');
   $('meldung').hidden = true;
   $('inhalt').hidden = false;
@@ -345,7 +346,7 @@ function scrollSchritt(t) {
 requestAnimationFrame(scrollSchritt);
 
 /* ── QR-Code ──────────────────────────────────────────────── */
-const teilnahmeLink = () => new URL('wolke.html?w=' + wolkeId, location.href).href;
+const teilnahmeLink = () => raumLink(new URL('wolke.html?w=' + wolkeId, location.href).href);
 
 function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Wortwolke'); }
 

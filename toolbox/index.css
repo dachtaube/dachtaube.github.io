@@ -325,3 +325,10 @@ body.beamer-fenster .timer-rahmen{margin-top:3rem}
 .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
 body.beamer .lizenz{display:none}
+
+/* Im Ablauf eingebettet */
+html.imraum .kopf,html.imraum .lizenz,html.imraum .nur-voll{display:none!important}
+html.imraum,html.imraum body{min-height:0}
+html.imraum main{padding-top:1rem;padding-bottom:1.5rem}
+html.imraum .spalte{display:contents}
+html.imraum main{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));align-items:start;gap:1.6rem 2rem}

@@ -35,7 +35,8 @@ const KURZCODE_ZIELE = {
   speeddating: id => 'gespraechsrunden/speeddating.html?s=' + id,
   ticket: id => 'exitticket/ticket.html?t=' + id,
   bingo: id => 'bingo/bingo.html?b=' + id,
-  duell: id => 'lernkarten/duell.html?d=' + id
+  duell: id => 'lernkarten/duell.html?d=' + id,
+  raum: id => 'ablauf/mit.html?r=' + id
 };
 
 /* Startseite = Ordner, in dem diese Datei liegt */

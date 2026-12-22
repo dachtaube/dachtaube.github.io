@@ -55,6 +55,7 @@ const kopieAntwort = o => Object.fromEntries(FRAGE_KEYS.filter(k => o[k] !== und
 
 function beiAenderung(baum) {
   daten = { meta: baum.meta || null, antworten: baum.antworten || {} };
+  raumMeta(daten.meta);
   if (!daten.meta) return melde('Dieses Exit-Ticket gibt es nicht (mehr). Vielleicht wurde es gelöscht oder ist abgelaufen.');
   $('meldung').hidden = true;
   $('inhalt').hidden = false;
@@ -315,7 +316,7 @@ function passeEin(box) {
 }
 
 /* ── QR-Code ──────────────────────────────────────────────── */
-const teilnahmeLink = () => new URL('ticket.html?t=' + ticketId, location.href).href;
+const teilnahmeLink = () => raumLink(new URL('ticket.html?t=' + ticketId, location.href).href);
 
 function qrBild() { return qrBildFuer(teilnahmeLink(), 'zum Exit-Ticket'); }
 

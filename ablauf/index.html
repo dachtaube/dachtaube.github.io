@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Ablauf planen</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="../wortwolke/index.css">
+<link rel="stylesheet" href="ablauf.css">
+<script src="../gemeinsam.js"></script>
+</head>
+<body>
+
+<div class="kopf">
+  <div class="kopfzeile">
+    <span class="kicker">Vorbereitung</span>
+    <a class="kicker zur-start" href="../">← <img src="../favicon.svg" alt="" width="16" height="17" style="height:1.7em;width:auto;vertical-align:-.52em;margin:0 .45em 0 .2em">Holodeck</a>
+  </div>
+  <h1 class="title">Ablauf planen</h1>
+</div>
+
+<main>
+  <div class="spalte">
+    <div class="glass">
+      <div class="karten-titel">Reihenfolge</div>
+      <input type="text" id="name" maxlength="80" placeholder="Name, z. B. Kursstart" aria-label="Name des Ablaufs">
+      <div id="schritte"></div>
+      <div class="hint" id="schritte-hint">Zum Ordnen ziehen.</div>
+      <div class="zeile dazu" id="dazu"></div>
+    </div>
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="einstellungen-box">
+      <div class="karten-titel" id="einstellungen-titel">Einstellungen</div>
+      <div id="einstellungen"></div>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Zwischendurch</div>
+      <label class="schalter"><input type="checkbox" id="toolbox"> Toolbox im Kontrollfenster, wenn nichts läuft</label>
+    </div>
+
+    <div>
+      <button class="btn btn-link gross" id="start-btn">Im Raum starten →</button>
+      <div class="zeile mitte"><button class="btn btn-sec" id="speichern-btn">Ablauf speichern</button></div>
+      <div class="tipp" id="testmodus" hidden><strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.</div>
+    </div>
+
+    <div class="glass" id="raeume-box" hidden>
+      <div class="karten-titel">Gestartet</div>
+      <div id="raeume" class="liste"></div>
+    </div>
+
+    <div class="glass" id="meine-box">
+      <div class="karten-titel">Meine Abläufe</div>
+      <div id="meine" class="liste"></div>
+      <div class="hint" id="meine-leer">Noch nichts gespeichert.</div>
+    </div>
+  </div>
+</main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../firebase-kern.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="../checkin/fragen.js"></script>
+<script src="../exitticket/vorlagen.js"></script>
+<script src="sync.js"></script>
+<script src="sortieren.js"></script>
+<script src="index.js"></script>
+</body>
+</html>

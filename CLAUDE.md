@@ -56,3 +56,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - `gemeinsam.js` (Wurzel): `toast`, `codeFett`, `qrBildFuer`. Braucht ein Element mit der Kennung `toast`.
 - `kurzcode.js`, `qr.js`, `statistik.js`: Kurzcode, QR-Code, Nutzungszähler.
 - Datenbankregeln für alle Tools: `feedbackboard/database.rules.json`. Nach jeder Änderung müssen sie in der Firebase-Konsole neu veröffentlicht werden.
+
+## Ablauf
+
+- `ablauf/` reiht Tools zu einem Ablauf mit einem Beitritt. Die Tool-Seiten werden eingebettet; Änderungen an ihren Vorbereitungs-, Beamer- und Teilnahmeseiten wirken auch dort (siehe `ablauf/README.md`).

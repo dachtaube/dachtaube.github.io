@@ -1698,3 +1698,6 @@ if (BEAMER_FENSTER) {
   $('beamer-zu').title = 'Beamer-Fenster schliessen';
   kanal && kanal.postMessage({ typ: 'hallo' });
 }
+
+/* Im Ablauf eingebettet («?imraum=1»): nur Liste, Auslosen, Timer und Klingel */
+if (new URLSearchParams(location.search).has('imraum')) document.documentElement.classList.add('imraum');
