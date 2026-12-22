@@ -5,8 +5,12 @@
 const FOKUS = [['alle', 'Alle'], ['k', 'Kennenlernen'], ['p', 'Kurz & praktisch'], ['s', 'Stimmung aufhellen'], ['r', 'Reflexion']];
 const FRAGETYPEN = [['ampel', 'Ampel'], ['skala', 'Skala 1–5'], ['text', 'Freitext']];
 const MINUTEN = [0, 1, 2, 3, 5, 10, 15];
+const ANSICHTEN = [['huegel', 'Hügel'], ['stroemung', 'Strömung'], ['wege', 'Wege'], ['kometen', 'Kometen']];
+const ABHOLEN = [[14, '2 Wochen'], [42, '6 Wochen'], [91, '3 Monaten'], [182, '6 Monaten']];
 
 function neuerSchritt(typ) {
+  if (typ === 'standpunkt') return { typ, frage: '', ansicht: 'huegel', min: 0 };
+  if (typ === 'brief') return { typ, frage: 'Was nimmst du dir vor?', abTage: 42, min: 0 };
   if (typ === 'checkin') return { typ, art: 'in', fokus: 'alle', eigene: '', min: 0 };
   if (typ === 'wortwolke') return { typ, frage: '', modus: 'wolke', anzahl: 3, ergebnisse: 'live', min: 0 };
   if (typ === 'umfrage') return { typ, frage: '', antworten: '', punkte: 1, vorschlaege: false, ergebnisse: 'live', min: 0 };
@@ -21,7 +25,7 @@ function neuerSchritt(typ) {
 /* Fehlt etwas? Liefert die Meldung oder null */
 function mangelVon(s) {
   if (s.typ === 'checkin') return null;
-  if (!String(s.frage || '').trim()) return ARTEN[s.typ].name + (['wortwolke', 'umfrage', 'exitticket'].includes(s.typ) ? ': Bitte eine Frage eingeben.' : ': Bitte einen Titel eingeben.');
+  if (!String(s.frage || '').trim()) return ARTEN[s.typ].name + (s.typ === 'standpunkt' ? ': Bitte eine These eingeben.' : ['wortwolke', 'umfrage', 'exitticket', 'brief'].includes(s.typ) ? ': Bitte eine Frage eingeben.' : ': Bitte einen Titel eingeben.');
   if (s.typ === 'umfrage' && !zeilen(s.antworten).length && !s.vorschlaege) return 'Umfrage: Gib Antworten vor oder erlaube eigene Vorschläge.';
   if (s.typ === 'exitticket' && !s.fragen.some(q => q.text.trim())) return 'Exit-Ticket: Bitte mindestens eine Frage eingeben.';
   if (s.typ === 'board' && !zeilen(s.bloecke).length) return 'Feedbackboard: Beschrifte mindestens einen Block.';
@@ -142,6 +146,16 @@ function zeichneFelder(box, s, geaendert = () => {}) {
       teil('Spielweise', auswahl('modus', [['wahl', 'Mehrfachauswahl'], ['eingabe', 'Freie Eingabe'], ['selbst', 'Selbsteinschätzung']])),
       teil('Teams', auswahl('teams', [2, 3, 4, 5, 6].map(n => [n, String(n)]))),
       teil('Fragen je Runde', auswahl('anzahl', [[5, '5'], [10, '10'], [20, '20'], [0, 'Alle']])),
+      uhr());
+  } else if (s.typ === 'standpunkt') {
+    box.append(
+      teil('These', feld('frage', { max: 160, hilfe: 'z. B. Sollen Geräte in Pausen erlaubt sein?' })),
+      teil('Ansicht auf dem Beamer', auswahl('ansicht', ANSICHTEN)),
+      uhr());
+  } else if (s.typ === 'brief') {
+    box.append(
+      teil('Frage', feld('frage', { max: 160, hilfe: 'z. B. Was nimmst du dir vor?' })),
+      teil('Abholen in', auswahl('abTage', ABHOLEN)),
       uhr());
   } else if (s.typ === 'bingo') {
     const nimm = (titel, text) => { s.frage = titel; s.aussagen = text; neu(); };

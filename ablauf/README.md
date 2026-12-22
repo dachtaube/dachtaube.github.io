@@ -23,6 +23,8 @@ siehe `gemeinsam.js`). Die Toolbox ist ebenso eingebettet und nutzt dieselben Li
 `index.js` (Einstellungen), in den Datenbankregeln unter `raeume/…/typ` und mit
 `data-ablauf` an der Kachel.
 
+**Standpunkt-Linie und Brief an mich:** eigenes «meta» (`neueSitzung`), beim Brief unter `stand/`. Solange der Code nicht gesichert ist, lässt `mit.js` die Seite offen (`data-halten`, Nachricht `frei`).
+
 **Nebenbei** (`NEBEN` in `sync.js`): Fragenwand und Warteschlange, je eine Sitzung pro Raum (`meta/wand`, `meta/schlange`); `…zeigen` legt eine davon auf den Beamer.
 
 **Timer:** `min` am Schritt, im Raum `meta/uhr` (Ende in ms, negativ: angehalten).

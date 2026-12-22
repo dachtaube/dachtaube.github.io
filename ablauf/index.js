@@ -32,7 +32,7 @@ function zeichneAlles() {
   zeichneEinstellungen();
 }
 
-const untertitel = s => s.typ === 'checkin' ? 'Zufallsfrage zum ' + (s.art === 'out' ? 'Abschliessen' : 'Ankommen') : (s.frage || (['wortwolke', 'umfrage', 'exitticket'].includes(s.typ) ? 'Noch ohne Frage' : 'Noch ohne Titel'));
+const untertitel = s => s.typ === 'checkin' ? 'Zufallsfrage zum ' + (s.art === 'out' ? 'Abschliessen' : 'Ankommen') : (s.frage || (['wortwolke', 'umfrage', 'exitticket', 'brief'].includes(s.typ) ? 'Noch ohne Frage' : 'Noch ohne Titel'));
 
 function zeichneSchritte() {
   const box = $('schritte');
@@ -43,6 +43,7 @@ function zeichneSchritte() {
     z.dataset.nr = i;
     z.tabIndex = 0;
     z.style.setProperty('--c', ARTEN[s.typ].farbe);
+    z.style.setProperty('--cf', schriftAuf(s.typ));
     const griff = el('span', 'griff');
     griff.title = 'Ziehen (oder Alt + Pfeiltasten)';
     griff.innerHTML = '<span class="ic ic-griff" aria-hidden="true"></span>';
@@ -165,6 +166,8 @@ function sauberSchritt(roh) {
   const s = neuerSchritt(roh.typ);
   for (const k in s) if (k !== 'fragen' && typeof roh[k] === typeof s[k]) s[k] = typeof s[k] === 'string' ? roh[k].slice(0, k === 'karten' ? 30000 : 4000) : roh[k];
   if (!MINUTEN.includes(s.min)) s.min = 0;
+  if (s.typ === 'standpunkt' && !ANSICHTEN.some(([w]) => w === s.ansicht)) s.ansicht = 'huegel';
+  if (s.typ === 'brief' && !ABHOLEN.some(([w]) => w === s.abTage)) s.abTage = 42;
   if (roh.typ === 'exitticket' && Array.isArray(roh.fragen)) {
     s.fragen = roh.fragen.filter(q => q && FRAGETYPEN.some(([t]) => t === q.typ)).slice(0, 4).map(q => ({ typ: q.typ, text: String(q.text || '').slice(0, 160) }));
   }

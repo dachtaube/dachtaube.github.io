@@ -4,6 +4,12 @@ const $ = id => document.getElementById(id);
 const raumId = new URLSearchParams(location.search).get('r') || '';
 
 async function lade(pfad, praefixId) {
+  if (!DB_URL && /^(standpunkte|briefe)\//.test(pfad)) {
+    let k = {};
+    try { k = JSON.parse(localStorage.getItem('test-datenbank')) || {}; } catch (e) {}
+    for (const t of teile(pfad)) k = (k || {})[t];
+    return k || {};
+  }
   if (!DB_URL) {
     try { return JSON.parse(localStorage.getItem(praefixId)) || {}; } catch (e) { return {}; }
   }
@@ -113,7 +119,23 @@ function zeigeSpiel(box, baum, punkte) {
 }
 const zeigeDuell = (box, baum) => zeigeSpiel(box, baum, Object.values((baum.meta || {}).karten || {}).map(c => sauber(c.f, 160) + ' → ' + sauber(c.a, 100)));
 const zeigeBingo = (box, baum) => zeigeSpiel(box, baum, Object.values((baum.meta || {}).aussagen || {}).map(t => sauber(t, 80)));
-const ZEIGE = { wortwolke: zeigeWortwolke, umfrage: zeigeUmfrage, exitticket: zeigeExitticket, fragenwand: zeigeFragenwand, board: zeigeBoard, duell: zeigeDuell, bingo: zeigeBingo };
+function zeigeStandpunkt(box, baum) {
+  const punkte = Object.values(baum.punkte || {}).filter(p => p && Number.isInteger(p.a));
+  if (!punkte.length) return box.append(leer());
+  const runde = (titel, werte) => {
+    box.append(el('h3', titel), balken([['Nein (0–3)', werte.filter(w => w <= 3).length], ['Mitte (4–6)', werte.filter(w => w > 3 && w < 7).length], ['Ja (7–10)', werte.filter(w => w >= 7).length]]));
+  };
+  runde('1. Runde', punkte.map(p => p.a));
+  if (punkte.some(p => Number.isInteger(p.b))) runde('2. Runde', punkte.map(p => Number.isInteger(p.b) ? p.b : p.a));
+}
+function zeigeBrief(box, baum, s) {
+  const n = Object.keys(baum.marken || {}).length;
+  const link = new URL('../brief/brief.html?b=' + s.id + '&abholen=1', location.href).href;
+  const a = el('a', link);
+  a.href = link;
+  box.append(el('p', n + (n === 1 ? ' Brief' : ' Briefe') + ' versiegelt. Abholen ab ' + new Date(baum.meta.ab).toLocaleDateString('de-CH', { dateStyle: 'long' }) + ':'), a);
+}
+const ZEIGE = { standpunkt: zeigeStandpunkt, brief: zeigeBrief, wortwolke: zeigeWortwolke, umfrage: zeigeUmfrage, exitticket: zeigeExitticket, fragenwand: zeigeFragenwand, board: zeigeBoard, duell: zeigeDuell, bingo: zeigeBingo };
 
 async function starte() {
   const melde = t => $('inhalt').replaceChildren(el('p', t));
@@ -131,9 +153,9 @@ async function starte() {
       h.append(el('small', (i + 1) + ' · ' + art.name), s.typ === 'checkin' ? s.frage : s.titel);
       box.append(h);
       if (s.id) {
-        const baum = await lade(art.sammlung + '/' + s.id, art.test(s.id));
+        const baum = await lade(art.sammlung + '/' + s.id + (art.zweig || ''), art.test(s.id));
         if (!baum.meta) box.append(el('p', 'Nicht mehr vorhanden.', 'wenig'));
-        else ZEIGE[s.typ](box, baum);
+        else ZEIGE[s.typ](box, baum, s);
       }
       teile.push(box);
     }

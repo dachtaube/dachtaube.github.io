@@ -1,6 +1,7 @@
 'use strict';
 const sitzungId = (param.get('b') || '').toLowerCase();
 const basis = 'briefe/' + sitzungId;
+const eigenerLink = new URL('brief.html?b=' + sitzungId, location.href).href;   // zum Abholen, auch im Ablauf
 let meta = null, marken = {};
 let ansicht = null;          // 'schreiben' | 'abholen' | 'code' | 'lesen'
 let offen = null;            // Ablageort des gerade gelesenen Briefs
@@ -18,11 +19,12 @@ function zeige(a) {
     meta = baum.meta || null;
     marken = baum.marken || {};
     if (!meta || meta.ablauf < Date.now()) return melde('Diese Briefrunde gibt es nicht (mehr).');
+    raumMeta(meta);
     zeigeInhalt();
     zeigeDarstellung(meta);
     document.title = meta.frage + ' · Brief an mich';
     $('titel').textContent = meta.frage;
-    qr = { link: new URL('brief.html?b=' + sitzungId, location.href).href, code: meta.code, titel: meta.frage, beschreibung: 'zum Brief an mich' };
+    qr = { link: raumLink(eigenerLink), code: meta.code, titel: meta.frage, beschreibung: 'zum Brief an mich' };
     if (beamer) return zeichneBeamer();
     if (!ansicht) zeige(param.get('abholen') || meta.ab <= Date.now() ? 'abholen' : 'schreiben');
     $('abhol-hinweis').textContent = meta.ab > Date.now() ? 'Abholen ab ' + datum(meta.ab) + '.' : 'Gib deinen Code ein.';
@@ -37,7 +39,7 @@ function zeichneBeamer() {
   f.hidden = false;
   einzeilig($('titel'), .5);
   beitrittsBuehne(!n && qrAn, { titel: meta.frage, link: qr.link, code: meta.code, beschreibung: qr.beschreibung });
-  zeigeQrEcke(qrAn && n > 0);
+  zeigeQrEcke(qrAn && (n > 0 || imRaum));
   const zahl = document.createElement('div');
   zahl.className = 'warte';
   zahl.innerHTML = '<div class="warte-zahl"></div><div class="warte-einheit"></div>';
@@ -63,6 +65,7 @@ $('schreiben').addEventListener('submit', async e => {
     $('text').value = '';
     $('code').replaceChildren(...code.split(' ').map(w => Object.assign(document.createElement('div'), { textContent: w })));
     $('code-hinweis').textContent = 'Ohne Code lässt sich der Brief nicht mehr öffnen. Abholen ab ' + datum(meta.ab) + '.';
+    document.body.dataset.halten = '1';   // im Ablauf: nicht wegschalten, bevor der Code gesichert ist
     zeige('code');
   } catch (err) { toast('Nicht gespeichert. Bitte nochmals versuchen.'); }
   $('versiegeln-btn').disabled = false;
@@ -80,7 +83,7 @@ $('bild-btn').addEventListener('click', () => {
   [...$('code').children].forEach((w, i) => x.fillText(w.textContent, 400, 280 + i * 110, 740));
   x.font = '400 32px "IBM Plex Sans", sans-serif';
   x.fillText('Abholen ab ' + datum(meta.ab), 400, 650);
-  x.fillText(qr.link.replace(/^https?:\/\//, ''), 400, 710, 760);
+  x.fillText(eigenerLink.replace(/^https?:\/\//, ''), 400, 710, 760);
   const a = document.createElement('a');
   a.href = c.toDataURL('image/png');
   a.download = 'brief-code.png';
@@ -91,7 +94,9 @@ $('bild-btn').addEventListener('click', () => {
 $('fertig-btn').addEventListener('click', () => {
   if (!confirm('Hast du deinen Code gesichert?')) return;
   $('code').replaceChildren();
+  delete document.body.dataset.halten;
   zeige('schreiben');
+  if (parent !== window) parent.postMessage('frei', location.origin);
 });
 $('zu-abholen').addEventListener('click', () => zeige('abholen'));
 $('zu-schreiben').addEventListener('click', () => zeige('schreiben'));

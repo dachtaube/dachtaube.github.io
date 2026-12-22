@@ -23,6 +23,7 @@ function zeichne() {
 
   /* Farben zuerst: die Beitritts-Bühne übernimmt sie */
   document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
+  document.body.style.color = laeuft && ARTEN[s.typ].schrift ? ARTEN[s.typ].schrift : '';
   document.body.classList.toggle('ruht', !laeuft);
 
   /* Nichts läuft: grosser Beitritt */

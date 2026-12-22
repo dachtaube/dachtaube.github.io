@@ -225,6 +225,7 @@ function zeichneChips() {
     b.className = 'chip' + (i < meta.pos ? ' fertig' : i === meta.pos ? ' an' : '');
     b.dataset.nr = i;
     b.style.setProperty('--c', ARTEN[s.typ].farbe);
+    b.style.setProperty('--cf', schriftAuf(s.typ));
     b.textContent = (i < meta.pos ? '✓ ' : '') + ARTEN[s.typ].name;
     b.title = s.titel || '';
     b.addEventListener('click', () => gehe(i));
@@ -278,6 +279,7 @@ let neuer = null;
 SCHRITT_ARTEN.forEach(typ => {
   const b = knopf('btn btn-sec btn-klein dazu-knopf', ARTEN[typ].name, () => waehleNeu(typ));
   b.style.setProperty('--c', ARTEN[typ].farbe);
+  b.style.setProperty('--cf', schriftAuf(typ));
   b.dataset.typ = typ;
   $('neu-arten').appendChild(b);
 });

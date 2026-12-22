@@ -31,8 +31,10 @@ function zeichne(baum) {
   }
   const rahmen = $('aktivitaet');
   const seite = laeuft && s.typ !== 'checkin';
-  rahmen.hidden = !seite;
-  $('warten').hidden = seite;
+  /* Die Seite bittet, offen zu bleiben (Brief: Code noch nicht gesichert) */
+  const haelt = !!(rahmen.dataset.ziel && rahmen.contentDocument && rahmen.contentDocument.body && rahmen.contentDocument.body.dataset.halten);
+  rahmen.hidden = !seite && !haelt;
+  $('warten').hidden = seite || haelt;
   /* Was nebenbei läuft, liegt über der Aktivität; diese bleibt geladen */
   const da = NEBEN.filter(x => meta && meta[x.id] && meta.pos < n);
   if (!da.includes(offen)) offen = null;
@@ -57,7 +59,9 @@ function zeichne(baum) {
   $('stelle').textContent = laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : 'Holodeck';
   document.body.classList.toggle('ruht', !laeuft);
   document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
+  document.body.style.color = laeuft && ARTEN[s.typ].schrift ? ARTEN[s.typ].schrift : '';
 
+  if (haelt) return;
   if (seite) {
     const ziel = ARTEN[s.typ].seite + ARTEN[s.typ].teil + s.id + '&ablauf=1';
     if (rahmen.dataset.ziel !== ziel) { rahmen.dataset.ziel = ziel; rahmen.src = ziel; }
@@ -77,5 +81,7 @@ function zeichne(baum) {
   }
   if (meta) zuletzt = jetzt || zuletzt || '';
 }
+
+addEventListener('message', e => { if (e.origin === location.origin && e.data === 'frei') zeichne(letzterBaum); });
 
 starte();

@@ -27,10 +27,11 @@ addEventListener('resize', () => beamer && daten.meta && zeichneBeamer());
     if (!daten.meta) return melde('Diese Standpunkt-Linie gibt es nicht (mehr).');
     zeigeInhalt();
     const m = daten.meta;
+    raumMeta(m);
     zeigeDarstellung(m);
     document.title = m.frage + ' · Standpunkt-Linie';
     $('titel').textContent = m.frage;
-    qr = { link: new URL('linie.html?s=' + sitzungId, location.href).href, code: m.code, titel: m.frage, beschreibung: 'zur Standpunkt-Linie' };
+    qr = { link: raumLink(new URL('linie.html?s=' + sitzungId, location.href).href), code: m.code, titel: m.frage, beschreibung: 'zur Standpunkt-Linie' };
     if (beamer) zeichneBeamer(); else zeichneTeilnahme();
   } });
 })();
@@ -57,7 +58,7 @@ function zeichneBeamer() {
   einzeilig($('titel'), .5);
   const leer = !ersteRunde(liste).length && m.runde !== 2;
   beitrittsBuehne(leer && m.qr !== false, { titel: m.frage, link: qr.link, code: m.code, beschreibung: qr.beschreibung });
-  zeigeQrEcke(m.qr !== false && !leer);
+  zeigeQrEcke(m.qr !== false && (!leer || imRaum));
   if (!m.zeigen || !ersteRunde(liste).length) {
     const n = m.runde === 2 ? liste.filter(p => istPunkt(p.b)).length : ersteRunde(liste).length;
     const warte = document.createElement('div');

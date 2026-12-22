@@ -21,7 +21,7 @@ h1,h2{line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
 
 /* Beamer */
 #fortschritt{display:flex;align-items:center;gap:.5rem;padding:1.1rem clamp(1.2rem,4vw,4rem) 0;font-weight:700;font-size:clamp(.8rem,1.2vw,1.1rem);letter-spacing:.14em;text-transform:uppercase}
-#fortschritt i{width:2.6rem;height:.45rem;border-radius:9px;background:#1c1c1c;opacity:.25}
+#fortschritt i{width:2.6rem;height:.45rem;border-radius:9px;background:currentColor;opacity:.25}
 #fortschritt i.an{opacity:1}
 #fortschritt span{margin-left:.6rem}
 body.beamer #frage{flex:1;display:flex;align-items:center;justify-content:center;padding:4vh 8vw;text-align:center;font-weight:700;font-size:clamp(2rem,5.5vw,6rem);line-height:1.15;text-wrap:balance}

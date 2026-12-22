@@ -5,6 +5,7 @@ const $ = id => document.getElementById(id);
 const param = new URLSearchParams(location.search);
 const beamer = param.get('beamer') === '1';
 document.body.classList.toggle('beamer', beamer);
+const imRaum = ABLAUF.has('raum');   // im Ablauf eingebettet: keine Beitritts-Bühne, QR-Code führt in den Raum
 
 function beiStatus(text, ok) {
   $('status').firstElementChild.textContent = text;

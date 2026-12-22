@@ -21,6 +21,9 @@ const ARTEN = {
   board: art('Feedbackboard', '#f2b705', 'feedbackboard', { seite: '../feedbackboard/', teil: 'board.html?b=', hash: 'b', sammlung: 'boards', geheim: 'geheim', frist: 'ablauf', leiter: 'leiter' }),
   duell: art('Lernkarten-Duell', '#8fc1ef', 'duell', { seite: '../lernkarten/', teil: 'duell.html?d=', hash: 'd', sammlung: 'duelle' }),
   bingo: art('Bingo', '#d9c28f', 'bingo', { seite: '../bingo/', teil: 'bingo.html?b=', hash: 'b', sammlung: 'bingos' }),
+  /* «baum»: im Testmodus im gemeinsamen Baum von ../sitzung.js; «zweig»: wo «meta» liegt; «schrift»: helle Schrift auf dunkler Farbe */
+  standpunkt: art('Standpunkt-Linie', '#146c68', 'standpunkt', { seite: '../standpunkt/', teil: 'linie.html?s=', hash: 's', sammlung: 'standpunkte', baum: true, schrift: '#ffffff' }),
+  brief: art('Brief an mich', '#9b2c43', 'brief', { seite: '../brief/', teil: 'brief.html?b=', hash: 'b', sammlung: 'briefe', zweig: '/stand', baum: true, schrift: '#ffffff' }),
   /* nur nebenbei, kein Schritt */
   schlange: art('Warteschlange', '#0027a9', 'schlange', { seite: '../warteschlange/', teil: 'schlange.html?s=', hash: 's', sammlung: 'schlangen' })
 };
@@ -51,6 +54,8 @@ function uhrText(ende) {
 }
 
 /* Schritte als Liste (die Datenbank liefert Feld oder Objekt) */
+const schriftAuf = typ => (ARTEN[typ] && ARTEN[typ].schrift) || '#1c1c1c';
+
 const schrittListe = baum => Object.values((baum && baum.schritte) || {}).filter(s => s && ARTEN[s.typ]);
 
 /* Verbindung zu einem Raum: {schreibe(pfad, wert), ergaenze(pfad, objekt), lies(), trenne()} */
@@ -207,6 +212,13 @@ async function raumSchreibe(aenderungen) {
       const t = teile(pfad);
       if (t[0] === 'kurzcodes') continue;   // Kurzcodes gibt es nur mit Datenbank
       const a = Object.values(ARTEN).find(x => x.sammlung === t[0]);
+      if (/^(standpunkt|brief)/.test(t[0])) {
+        let alles = {};
+        try { alles = JSON.parse(localStorage.getItem('test-datenbank')) || {}; } catch (e) {}
+        localStorage.setItem('test-datenbank', JSON.stringify(setzeIn(alles, pfad, wert) || {}));
+        const c = new BroadcastChannel('test-datenbank'); c.postMessage(1); c.close();
+        continue;
+      }
       const sammlung = !!a || t[0] === 'raeume';
       const k = a ? a.test(t[1]) : t[0] === 'raeume' ? 'raum-test-' + t[1] : t[0].split('-')[0] + '-test-' + t[0];
       const rest = t.slice(sammlung ? 2 : 1).join('/');
@@ -242,8 +254,12 @@ function neueSitzung(s, ich, jetzt, aenderungen) {
     return { schritt: mitUhr({ typ: 'checkin', titel: s.art === 'out' ? 'Check-out' : 'Check-in', art: s.art, fokus: s.fokus, eigene: String(s.eigene || '').slice(0, 2000), frage: s.frage }, s), merke: () => {} };
   }
   const art = ARTEN[s.typ], id = neueId(12), k = neueId(24), titel = sauber(s.frage, s.typ === 'wortwolke' || s.typ === 'umfrage' || s.typ === 'exitticket' ? 200 : 120);
-  const m = { owner: toolKennung(art, ich), t: jetzt, gesperrt: false, frist: '1m', ablauf: jetzt + RAUM_FRIST };
-  const wurzel = art.sammlung + '/' + id;
+  const owner = toolKennung(art, ich);
+  const wurzel = art.sammlung + '/' + id + (art.zweig || '');
+  /* Standpunkt-Linie und Brief haben ein eigenes, strenges «meta» ohne «gesperrt» */
+  const m = s.typ === 'brief' ? { owner, t: jetzt, frage: titel, qr: true, ab: jetzt + s.abTage * 864e5, ablauf: jetzt + (s.abTage + 60) * 864e5 }
+    : s.typ === 'standpunkt' ? { owner, t: jetzt, frage: titel, runde: 1, zeigen: false, ansicht: s.ansicht, qr: true, frist: '1m', ablauf: jetzt + RAUM_FRIST }
+    : { owner, t: jetzt, gesperrt: false, frist: '1m', ablauf: jetzt + RAUM_FRIST };
   const verborgen = s.ergebnisse === 'verborgen' ? 'verborgen' : 'live';
   if (s.typ === 'wortwolke') Object.assign(m, { frage: titel, modus: s.modus === 'karten' ? 'karten' : 'wolke', anzahl: s.anzahl || 3, ergebnisse: verborgen, darstellung: 'rosa' });
   if (s.typ === 'umfrage') {

@@ -76,3 +76,55 @@ FRISTEN.forEach(([kurz, name, tage]) => {
   });
   $('fristen').appendChild(b);
 });
+
+/* ── Export: 0 = Nein … 10 = Ja ───────────────────────────── */
+const dateiname = () => (L.meta.frage || 'Standpunkt-Linie').slice(0, 60).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+const punkteOderMeldung = () => {
+  const liste = L.meta ? punkteListe(L.baum.punkte).filter(p => istPunkt(p.a) || istPunkt(p.b)) : [];
+  if (!liste.length) toast('Es gibt noch keine Punkte.');
+  return liste;
+};
+
+$('csv-btn').addEventListener('click', () => {
+  const liste = punkteOderMeldung();
+  if (!liste.length) return;
+  /* Die These ist eine Eingabe: ein vorangestelltes ' verhindert, dass Excel sie als Formel liest */
+  const feld = t => '"' + String(t).replace(/^(?=[=+\-@\t\r\n])/, "'").replace(/"/g, '""') + '"';
+  const wert = w => (istPunkt(w) ? w : '');
+  const zeilen = liste.map((p, i) => [i + 1, wert(p.a), wert(p.b)].join(';'));
+  const blob = new Blob(['\ufeff' + feld(L.meta.frage) + '\r\n' + feld('0 = Nein, 10 = Ja') + '\r\nNr;1. Runde;2. Runde\r\n' + zeilen.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = dateiname() + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+$('pdf-btn').addEventListener('click', () => {
+  const liste = punkteOderMeldung();
+  if (!liste.length) return;
+  const esc = t => String(t).replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
+  const tabelle = (titel, werte) => {
+    if (!werte.length) return '';
+    const n = Array.from({ length: 11 }, (_, i) => werte.filter(w => w === i).length), max = Math.max(1, ...n);
+    const schnitt = (werte.reduce((a, b) => a + b, 0) / werte.length).toFixed(1).replace('.', ',');
+    return '<section><h2>' + titel + '</h2><p>' + werte.length + (werte.length === 1 ? ' Punkt' : ' Punkte') + ' · Ø ' + schnitt + '</p><table>'
+      + n.map((z, i) => '<tr><td class="n">' + (i === 0 ? '0 · Nein' : i === 10 ? '10 · Ja' : i) + '</td><td><span style="width:' + z / max * 100 + '%"></span></td><td class="z">' + z + '</td></tr>').join('') + '</table></section>';
+  };
+  const w = window.open('', '_blank');
+  if (!w) return toast('Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.');
+  const titel = esc(L.meta.frage);
+  const zweite = liste.filter(p => istPunkt(p.b)).length ? paare(liste).map(p => p[1]) : [];
+  w.document.write('<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><title>' + titel + '</title><link rel="stylesheet" href="' + new URL('../schriften/schrift.css', location.href).href + '"><style>'
+    + "body{font-family:'IBM Plex Sans','DejaVu Sans',Verdana,sans-serif;color:#1c1c1c;margin:0;font-size:10pt}"
+    + 'h1{font-size:13pt;margin:0 0 .15cm;line-height:1.3}h2{font-size:11pt;margin:.6cm 0 .1cm}p{margin:0 0 .3cm;opacity:.7;font-size:9pt}section{break-inside:avoid}'
+    + 'table{width:100%;border-collapse:collapse}td{padding:.08cm .15cm;border-bottom:1px solid #ddd}td.n{width:2.5cm}td.z{text-align:right;width:1.2cm}'
+    + 'td span{display:block;height:.35cm;background:#146c68;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + '@page{size:A4;margin:1.5cm 1.8cm}@media screen{body{max-width:19cm;margin:1.5cm auto;padding:0 1cm}}'
+    + '</style></head><body><h1>' + titel + '</h1><p>' + esc(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' })) + '</p>'
+    + tabelle('1. Runde', ersteRunde(liste)) + tabelle('2. Runde (wer nicht neu gesetzt hat, bleibt stehen)', zweite) + '</body></html>');
+  w.document.close();
+  setTimeout(() => w.document.fonts.ready.then(() => { try { w.focus(); w.print(); } catch (e) {} }), 500);
+});

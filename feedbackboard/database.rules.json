@@ -395,7 +395,7 @@
           "$i": {
             ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['typ'])",
             "typ": {
-              ".validate": "newData.val() === 'checkin' || newData.val() === 'wortwolke' || newData.val() === 'umfrage' || newData.val() === 'exitticket' || newData.val() === 'fragenwand' || newData.val() === 'board' || newData.val() === 'duell' || newData.val() === 'bingo'"
+              ".validate": "newData.val() === 'checkin' || newData.val() === 'wortwolke' || newData.val() === 'umfrage' || newData.val() === 'exitticket' || newData.val() === 'fragenwand' || newData.val() === 'board' || newData.val() === 'duell' || newData.val() === 'bingo' || newData.val() === 'standpunkt' || newData.val() === 'brief'"
             },
             "id": {
               ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"
