@@ -298,14 +298,18 @@ function einpassen() {
   if (!beamer) return;
   const root = document.documentElement;
   const main = $('inhalt');
+  /* Frage möglichst auf einer Zeile; die Top-Begriffe beginnen darunter */
+  const frage = () => { einzeilig($('frage')); $('stat').style.top = Math.round($('frage').getBoundingClientRect().bottom + 16) + 'px'; };
   if (!kartenModus()) {
     root.style.setProperty('--s', 1);
+    frage();
     /* Wolke neu berechnen, sobald die Fläche ihre Grösse kennt */
     if (!verborgen() && daten.meta) zeichneWolke(beitragListe(daten, false));
     return;
   }
   let s = 1.6;
   root.style.setProperty('--s', s);
+  frage();
   const fl = $('flaeche'), kb = $('karten');
   const gemerkt = kb.scrollTop;
   kb.classList.remove('scrollt');
@@ -313,6 +317,7 @@ function einpassen() {
   while (s > .75 && zuVoll()) {
     s -= .05;
     root.style.setProperty('--s', s.toFixed(2));
+    frage();
   }
   /* Passt es auch bei kleinster Schrift nicht: Karten scrollen langsam von selbst, Rollbalken zum Zurückblättern */
   if (zuVoll()) { kb.classList.add('scrollt'); kb.scrollTop = gemerkt; }

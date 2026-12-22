@@ -54,7 +54,7 @@ h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-heig
 /* Beamer: Wolke oder Karten, so gross wie möglich, ohne Scrollen */
 body.beamer{height:100vh;overflow:hidden}
 body.beamer main{max-width:none;min-height:0;overflow:hidden;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + max(var(--qr-platz,0px),var(--stat-platz,0px)));justify-content:flex-start}
-body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem))}
+body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem));margin-right:calc(-1 * max(var(--qr-platz,0px),var(--stat-platz,0px)))}
 body.beamer .fuss{font-size:clamp(.85rem,1.4vw,1.2rem)}
 #flaeche{flex:1;min-height:0;position:relative;overflow:hidden}
 #wolke{position:absolute;inset:0;overflow:hidden}
