@@ -45,10 +45,16 @@ const KURZCODE_BASIS = new URL('.', (document.currentScript && document.currentS
 const kurzcodeNormal = text => String(text || '').toUpperCase().replace(/[\s\-–.]/g, '');
 const istKurzcode = text => KURZCODE_MUSTER.test(kurzcodeNormal(text));
 
+/* Zufällige Zeichen ohne Verzerrung: Werte, die 31 nicht gleichmässig aufteilen, werden verworfen */
 function neuerKurzcode() {
-  const r = crypto.getRandomValues(new Uint8Array(KURZCODE_LAENGE));
+  const n = KURZCODE_ZEICHEN.length;
+  const grenze = 256 - (256 % n);
   let s = '';
-  for (const b of r) s += KURZCODE_ZEICHEN[b % KURZCODE_ZEICHEN.length];
+  while (s.length < KURZCODE_LAENGE) {
+    for (const b of crypto.getRandomValues(new Uint8Array(KURZCODE_LAENGE * 2))) {
+      if (b < grenze && s.length < KURZCODE_LAENGE) s += KURZCODE_ZEICHEN[b % n];
+    }
+  }
   return s;
 }
 
