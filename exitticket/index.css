@@ -87,7 +87,6 @@ input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5;font-weight:
 .aktionen .breit{width:auto;padding:0 .55em;font-size:var(--fs-klein);letter-spacing:.06em;text-transform:uppercase}
 
 #qr-box{text-align:center}
-#vor-erstellen{text-align:left}
 #qr-box .karten-titel{justify-content:flex-start;text-align:left;flex-wrap:nowrap}
 #qr-bild{display:inline-block;background:#fff;padding:clamp(.7rem,2vw,1.1rem);border-radius:1rem;border:.25rem solid var(--fg);line-height:0}
 #qr-bild img{display:block;width:min(300px,calc(100vw - 6rem));height:auto;aspect-ratio:1}

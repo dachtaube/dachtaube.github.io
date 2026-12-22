@@ -23,6 +23,11 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - Symbol-Spans immer mit `aria-hidden="true"`; der Text daneben trägt die Bedeutung (bei reinen Symbolknöpfen `title` und `aria-label` setzen).
 - Erlaubt bleiben typografische Zeichen im Text: Pfeile (← → ↑ ↓), ✓, ✕, ＋, −.
 
+## Seitenkopf und «Teilen»
+
+- Der Link «← Holodeck» zeigt zwischen Pfeil und Wort klein den Würfel (`favicon.svg`). Bei neuen Seiten den `<img>` von einer bestehenden Seite kopieren.
+- In der Karte «Teilen» ist alles zentriert, auch vor dem Erstellen.
+
 ## Schrift
 
 - Eine einzige Schrift: IBM Plex Sans (`--sans`), selbst gehostet in `schriften/`. Jede Seite bindet `schriften/schrift.css` ein, neue Seiten ebenso. Keine Schriften von fremden Servern laden (Datenschutz).
