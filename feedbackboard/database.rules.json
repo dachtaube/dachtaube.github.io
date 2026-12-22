@@ -354,6 +354,12 @@
           "wandzeigen": {
             ".validate": "newData.isBoolean()"
           },
+          "schlange": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"
+          },
+          "schlangezeigen": {
+            ".validate": "newData.isBoolean()"
+          },
           "uhr": {
             ".validate": "newData.isNumber()"
           },
