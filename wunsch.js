@@ -10,7 +10,8 @@
   const TOOLS = {
     toolbox: 'Toolbox', gespraechsrunden: 'Gesprächsrunden', feedbackboard: 'Feedbackboard', checkin: 'Check-in',
     umfrage: 'Umfrage', warteschlange: 'Warteschlange', eilemitweile: 'Eile mit Weile', fragenwand: 'Fragenwand',
-    wortwolke: 'Wortwolke', exitticket: 'Exit-Ticket', bingo: 'Eisbrecher-Bingo', lernkarten: 'Lernkarten-Duell'
+    wortwolke: 'Wortwolke', exitticket: 'Exit-Ticket', bingo: 'Eisbrecher-Bingo', lernkarten: 'Lernkarten-Duell',
+    standpunkt: 'Standpunkt-Linie', brief: 'Brief an mich'
   };
   const zaehler = document.querySelector('script[data-tool]');
   const tool = TOOLS[zaehler && zaehler.dataset.tool];

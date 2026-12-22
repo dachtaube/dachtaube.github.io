@@ -45,7 +45,12 @@ function zeichne() {
       element('span', 'wann', datum(e.t) + (e.name ? ' · ' + e.name : '')));
     const status = element('div', 'status');
     status.append(...STATUS.map(([wert, name]) => knopf(name, e.status === wert, () => setze(e, wert))));
-    karte.append(meta, element('p', '', e.text), status);
+    const weg = element('button', 'loeschen', 'Löschen');
+    weg.type = 'button';
+    weg.addEventListener('click', () => loesche(e));
+    const fuss = element('div', 'fuss');
+    fuss.append(status, weg);
+    karte.append(meta, element('p', '', e.text), fuss);
     return karte;
   }));
   $('meldung').textContent = sichtbar.length ? '' : 'Keine Einträge.';
@@ -59,6 +64,17 @@ async function setze(e, status) {
     zeichne();
   } catch (f) {
     $('meldung').textContent = 'Nicht gespeichert. Bitte nochmals versuchen.';
+  }
+}
+
+async function loesche(e) {
+  if (!confirm('Diesen Eintrag endgültig löschen?')) return;
+  try {
+    await db('wunschbox/' + e.id, 'DELETE');
+    eintraege = eintraege.filter(x => x !== e);
+    zeichne();
+  } catch (f) {
+    $('meldung').textContent = 'Nicht gelöscht. Bitte nochmals versuchen.';
   }
 }
 

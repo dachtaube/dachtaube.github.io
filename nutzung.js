@@ -6,7 +6,8 @@ const TOOLS = [
   ['startseite', 'Startseite'], ['toolbox', 'Toolbox'], ['gespraechsrunden', 'Gesprächsrunden'],
   ['feedbackboard', 'Feedbackboard'], ['checkin', 'Check-in'], ['umfrage', 'Umfrage'],
   ['warteschlange', 'Warteschlange'], ['eilemitweile', 'Eile mit Weile'],
-  ['fragenwand', 'Fragenwand'], ['wortwolke', 'Wortwolke'], ['exitticket', 'Exit-Ticket'], ['bingo', 'Eisbrecher-Bingo'], ['lernkarten', 'Lernkarten-Duell']
+  ['fragenwand', 'Fragenwand'], ['wortwolke', 'Wortwolke'], ['exitticket', 'Exit-Ticket'], ['bingo', 'Eisbrecher-Bingo'], ['lernkarten', 'Lernkarten-Duell'],
+  ['standpunkt', 'Standpunkt-Linie'], ['brief', 'Brief an mich']
 ];
 const zeilen = document.getElementById('zeilen');
 const summe = document.getElementById('summe');
