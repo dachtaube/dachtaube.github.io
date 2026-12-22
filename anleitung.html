@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Anleitung · Holodeck</title>
+<link rel="stylesheet" href="schriften/schrift.css">
+<style>
+  :root{--bg:#26282b;--fg:#f2f2f2;--linie:#55585c;--sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--bg);color:var(--fg);line-height:1.45;-webkit-text-size-adjust:100%}
+  main,footer{max-width:56rem;margin:0 auto;padding:1.8rem 1.2rem 1.6rem}
+  a{color:inherit;text-underline-offset:.15em;text-decoration-thickness:1px}
+  a:focus-visible{outline:.15em solid var(--fg);outline-offset:.15em}
+  .kicker{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;text-align:right;margin-bottom:.7rem}
+  .kicker a{text-decoration:none}
+  h1{text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.8rem,7vw,2.8rem);line-height:1.05;border-bottom:.07em solid;display:inline-block;padding-bottom:.12em}
+  .lead{font-size:1.2rem;margin-top:.8rem}
+  nav{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.3rem}
+  nav a{border:2px solid;border-radius:.45rem;padding:.55rem 1rem;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;text-decoration:none}
+  h2{font-size:1.5rem;text-transform:uppercase;letter-spacing:.04em;margin:3rem 0 .3rem;scroll-margin-top:1rem}
+  .sub{margin-bottom:1.1rem;opacity:.85}
+  h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;margin:1.4rem 0 .4rem}
+  ul,ol{list-style:none}
+  .zeile{display:grid;grid-template-columns:13rem 11rem 1fr;gap:1rem;align-items:center;border-top:1px solid var(--linie);padding:.42rem 0}
+  .zeile span{font-size:.95rem;opacity:.85}
+  .chip{border-radius:.45rem;padding:.25rem .7rem;font-weight:700;font-size:.92rem;text-decoration:none}
+  .tuerkis{background:#23b2c6;color:#1c1c1c}
+  .gelb{background:#f2b705;color:#1c1c1c}
+  .koralle{background:#ef6f53;color:#1c1c1c}
+  .gruen{background:#63b85c;color:#1c1c1c}
+  .blau{background:#0027a9;color:#fff}
+  .orange{background:#f08a24;color:#1c1c1c}
+  .rosa{background:#e66fa5;color:#1c1c1c}
+  .lavendel{background:#a99bf0;color:#1c1c1c}
+  .sand{background:#d9c28f;color:#1c1c1c}
+  .himmel{background:#8fc1ef;color:#1c1c1c}
+  .violett{background:#844c82;color:#fff}
+  .limette{background:#c7d200;color:#1c1c1c}
+  .schritt{display:grid;grid-template-columns:2.4rem 11rem 1fr;gap:0 1rem;align-items:start;border-top:1px solid var(--linie);padding:.8rem 0}
+  .nr{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:700}
+  .schritt b,.schritt p{padding-top:.35rem}
+  .karte{border:2px solid;border-radius:.8rem;padding:1rem 1.2rem;background:color-mix(in srgb,var(--fg) 7%,transparent);margin-top:1rem}
+  .karte h3{font-size:1rem;letter-spacing:0;text-transform:none;margin:0 0 .3rem}
+  .dateien{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem;margin-top:.6rem}
+  .dateien a{border:1.5px solid;border-radius:.5rem;padding:.5rem .7rem;font-weight:700;font-size:.9rem;text-decoration:none}
+  .dateien small{display:block;font-weight:400;opacity:.75}
+  .paar{display:grid;grid-template-columns:16rem 1fr;gap:.2rem 1rem;border-top:1px solid var(--linie);padding:.7rem 0}
+  dt{font-weight:700}
+  footer{font-size:.75rem;opacity:.7;padding-top:0}
+  @media (max-width:42rem){
+    .zeile{grid-template-columns:1fr auto}
+    .zeile span{grid-column:1/-1}
+    .schritt{grid-template-columns:2.4rem 1fr}
+    .schritt p{grid-column:2}
+    .paar{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <span class="kicker"><a href="index.html">← <img src="favicon.svg" alt="" width="16" height="17" style="height:1.7em;width:auto;vertical-align:-.52em;margin:0 .45em 0 .2em">Holodeck</a></span>
+  <h1>Holodeck für andere</h1>
+  <p class="lead">Eine kleine Anleitung.</p>
+  <nav aria-label="Abschnitte"><a href="#wahl">Tool wählen</a><a href="#start">Loslegen</a><a href="#daten">Daten</a><a href="#hilfe">Hilfe</a></nav>
+
+  <h2 id="wahl">Tool wählen</h2>
+  <p class="sub">Was soll in der Gruppe passieren?</p>
+  <h3>Alle machen mit dem eigenen Gerät mit</h3>
+  <ul>
+    <li class="zeile"><b>Sich kennenlernen</b><a class="chip sand" href="bingo/">Eisbrecher-Bingo</a><span>Personen finden, auf die Aussagen zutreffen</span></li>
+    <li class="zeile"><b>Zu zweit reden</b><a class="chip violett" href="gespraechsrunden/">Gesprächsrunden</a><span>Partnerinterview oder Speeddating</span></li>
+    <li class="zeile"><b>Stichworte sammeln</b><a class="chip rosa" href="wortwolke/">Wortwolke</a><span>Häufige Wörter erscheinen grösser</span></li>
+    <li class="zeile"><b>Abstimmen</b><a class="chip gruen" href="umfrage/">Umfrage</a><span>Ergebnis live am Beamer</span></li>
+    <li class="zeile"><b>Ideen ordnen</b><a class="chip gelb" href="feedbackboard/">Feedbackboard</a><span>Alle kleben Zettel auf ein Board</span></li>
+    <li class="zeile"><b>Rückfragen stellen</b><a class="chip orange" href="fragenwand/">Fragenwand</a><span>Die beliebtesten Fragen stehen oben</span></li>
+    <li class="zeile"><b>Stoff üben</b><a class="chip himmel" href="lernkarten/">Lernkarten-Duell</a><span>Teams treten gegeneinander an</span></li>
+    <li class="zeile"><b>Hilfe anfordern</b><a class="chip blau" href="warteschlange/">Warteschlange</a><span>Der Beamer zeigt, wer dran ist</span></li>
+    <li class="zeile"><b>Rückblick halten</b><a class="chip lavendel" href="exitticket/">Exit-Ticket</a><span>2 bis 4 anonyme Fragen</span></li>
+  </ul>
+  <h3>Ein Gerät und der Beamer genügen</h3>
+  <ul>
+    <li class="zeile"><b>Runde öffnen, schliessen</b><a class="chip koralle" href="checkin/">Check-in</a><span>Zufallsfrage für die Runde</span></li>
+    <li class="zeile"><b>Organisieren</b><a class="chip tuerkis" href="toolbox/">Toolbox</a><span>Gruppen, Auslosen, Sitzplan, Timer</span></li>
+    <li class="zeile"><b>Spielen</b><a class="chip limette" href="eilemitweile/">Eile mit Weile</a><span>Brettspiel zum Ausdrucken</span></li>
+  </ul>
+
+  <h2 id="start">Loslegen</h2>
+  <p class="sub">Für Tools, bei denen alle mitmachen.</p>
+  <ol>
+    <li class="schritt"><span class="nr" aria-hidden="true">1</span><b>Vorbereiten</b><p>Auf der Startseite das Tool öffnen, Inhalt eintragen und erstellen.</p></li>
+    <li class="schritt"><span class="nr" aria-hidden="true">2</span><b>Zeigen</b><p>«Beamer» anklicken und das neue Fenster auf den Beamer ziehen.</p></li>
+    <li class="schritt"><span class="nr" aria-hidden="true">3</span><b>Beitreten</b><p>Alle scannen den QR-Code oder geben den Code auf der Startseite ein.</p></li>
+    <li class="schritt"><span class="nr" aria-hidden="true">4</span><b>Steuern</b><p>Im ersten Fenster, nicht am Beamer.</p></li>
+    <li class="schritt"><span class="nr" aria-hidden="true">5</span><b>Sichern</b><p>Ergebnis exportieren, wo das Tool es anbietet. Die Sitzung bleibt unter «Meine …» im selben Browser.</p></li>
+  </ol>
+  <div class="karte">
+    <h3>Mehrere Tools nacheinander?</h3>
+    <p>Auf der <a href="./">Startseite</a> «Ablauf zusammenstellen» wählen. Alle treten nur einmal bei.</p>
+  </div>
+  <div class="karte">
+    <h3>Zuerst ausprobieren</h3>
+    <p>Beispiel herunterladen und im Tool importieren.</p>
+    <div class="dateien">
+      <a href="beispiele/lernkarten.csv" download>Lernkarten ↓<small>Lernkarten-Duell</small></a>
+      <a href="beispiele/bingo-aussagen.txt" download>Aussagen ↓<small>Eisbrecher-Bingo</small></a>
+      <a href="beispiele/namensliste.txt" download>Namensliste ↓<small>Warteschlange</small></a>
+      <a href="beispiele/ablauf-erste-sitzung.json" download>Ablauf ↓<small>Ablauf</small></a>
+    </div>
+  </div>
+
+  <h2 id="daten">Daten</h2>
+  <p class="sub">Alles Eingegebene sieht, wer den Link oder Code hat.</p>
+  <dl>
+    <div class="paar"><dt>Nicht eingeben</dt><dd>Noten, Gesundheit, Vertrauliches über Personen. Volle Namen nur, wenn nötig.</dd></div>
+    <div class="paar"><dt>Speicherort</dt><dd>Datenbank in Europa. Namenslisten bleiben im eigenen Browser.</dd></div>
+    <div class="paar"><dt>Löschung</dt><dd>Sitzungen laufen ab, meist nach einem Monat (einstellbar). Jederzeit selbst löschbar.</dd></div>
+  </dl>
+  <p><a href="datenschutz.html">Alles zum Datenschutz</a></p>
+
+  <h2 id="hilfe">Hilfe</h2>
+  <p class="sub">Wenn etwas nicht geht.</p>
+  <dl>
+    <div class="paar"><dt>Ein Gerät kommt nicht hinein</dt><dd>Höchstens 100 Geräte können gleichzeitig verbunden sein, über alle Sitzungen zusammen. Beamer und Steuerung zählen mit. Nicht gebrauchte Tabs schliessen und nochmals versuchen.</dd></div>
+    <div class="paar"><dt>Der Code wird nicht gefunden</dt><dd>Der Code hat 5 Zeichen und enthält nie 0, O, 1, I oder L. Vielleicht ist die Sitzung abgelaufen.</dd></div>
+    <div class="paar"><dt>«Meine …» ist leer</dt><dd>Denselben Browser wie beim Erstellen verwenden.</dd></div>
+  </dl>
+</main>
+<footer>dachtaube.github.io · © dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a></footer>
+</body>
+</html>

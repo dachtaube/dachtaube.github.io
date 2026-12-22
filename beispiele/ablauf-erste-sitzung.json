@@ -1,0 +1,53 @@
+{
+ "ablaeufe": [
+  {
+   "name": "Erste Sitzung",
+   "toolbox": false,
+   "fragen": true,
+   "schlange": false,
+   "schritte": [
+    {
+     "typ": "checkin",
+     "art": "in",
+     "fokus": "alle",
+     "eigene": "",
+     "min": 0
+    },
+    {
+     "typ": "wortwolke",
+     "frage": "Was beschäftigt dich heute?",
+     "modus": "wolke",
+     "anzahl": 3,
+     "ergebnisse": "live",
+     "min": 0
+    },
+    {
+     "typ": "umfrage",
+     "frage": "Womit beginnen wir?",
+     "antworten": "Rückblick\nNeues Thema\nOffene Fragen",
+     "punkte": 1,
+     "vorschlaege": true,
+     "ergebnisse": "live",
+     "min": 0
+    },
+    {
+     "typ": "exitticket",
+     "frage": "Wie sicher fühle ich mich?",
+     "vorlage": "ampel",
+     "fragen": [
+      {
+       "typ": "ampel",
+       "text": "Wie sicher fühle ich mich?"
+      },
+      {
+       "typ": "text",
+       "text": "Was ist mir noch unklar?"
+      }
+     ],
+     "ergebnisse": "live",
+     "min": 0
+    }
+   ]
+  }
+ ]
+}
