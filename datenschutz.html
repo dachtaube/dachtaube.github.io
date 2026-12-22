@@ -25,6 +25,7 @@
   th,td{text-align:left;vertical-align:top;padding:.5rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--fg) 25%,transparent)}
   th{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
   footer{max-width:52rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7}
+  #kontakt button{font:inherit;color:inherit;background:var(--soft);border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:8px;padding:.15em .7em;cursor:pointer}
 </style>
 </head>
 <body>
@@ -35,6 +36,17 @@
 
   <h2>Verantwortlich</h2>
   <p>Die Leitung, die ein Tool einsetzt, entscheidet über dessen Einsatz. Betrieben wird die Webseite von Florian Zoller, «dachtaube» (<a href="https://github.com/dachtaube" rel="noopener" target="_blank">github.com/dachtaube</a>).</p>
+  <p>Kontakt: <span id="kontakt"><button type="button">E-Mail-Adresse anzeigen</button></span></p>
+  <script>
+  // Adresse nur verschlüsselt im Quelltext, erst auf Klick zusammengesetzt (gegen Adress-Sammler)
+  document.querySelector('#kontakt button').addEventListener('click', function () {
+    var t = [122,120,116,57,123,126,118,122,112,87,114,100,114,98,122,114,112,101,114,98,113,99,126,114,127,126,114,101,113].reverse().map(function (z) { return String.fromCharCode(z ^ 23); }).join('');
+    var a = document.createElement('a');
+    a.href = ['mail', 'to:'].join('') + t;
+    a.textContent = t;
+    document.getElementById('kontakt').replaceChildren(a);
+  });
+  </script>
 
   <h2>Was die Webseite selbst tut</h2>
   <ul>
