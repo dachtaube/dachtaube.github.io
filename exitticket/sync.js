@@ -1,20 +1,13 @@
 /* Exit-Ticket – gemeinsame Daten und Echtzeit-Abgleich
    ─────────────────────────────────────────────────────────
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
-   Feedbackboard (DB_URL und API_KEY wie in feedbackboard/sync.js).
+   Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Exit-Tickets liegen unter «tickets/<id>» (meta mit Titel und Fragen f1–f4, antworten mit den Antworten f1–f4), daneben «ticket-ablauf»,
    «ticket-geheim» und «ticket-leiter» (Ablauf, Kursleitungs-Schlüssel,
    weitere Kursleitungen). Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – das Exit-Ticket lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
-
-const DB_URL = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
-const API_KEY = 'AIzaSyBALMwZTVq0FdjoVch6k-KY_VjWLEIns64';
-/* Nur zum Testen mit dem Firebase-Emulator ändern */
-const AUTH_BASIS = 'https://identitytoolkit.googleapis.com';
-const TOKEN_BASIS = 'https://securetoken.googleapis.com';
-
 
 const TICKET_ID = /^[a-z0-9]{12}$/;
 const MAX_TITEL = 200, MAX_FRAGE = 160, MAX_TEXT = 200, MAX_FRAGEN = 4, MAX_ANTWORTEN = 600;
@@ -25,62 +18,7 @@ const MAX_TITEL = 200, MAX_FRAGE = 160, MAX_TEXT = 200, MAX_FRAGEN = 4, MAX_ANTW
 const UNSICHTBAR = /[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
 const bereinigeText = t => String(t == null ? '' : t).replace(UNSICHTBAR, ' ').replace(/\s+/g, ' ').trim();
 
-/* Adresse eines Pfads ab der Wurzel (ein ?ns=… am Ende bleibt erhalten) */
-function wurzelUrl(pfad, token, query) {
-  const [b, q] = DB_URL.split('?');
-  const parameter = [q, query, token ? 'auth=' + encodeURIComponent(token) : ''].filter(Boolean).join('&');
-  return b.replace(/\/+$/, '') + '/' + (pfad ? pfad + '.json' : '.json') + (parameter ? '?' + parameter : '');
-}
 const ticketUrl = (id, pfad, token) => wurzelUrl('tickets/' + id + (pfad ? '/' + pfad : ''), token);
-
-/* ── Anonyme Anmeldung (dieselbe Kennung wie beim Feedbackboard) ── */
-const ANMELDUNG = 'feedbackboard-anmeldung';
-let anmeldung = null, anmeldungLaeuft = null;
-try { anmeldung = JSON.parse(localStorage.getItem(ANMELDUNG)); } catch (e) {}
-
-async function token() {
-  if (!DB_URL || !API_KEY) return null;
-  /* Ein anderer Tab hat das Token vielleicht schon erneuert */
-  try { const g = JSON.parse(localStorage.getItem(ANMELDUNG)); if (g && g.ablauf > (anmeldung && anmeldung.ablauf || 0)) anmeldung = g; } catch (e) {}
-  if (anmeldung && anmeldung.idToken && anmeldung.ablauf - Date.now() > 5 * 60000) return anmeldung.idToken;
-  if (!anmeldungLaeuft) anmeldungLaeuft = holeToken().finally(() => { anmeldungLaeuft = null; });
-  return anmeldungLaeuft;
-}
-
-async function holeToken() {
-  let r, d;
-  if (anmeldung && anmeldung.refreshToken) {
-    r = await fetch(TOKEN_BASIS + '/v1/token?key=' + API_KEY, {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(anmeldung.refreshToken)
-    });
-    if (r.ok) {
-      d = await r.json();
-      anmeldung = { uid: d.user_id, idToken: d.id_token, refreshToken: d.refresh_token, ablauf: Date.now() + d.expires_in * 1000 };
-    }
-  }
-  /* Server kurz gestört: nicht gleich eine neue Kennung anlegen, sonst gehen
-     Kursleitung und eigene Beiträge verloren. Neu nur bei ungültiger Kennung (400). */
-  if (r && !r.ok && r.status !== 400) throw new Error('Anmeldung fehlgeschlagen (' + r.status + ')');
-  if (!r || !r.ok) {
-    r = await fetch(AUTH_BASIS + '/v1/accounts:signUp?key=' + API_KEY, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
-    });
-    if (!r.ok) throw new Error('Anmeldung fehlgeschlagen (' + r.status + ')');
-    d = await r.json();
-    anmeldung = { uid: d.localId, idToken: d.idToken, refreshToken: d.refreshToken, ablauf: Date.now() + d.expiresIn * 1000 };
-  }
-  try { localStorage.setItem(ANMELDUNG, JSON.stringify(anmeldung)); } catch (e) {}   // privater Modus: nur für diese Sitzung
-  return anmeldung.idToken;
-}
-
-function neueId(n) {
-  const z = 'abcdefghijkmnpqrstuvwxyz23456789';
-  const r = crypto.getRandomValues(new Uint8Array(n));
-  let s = '';
-  for (const b of r) s += z[b % z.length];
-  return s;
-}
 
 /* Kennung dieses Browsers: mit Anmeldung die Firebase-Kennung, sonst eine zufällige */
 async function meineKennung() {
@@ -113,24 +51,6 @@ function merkeTicketCode(id, code) {
   localStorage.setItem(MEINE, JSON.stringify(liste));
 }
 const schluesselVon = id => (meineTickets().find(u => u.id === id) || {}).k || null;
-
-/* ── Hilfen für den Datenbaum ─────────────────────────────── */
-const teile = pfad => pfad.split('/').filter(Boolean);
-function setzeIn(baum, pfad, wert) {
-  const p = teile(pfad);
-  if (!p.length) return wert === null ? {} : wert;
-  let k = baum;
-  for (let i = 0; i < p.length - 1; i++) {
-    if (typeof k[p[i]] !== 'object' || k[p[i]] === null) {
-      if (wert === null) return baum;
-      k[p[i]] = {};
-    }
-    k = k[p[i]];
-  }
-  if (wert === null) delete k[p[p.length - 1]];
-  else k[p[p.length - 1]] = wert;
-  return baum;
-}
 
 /* ── Verbindung zu einer Exit-Ticket ──────────────────────────────
    verbinde(id, {beiAenderung(baum), beiStatus(text, ok)})
