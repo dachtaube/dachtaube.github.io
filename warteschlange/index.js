@@ -25,7 +25,7 @@ function ladeKlassen() {
   return { aktiv: null, klassen: {}, raeume: {}, zoom: {} };
 }
 function speichereKlassen(d) {
-  try { localStorage.setItem(KLASSEN, JSON.stringify(d)); } catch (e) { toast('Klassen konnten nicht gespeichert werden.'); }
+  try { localStorage.setItem(KLASSEN, JSON.stringify(d)); } catch (e) { toast('Listen konnten nicht gespeichert werden.'); }
 }
 const neueKlassenId = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const gewaehlteKlasse = () => { const id = localStorage.getItem(klasseKey()) || ''; return ladeKlassen().klassen[id] ? id : ''; };
@@ -34,9 +34,9 @@ const zeilen = text => String(text || '').split('\n').map(z => z.trim()).filter(
 function zeichneKlassen() {
   const d = ladeKlassen(), id = gewaehlteKlasse(), sel = $('klasse');
   sel.textContent = '';
-  const ohne = new Option('Ohne Klassenliste', ''); sel.add(ohne);
+  const ohne = new Option('Ohne Namensliste', ''); sel.add(ohne);
   Object.entries(d.klassen).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), 'de'))
-    .forEach(([kid, k]) => sel.add(new Option(String(k.name || 'Klasse'), kid)));
+    .forEach(([kid, k]) => sel.add(new Option(String(k.name || 'Liste'), kid)));
   sel.value = id;
   ['klasse-umbenennen', 'klasse-loeschen', 'klasse-export'].forEach(b => { $(b).disabled = !id; });
   $('anzahl').textContent = zeilen($('namen').value).length;
@@ -64,7 +64,7 @@ function namenInKlasse() {
 $('namen').addEventListener('input', namenInKlasse);
 $('klasse').addEventListener('change', () => waehleKlasse($('klasse').value));
 $('klasse-neu').addEventListener('click', () => {
-  const name = (prompt('Name der neuen Klasse:', '') || '').trim();
+  const name = (prompt('Name der neuen Liste:', '') || '').trim();
   if (!name) return;
   const d = ladeKlassen(), id = neueKlassenId();
   d.klassen[id] = { name, namen: zeilen($('namen').value) };
@@ -77,7 +77,7 @@ $('klasse-neu').addEventListener('click', () => {
 $('klasse-umbenennen').addEventListener('click', () => {
   const id = gewaehlteKlasse(); if (!id) return;
   const d = ladeKlassen();
-  const name = (prompt('Neuer Name der Klasse:', d.klassen[id].name) || '').trim();
+  const name = (prompt('Neuer Name der Liste:', d.klassen[id].name) || '').trim();
   if (!name) return;
   d.klassen[id].name = name;
   speichereKlassen(d); zeichneKlassen();
@@ -85,7 +85,7 @@ $('klasse-umbenennen').addEventListener('click', () => {
 $('klasse-loeschen').addEventListener('click', () => {
   const id = gewaehlteKlasse(); if (!id) return;
   const d = ladeKlassen();
-  if (!confirm('Klasse «' + d.klassen[id].name + '» löschen? Sie verschwindet auch in der Toolbox, mit Raum und Sitzplan. Die Namen in dieser Warteschlange bleiben.')) return;
+  if (!confirm('Liste «' + d.klassen[id].name + '» löschen? Sie verschwindet auch in der Toolbox, mit Raum und Sitzplan. Die Namen in dieser Warteschlange bleiben.')) return;
   delete d.klassen[id];
   if (d.aktiv === id) d.aktiv = Object.keys(d.klassen)[0] || null;
   speichereKlassen(d);
@@ -199,13 +199,13 @@ async function start() {
   const m = location.hash.match(/s=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Steuerungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#s=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeSchlange(m[1], (meineSchlangen().find(u => u.id === m[1]) || {}).titel || '', k[1]);
         toast('Du leitest jetzt diese Warteschlange.');
-      } else toast('Dieser Lehrpersonen-Link ist ungültig oder die Warteschlange gibt es nicht mehr.');
+      } else toast('Dieser Steuerungs-Link ist ungültig oder die Warteschlange gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeSchlange(m[1]); else ladeEntwurf();
@@ -312,8 +312,8 @@ function textGeaendert(feld) {
 function zeichneNamenHinweis() {
   const n = namenListe($('namen').value).length;
   $('namen-hint').textContent = n
-    ? n + (n === 1 ? ' Name' : ' Namen') + '. Dieselben Klassen wie in der Toolbox. Die Namen bleiben ausserhalb der Datenbank.'
-    : 'Dieselben Klassen wie in der Toolbox. Leer: Alle schreiben ihren Namen selbst. Mit Liste bleiben die Namen ausserhalb der Datenbank.';
+    ? n + (n === 1 ? ' Name' : ' Namen') + '. Dieselben Listen wie in der Toolbox. Die Namen bleiben ausserhalb der Datenbank.'
+    : 'Dieselben Listen wie in der Toolbox. Leer: Alle schreiben ihren Namen selbst. Mit Liste bleiben die Namen ausserhalb der Datenbank.';
 }
 
 function zeichneEinstellungen() {
@@ -382,7 +382,7 @@ function zeichneStrahlHier() {
 /* ── Erstellen und Teilen ─────────────────────────────────── */
 async function erstelle() {
   const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
-  if (!titel) { $('titel').focus(); return toast('Bitte zuerst einen Titel eingeben, z. B. die Klasse.'); }
+  if (!titel) { $('titel').focus(); return toast('Bitte zuerst einen Titel eingeben, z. B. 2b oder Team.'); }
   if ($('erstellen-btn').disabled) return;   // Doppelklick: nur eine Warteschlange anlegen
   $('erstellen-btn').disabled = true;
   let ich;
@@ -509,12 +509,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['schlange-geheim/' + schlangeId]: k }); }
-    catch (e) { return toast('Für diese Warteschlange lässt sich hier kein Lehrpersonen-Link erstellen.'); }
+    catch (e) { return toast('Für diese Warteschlange lässt sich hier kein Steuerungs-Link erstellen.'); }
     merkeSchlange(schlangeId, stand.meta && stand.meta.titel, k);
   }
   const link = new URL('./#s=' + schlangeId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
 }
 
 /* ── Meine Warteschlangen──────────────────────────────────── */
@@ -545,7 +545,7 @@ function zeichneListe() {
     weg.className = 'btn btn-sec btn-klein';
     weg.textContent = 'Löschen';
     weg.onclick = async () => {
-      if (!confirm('Warteschlange «' + (u.titel || 'Warteschlange') + '» mit Klassenliste und allen Meldungen endgültig löschen? Link und QR-Code funktionieren danach nicht mehr.')) return;
+      if (!confirm('Warteschlange «' + (u.titel || 'Warteschlange') + '» mit Namensliste und allen Meldungen endgültig löschen? Link und QR-Code funktionieren danach nicht mehr.')) return;
       try {
         await loescheSchlange(u.id);
         vergissSchlange(u.id);

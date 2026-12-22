@@ -15,7 +15,7 @@
 
 <div class="kopf">
   <div class="kopfzeile">
-    <span class="kicker">Organisation im Klassenzimmer</span>
+    <span class="kicker">Organisation im Raum</span>
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Toolbox</h1>
@@ -26,17 +26,17 @@
   <div class="spalte" id="einstellungen">
 
     <div class="glass">
-      <div class="karten-titel">Klasse</div>
+      <div class="karten-titel">Liste</div>
       <div class="zeile">
-        <select id="klasse" style="flex:1;min-width:7rem;padding-left:.7em;padding-right:2em" aria-label="Klasse"></select>
-        <button class="btn btn-sec btn-icon" id="neu-btn" title="Neue Klasse" aria-label="Neue Klasse"><span data-ic="plus"></span></button>
-        <button class="btn btn-sec btn-icon" id="umbenennen-btn" title="Klasse umbenennen" aria-label="Klasse umbenennen"><span data-ic="stift"></span></button>
-        <button class="btn btn-sec btn-icon" id="loeschen-btn" title="Klasse löschen" aria-label="Klasse löschen"><span data-ic="papierkorb"></span></button>
-        <button class="btn btn-sec btn-icon" id="export-btn" title="Klasse exportieren" aria-label="Klasse exportieren"><span data-ic="export"></span></button>
-        <button class="btn btn-sec btn-icon" id="import-btn" title="Klasse importieren" aria-label="Klasse importieren"><span data-ic="import"></span></button>
+        <select id="klasse" style="flex:1;min-width:7rem;padding-left:.7em;padding-right:2em" aria-label="Liste"></select>
+        <button class="btn btn-sec btn-icon" id="neu-btn" title="Neue Liste" aria-label="Neue Liste"><span data-ic="plus"></span></button>
+        <button class="btn btn-sec btn-icon" id="umbenennen-btn" title="Liste umbenennen" aria-label="Liste umbenennen"><span data-ic="stift"></span></button>
+        <button class="btn btn-sec btn-icon" id="loeschen-btn" title="Liste löschen" aria-label="Liste löschen"><span data-ic="papierkorb"></span></button>
+        <button class="btn btn-sec btn-icon" id="export-btn" title="Liste exportieren" aria-label="Liste exportieren"><span data-ic="export"></span></button>
+        <button class="btn btn-sec btn-icon" id="import-btn" title="Liste importieren" aria-label="Liste importieren"><span data-ic="import"></span></button>
         <input type="file" id="import-datei" accept=".json,application/json" hidden>
       </div>
-      <label class="mit-abstand" for="namen">Schüler:innen · <span id="anzahl">0</span></label>
+      <label class="mit-abstand" for="namen">Personen · <span id="anzahl">0</span></label>
       <textarea id="namen" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
       <div class="hint">Nur in diesem Browser gespeichert. <span data-ic="export"></span> sichern, <span data-ic="import"></span> laden.</div>
       <div id="anwesenheit" hidden>
@@ -61,7 +61,7 @@
         <button class="btn btn-sec btn-icon" id="raum-import-btn" title="Raum importieren" aria-label="Raum importieren"><span data-ic="import"></span></button>
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
-      <div class="hint"><span data-ic="plus"></span> neuer Raum, <span data-ic="stift"></span> Tische setzen, <span data-ic="kopie"></span> Variante für eine Klasse, <span data-ic="export"></span> sichern. LP-Pult: Klick auf die Wandtafel. Änderungen gelten für alle Klassen mit diesem Raum.</div>
+      <div class="hint"><span data-ic="plus"></span> neuer Raum, <span data-ic="stift"></span> Tische setzen, <span data-ic="kopie"></span> Variante für eine Liste, <span data-ic="export"></span> sichern. Pult: Klick auf die Wandtafel. Änderungen gelten für alle Listen mit diesem Raum.</div>
     </div>
 
     <div class="glass">
@@ -76,7 +76,7 @@
         <label for="vorne" style="margin:0">Sitzen <span id="vorne-titel">vorne</span></label>
         <div class="umschalter" role="group" aria-label="Wo sitzen diese Personen?">
           <button data-vorne="vorne" class="aktiv">Vorne</button>
-          <button data-vorne="pult">Nahe LP-Pult</button>
+          <button data-vorne="pult">Nahe Pult</button>
         </div>
       </div>
       <textarea id="vorne" class="klein" placeholder="Chiara&#10;Jonas"></textarea>
@@ -95,8 +95,8 @@
           <div class="plan-datum" id="plan-datum"></div>
         </div>
         <div class="umschalter nur-editor" role="group" aria-label="Blickrichtung">
-          <button id="sicht-klasse" class="aktiv" title="Wandtafel oben: so sieht es die Klasse">Sicht Klasse</button>
-          <button id="sicht-lp" title="Wandtafel unten: so sieht es die Lehrperson vom Pult aus">Sicht Lehrperson</button>
+          <button id="sicht-klasse" class="aktiv" title="Wandtafel oben: so sieht es das Plenum">Sicht Plenum</button>
+          <button id="sicht-lp" title="Wandtafel unten: so sieht es die Leitung vom Pult aus">Sicht Leitung</button>
         </div>
       </div>
 

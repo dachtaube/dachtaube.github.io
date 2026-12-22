@@ -4,8 +4,8 @@
    Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Duelle liegen unter «duelle/<id>» (meta mit Karten und Einstellungen, spieler mit dem Team,
    lauf mit dem Stand der Runde, antw mit den Antworten), daneben «duell-ablauf»,
-   «duell-geheim» und «duell-leiter» (Ablauf, Lehrpersonen-Schlüssel,
-   weitere Lehrpersonen). Regeln: feedbackboard/database.rules.json.
+   «duell-geheim» und «duell-leiter» (Ablauf, Steuerungs-Schlüssel,
+   weitere Leitungen). Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – das Duell lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
@@ -23,7 +23,7 @@ async function meineKennung() {
   return id;
 }
 
-/* Duelle, die auf diesem Gerät erstellt wurden (Lehrperson) */
+/* Duelle, die auf diesem Gerät erstellt wurden (Leitung) */
 const MEINE = 'duell-meine';
 function meineDuelle() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -252,7 +252,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
+/* Leitung: Ersteller oder wer den Steuerungs-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return meineDuelle().some(u => u.id === id);

@@ -28,7 +28,7 @@ addEventListener('resize', () => beamer && einpassen());
 starte();
 
 async function starte() {
-  if (!BINGO_ID.test(bingoId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Lehrperson verwenden.');
+  if (!BINGO_ID.test(bingoId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Leitung verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde(bingoId, { beiAenderung, beiStatus });
@@ -58,7 +58,7 @@ function beiAenderung(baum) {
   document.title = (m.titel || 'Eisbrecher-Bingo') + ' · Eisbrecher-Bingo';
 
   if (!beamer) {
-    /* Karte wurde von der Lehrperson entfernt (neue Runde): neue Karte holen */
+    /* Karte wurde von der Leitung entfernt (neue Runde): neue Karte holen */
     if (hatteKarte && !daten.spieler[ich] && beigetreten) { beigetreten = false; toast('Neue Runde: Du bekommst eine neue Karte.'); }
     if (!daten.spieler[ich] && !beigetreten && !m.gesperrt && ich && aussagenListe(m).length >= (m.groesse === 16 ? 16 : 9)) trittBei();
     hatteKarte = !!daten.spieler[ich];

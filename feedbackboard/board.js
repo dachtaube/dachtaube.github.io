@@ -38,7 +38,7 @@ starte();
 
 async function starte() {
   if (!BOARD_ID.test(boardId)) {
-    melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Lehrperson verwenden.');
+    melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Leitung verwenden.');
     return;
   }
   try { ich = await meineKennung(); }

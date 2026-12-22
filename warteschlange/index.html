@@ -16,7 +16,7 @@
 
 <div class="kopf">
   <div class="kopfzeile">
-    <span class="kicker">Organisation im Klassenzimmer</span>
+    <span class="kicker">Organisation im Raum</span>
     <a class="kicker zur-start" href="../">← Holodeck</a>
   </div>
   <h1 class="title">Warteschlange</h1>
@@ -49,17 +49,17 @@
     </div>
 
     <div class="glass">
-      <div class="karten-titel">Klassenliste</div>
+      <div class="karten-titel">Namensliste</div>
       <div class="zeile klassen-zeile">
-        <select id="klasse" aria-label="Klasse"></select>
-        <button class="btn btn-sec btn-icon" id="klasse-neu" title="Neue Klasse" aria-label="Neue Klasse">＋</button>
-        <button class="btn btn-sec btn-icon" id="klasse-umbenennen" title="Klasse umbenennen" aria-label="Klasse umbenennen"><span class="ic ic-stift" aria-hidden="true"></span></button>
-        <button class="btn btn-sec btn-icon" id="klasse-loeschen" title="Klasse löschen" aria-label="Klasse löschen"><span class="ic ic-eimer" aria-hidden="true"></span></button>
-        <button class="btn btn-sec btn-icon" id="klasse-export" title="Klasse exportieren" aria-label="Klasse exportieren"><span class="ic ic-export" aria-hidden="true"></span></button>
-        <button class="btn btn-sec btn-icon" id="klasse-import" title="Klasse importieren" aria-label="Klasse importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
+        <select id="klasse" aria-label="Liste"></select>
+        <button class="btn btn-sec btn-icon" id="klasse-neu" title="Neue Liste" aria-label="Neue Liste">＋</button>
+        <button class="btn btn-sec btn-icon" id="klasse-umbenennen" title="Liste umbenennen" aria-label="Liste umbenennen"><span class="ic ic-stift" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="klasse-loeschen" title="Liste löschen" aria-label="Liste löschen"><span class="ic ic-eimer" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="klasse-export" title="Liste exportieren" aria-label="Liste exportieren"><span class="ic ic-export" aria-hidden="true"></span></button>
+        <button class="btn btn-sec btn-icon" id="klasse-import" title="Liste importieren" aria-label="Liste importieren"><span class="ic ic-import" aria-hidden="true"></span></button>
         <input type="file" id="import-datei" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
       </div>
-      <label class="steuer-label" for="namen" style="margin-top:.9rem">Schüler:innen · <span id="anzahl">0</span></label>
+      <label class="steuer-label" for="namen" style="margin-top:.9rem">Personen · <span id="anzahl">0</span></label>
       <textarea class="namen" id="namen" maxlength="4000" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
       <div class="hint" id="namen-hint"></div>
     </div>
@@ -116,11 +116,11 @@
         </div>
         <div class="gespeichert" id="gespeichert"></div>
         <div class="hint">Änderungen gelten sofort.</div>
-        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Lehrpersonen-Link.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Steuerungs-Link.</div>
         <div class="tipp" style="text-align:left">
-          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link</strong><br>
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Steuerungs-Link</strong><br>
           Damit steuerst du die Warteschlange auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
-          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Lehrpersonen-Link kopieren</button></div>
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Steuerungs-Link kopieren</button></div>
         </div>
       </div>
       <div class="tipp" id="testmodus" hidden>

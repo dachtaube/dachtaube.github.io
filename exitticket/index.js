@@ -72,13 +72,13 @@ async function start() {
   const m = location.hash.match(/t=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Steuerungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#t=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeTicket(m[1], (meineTickets().find(u => u.id === m[1]) || {}).frage || '', k[1]);
         toast('Du leitest jetzt dieses Exit-Ticket.');
-      } else toast('Dieser Lehrpersonen-Link ist ungültig oder das Exit-Ticket gibt es nicht mehr.');
+      } else toast('Dieser Steuerungs-Link ist ungültig oder das Exit-Ticket gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeTicket(m[1]); else ladeEntwurf();
@@ -242,7 +242,7 @@ function zeichneFragen() {
     inp.type = 'text';
     inp.maxLength = MAX_FRAGE;
     inp.value = z.text;
-    inp.placeholder = 'Frage an die Klasse';
+    inp.placeholder = 'Deine Frage';
     inp.setAttribute('aria-label', 'Frage ' + (i + 1));
     inp.addEventListener('input', () => frageText(z.key, inp.value));
     el.append(kopf, inp);
@@ -518,12 +518,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['ticket-geheim/' + ticketId]: k }); }
-    catch (e) { return toast('Für dieses Exit-Ticket lässt sich hier kein Lehrpersonen-Link erstellen.'); }
+    catch (e) { return toast('Für dieses Exit-Ticket lässt sich hier kein Steuerungs-Link erstellen.'); }
     merkeTicket(ticketId, stand.meta && stand.meta.frage, k);
   }
   const link = new URL('./#t=' + ticketId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

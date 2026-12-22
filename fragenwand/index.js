@@ -79,13 +79,13 @@ async function start() {
   const m = location.hash.match(/w=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Steuerungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#w=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeWand(m[1], (meineWaende().find(u => u.id === m[1]) || {}).titel || '', k[1]);
         toast('Du leitest jetzt diese Fragenwand.');
-      } else toast('Dieser Lehrpersonen-Link ist ungültig oder die Fragenwand gibt es nicht mehr.');
+      } else toast('Dieser Steuerungs-Link ist ungültig oder die Fragenwand gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeWand(m[1]); else ladeEntwurf();
@@ -138,7 +138,7 @@ function ladeWand(id) {
           if (ok) {
             verlaengere();
             if (!meineWaende().some(u => u.id === id && u.titel)) { merkeWand(id, stand.meta.titel); zeichneListe(); }
-            /* Wartende Fragen: nur für die Lehrperson lesbar */
+            /* Wartende Fragen: nur für die Leitung lesbar */
             eingangLive = verbinde('wand-eingang/' + id, {
               beiAenderung: b => { if (wandId === id) { eingang = b || {}; zeichneEingang(); } },
               beiStatus: () => {}
@@ -317,7 +317,7 @@ function exportiere() { sichereFragen(stand.meta, stand.fragen); }
 /* ── Erstellen und Teilen ─────────────────────────────────── */
 async function erstelle() {
   const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
-  if (!titel) { $('titel').focus(); return toast('Bitte zuerst einen Titel eingeben, z. B. die Klasse.'); }
+  if (!titel) { $('titel').focus(); return toast('Bitte zuerst einen Titel eingeben, z. B. 2b oder Team.'); }
   if ($('erstellen-btn').disabled) return;   // Doppelklick: nur eine Fragenwand anlegen
   $('erstellen-btn').disabled = true;
   let ich;
@@ -441,12 +441,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['wand-geheim/' + wandId]: k }); }
-    catch (e) { return toast('Für diese Fragenwand lässt sich hier kein Lehrpersonen-Link erstellen.'); }
+    catch (e) { return toast('Für diese Fragenwand lässt sich hier kein Steuerungs-Link erstellen.'); }
     merkeWand(wandId, stand.meta && stand.meta.titel, k);
   }
   const link = new URL('./#w=' + wandId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
 }
 
 /* ── Meine Fragenwände ────────────────────────────────────── */

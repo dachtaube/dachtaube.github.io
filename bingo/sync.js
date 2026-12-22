@@ -3,8 +3,8 @@
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
    Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Bingos liegen unter «bingos/<id>», daneben «bingo-ablauf»,
-   «bingo-geheim» und «bingo-leiter» (Ablauf, Lehrpersonen-Schlüssel,
-   weitere Lehrpersonen). Regeln: feedbackboard/database.rules.json.
+   «bingo-geheim» und «bingo-leiter» (Ablauf, Steuerungs-Schlüssel,
+   weitere Leitungen). Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – das Bingo lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
@@ -22,7 +22,7 @@ async function meineKennung() {
   return id;
 }
 
-/* Bingos, die auf diesem Gerät erstellt wurden (Lehrperson) */
+/* Bingos, die auf diesem Gerät erstellt wurden (Leitung) */
 const MEINE = 'bingo-meine';
 function meineBingos() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -251,7 +251,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
+/* Leitung: Ersteller oder wer den Steuerungs-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return meineBingos().some(u => u.id === id);

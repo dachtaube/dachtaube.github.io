@@ -151,7 +151,7 @@
 
 /* Speeddating: Zwei Reihen sitzen sich gegenüber, Reihe A bleibt
    sitzen, Reihe B rückt nach jeder Runde einen Platz weiter. Alles ergibt sich
-   aus Platz, Runde und Zeit. Mit Sitzung (?s=…) gibt die Lehrperson den Start für alle
+   aus Platz, Runde und Zeit. Mit Sitzung (?s=…) gibt die Leitung den Start für alle
    Handys vor (speeddating-sync.js); ohne Sitzung läuft alles lokal auf dem Gerät. */
 const FALLBACK = { titel: 'Kennenlernen', timer_sekunden: 180, fragen: [
   'Wie bist du zu diesem Kurs oder Team gekommen?',
@@ -267,7 +267,7 @@ function fehler() {
   document.body.classList.remove('beamer');
   $('footer').hidden = true;
   faerbe('fehler');
-  $('inhalt').innerHTML = '<h1>Diese Sitzung gibt es nicht (mehr).</h1><p class="lead">Sie ist abgelaufen, wurde beendet, oder der Link ist unvollständig. Frag die Lehrperson nach dem aktuellen QR-Code.</p>';
+  $('inhalt').innerHTML = '<h1>Diese Sitzung gibt es nicht (mehr).</h1><p class="lead">Sie ist abgelaufen, wurde beendet, oder der Link ist unvollständig. Frag die Leitung nach dem aktuellen QR-Code.</p>';
 }
 
 function merke() {
@@ -374,7 +374,7 @@ function zeichneHandy(st) {
       : '<div class="label">In dieser Runde</div><div class="partner">Pause</div>';
     h += '<p class="sitz">' + (info.mit ? esc(info.sitz) : 'Dir sitzt niemand gegenüber. Nutz die Zeit für Notizen oder schau bei einem Gespräch zu.') + '</p>';
     h += '<div class="frage-karte"><div class="label">Leitfrage</div><div class="frage-text">' + esc(frageZu(k)) + '</div></div>';
-    if (st.z === 'bereit') h += '<p class="lead">' + (sitzung ? 'Die Lehrperson startet die erste Runde, dann läuft hier alles von selbst.' : 'Sobald die Lehrperson «Los» sagt, tippst du unten auf «Los».') + '</p>';
+    if (st.z === 'bereit') h += '<p class="lead">' + (sitzung ? 'Die Leitung startet die erste Runde, dann läuft hier alles von selbst.' : 'Sobald die Leitung «Los» sagt, tippst du unten auf «Los».') + '</p>';
     if (st.z === 'wechsel' && platz.reihe === 'B') h += '<p class="lead">Reihe B rückt jetzt einen Stuhl weiter.</p>';
     if (notizen && st.z !== 'bereit') {
       const kk = st.z === 'wechsel' ? st.k : k;
@@ -467,7 +467,7 @@ function zeigeZeit(st) {
 }
 
 /* ── Steuerung ───────────────────────────────────────────── */
-/* Mit Sitzung schreibt nur die Lehrperson; alle Handys folgen live. */
+/* Mit Sitzung schreibt nur die Leitung; alle Handys folgen live. */
 function setzeStart(wert) {
   if (sitzung) {
     if (!leitung) return;

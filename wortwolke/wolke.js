@@ -26,7 +26,7 @@ addEventListener('resize', () => beamer && planeBeamer());
 starte();
 
 async function starte() {
-  if (!WOLKE_ID.test(wolkeId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Lehrperson verwenden.');
+  if (!WOLKE_ID.test(wolkeId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Leitung verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde(wolkeId, { beiAenderung, beiStatus });

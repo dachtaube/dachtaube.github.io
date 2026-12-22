@@ -32,6 +32,9 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 
 - Schweizer Rechtschreibung: kein ß, immer ss.
 - Anführungszeichen: Guillemets «…».
+- Kurz und einfach, keine Verdoppelungen.
+- Die Tools sollen auch für Teams, Kurse und Weiterbildungen passen: «Leitung» statt Lehr- oder Kursperson, «Steuerungs-Link», «Liste» statt Klasse, «Personen» oder «Teilnehmende» statt Schüler:innen. Schulische Inhalte (Vorlagen, Fragensätze) dürfen schulisch bleiben.
+- Nicht «Handy», wenn jedes Gerät gemeint ist: «Gerät» oder weglassen.
 
 ## Aufbau und gemeinsamer Code
 

@@ -126,7 +126,7 @@ let folge = [], pos = 0, richtig = 0, falsch = [], beantwortet = false;
 starte();
 
 async function starte() {
-  if (!DUELL_ID.test(duellId)) return melde('Dieser Link ist unvollständig. Bitte den Übungslink der Lehrperson verwenden.');
+  if (!DUELL_ID.test(duellId)) return melde('Dieser Link ist unvollständig. Bitte den Übungslink der Leitung verwenden.');
   let meta = null;
   try {
     if (!DB_URL) { const b = JSON.parse(localStorage.getItem('duell-test-' + duellId)); meta = b && b.meta; }

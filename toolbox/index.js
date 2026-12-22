@@ -46,7 +46,7 @@ function neueKlasse(name) {
 // Ältere oder unvollständige Daten auf das aktuelle Format bringen
 function normiereKlasse(x) {
   const k = Object.assign(neueKlasse(''), x && typeof x === 'object' ? x : {});
-  k.name = String(k.name || 'Klasse');
+  k.name = String(k.name || 'Liste');
   ['namen', 'plaetze', 'fix', 'abwesend', 'ziehAuswahl'].forEach(f => { if (!Array.isArray(k[f])) k[f] = []; });
   if (!Array.isArray(k.paare)) k.paare = autoPaare(k.plaetze);
   if (!k.plan || typeof k.plan !== 'object' || Array.isArray(k.plan)) k.plan = {};
@@ -67,7 +67,7 @@ function lade() {
     }
   } catch (e) { /* neu beginnen */ }
   const id = neueId();
-  return { aktiv: id, klassen: { [id]: neueKlasse('Meine Klasse') }, raeume: {}, zoom: {} };
+  return { aktiv: id, klassen: { [id]: neueKlasse('Meine Liste') }, raeume: {}, zoom: {} };
 }
 function speichere() {
   try { localStorage.setItem(SPEICHER, JSON.stringify(daten)); } catch (e) { /* privat-Modus */ }
@@ -346,7 +346,7 @@ function mischeJetzt() {
   if (bearbeiten) schalteBearbeiten(false);
   merkeEingaben();
   const k = kl();
-  if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!namenListe().length) return toast('Trag zuerst Namen ein.');
   if (!anwesend().length) return toast('Alle sind als abwesend markiert.');
   if (!k.plaetze.length) return toast('Setz zuerst Tische im Raum.');
   const ergebnis = berechne();
@@ -423,7 +423,7 @@ function zeichne(vorschauPlan) {
         z.classList.add('platz');
         const pk = partner.get(kk);
         if (pk) {
-          // Lage des Partners auf dem Bildschirm (in Sicht Lehrperson gespiegelt)
+          // Lage des Partners auf dem Bildschirm (in Sicht Leitung gespiegelt)
           const d = lp ? -1 : 1;
           if (pk === key(rr, cc + d)) z.classList.add('links');
           else if (pk === key(rr, cc - d)) z.classList.add('rechts');
@@ -553,7 +553,7 @@ function aendereGroesse() {
   zeichne();
 }
 
-// Änderungen an Tischen, Raster und LP-Pult in den gewählten Raum übernehmen
+// Änderungen an Tischen, Raster und Pult in den gewählten Raum übernehmen
 function raumNachfuehren() {
   const k = kl();
   const r = daten.raeume[k.raum];
@@ -616,7 +616,7 @@ function setzeTisch(k, p) {
     else { entferne(p); k.plaetze.push(p); }
     return raumGeaendert(k);
   }
-  // Zweiertisch: angeklicktes Feld + rechts (waagrecht) bzw. darunter (senkrecht), in Sicht Lehrperson gespiegelt
+  // Zweiertisch: angeklicktes Feld + rechts (waagrecht) bzw. darunter (senkrecht), in Sicht Leitung gespiegelt
   const lp = document.body.classList.contains('sicht-lp');
   const d = lp ? -1 : 1;
   const imRaster = (a, b) => a >= 0 && b >= 0 && a < k.reihen && b < k.spalten;
@@ -740,10 +740,10 @@ function zeichneTafel() {
   const pult = k.pult || 'mitte';
   const lp = document.body.classList.contains('sicht-lp');
   const reihenfolge = lp ? ['rechts', 'mitte', 'links'] : ['links', 'mitte', 'rechts'];
-  const marke = '<span class="pult-marke">LP-Pult</span>';
+  const marke = '<span class="pult-marke">Pult</span>';
   const html = reihenfolge.map(seite => {
     const aktiv = pult === seite ? ' aktiv' : '';
-    const titel = 'LP-Pult ' + (seite === 'mitte' ? 'in der Mitte' : seite) + ' vorne';
+    const titel = 'Pult ' + (seite === 'mitte' ? 'in der Mitte' : seite) + ' vorne';
     if (seite === 'mitte') return '<button class="seite' + aktiv + '" data-pult="mitte" title="' + titel + '">Wandtafel' + (aktiv ? marke : '') + '</button>';
     return '<button class="seite' + aktiv + '" data-pult="' + seite + '" title="' + titel + '">' + marke + '</button>';
   }).join('');
@@ -761,9 +761,9 @@ function zeichneTafel() {
 function zeigeVorneArt() {
   const art = kl().vorneArt || 'vorne';
   document.querySelectorAll('[data-vorne]').forEach(b => b.classList.toggle('aktiv', b.dataset.vorne === art));
-  $('vorne-titel').textContent = art === 'pult' ? 'nahe beim LP-Pult' : 'vorne';
+  $('vorne-titel').textContent = art === 'pult' ? 'nahe beim Pult' : 'vorne';
   $('vorne-hinweis').textContent = art === 'pult'
-    ? 'Diese Personen sitzen auf den Plätzen, die dem LP-Pult am nächsten sind. Die Position des LP-Pults wählst du mit einem Klick auf die Wandtafel.'
+    ? 'Diese Personen sitzen auf den Plätzen, die dem Pult am nächsten sind. Die Position des Pults wählst du mit einem Klick auf die Wandtafel.'
     : 'Diese Personen kommen in die ersten zwei Tischreihen.';
 }
 document.querySelectorAll('[data-vorne]').forEach(b => b.addEventListener('click', () => {
@@ -982,7 +982,7 @@ $('klasse').addEventListener('change', () => {
   speichere(); fuelleFormular();
 });
 $('neu-btn').addEventListener('click', () => {
-  const name = (prompt('Name der neuen Klasse:', '') || '').trim();
+  const name = (prompt('Name der neuen Liste:', '') || '').trim();
   if (!name) return;
   merkeEingaben();
   const k = neueKlasse(name);
@@ -995,17 +995,17 @@ $('neu-btn').addEventListener('click', () => {
   $('namen').focus();
 });
 $('umbenennen-btn').addEventListener('click', () => {
-  const name = (prompt('Neuer Name der Klasse:', kl().name) || '').trim();
+  const name = (prompt('Neuer Name der Liste:', kl().name) || '').trim();
   if (!name) return;
   kl().name = name;
   speichere(); fuelleFormular();
 });
 $('loeschen-btn').addEventListener('click', () => {
-  if (!confirm('Klasse «' + kl().name + '» mit Namen, Raum und Sitzplan löschen?')) return;
+  if (!confirm('Liste «' + kl().name + '» mit Namen, Raum und Sitzplan löschen?')) return;
   delete daten.klassen[daten.aktiv];
   const ids = Object.keys(daten.klassen);
   if (ids.length) daten.aktiv = ids[0];
-  else { const id = neueId(); daten.klassen[id] = neueKlasse('Meine Klasse'); daten.aktiv = id; }
+  else { const id = neueId(); daten.klassen[id] = neueKlasse('Meine Liste'); daten.aktiv = id; }
   speichere(); fuelleFormular();
 });
 
@@ -1233,7 +1233,7 @@ document.querySelectorAll('[data-zieh]').forEach(b => b.addEventListener('click'
 $('ziehen-btn').addEventListener('click', () => {
   const pool = ziehPool();
   const offen = pool.filter(n => !gezogene.includes(n));
-  if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!namenListe().length) return toast('Trag zuerst Namen ein.');
   if (!pool.length) return toast(ziehModus === 'auswahl' ? 'Wähl zuerst aus, aus wem gezogen wird.' : 'Niemand ist anwesend.');
   if (!offen.length) return toast('Alle sind drangekommen. «Zurücksetzen» beginnt von vorn.');
   const n = offen[Math.floor(Math.random() * offen.length)];
@@ -1321,7 +1321,7 @@ function bildeGruppen(namen, g, konflikt, zusammen) {
 }
 $('gruppen-btn').addEventListener('click', () => {
   const namen = anwesend();
-  if (!namenListe().length) return toast('Trag zuerst die Namen der Klasse ein.');
+  if (!namenListe().length) return toast('Trag zuerst Namen ein.');
   if (!namen.length) return toast('Niemand ist anwesend.');
   const g = zahl($('gruppengroesse').value, 2, 20, 3);
   $('gruppengroesse').value = g;

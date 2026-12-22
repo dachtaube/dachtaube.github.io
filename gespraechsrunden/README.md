@@ -15,7 +15,7 @@ In der Vorbereitung «Speeddating» einschalten und die Sitzung starten. Zwei Re
 
 - Die Teilnehmenden öffnen den QR-Code oder geben den Kurzcode auf der Startseite ein, wählen Reihe und Platz und sehen pro Runde ihr Gegenüber und ihren Platz.
 - Die Beamer-Ansicht (`speeddating.html?s=<id>&b=1`) zeigt nur an: Leitfrage, Timer, Paare und den Wechsel, ohne Knöpfe.
-- Gesteuert wird in der Vorbereitung (Abschnitt Speeddating, im Browser der Lehrperson): Los, Stopp, Runde vor und zurück. Alle Handys und der Beamer folgen live.
+- Gesteuert wird in der Vorbereitung (Abschnitt Speeddating, im Browser der Leitung): Los, Stopp, Runde vor und zurück. Alle Handys und der Beamer folgen live.
 - Gespeichert wird nur die Sitzung (Fragen, Einstellungen, Startzeit) in der Firebase-Datenbank, 24 Stunden lang (`speeddating-sync.js`, Regeln in `feedbackboard/database.rules.json`). Platz und Stichworte bleiben im Browser der Teilnehmenden.
 - Die Vorschau in der Vorbereitung läuft lokal ohne Sitzung.
 

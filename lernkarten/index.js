@@ -165,13 +165,13 @@ async function start() {
   const m = location.hash.match(/d=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Steuerungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#d=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeDuell(m[1], (meineDuelle().find(u => u.id === m[1]) || {}).titel || '', k[1]);
         toast('Du leitest jetzt dieses Duell.');
-      } else toast('Dieser Lehrpersonen-Link ist ungültig oder das Duell gibt es nicht mehr.');
+      } else toast('Dieser Steuerungs-Link ist ungültig oder das Duell gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeDuell(m[1]); else ladeEntwurf();
@@ -623,12 +623,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['duell-geheim/' + duellId]: k }); }
-    catch (e) { return toast('Für dieses Duell lässt sich hier kein Lehrpersonen-Link erstellen.'); }
+    catch (e) { return toast('Für dieses Duell lässt sich hier kein Steuerungs-Link erstellen.'); }
     merkeDuell(duellId, stand.meta && stand.meta.titel, k);
   }
   const link = new URL('./#d=' + duellId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

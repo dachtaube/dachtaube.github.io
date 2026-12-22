@@ -50,7 +50,7 @@ function geraeteId() {
   return id;
 }
 
-/* Boards, die auf diesem Gerät erstellt wurden (Lehrperson). */
+/* Boards, die auf diesem Gerät erstellt wurden (Leitung). */
 const MEINE = 'feedbackboard-meine';
 function meineBoards() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -385,7 +385,7 @@ function aufraeumen(meta, notes, mindest) {
   return neu;
 }
 
-/* ── Mehrere Stellen auf einmal ändern (Board, Ablauf, Schlüssel, Lehrpersonen) ──
+/* ── Mehrere Stellen auf einmal ändern (Board, Ablauf, Schlüssel, Leitungen) ──
    aenderungen: {'boards/<id>/meta': {...}, 'ablauf/<id>': 123, …}; null löscht. */
 async function schreibeWurzel(aenderungen) {
   if (!DB_URL) {
@@ -445,7 +445,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
+/* Leitung: Ersteller oder wer den Steuerungs-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return istMeinBoard(id);

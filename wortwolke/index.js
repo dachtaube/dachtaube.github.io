@@ -62,13 +62,13 @@ async function start() {
   const m = location.hash.match(/w=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Lehrpersonen-Link: Rechte für diese Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Steuerungs-Link: Rechte für diese Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#w=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeWolke(m[1], (meineWolken().find(u => u.id === m[1]) || {}).frage || '', k[1]);
         toast('Du leitest jetzt diese Wortwolke.');
-      } else toast('Dieser Lehrpersonen-Link ist ungültig oder die Wortwolke gibt es nicht mehr.');
+      } else toast('Dieser Steuerungs-Link ist ungültig oder die Wortwolke gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeWolke(m[1]); else ladeEntwurf();
@@ -347,12 +347,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['wolke-geheim/' + wolkeId]: k }); }
-    catch (e) { return toast('Für diese Wortwolke lässt sich hier kein Lehrpersonen-Link erstellen.'); }
+    catch (e) { return toast('Für diese Wortwolke lässt sich hier kein Steuerungs-Link erstellen.'); }
     merkeWolke(wolkeId, stand.meta && stand.meta.frage, k);
   }
   const link = new URL('./#w=' + wolkeId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

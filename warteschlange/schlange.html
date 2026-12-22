@@ -16,7 +16,7 @@
     --grund:#fff;--karte:#fff;--feld:#f4f4f1;
     --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
   }
-  /* Dunkelmodus (stellt die Lehrperson pro Warteschlange ein) */
+  /* Dunkelmodus (stellt die Leitung pro Warteschlange ein) */
   /* Hell: Grund in der Kachelfarbe (dunkles Blau), weisse Schrift, helle Signalfarben */
   body:not(.dunkel){--fg:#ffffff;--grund:#0027a9;--karte:#0027a9;--feld:#1a3db3;--linie:rgba(255,255,255,.28);--rot:#ff8f75;--gruen:#6fdc8c;--akzent:#ffffff;color-scheme:dark}
   body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--rot:#f07a62;--gruen:#5cc27a;color-scheme:dark}
@@ -275,7 +275,7 @@ setInterval(() => daten.meta && zeichne(), 20000);   // regelmässig neu zeichne
 starte();
 
 async function starte() {
-  if (!SCHLANGE_ID.test(schlangeId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Lehrperson verwenden.');
+  if (!SCHLANGE_ID.test(schlangeId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Leitung verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde(schlangeId, { beiAenderung, beiStatus });
@@ -305,7 +305,7 @@ function beiAenderung(baum) {
   document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#0027a9';
   document.title = (m.titel || 'Warteschlange') + ' · Warteschlange';
 
-  /* Die Lehrperson hat meine Meldung als erledigt markiert */
+  /* Die Leitung hat meine Meldung als erledigt markiert */
   const jetztDa = !!meineMeldung();
   if (hatteMeldung && !jetztDa && !selbstZurueck && !beamer) {
     toast('Erledigt – du bist nicht mehr in der Warteschlange.');
@@ -342,7 +342,7 @@ function zeichne() {
       $('pos-kicker').textContent = meine.art === 'fertig' ? 'Fertig gemeldet' : 'Deine Position';
       $('pos-gross').textContent = vor === 0 ? 'Du bist dran' : 'Nr. ' + (vor + 1) + ' von ' + liste.length;
       $('pos-text').textContent = vor === 0
-        ? 'Die Lehrperson kommt als Nächstes zu dir.'
+        ? 'Die Leitung kommt als Nächstes zu dir.'
         : (vor === 1 ? 'Noch 1 Person vor dir. ' : 'Noch ' + vor + ' Personen vor dir. ')
           + (meine.art === 'fertig' ? 'Du kannst schon eine Zusatzaufgabe anfangen.' : 'Arbeite weiter, wo es geht.');
       $('zurueck-btn').textContent = meine.art === 'fertig' ? 'Abmelden' : 'Frage zurückziehen';

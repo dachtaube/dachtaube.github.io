@@ -3,8 +3,8 @@
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
    Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Wortwolken liegen unter «wolken/<id>», daneben «wolke-ablauf»,
-   «wolke-geheim» und «wolke-leiter» (Ablauf, Lehrpersonen-Schlüssel,
-   weitere Lehrpersonen). Regeln: feedbackboard/database.rules.json.
+   «wolke-geheim» und «wolke-leiter» (Ablauf, Steuerungs-Schlüssel,
+   weitere Leitungen). Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – die Wortwolke lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
@@ -28,7 +28,7 @@ async function meineKennung() {
   return id;
 }
 
-/* Wortwolken, die auf diesem Gerät erstellt wurden (Lehrperson) */
+/* Wortwolken, die auf diesem Gerät erstellt wurden (Leitung) */
 const MEINE = 'wolke-meine';
 function meineWolken() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -256,7 +256,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
+/* Leitung: Ersteller oder wer den Steuerungs-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return meineWolken().some(u => u.id === id);

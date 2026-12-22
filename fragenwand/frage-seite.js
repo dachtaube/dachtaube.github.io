@@ -36,7 +36,7 @@ setInterval(() => daten.meta && zeichne(), 30000);   // Zeitangaben nachführen
 starte();
 
 async function starte() {
-  if (!WAND_ID.test(wandId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Lehrperson verwenden.');
+  if (!WAND_ID.test(wandId)) return zeigeMeldung('Dieser Link ist unvollständig. Bitte den Link, QR-Code oder Code der Leitung verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde('waende/' + wandId, { beiAenderung, beiStatus });
@@ -84,7 +84,7 @@ function zeichne() {
   $('stellen').hidden = beamer || geschlossen();
   $('name-feld').hidden = m.anonym !== false;
   $('stellen-hinweis').textContent = (m.anonym !== false ? 'Deine Frage erscheint anonym. ' : 'Der Name ist freiwillig. ')
-    + (m.moderation ? 'Die Lehrperson schaut sie zuerst an, dann wird sie für alle sichtbar.' : 'Sie ist sofort für alle sichtbar.');
+    + (m.moderation ? 'Die Leitung schaut sie zuerst an, dann wird sie für alle sichtbar.' : 'Sie ist sofort für alle sichtbar.');
   $('senden-btn').disabled = !ich;
 
   zeichneWartend();
@@ -170,7 +170,7 @@ async function stelle() {
   $('frage-text').value = '';
   $('zaehler').textContent = '0 / 500';
   if (navigator.vibrate) navigator.vibrate(15);
-  toast(m.moderation ? 'Gesendet. Die Lehrperson schaut sie zuerst an.' : 'Deine Frage ist da.');
+  toast(m.moderation ? 'Gesendet. Die Leitung schaut sie zuerst an.' : 'Deine Frage ist da.');
   zeichne();
 }
 

@@ -38,7 +38,7 @@ function einpassen() {
 starte();
 
 async function starte() {
-  if (!DUELL_ID.test(duellId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Lehrperson verwenden.');
+  if (!DUELL_ID.test(duellId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Leitung verwenden.');
   try { ich = await meineKennung(); }
   catch (e) { ich = null; beiStatus('Anmeldung fehlgeschlagen', false); }
   verbindung = verbinde(duellId, { beiAenderung, beiStatus });
@@ -125,7 +125,7 @@ function zeichneHandy() {
   const fokus = document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement.value : null;
   box.innerHTML = '';
   if (l.phase === 'bereit') {
-    box.append(el('p', 'hinweis', 'Du bist dabei. Sobald die Lehrperson die Runde startet, erscheint hier die erste Frage.'));
+    box.append(el('p', 'hinweis', 'Du bist dabei. Sobald die Leitung die Runde startet, erscheint hier die erste Frage.'));
     return;
   }
   if (l.phase === 'ende') {
@@ -181,7 +181,7 @@ function zeichneHandy() {
         box.appendChild(f);
         if (fokus !== null) { inp.value = fokus; inp.focus(); }
       }
-    } else box.append(el('p', 'hinweis', 'Überlege dir die Antwort. Gleich zeigt die Lehrperson die Lösung, dann sagst du, ob du es gewusst hast.'));
+    } else box.append(el('p', 'hinweis', 'Überlege dir die Antwort. Gleich zeigt die Leitung die Lösung, dann sagst du, ob du es gewusst hast.'));
     if (mein && l.m !== 'selbst') box.append(el('p', 'hinweis', 'Warte, bis alle geantwortet haben oder die Zeit abgelaufen ist.'));
     return;
   }

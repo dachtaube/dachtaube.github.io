@@ -59,13 +59,13 @@ async function start() {
   const m = location.hash.match(/u=([a-z0-9]{12})/);
   const k = location.hash.match(/k=([a-z0-9]{16,40})/);
   if (m && k) {
-    /* Lehrpersonen-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
+    /* Steuerungs-Link: Rechte für diesen Browser holen, Schlüssel aus der Adresse entfernen */
     history.replaceState(null, '', '#u=' + m[1]);
     try {
       if (await werdeLeitung(m[1], k[1])) {
         merkeUmfrage(m[1], (meineUmfragen().find(u => u.id === m[1]) || {}).frage || '', k[1]);
         toast('Du leitest jetzt diese Umfrage.');
-      } else toast('Dieser Lehrpersonen-Link ist ungültig oder die Umfrage gibt es nicht mehr.');
+      } else toast('Dieser Steuerungs-Link ist ungültig oder die Umfrage gibt es nicht mehr.');
     } catch (e) { toast('Anmeldung fehlgeschlagen (' + e.message + ').'); }
   }
   if (m) ladeUmfrage(m[1]); else ladeEntwurf();
@@ -424,12 +424,12 @@ async function kopiereLeitungsLink() {
   if (!k) {
     k = neueId(24);
     try { await schreibeWurzel({ ['umfrage-geheim/' + umfrageId]: k }); }
-    catch (e) { return toast('Für diese Umfrage lässt sich hier kein Lehrpersonen-Link erstellen.'); }
+    catch (e) { return toast('Für diese Umfrage lässt sich hier kein Steuerungs-Link erstellen.'); }
     merkeUmfrage(umfrageId, stand.meta && stand.meta.frage, k);
   }
   const link = new URL('./#u=' + umfrageId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Lehrpersonen-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Lehrpersonen-Link (gut aufbewahren):', link); }
+  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
+  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
 }
 
 /* ── Export ────────────────────────────────────────────────── */

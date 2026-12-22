@@ -3,8 +3,8 @@
    Nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das
    Feedbackboard (Adresse und Schlüssel in ../firebase-kern.js).
    Die Warteschlangen liegen unter «schlangen/<id>», daneben «schlange-ablauf»,
-   «schlange-geheim» und «schlange-leiter» (Ablauf, Lehrpersonen-Schlüssel,
-   weitere Lehrpersonen). Regeln: feedbackboard/database.rules.json.
+   «schlange-geheim» und «schlange-leiter» (Ablauf, Steuerungs-Schlüssel,
+   weitere Leitungen). Regeln: feedbackboard/database.rules.json.
    DB_URL leer: Testmodus – die Warteschlange lebt nur in diesem Browser,
    synchronisiert aber zwischen mehreren Tabs. */
 'use strict';
@@ -22,7 +22,7 @@ async function meineKennung() {
   return id;
 }
 
-/* Warteschlangen, die auf diesem Gerät erstellt wurden (Lehrperson) */
+/* Warteschlangen, die auf diesem Gerät erstellt wurden (Leitung) */
 const MEINE = 'schlange-meine';
 function meineSchlangen() {
   try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
@@ -41,7 +41,7 @@ function merkeSchlangeCode(id, code) {
   u.c = code;
   localStorage.setItem(MEINE, JSON.stringify(liste));
 }
-/* Klassenliste: nur lokal im Browser der Lehrperson. In der Datenbank stehen nur Nummern (1, 2, 3 …). */
+/* Klassenliste: nur lokal im Browser der Leitung. In der Datenbank stehen nur Nummern (1, 2, 3 …). */
 const NAMENLISTE = id => 'schlange-namenliste-' + id;
 function lokaleNamen(id) {
   try { const l = JSON.parse(localStorage.getItem(NAMENLISTE(id))); return Array.isArray(l) ? l.map(String) : []; } catch (e) { return []; }
@@ -279,7 +279,7 @@ async function raeumeAuf() {
   return weg;
 }
 
-/* Lehrperson: Ersteller oder wer den Lehrpersonen-Link geöffnet hat */
+/* Leitung: Ersteller oder wer den Steuerungs-Link geöffnet hat */
 async function binLeitung(id, meta, ich) {
   if (meta && meta.owner && meta.owner === ich) return true;
   if (!DB_URL || !API_KEY) return meineSchlangen().some(u => u.id === id);
