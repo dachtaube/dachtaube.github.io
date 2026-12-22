@@ -55,6 +55,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - `firebase-kern.js` (Wurzel): Adresse und Schlüssel der Datenbank, anonyme Anmeldung, Zeitstempel, Datenbaum-Hilfen. Wird vor dem `sync.js` des Tools geladen. `DB_URL` leer = Testmodus ohne Datenbank.
 - `gemeinsam.js` (Wurzel): `toast`, `codeFett`, `qrBildFuer`. Braucht ein Element mit der Kennung `toast`.
 - `kurzcode.js`, `qr.js`, `statistik.js`: Kurzcode, QR-Code, Nutzungszähler.
+- `wunsch.js`: Knopf «Idee oder Fehler?» auf den Vorbereitungsseiten, neue Seiten binden ihn nach `statistik.js` ein (Name auch in dessen `TOOLS`). Gelesen wird in `wunschbox.html` mit geheimem Link.
 - Datenbankregeln für alle Tools: `feedbackboard/database.rules.json`. Nach jeder Änderung müssen sie in der Firebase-Konsole neu veröffentlicht werden.
 
 ## Ablauf

@@ -6,7 +6,7 @@
 
    DB_URL leer: Testmodus – alles lebt nur in diesem Browser, mehrere Tabs
    synchronisieren sich. Die Adresse steht nur hier; Ausnahmen, die kein
-   sync.js laden: kurzcode.js, statistik.js und statistik.html. */
+   sync.js laden: kurzcode.js, statistik.js und wunsch.js. */
 'use strict';
 
 const DB_URL = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';

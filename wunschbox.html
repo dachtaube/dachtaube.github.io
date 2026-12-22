@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Wunschbox · Holodeck</title>
+<link rel="stylesheet" href="schriften/schrift.css">
+<style>
+  :root{--bg:#26282b;--fg:#f2f2f2;--sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:var(--sans);background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;line-height:1.45}
+  main{max-width:60rem;margin:0 auto;padding:1.8rem 1.2rem 3rem}
+  a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.15em}
+  .kicker{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.85;margin-bottom:.7rem;text-align:right}
+  .kicker a{text-decoration:none}
+  h1{font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.8rem,7vw,3rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;display:inline-block;margin:0 0 1.4rem}
+  .leiste{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1.4rem}
+  button{display:inline-flex;align-items:center;gap:.45em;font:700 .8rem var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--fg);background:transparent;border:2px solid var(--fg);min-height:2.4rem;padding:0 1em;cursor:pointer}
+  button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+  button:focus-visible,a:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+  .leiste button{border-radius:99px}
+  .leiste .rechts{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap}
+  .leiste .rechts button{border-radius:.45em}
+  article{border:2px solid color-mix(in srgb,var(--fg) 30%,transparent);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:.8rem;padding:1rem 1.2rem;margin-bottom:.8rem}
+  .meta{display:flex;gap:.3rem .8rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+  .meta .wann{margin-left:auto;opacity:.75}
+  .art{font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;border-radius:99px;padding:.2em .8em;color:#1c1c1c;background:#8fc1ef}
+  .art.fehler{background:#ef6f53}
+  article p{font-size:1.1rem;margin:.6rem 0 .8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .status{display:flex}
+  .status button{border-width:1.5px;min-height:2rem;font-size:.72rem;margin-left:-1.5px}
+  .status button:first-child{border-radius:.45em 0 0 .45em;margin:0}
+  .status button:last-child{border-radius:0 .45em .45em 0}
+  .meldung{min-height:1.5em}
+  .tabelle{overflow-x:auto;margin:1.2rem 0}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--fg) 25%,transparent);white-space:nowrap}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
+  th.z,td.z{text-align:right;font-variant-numeric:tabular-nums}
+  tfoot td{font-weight:800;border-bottom:0;border-top:.14em solid var(--fg)}
+  td.verlauf{width:30%;min-width:9rem}
+  .balken{display:flex;align-items:flex-end;gap:1px;height:1.6rem}
+  .balken i{flex:1;background:var(--fg);min-height:1px;opacity:.85}
+  .balken i.null{opacity:.25}
+  .reiter{display:flex;gap:1.4rem;margin-bottom:1.2rem;border-bottom:1px solid color-mix(in srgb,var(--fg) 30%,transparent)}
+  .reiter button{border:0;border-bottom:.2em solid transparent;background:transparent;color:var(--fg);padding:0;opacity:.65;font-size:.9rem}
+  .reiter button[aria-pressed=true]{border-bottom-color:var(--fg);background:transparent;color:var(--fg);opacity:1}
+  .ic{display:inline-block;width:1.05em;height:1.05em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .ic-neu-laden{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3Cpath d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'/%3E%3Cpath d='M8 16H3v5'/%3E%3C/svg%3E")}
+  .ic-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
+  footer{max-width:60rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+  <span class="kicker"><a href="index.html">← <img src="favicon.svg" alt="" width="16" height="17" style="height:1.7em;width:auto;vertical-align:-.52em;margin:0 .45em 0 .2em">Holodeck</a></span>
+  <h1>Wunschbox</h1>
+  <div id="inhalt" hidden>
+  <nav class="reiter" aria-label="Bereich">
+    <button type="button" id="reiter-wuensche" aria-pressed="true">Wünsche</button>
+    <button type="button" id="reiter-nutzung" aria-pressed="false">Nutzung</button>
+  </nav>
+  <div class="leiste">
+    <span id="filter" style="display:contents"></span>
+    <span class="rechts">
+      <button type="button" id="neu"><span class="ic ic-neu-laden" aria-hidden="true"></span> Aktualisieren</button>
+      <button type="button" id="csv"><span class="ic ic-download" aria-hidden="true"></span> Tabelle (CSV)</button>
+    </span>
+  </div>
+  <div id="liste"></div>
+  <section id="nutzung" hidden>
+    <p>Aufrufe pro Browser-Tab und Tag, anonym. Ohne Teilnahmeseiten.</p>
+    <div class="tabelle">
+    <table>
+      <thead><tr><th>Tool</th><th class="z">Heute</th><th class="z">7 Tage</th><th class="z">30 Tage</th><th class="z">Total</th><th>Letzte 30 Tage</th></tr></thead>
+      <tbody id="zeilen"></tbody>
+      <tfoot id="summe"></tfoot>
+    </table>
+    </div>
+    <p class="meldung" id="nutzung-meldung" aria-live="polite"></p>
+  </section>
+  </div>
+  <p class="meldung" id="meldung" aria-live="polite">Lade …</p>
+</main>
+<footer>dachtaube.github.io · © dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="datenschutz.html">Datenschutz</a></footer>
+<script src="firebase-kern.js"></script>
+<script src="nutzung.js"></script>
+<script src="wunschbox.js"></script>
+</body>
+</html>

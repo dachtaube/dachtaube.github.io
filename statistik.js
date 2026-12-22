@@ -10,7 +10,7 @@
 
    In der Datenbank: statistik/<tool>/<JJJJ-MM-TT> = Anzahl (Regeln:
    feedbackboard/database.rules.json; die Zahl lässt sich nur um 1 erhöhen).
-   Anzeige: statistik.html */
+   Anzeige: wunschbox.html, Reiter «Nutzung» */
 (function () {
   'use strict';
   try {
