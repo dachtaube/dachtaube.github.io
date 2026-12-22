@@ -8,7 +8,7 @@ let live = null;             // Verbindung zur geladenen Warteschlange
 let stand = { meta: null, meldungen: {} };
 let bekannte = null;         // Ids beim letzten Stand (für den Signalton)
 let speicherTimer = null;
-let tonAn = localStorage.getItem('schlange-ton-an') !== 'aus';
+let tonAn = localStorage.getItem('schlange-ton-an') === 'an';
 
 $('testmodus').hidden = !!DB_URL;
 $('titel').addEventListener('input', () => textGeaendert('titel'));
