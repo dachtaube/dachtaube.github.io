@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#146c68">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Standpunkt-Linie vorbereiten</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="index.css">
+<script src="../gemeinsam.js"></script>
+<script src="../statistik.js" data-tool="standpunkt" defer></script>
+<script src="../wunsch.js" defer></script>
+</head>
+<body>
+
+<div class="kopf">
+  <div class="kopfzeile">
+    <span class="kicker">Vorbereitung</span>
+    <a class="kicker zur-start" href="../">← <img src="../favicon.svg" alt="" width="16" height="17" style="height:1.7em;width:auto;vertical-align:-.52em;margin:0 .45em 0 .2em">Holodeck</a>
+  </div>
+  <h1 class="title">Standpunkt-Linie</h1>
+  <p class="lead">Eine These, jede Person setzt einen Punkt. Diskutieren, neu setzen.</p>
+</div>
+
+<main>
+  <div class="spalte">
+    <div class="glass">
+      <div class="karten-titel">These</div>
+      <textarea id="frage" rows="2" maxlength="160" placeholder="z. B. Sollen Geräte in Pausen erlaubt sein?" aria-label="These"></textarea>
+    </div>
+
+    <div class="glass">
+      <div class="karten-titel">Ansicht auf dem Beamer</div>
+      <div class="presets">
+        <button class="preset" id="ansicht-huegel">Hügel</button>
+        <button class="preset" id="ansicht-stroemung">Strömung</button>
+        <button class="preset" id="ansicht-wege">Wege</button>
+        <button class="preset" id="ansicht-kometen">Kometen</button>
+      </div>
+      <div class="hint">Strömung, Wege und Kometen zeigen die Verschiebung nach der 2. Runde.</div>
+    </div>
+
+    <div class="glass" id="meine-box">
+      <div class="karten-titel">Meine Linien</div>
+      <div id="liste"></div>
+      <div class="hint" id="liste-leer">Noch nichts auf diesem Gerät.</div>
+    </div>
+  </div>
+
+  <div class="spalte">
+    <div class="glass" id="qr-box">
+      <div class="karten-titel">Teilen</div>
+      <div id="vor-erstellen">
+        <button class="btn btn-link" id="erstellen-btn">Standpunkt-Linie erstellen</button>
+        <div class="hint">Du erhältst Link und QR-Code. Wird automatisch gelöscht (änderbar).</div>
+      </div>
+      <div id="nach-erstellen" hidden>
+        <div id="qr-bild"></div>
+        <div class="zeile" style="margin-top:.9rem;justify-content:center">
+          <button class="btn btn-link" id="gross-btn"><span class="ic ic-vollbild" aria-hidden="true"></span> QR-Code gross</button>
+          <a class="btn btn-link" id="oeffnen-btn" target="_blank" rel="noopener">Seite öffnen</a>
+          <button class="btn btn-link" id="beamer-btn" title="Zweites Fenster für den Beamer öffnen"><span class="ic ic-beamer" aria-hidden="true"></span> Beamer</button>
+          <button class="btn btn-link" id="qr-beamer-btn" aria-pressed="true" title="QR-Code in der Ecke des Beamers ein- oder ausblenden"><span class="ic ic-auge-zu" aria-hidden="true"></span> <span id="qr-beamer-text">QR-Code auf Beamer ausblenden</span></button>
+        </div>
+        <div class="code-feld" id="code-feld" hidden>
+          <span class="steuer-label">Code · auf <span class="adresse" id="code-adresse"></span> eingeben</span>
+          <div class="code-wert" id="code-wert"></div>
+        </div>
+        <div class="link-feld" id="link-feld"></div>
+        <div class="zeile" style="margin-top:12px;justify-content:center">
+          <button class="btn btn-sec" id="kopieren-btn"><span class="ic ic-link" aria-hidden="true"></span> Link kopieren</button>
+          <button class="btn btn-sec" id="neue-btn">＋ Neu</button>
+        </div>
+        <div class="gespeichert" id="gespeichert"></div>
+        <div class="hint">Änderungen gelten sofort.</div>
+        <div class="tipp" id="keine-leitung" hidden><strong>Achtung:</strong> Änderungen werden hier nicht gespeichert. Öffne zuerst den Steuerungs-Link.</div>
+        <div class="tipp" style="text-align:left">
+          <strong><span class="ic ic-schluessel" aria-hidden="true"></span> Steuerungs-Link</strong><br>
+          Damit steuerst du auch in einem anderen Browser. Gut aufbewahren, nicht weitergeben.
+          <div class="zeile" style="margin-top:.6rem"><button class="btn btn-sec btn-klein" id="leitung-btn"><span class="ic ic-schluessel" aria-hidden="true"></span> Steuerungs-Link kopieren</button></div>
+        </div>
+      </div>
+      <div class="tipp" id="testmodus" hidden>
+        <strong>Testmodus</strong> ohne Datenbank: funktioniert nur in diesem Browser.
+      </div>
+    </div>
+
+    <div class="glass" id="steuerung" hidden>
+      <div class="karten-titel">Live-Steuerung</div>
+      <div class="steuer-teil">
+        <span class="steuer-label" id="runde-label">1. Runde</span>
+        <div class="summe" id="summe"></div>
+        <div class="zeile" style="margin-top:.8rem">
+          <button class="btn btn-link" id="zeigen-btn">Ergebnis zeigen</button>
+          <button class="btn btn-sec" id="runde-btn">2. Runde starten</button>
+        </div>
+        <div class="hint">Solange das Ergebnis sichtbar ist, kann niemand setzen. In der 2. Runde bleibt stehen, wer nicht neu setzt.</div>
+        <div class="zeile" style="margin-top:.8rem"><button class="btn btn-sec btn-klein" id="neu-btn">Alle Punkte löschen</button></div>
+      </div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Automatisch löschen nach</span>
+        <div class="presets" id="fristen"></div>
+        <div class="hint" id="frist-info"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../firebase-kern.js"></script>
+<script src="../sitzung.js"></script>
+<script src="../qr.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="../leitung.js"></script>
+<script src="sync.js"></script>
+<script src="index.js"></script>
+</body>
+</html>

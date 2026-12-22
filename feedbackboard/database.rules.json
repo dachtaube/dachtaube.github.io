@@ -25,7 +25,7 @@
     "statistik": {
       ".read": true,
       "$tool": {
-        ".validate": "$tool.matches(/^(startseite|toolbox|gespraechsrunden|feedbackboard|checkin|umfrage|warteschlange|eilemitweile|fragenwand|wortwolke|bingo|exitticket|lernkarten)$/)",
+        ".validate": "$tool.matches(/^(startseite|toolbox|gespraechsrunden|feedbackboard|checkin|umfrage|warteschlange|eilemitweile|fragenwand|wortwolke|bingo|exitticket|lernkarten|standpunkt|brief)$/)",
         "$tag": {
           ".write": "$tag.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)",
           ".validate": "newData.isNumber()"
@@ -464,13 +464,175 @@
         }
       }
     },
+    "standpunkte": {
+      "$w": {
+        ".read": "$w.matches(/^[a-z0-9]{12}$/) && (!root.child('standpunkt-ablauf').child($w).exists() || root.child('standpunkt-ablauf').child($w).val() > now)",
+        ".write": "auth != null && !newData.exists() && ((root.child('standpunkte').child($w).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child($w).child(auth.uid).exists()) || root.child('standpunkt-ablauf').child($w).val() < now)",
+        "meta": {
+          ".write": "auth != null && $w.matches(/^[a-z0-9]{12}$/) && (data.exists() ? (root.child('standpunkte').child($w).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child($w).child(auth.uid).exists()) : newData.child('owner').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['frage', 'owner', 'runde'])",
+          "frage": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 160"
+          },
+          "owner": {
+            ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "runde": {
+            ".validate": "newData.val() === 1 || newData.val() === 2"
+          },
+          "zeigen": {
+            ".validate": "newData.isBoolean()"
+          },
+          "qr": {
+            ".validate": "newData.isBoolean()"
+          },
+          "ansicht": {
+            ".validate": "newData.val() === 'huegel' || newData.val() === 'stroemung' || newData.val() === 'wege' || newData.val() === 'kometen'"
+          },
+          "frist": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "ablauf": {
+            ".validate": "newData.isNumber()"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
+          },
+          "$andere": {
+            ".validate": false
+          }
+        },
+        "punkte": {
+          "$g": {
+            ".write": "auth != null && root.child('standpunkte').child($w).child('meta').exists() && (!root.child('standpunkt-ablauf').child($w).exists() || root.child('standpunkt-ablauf').child($w).val() > now) && ((root.child('standpunkte').child($w).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child($w).child(auth.uid).exists()) && !newData.exists() || ($g === auth.uid && newData.exists() && root.child('standpunkte').child($w).child('meta').child('zeigen').val() !== true))",
+            ".validate": "newData.hasChildren()",
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 === 0 && (newData.val() === data.val() || root.child('standpunkte').child($w).child('meta').child('runde').val() === 1)"
+            },
+            "b": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 === 0 && (newData.val() === data.val() || root.child('standpunkte').child($w).child('meta').child('runde').val() === 2)"
+            },
+            "$andere": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "standpunkt-ablauf": {
+      "$w": {
+        ".read": "auth != null",
+        ".write": "auth != null && (newData.exists() ? (newData.parent().parent().child('standpunkte').child($w).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child($w).child(auth.uid).exists()) : ((root.child('standpunkte').child($w).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child($w).child(auth.uid).exists()) || data.val() < now))",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "standpunkt-geheim": {
+      "$w": {
+        ".write": "auth != null && (newData.exists() ? (!data.exists() && newData.parent().parent().child('standpunkte').child($w).child('meta/owner').val() === auth.uid) : ((root.child('standpunkte').child($w).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child($w).child(auth.uid).exists()) || root.child('standpunkt-ablauf').child($w).val() < now))",
+        ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+      }
+    },
+    "standpunkt-leiter": {
+      "$w": {
+        ".write": "auth != null && !newData.exists() && ((root.child('standpunkte').child($w).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child($w).child(auth.uid).exists()) || root.child('standpunkt-ablauf').child($w).val() < now)",
+        "$uid": {
+          ".read": "auth != null && $uid === auth.uid",
+          ".write": "auth != null && $uid === auth.uid && newData.exists() && root.child('standpunkt-geheim').child($w).exists() && newData.val() === root.child('standpunkt-geheim').child($w).val()",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+    "briefe": {
+      "$w": {
+        ".write": "auth != null && !newData.exists() && ((root.child('briefe').child($w).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child($w).child(auth.uid).exists()) || root.child('brief-ablauf').child($w).val() < now)",
+        "stand": {
+          ".read": "$w.matches(/^[a-z0-9]{12}$/) && (!root.child('brief-ablauf').child($w).exists() || root.child('brief-ablauf').child($w).val() > now)",
+          "meta": {
+            ".write": "auth != null && $w.matches(/^[a-z0-9]{12}$/) && (data.exists() ? (root.child('briefe').child($w).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child($w).child(auth.uid).exists()) : newData.child('owner').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['frage', 'owner', 'ab', 'ablauf'])",
+            "frage": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 160"
+            },
+            "owner": {
+              ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "qr": {
+              ".validate": "newData.isBoolean()"
+            },
+            "ab": {
+              ".validate": "newData.isNumber()"
+            },
+            "ablauf": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 31968000000"
+            },
+            "code": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
+            },
+            "$andere": {
+              ".validate": false
+            }
+          },
+          "marken": {
+            "$m": {
+              ".write": "auth != null && $m.matches(/^[a-z0-9]{12}$/) && !data.exists() && root.child('briefe').child($w).child('stand/meta').exists() && (!root.child('brief-ablauf').child($w).exists() || root.child('brief-ablauf').child($w).val() > now)",
+              ".validate": "newData.val() === true"
+            }
+          }
+        },
+        "post": {
+          "$p": {
+            ".read": "$p.matches(/^[a-f0-9]{32}$/) && root.child('briefe').child($w).child('stand/meta').child('ab').val() <= now && (!root.child('brief-ablauf').child($w).exists() || root.child('brief-ablauf').child($w).val() > now)",
+            ".write": "auth != null && $p.matches(/^[a-f0-9]{32}$/) && (newData.exists() ? (!data.exists() && root.child('briefe').child($w).child('stand/meta').exists() && (!root.child('brief-ablauf').child($w).exists() || root.child('brief-ablauf').child($w).val() > now)) : data.exists())",
+            ".validate": "newData.hasChildren(['c', 't'])",
+            "c": {
+              ".validate": "newData.isString() && newData.val().length <= 6000"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$andere": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "brief-ablauf": {
+      "$w": {
+        ".read": "auth != null",
+        ".write": "auth != null && (newData.exists() ? (newData.parent().parent().child('briefe').child($w).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child($w).child(auth.uid).exists()) : ((root.child('briefe').child($w).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child($w).child(auth.uid).exists()) || data.val() < now))",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "brief-geheim": {
+      "$w": {
+        ".write": "auth != null && (newData.exists() ? (!data.exists() && newData.parent().parent().child('briefe').child($w).child('stand/meta/owner').val() === auth.uid) : ((root.child('briefe').child($w).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child($w).child(auth.uid).exists()) || root.child('brief-ablauf').child($w).val() < now))",
+        ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+      }
+    },
+    "brief-leiter": {
+      "$w": {
+        ".write": "auth != null && !newData.exists() && ((root.child('briefe').child($w).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child($w).child(auth.uid).exists()) || root.child('brief-ablauf').child($w).val() < now)",
+        "$uid": {
+          ".read": "auth != null && $uid === auth.uid",
+          ".write": "auth != null && $uid === auth.uid && newData.exists() && root.child('brief-geheim').child($w).exists() && newData.val() === root.child('brief-geheim').child($w).val()",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
     "kurzcodes": {
       "$code": {
         ".read": "$code.matches(/^[A-HJKMNP-Z2-9]{5}$/)",
-        ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{5}$/) && (newData.exists() ? ((!data.exists() || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'bingo' && (!root.child('bingos').child(data.child('id').val()).child('meta').exists() || root.child('bingo-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'duell' && (!root.child('duelle').child(data.child('id').val()).child('meta').exists() || root.child('duell-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'raum' && (!root.child('raeume').child(data.child('id').val()).child('meta').exists() || root.child('raum-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now)))) && ((newData.child('typ').val() === 'board' && (newData.parent().parent().child('boards').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'umfrage' && (newData.parent().parent().child('umfragen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wolke' && (newData.parent().parent().child('wolken').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'ticket' && (newData.parent().parent().child('tickets').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'schlange' && (newData.parent().parent().child('schlangen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'bingo' && (newData.parent().parent().child('bingos').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'duell' && (newData.parent().parent().child('duelle').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('duell-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wand' && (newData.parent().parent().child('waende').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'raum' && newData.parent().parent().child('raeume').child(newData.child('id').val()).child('meta/owner').val() === auth.uid) || (newData.child('typ').val() === 'speeddating' && newData.parent().parent().child('speeddating').child(newData.child('id').val()).child('meta/owner').val() === auth.uid))) : (data.exists() && (((data.child('typ').val() === 'board' && (root.child('boards').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'umfrage' && (root.child('umfragen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wolke' && (root.child('wolken').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'ticket' && (root.child('tickets').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'schlange' && (root.child('schlangen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'bingo' && (root.child('bingos').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'duell' && (root.child('duelle').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('duell-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wand' && (root.child('waende').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'speeddating' && root.child('speeddating').child(data.child('id').val()).child('meta/owner').val() === auth.uid)) || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'bingo' && (!root.child('bingos').child(data.child('id').val()).child('meta').exists() || root.child('bingo-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'duell' && (!root.child('duelle').child(data.child('id').val()).child('meta').exists() || root.child('duell-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now))))))",
+        ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{5}$/) && (newData.exists() ? ((!data.exists() || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'standpunkt' && (!root.child('standpunkte').child(data.child('id').val()).child('meta').exists() || root.child('standpunkt-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'brief' && (!root.child('briefe').child(data.child('id').val()).child('stand/meta').exists() || root.child('brief-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'bingo' && (!root.child('bingos').child(data.child('id').val()).child('meta').exists() || root.child('bingo-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'duell' && (!root.child('duelle').child(data.child('id').val()).child('meta').exists() || root.child('duell-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'raum' && (!root.child('raeume').child(data.child('id').val()).child('meta').exists() || root.child('raum-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now)))) && ((newData.child('typ').val() === 'board' && (newData.parent().parent().child('boards').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'umfrage' && (newData.parent().parent().child('umfragen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wolke' && (newData.parent().parent().child('wolken').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'ticket' && (newData.parent().parent().child('tickets').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'schlange' && (newData.parent().parent().child('schlangen').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'bingo' && (newData.parent().parent().child('bingos').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'duell' && (newData.parent().parent().child('duelle').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('duell-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'wand' && (newData.parent().parent().child('waende').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'standpunkt' && (newData.parent().parent().child('standpunkte').child(newData.child('id').val()).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'brief' && (newData.parent().parent().child('briefe').child(newData.child('id').val()).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child(newData.child('id').val()).child(auth.uid).exists())) || (newData.child('typ').val() === 'raum' && newData.parent().parent().child('raeume').child(newData.child('id').val()).child('meta/owner').val() === auth.uid) || (newData.child('typ').val() === 'speeddating' && newData.parent().parent().child('speeddating').child(newData.child('id').val()).child('meta/owner').val() === auth.uid))) : (data.exists() && (((data.child('typ').val() === 'board' && (root.child('boards').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'umfrage' && (root.child('umfragen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wolke' && (root.child('wolken').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wolke-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'ticket' && (root.child('tickets').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('ticket-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'schlange' && (root.child('schlangen').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('schlange-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'bingo' && (root.child('bingos').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('bingo-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'duell' && (root.child('duelle').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('duell-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'wand' && (root.child('waende').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'standpunkt' && (root.child('standpunkte').child(data.child('id').val()).child('meta/owner').val() === auth.uid || root.child('standpunkt-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'brief' && (root.child('briefe').child(data.child('id').val()).child('stand/meta/owner').val() === auth.uid || root.child('brief-leiter').child(data.child('id').val()).child(auth.uid).exists())) || (data.child('typ').val() === 'speeddating' && root.child('speeddating').child(data.child('id').val()).child('meta/owner').val() === auth.uid)) || ((data.child('typ').val() === 'board' && (!root.child('boards').child(data.child('id').val()).child('meta').exists() || root.child('ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'umfrage' && (!root.child('umfragen').child(data.child('id').val()).child('meta').exists() || root.child('umfrage-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wolke' && (!root.child('wolken').child(data.child('id').val()).child('meta').exists() || root.child('wolke-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'standpunkt' && (!root.child('standpunkte').child(data.child('id').val()).child('meta').exists() || root.child('standpunkt-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'brief' && (!root.child('briefe').child(data.child('id').val()).child('stand/meta').exists() || root.child('brief-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'ticket' && (!root.child('tickets').child(data.child('id').val()).child('meta').exists() || root.child('ticket-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'schlange' && (!root.child('schlangen').child(data.child('id').val()).child('meta').exists() || root.child('schlange-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'bingo' && (!root.child('bingos').child(data.child('id').val()).child('meta').exists() || root.child('bingo-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'duell' && (!root.child('duelle').child(data.child('id').val()).child('meta').exists() || root.child('duell-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'wand' && (!root.child('waende').child(data.child('id').val()).child('meta').exists() || root.child('wand-ablauf').child(data.child('id').val()).val() < now)) || (data.child('typ').val() === 'speeddating' && (!root.child('speeddating').child(data.child('id').val()).child('meta').exists() || root.child('speeddating').child(data.child('id').val()).child('meta/ablauf').val() < now))))))",
         ".validate": "newData.hasChildren(['typ', 'id'])",
         "typ": {
-          ".validate": "newData.val() === 'board' || newData.val() === 'umfrage' || newData.val() === 'schlange' || newData.val() === 'bingo' || newData.val() === 'duell' || newData.val() === 'wand' || newData.val() === 'wolke' || newData.val() === 'speeddating' || newData.val() === 'ticket' || newData.val() === 'raum'"
+          ".validate": "newData.val() === 'board' || newData.val() === 'umfrage' || newData.val() === 'schlange' || newData.val() === 'bingo' || newData.val() === 'duell' || newData.val() === 'wand' || newData.val() === 'wolke' || newData.val() === 'speeddating' || newData.val() === 'ticket' || newData.val() === 'standpunkt' || newData.val() === 'brief' || newData.val() === 'raum'"
         },
         "id": {
           ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"

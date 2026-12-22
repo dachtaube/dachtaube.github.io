@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#146c68">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Standpunkt-Linie</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="teilnahme.css">
+</head>
+<body>
+
+<header class="kopf">
+  <span class="marke">Standpunkt-Linie</span>
+  <span class="status" id="status"><span>verbinde …</span></span>
+  <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen">QR</button>
+</header>
+
+<div id="meldung"><p>Wird geladen …</p></div>
+
+<main id="inhalt" hidden>
+  <h1 id="titel"></h1>
+  <form class="formular" id="formular" hidden>
+    <div>
+      <input type="range" id="regler" min="0" max="10" step="1" value="5" aria-label="Dein Standpunkt, 0 ist Nein, 10 ist Ja">
+      <div class="enden"><span>Nein</span><span>Ja</span></div>
+    </div>
+    <button type="submit" class="btn" id="setzen-btn">Setzen</button>
+    <p class="hinweis" id="hinweis" aria-live="polite"></p>
+  </form>
+  <div id="flaeche" hidden></div>
+</main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+
+<div id="qr-ecke" hidden title="Gross zeigen"></div>
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
+  <div class="link" id="overlay-link"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../gemeinsam.js"></script>
+<script src="../firebase-kern.js"></script>
+<script src="../sitzung.js"></script>
+<script src="../qr.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="../teilnahme.js"></script>
+<script src="sync.js"></script>
+<script src="ansichten.js"></script>
+<script src="linie.js"></script>
+</body>
+</html>

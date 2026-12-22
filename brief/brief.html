@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#9b2c43">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Brief an mich</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="teilnahme.css">
+</head>
+<body>
+
+<header class="kopf">
+  <span class="marke">Brief an mich</span>
+  <span class="status" id="status"><span>verbinde …</span></span>
+  <button class="knopf" id="qr-btn" title="QR-Code und Link zeigen">QR</button>
+</header>
+
+<div id="meldung"><p>Wird geladen …</p></div>
+
+<main id="inhalt" hidden>
+  <h1 id="titel"></h1>
+  <form class="formular" id="schreiben" hidden>
+    <textarea id="text" maxlength="1000" placeholder="Dein Brief" aria-label="Dein Brief"></textarea>
+    <button type="submit" class="btn" id="versiegeln-btn">Versiegeln</button>
+    <p class="hinweis">Nur du kannst ihn öffnen, mit deinem Code.</p>
+    <button type="button" class="wechsel" id="zu-abholen">Brief abholen</button>
+  </form>
+  <div class="formular" id="code-ansicht" hidden>
+    <p class="hinweis">Dein Code:</p>
+    <div class="code-gross" id="code"></div>
+    <p class="hinweis" id="code-hinweis"></p>
+    <div class="zeile">
+      <button type="button" class="btn" id="bild-btn">Code als Bild sichern</button>
+      <button type="button" class="btn sec" id="fertig-btn">Fertig</button>
+    </div>
+  </div>
+  <form class="formular" id="abholen" hidden>
+    <p class="hinweis" id="abhol-hinweis"></p>
+    <input type="text" id="eingabe" placeholder="Deine drei Wörter" aria-label="Dein Code" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button type="submit" class="btn" id="oeffnen-btn">Öffnen</button>
+    <button type="button" class="wechsel" id="zu-schreiben">Brief schreiben</button>
+  </form>
+  <div class="formular" id="lesen" hidden>
+    <p class="hinweis" id="brief-datum"></p>
+    <div class="brief-text" id="brief-text"></div>
+    <div class="zeile">
+      <button type="button" class="btn" id="loeschen-btn">Brief löschen</button>
+      <button type="button" class="btn sec" id="behalten-btn">Behalten</button>
+    </div>
+  </div>
+  <div id="flaeche" hidden></div>
+</main>
+
+<footer class="lizenz">© dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+
+<div id="qr-ecke" hidden title="Gross zeigen"></div>
+<div id="overlay">
+  <div class="titel" id="overlay-titel"></div>
+  <div class="karte" id="overlay-bild"></div>
+  <div class="code" id="overlay-code" hidden></div>
+  <div class="link" id="overlay-link"></div>
+  <div class="schliessen">Klicken zum Schliessen</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../gemeinsam.js"></script>
+<script src="../firebase-kern.js"></script>
+<script src="../sitzung.js"></script>
+<script src="../qr.js"></script>
+<script src="../kurzcode.js"></script>
+<script src="../teilnahme.js"></script>
+<script src="krypto.js"></script>
+<script src="woerter.js"></script>
+<script src="brief.js"></script>
+</body>
+</html>

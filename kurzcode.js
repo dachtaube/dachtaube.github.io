@@ -36,6 +36,8 @@ const KURZCODE_ZIELE = {
   ticket: id => 'exitticket/ticket.html?t=' + id,
   bingo: id => 'bingo/bingo.html?b=' + id,
   duell: id => 'lernkarten/duell.html?d=' + id,
+  standpunkt: id => 'standpunkt/linie.html?s=' + id,
+  brief: id => 'brief/brief.html?b=' + id,
   raum: id => 'ablauf/mit.html?r=' + id
 };
 

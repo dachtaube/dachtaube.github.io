@@ -12,6 +12,8 @@
 - [Exit-Ticket (2 bis 4 Fragen zum Lektionsende per Link/QR-Code, anonyme Auswertung auf dem Beamer)](https://dachtaube.github.io/exitticket/)
 - [Eisbrecher-Bingo (Kennenlern-Bingo per Link/QR-Code oder Code, Fortschritt und Häufigkeiten auf dem Beamer)](https://dachtaube.github.io/bingo/)
 - [Lernkarten-Duell (Teams treten mit Lernkarten gegeneinander an, Frage auf dem Beamer, Antwort auf dem eigenen Gerät, Teamwertung)](https://dachtaube.github.io/lernkarten/)
+- [Standpunkt-Linie (These auf dem Beamer, Punkt zwischen Nein und Ja, vor und nach der Diskussion)](https://dachtaube.github.io/standpunkt/)
+- [Brief an mich (Vorsatz schreiben, Wochen später mit eigenem Code lesen)](https://dachtaube.github.io/brief/)
 
 ## Lizenz
 © dachtaube (ZoF). Alle Tools stehen unter CC BY-NC-SA 4.0, ausser:
