@@ -1,7 +1,7 @@
 /* Speeddating – gemeinsame Sitzung (Echtzeit-Abgleich)
    ─────────────────────────────────────────────────────────
    Gleiche Datenbank und gleiche anonyme Anmeldung wie Feedbackboard und
-   Warteschlange (DB_URL und API_KEY wie in feedbackboard/sync.js).
+   Warteschlange (DB_URL und API_KEY wie in firebase-kern.js).
    Eine Sitzung liegt unter «speeddating/<id>»:
      meta = { owner, titel, fragen (Text, eine Frage pro Zeile), n, r, w, t, k, ablauf, code }
      lauf = Startzeitpunkt der ersten Runde (Zahl, fehlt = nicht gestartet)

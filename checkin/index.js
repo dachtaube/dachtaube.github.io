@@ -1,0 +1,353 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const SPEICHER = 'checkin-v1';
+const FOKUS = [
+  ['alle', 'Alle'],
+  ['k', 'Kennenlernen'],
+  ['p', 'Kurz & praktisch'],
+  ['s', 'Stimmung aufhellen'],
+  ['r', 'Reflexion']
+];
+const ARTEN = [['in', 'Check-in'], ['out', 'Check-out']];
+
+let zustand = { art: 'in', fokus: 'alle', saetze: {}, aktiv: '', eigeneIn: '', eigeneOut: '', nurEigene: false };
+try { Object.assign(zustand, JSON.parse(localStorage.getItem(SPEICHER)) || {}); } catch (e) {}
+/* Beschädigte oder veraltete Werte aus dem Speicher auf Standard zurücksetzen */
+if (!ARTEN.some(([k]) => k === zustand.art)) zustand.art = 'in';
+if (!FOKUS.some(([k]) => k === zustand.fokus)) zustand.fokus = 'alle';
+if (typeof zustand.eigeneIn !== 'string') zustand.eigeneIn = '';
+if (typeof zustand.eigeneOut !== 'string') zustand.eigeneOut = '';
+/* Fragensätze: Name plus je eine Fragenliste für Check-in (ein) und Check-out (aus) */
+const neueSatzId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+if (!zustand.saetze || typeof zustand.saetze !== 'object' || Array.isArray(zustand.saetze)) zustand.saetze = {};
+for (const id of Object.keys(zustand.saetze)) {
+  const x = zustand.saetze[id];
+  if (!x || typeof x !== 'object') { delete zustand.saetze[id]; continue; }
+  x.name = String(x.name || 'Fragensatz'); x.ein = typeof x.ein === 'string' ? x.ein : ''; x.aus = typeof x.aus === 'string' ? x.aus : '';
+}
+if (!Object.keys(zustand.saetze).length) {   // bisherige eigene Fragen übernehmen
+  const id = neueSatzId();
+  zustand.saetze[id] = { name: 'Mein Fragensatz', ein: zustand.eigeneIn, aus: zustand.eigeneOut };
+  zustand.aktiv = id;
+}
+if (!zustand.saetze[zustand.aktiv]) zustand.aktiv = Object.keys(zustand.saetze)[0];
+delete zustand.eigeneIn; delete zustand.eigeneOut;
+const satz = () => zustand.saetze[zustand.aktiv];
+zustand.nurEigene = zustand.nurEigene === true;
+function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(zustand)); } catch (e) {} }
+
+// ---------- Fragen zusammenstellen ----------
+function eigeneListe(art) {
+  const roh = art === 'in' ? satz().ein : satz().aus;
+  return roh.split('\n').map(s => s.trim()).filter(Boolean)
+    .map((text, i) => ({ id: 'e' + art + i, art, fokus: 'eigen', text, eigen: true }));
+}
+function pool() {
+  const eigene = eigeneListe(zustand.art);
+  if (zustand.nurEigene) return eigene;
+  const basis = window.CHECKIN_FRAGEN.filter(f => f.art === zustand.art && (zustand.fokus === 'alle' || f.fokus === zustand.fokus));
+  return zustand.fokus === 'alle' ? basis.concat(eigene) : basis;
+}
+function mischen(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Stapel: gemischt, ohne Wiederholung bis alle gezogen sind; Verlauf für «Zurück»
+let stapel = [], verlauf = [], pos = -1;
+
+function neuMischen(startFrage) {
+  const p = pool();
+  stapel = mischen(p.slice());
+  if (startFrage) {
+    stapel = stapel.filter(f => f.text !== startFrage.text);
+    stapel.unshift(startFrage);
+  }
+  verlauf = []; pos = -1;
+  weiter(true);
+}
+
+function weiter(erstes) {
+  if (pos < verlauf.length - 1) { pos++; zeigen('rein'); return; }
+  if (!stapel.length) {
+    const p = pool();
+    if (!p.length) { verlauf = []; pos = -1; zeigen(); return; }
+    // neue Runde, aber nicht mit derselben Frage beginnen
+    const letzte = verlauf[pos];
+    stapel = mischen(p.slice());
+    if (letzte && stapel.length > 1 && stapel[0].text === letzte.text) stapel.push(stapel.shift());
+  }
+  verlauf.push(stapel.shift());
+  pos = verlauf.length - 1;
+  zeigen(erstes ? null : 'rein');
+}
+function zurueck() {
+  if (pos <= 0) return;
+  pos--; zeigen('zurueck');
+}
+
+// ---------- Anzeige ----------
+function artName(a) { return a === 'in' ? 'Check-in' : 'Check-out'; }
+function fokusName(f) { return f === 'eigen' ? 'Eigene Frage' : (FOKUS.find(x => x[0] === f) || [, ''])[1]; }
+
+function zeigen(richtung) {
+  const f = verlauf[pos];
+  const total = pool().length;
+  const nr = pos + 1;
+  const ett = artName(zustand.art) + (f && zustand.fokus !== 'alle' || (f && f.eigen) ? ' · ' + fokusName(f.fokus) : '');
+  const zaehl = total ? (((nr - 1) % total) + 1) + ' / ' + total : '';
+  for (const [fr, et, za] of [[$('frage'), $('etikett'), $('zaehler')], [$('b-frage'), $('b-etikett'), $('b-zaehler')]]) {
+    fr.classList.remove('rein', 'zurueck');
+    if (f) {
+      fr.textContent = f.text;
+    } else {
+      fr.innerHTML = '<span class="leere">Keine Fragen in dieser Auswahl. Schreib eigene Fragen oder wähle einen anderen Fokus.</span>';
+    }
+    if (richtung) { void fr.offsetWidth; fr.classList.add(richtung); }
+    et.textContent = ett; za.textContent = zaehl;
+  }
+  $('zurueck-btn').disabled = $('b-zurueck').disabled = pos <= 0;
+  $('weiter-btn').disabled = $('b-weiter').disabled = $('link-btn').disabled = !f;
+  if (f) history.replaceState(null, '', '#' + hashFuer(f));
+  letzteAnzeige = { typ: 'anzeige', html: $('frage').innerHTML, etikett: ett, zaehler: zaehl, richtung: richtung || null };
+  if (kanal && !BEAMER_FENSTER) kanal.postMessage(letzteAnzeige);
+}
+
+function knoepfe() {
+  $('art').innerHTML = ARTEN.map(([k, n]) =>
+    `<button class="preset${zustand.art === k ? ' aktiv' : ''}" data-art="${k}" aria-pressed="${zustand.art === k}">${n}</button>`).join('');
+  const zahl = f => window.CHECKIN_FRAGEN.filter(x => x.art === zustand.art && (f === 'alle' || x.fokus === f)).length
+    + (f === 'alle' ? eigeneListe(zustand.art).length : 0);
+  $('fokus').innerHTML = FOKUS.map(([k, n]) =>
+    `<button class="preset${zustand.fokus === k ? ' aktiv' : ''}" data-fokus="${k}" aria-pressed="${zustand.fokus === k}"${zustand.nurEigene ? ' disabled style="opacity:.4"' : ''}>${n}<span class="n">${zahl(k)}</span></button>`).join('');
+}
+
+// ---------- Links ----------
+function hashFuer(f) {
+  if (f.eigen) return 'a=' + f.art + '&t=' + encodeURIComponent(f.text);
+  return 'f=' + f.id;
+}
+function ausHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('f')) {
+    const f = window.CHECKIN_FRAGEN.find(x => x.id === h.get('f'));
+    if (f) return f;
+  }
+  if (h.get('t')) {
+    const art = h.get('a') === 'out' ? 'out' : 'in';
+    return { id: 'link', art, fokus: 'eigen', text: h.get('t').slice(0, 300), eigen: true };
+  }
+  return null;
+}
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+async function linkKopieren() {
+  const f = verlauf[pos]; if (!f) return;
+  const url = location.href.split('#')[0] + '#' + hashFuer(f);
+  try { await navigator.clipboard.writeText(url); toast('Link zur Frage kopiert'); }
+  catch (e) { prompt('Link kopieren:', url); }
+}
+
+// ---------- Beamer ----------
+// Klick auf «Beamer»: eigenes Fenster, das auf den Beamer gezogen wird; dieses Fenster bleibt das Kontrollfenster.
+// Mit Umschalttaste oder bei blockiertem Pop-up: ganzflächig in diesem Fenster.
+const BEAMER_FENSTER = new URLSearchParams(location.search).has('beamer');
+const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('checkin-beamer') : null;
+let beamerFenster = null, letzteAnzeige = null;
+
+function beamerFensterAuf() {
+  if (beamerFenster && !beamerFenster.closed) {
+    try { beamerFenster.focus(); } catch (e) {}
+    return toast('Das Beamer-Fenster ist schon offen.');
+  }
+  const w = kanal && window.open(location.pathname + '?beamer=1', 'checkin-beamer', 'popup,width=1280,height=800');
+  if (!w) return beamerAuf();
+  beamerFenster = w;
+  toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer und doppelklick dort für Vollbild.');
+}
+function anzeigeAnwenden(m) {
+  const fr = $('b-frage');
+  fr.classList.remove('rein', 'zurueck');
+  fr.innerHTML = m.html;
+  if (m.richtung) { void fr.offsetWidth; fr.classList.add(m.richtung); }
+  $('b-etikett').textContent = m.etikett;
+  $('b-zaehler').textContent = m.zaehler;
+  document.title = m.etikett.split(' · ')[0] + ' · Beamer';
+}
+if (kanal) kanal.onmessage = ev => {
+  const m = ev.data || {};
+  if (BEAMER_FENSTER) {
+    if (m.typ === 'anzeige') anzeigeAnwenden(m);
+  } else {
+    if (m.typ === 'hallo' && letzteAnzeige) kanal.postMessage(Object.assign({}, letzteAnzeige, { richtung: null }));
+    if (m.typ === 'befehl' && m.was === 'weiter') weiter();
+    if (m.typ === 'befehl' && m.was === 'zurueck') zurueck();
+  }
+};
+function vollbildUmschalten() {
+  if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen().catch(() => {}); return; }
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+
+function beamerAuf() {
+  $('beamer').classList.add('offen');
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}
+function beamerZu() {
+  $('beamer').classList.remove('offen');
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('beamer').classList.remove('offen'); });
+
+// ---------- Wischen ----------
+function wischbar(el) {
+  let x0 = null, y0 = null, gewischt = false;
+  el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; gewischt = false; });
+  el.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { gewischt = true; dx < 0 ? weiter() : zurueck(); }
+  });
+  el.addEventListener('click', e => {
+    if (gewischt || e.target.closest('button')) { gewischt = false; return; }
+    if (window.getSelection && String(window.getSelection())) return;
+    weiter();
+  });
+}
+
+// ---------- Ereignisse ----------
+$('art').addEventListener('click', e => {
+  const b = e.target.closest('[data-art]'); if (!b || b.dataset.art === zustand.art) return;
+  zustand.art = b.dataset.art; speichern(); knoepfe(); neuMischen();
+});
+$('fokus').addEventListener('click', e => {
+  const b = e.target.closest('[data-fokus]'); if (!b || b.disabled) return;
+  zustand.fokus = b.dataset.fokus; speichern(); knoepfe(); neuMischen();
+});
+let tippTimer;
+for (const [id, key] of [['eigene-in', 'ein'], ['eigene-out', 'aus']]) {
+  $(id).addEventListener('input', () => {
+    satz()[key] = $(id).value; speichern(); knoepfe();
+    clearTimeout(tippTimer); tippTimer = setTimeout(() => { if (zustand.nurEigene || zustand.fokus === 'alle') neuMischen(); }, 700);
+  });
+}
+// ---------- Fragensätze verwalten, exportieren, importieren ----------
+function fuelleSaetze() {
+  $('satz').innerHTML = Object.entries(zustand.saetze).map(([id, x]) =>
+    `<option value="${id}"${id === zustand.aktiv ? ' selected' : ''}>${x.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('');
+  $('eigene-in').value = satz().ein;
+  $('eigene-out').value = satz().aus;
+}
+function satzGewechselt() { speichern(); fuelleSaetze(); knoepfe(); neuMischen(); }
+$('satz').addEventListener('change', () => { zustand.aktiv = $('satz').value; satzGewechselt(); });
+$('satz-neu').addEventListener('click', () => {
+  const name = (prompt('Name des neuen Fragensatzes:', '') || '').trim();
+  if (!name) return;
+  const id = neueSatzId();
+  zustand.saetze[id] = { name, ein: '', aus: '' };
+  zustand.aktiv = id; satzGewechselt();
+  $(zustand.art === 'in' ? 'eigene-in' : 'eigene-out').focus();
+});
+$('satz-name').addEventListener('click', () => {
+  const name = (prompt('Neuer Name des Fragensatzes:', satz().name) || '').trim();
+  if (!name) return;
+  satz().name = name; speichern(); fuelleSaetze();
+});
+$('satz-weg').addEventListener('click', () => {
+  if (!confirm('Fragensatz «' + satz().name + '» mit allen Fragen löschen?')) return;
+  delete zustand.saetze[zustand.aktiv];
+  const ids = Object.keys(zustand.saetze);
+  if (ids.length) zustand.aktiv = ids[0];
+  else { const id = neueSatzId(); zustand.saetze[id] = { name: 'Mein Fragensatz', ein: '', aus: '' }; zustand.aktiv = id; }
+  satzGewechselt();
+});
+const zeilen = t => t.split('\n').map(x => x.trim()).filter(Boolean);
+function dateiname(n) { return n.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export'; }
+$('satz-export').addEventListener('click', () => {
+  const x = satz();
+  const blob = new Blob([JSON.stringify({ format: 'checkin-fragen-v1', name: x.name, checkin: zeilen(x.ein), checkout: zeilen(x.aus) }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'fragensatz-' + dateiname(x.name) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('satz-import').addEventListener('click', () => $('satz-datei').click());
+$('satz-datei').addEventListener('change', ev => {
+  const datei = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!datei) return;
+  const leser = new FileReader();
+  leser.onload = () => {
+    try {
+      const x = JSON.parse(leser.result);
+      if (!x || !Array.isArray(x.checkin) || !Array.isArray(x.checkout)) throw new Error('kein Fragensatz');
+      const liste = a => a.filter(t => typeof t === 'string').map(t => t.trim()).filter(Boolean).join('\n');
+      const id = neueSatzId();
+      zustand.saetze[id] = { name: String(x.name || datei.name.replace(/\.json$/i, '')).trim() || 'Fragensatz', ein: liste(x.checkin), aus: liste(x.checkout) };
+      zustand.aktiv = id; satzGewechselt();
+      toast('«' + zustand.saetze[id].name + '» importiert.');
+    } catch (e) { toast('Diese Datei ist kein gültiger Fragensatz.'); }
+  };
+  leser.readAsText(datei);
+});
+
+$('nur-eigene').checked = zustand.nurEigene;
+$('nur-eigene').addEventListener('change', () => { zustand.nurEigene = $('nur-eigene').checked; speichern(); knoepfe(); neuMischen(); });
+
+$('weiter-btn').onclick = () => weiter();
+$('zurueck-btn').onclick = zurueck;
+$('b-weiter').onclick = () => weiter();
+$('b-zurueck').onclick = zurueck;
+$('beamer-btn').onclick = e => (e.shiftKey ? beamerAuf() : beamerFensterAuf());
+$('b-zu').onclick = beamerZu;
+$('link-btn').onclick = linkKopieren;
+wischbar($('karte'));
+if (!BEAMER_FENSTER) wischbar($('beamer'));
+
+document.addEventListener('keydown', e => {
+  if (e.target.closest('textarea,input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (BEAMER_FENSTER) {
+    // Im Beamer-Fenster: Tasten (auch eines Presenters) ans Kontrollfenster weitergeben
+    if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); kanal && kanal.postMessage({ typ: 'befehl', was: 'weiter' }); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); kanal && kanal.postMessage({ typ: 'befehl', was: 'zurueck' }); }
+    else if (e.key === 'f' || e.key === 'F') vollbildUmschalten();
+    return;
+  }
+  const aufKnopf = !!e.target.closest('button');
+  if (((e.key === ' ' || e.key === 'Enter') && !aufKnopf) || e.key === 'ArrowRight') { e.preventDefault(); weiter(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); zurueck(); }
+  else if (e.key === 'b' || e.key === 'B') { $('beamer').classList.contains('offen') ? beamerZu() : beamerFensterAuf(); }
+  else if (e.key === 'Escape') beamerZu();
+});
+
+// ---------- Start ----------
+if (BEAMER_FENSTER) {
+  document.body.classList.add('fenster');
+  $('b-frage').textContent = '';
+  $('beamer').addEventListener('dblclick', vollbildUmschalten);
+  // Mauszeiger nach kurzer Zeit ausblenden
+  let ruhe;
+  document.addEventListener('pointermove', () => {
+    document.body.classList.remove('ruhig'); clearTimeout(ruhe);
+    ruhe = setTimeout(() => document.body.classList.add('ruhig'), 2000);
+  });
+  if (kanal) kanal.postMessage({ typ: 'hallo' });
+  else $('b-frage').textContent = 'Dieser Browser unterstützt kein separates Beamer-Fenster.';
+} else {
+  const geteilt = ausHash();
+  if (geteilt) {
+    zustand.art = geteilt.art;
+    zustand.nurEigene = false;
+    $('nur-eigene').checked = false;
+    if (!geteilt.eigen && zustand.fokus !== 'alle' && zustand.fokus !== geteilt.fokus) zustand.fokus = 'alle';
+  }
+  fuelleSaetze();
+  knoepfe();
+  neuMischen(geteilt);
+}

@@ -21,7 +21,7 @@ const KURZCODE_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const KURZCODE_LAENGE = 5;
 const KURZCODE_MUSTER = /^[A-HJKMNP-Z2-9]{5}$/;
 
-/* Gleiche Datenbank wie in feedbackboard/sync.js und umfrage/sync.js
+/* Gleiche Datenbank wie in firebase-kern.js
    (die Startseite lädt kein sync.js und braucht die Adresse deshalb hier) */
 const KURZCODE_DB = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
 

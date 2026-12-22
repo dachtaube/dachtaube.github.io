@@ -18,7 +18,7 @@
     const tool = skript && skript.dataset.tool;
     if (!tool || !/^[a-z]+$/.test(tool)) return;
 
-    /* Gleiche Datenbank wie feedbackboard/sync.js */
+    /* Gleiche Datenbank wie firebase-kern.js */
     const DB = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
 
     const merker = 'statistik-' + tool;

@@ -1,0 +1,159 @@
+:root{
+  --fg:#1c1c1c;--akzent:#ffffff;--linie:rgba(28,28,28,.35);
+  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  --grund:#d9c28f;--karte:rgba(28,28,28,.07);--feld:rgba(28,28,28,.06);--blatt:#e6d3a6;
+  --ok-bg:#1c1c1c;--ok-fg:#ffffff;--rot:#b3301a;
+  --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+}
+/* Hell: Grund in der Kachelfarbe (Flieder), weisse Karten, dunkle Schrift */
+body.dunkel{--blatt:#36383d;--fg:#fbfbf9;--linie:#4a4c52;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--akzent:#d9c28f;--ok-bg:#d9c28f;--ok-fg:#1c1c1c;--rot:#f07a62;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+/* Scrollbalken in den Seitenfarben */
+html{scrollbar-color:color-mix(in srgb,var(--fg) 50%,transparent) transparent}
+::-webkit-scrollbar{width:.75rem;height:.75rem}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 45%,transparent);border-radius:99px;border:.2rem solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+html,body{min-height:100%}
+body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;color:inherit}
+
+/* Kopfzeile */
+.kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:var(--karte);min-height:3.4rem}
+.kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+.status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#2e9e4f}
+.status.aus::before{background:#d33}
+.knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid var(--fg);border-radius:.45em;background:var(--karte);cursor:pointer;
+  font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;gap:.35em}
+.knopf:hover{background:var(--fg);color:var(--grund)}
+.knopf:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+
+main{flex:1;width:100%;max-width:34rem;margin:0 auto;padding:1.3rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+h1{font-weight:800;font-size:clamp(1.4rem,5vw,2rem);line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;opacity:.75}
+.serif{font-family:var(--serif);font-style:italic;line-height:1.4}
+.sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
+body.dunkel .sperre{color:var(--grund)}
+
+#spiel{display:flex;flex-direction:column;gap:.9rem}
+/* Kennzeichen */
+.kennzeichen{display:flex;align-items:center;gap:.9rem;background:var(--karte);border:2px solid var(--linie);border-radius:.7rem;padding:.65rem .9rem}
+.kennzeichen .kz{font-weight:800;font-size:2rem;letter-spacing:.08em;line-height:1;font-variant-numeric:tabular-nums}
+.kennzeichen small{display:block;font-size:.8rem;line-height:1.3;opacity:.8}
+
+/* Fortschritt */
+.fortschritt{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font-weight:800}
+.fortschritt .zahl{font-size:1.15rem}
+.balken{height:.7rem;border-radius:99px;background:var(--feld);border:2px solid var(--fg);overflow:hidden}
+.balken i{display:block;height:100%;background:var(--fg);width:0;transition:width .4s ease}
+.jubel{font-weight:800;font-size:1.1rem;line-height:1.3;text-align:center;background:var(--ok-bg);color:var(--ok-fg);border-radius:.7rem;padding:.7rem .9rem}
+
+/* Bingokarte */
+#karte{display:grid;gap:.4rem}
+#karte.n3{grid-template-columns:repeat(3,1fr)}
+#karte.n4{grid-template-columns:repeat(4,1fr)}
+.feld{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:.35em;
+  border:2px solid var(--linie);border-radius:.55rem;background:var(--karte);cursor:pointer;line-height:1.15;font-weight:700;
+  hyphens:auto;overflow-wrap:anywhere;overflow:hidden;transition:transform .12s ease,background .2s,color .2s}
+#karte.n3 .feld{font-size:clamp(.7rem,3.3vw,1rem)}
+#karte.n4 .feld{font-size:clamp(.56rem,2.5vw,.8rem);padding:.25em}
+.feld:hover{transform:translateY(-2px)}
+.feld:active{transform:translateY(1px)}
+.feld:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.feld.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bg)}
+.feld.reihe{box-shadow:0 0 0 .22em var(--grund),0 0 0 .38em var(--fg)}
+.feld .haken{position:absolute;right:.25em;top:.25em;width:1.15em;height:1.15em;opacity:.9}
+.feld .von{position:absolute;left:0;right:0;bottom:.2em;font-size:.7em;letter-spacing:.14em;opacity:.8;font-weight:800}
+.feld.ok span.t{padding-bottom:.9em}
+.hinweis{font-family:var(--serif);font-style:italic;font-size:.9rem;line-height:1.4;opacity:.85}
+
+/* Knöpfe */
+.btn{
+  font:800 .85rem var(--sans);text-transform:uppercase;letter-spacing:.08em;min-height:3rem;padding:.6em 1.1em;
+  border:.14em solid var(--fg);border-radius:.45em;background:transparent;color:var(--fg);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:.45em;transition:transform .12s ease;white-space:nowrap
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.btn.voll{background:var(--fg);color:var(--grund)}
+.zeile{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* Blatt zum Bestätigen */
+#blatt-hinten{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:none}
+#blatt-hinten.offen{display:block}
+#blatt{position:fixed;left:0;right:0;bottom:0;z-index:81;max-width:34rem;margin:0 auto;background:var(--blatt);color:var(--fg);border:.14em solid var(--fg);border-bottom:0;
+  border-radius:1rem 1rem 0 0;padding:1.1rem 1rem 1.4rem;display:none;flex-direction:column;gap:.8rem}
+#blatt.offen{display:flex}
+#blatt .aussage{font-weight:800;font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
+#blatt form{display:flex;gap:.5rem}
+#kz-feld{width:8em;height:3rem;font:800 1.5rem var(--sans);letter-spacing:.12em;text-transform:uppercase;text-align:center;border:.14em solid var(--fg);border-radius:.45em;background:var(--feld);outline:none}
+#kz-feld:focus{outline:3px solid var(--fg);outline-offset:1px}
+#kz-feld::placeholder{font-size:.9rem;letter-spacing:.05em;text-transform:none;opacity:.5;font-weight:400}
+#blatt .fehler{color:var(--rot);font-weight:700;font-size:.9rem;min-height:1.2em}
+
+/* Beamer */
+#beamer{display:none}
+body.beamer{height:100vh;overflow:hidden}
+body.beamer main{display:none}
+body.beamer #beamer{display:grid;flex:1;min-height:0;overflow:hidden;font-size:calc(var(--s) * clamp(1rem,1.9vw,1.6rem));
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:calc(var(--s) * 2.4rem);align-content:start;
+  padding:clamp(1.2rem,4vh,3rem) clamp(1.2rem,4.5vw,4rem);padding-right:calc(clamp(1.2rem,4.5vw,4rem) + var(--qr-platz,0px))}
+body.beamer .kopf{display:none}
+#beamer h1{font-size:1.5em;grid-column:1/-1}
+#beamer .spalte{display:flex;flex-direction:column;gap:calc(var(--s) * 1.8rem);min-width:0}
+#beamer .gross{font-weight:800;font-size:5em;line-height:1;font-variant-numeric:tabular-nums}
+#beamer .gross small{font-size:.4em;margin-left:.1em}
+#beamer .balken{height:1.1em;border-width:.14em}
+#beamer .unter{opacity:.8;font-size:.85em;margin-top:.5em}
+.kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
+.kachel{background:var(--karte);border:2px solid var(--linie);border-radius:.7rem;padding:.55em .7em}
+.kachel b{display:block;font-size:2.1em;line-height:1.05;font-variant-numeric:tabular-nums}
+.kachel span{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.62em;opacity:.8}
+.haeufig{display:flex;flex-direction:column;gap:.55em}
+.haeufig .zeile-h{display:grid;grid-template-columns:minmax(0,1fr) 2.2em;gap:.15em .6em;align-items:center}
+.haeufig .text{grid-column:1/-1;font-weight:700;font-size:.85em;line-height:1.15;overflow-wrap:anywhere}
+.haeufig .bahn{height:.7em;border-radius:99px;background:var(--feld);border:.1em solid var(--fg);overflow:hidden}
+.haeufig .bahn i{display:block;height:100%;background:var(--fg)}
+.haeufig .n{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.ueberraschung{background:var(--ok-bg);color:var(--ok-fg);border-radius:.9rem;padding:.8em 1em}
+.ueberraschung .kicker{opacity:.85}
+.ueberraschung .aussage{font-weight:800;font-size:1.3em;line-height:1.2;margin:.25em 0 .3em;overflow-wrap:anywhere}
+.ueberraschung p{font-size:.85em;opacity:.9;line-height:1.3}
+.leer-hinweis{font-family:var(--serif);font-style:italic;opacity:.8;line-height:1.35}
+
+#qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;cursor:pointer}
+#qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+.eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
+.eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+
+#meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+#meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+  padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--grund);color:var(--fg);align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+#overlay.offen{display:flex}
+#overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+#overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+#overlay.mit-code .karte img{width:min(54vh,84vw)}
+#overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+#overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+#overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+#overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+#overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:520px){.status span{display:none}}
+/* Schlichte Strichsymbole (folgen der Textfarbe) */
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-haken{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
+.ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+.lizenz{width:100%;max-width:34rem;margin:0 auto;padding:0 1rem 1.4rem;font-size:.72rem;opacity:.7}
+.lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+body.beamer .lizenz{display:none}

@@ -1,0 +1,131 @@
+:root{
+  --fg:#1c1c1c;--akzent:#e66fa5;--linie:#1c1c1c;
+  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  /* Rosa (Standard): Vollfläche wie die anderen Tools */
+  --grund:#e66fa5;--kopf:#d9629a;--karte:#fdf2f7;--feld:#fbdcea;
+  --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+  --sb-thumb:#1c1c1c;--sb-track:#d9629a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+button,input,textarea{font-family:inherit;color:inherit}
+
+/* Kopfzeile */
+.kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;background:var(--kopf);color:#1c1c1c;min-height:3.4rem}
+.kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#1e7a35;box-shadow:0 0 0 1.5px currentColor}
+.status.aus::before{background:#d33}
+.knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid currentColor;border-radius:.45em;background:transparent;cursor:pointer;
+  font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+.knopf:hover{background:#1c1c1c;color:var(--kopf)}
+.knopf:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+.info{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.9}
+.sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
+
+/* Eingabe (Teilnehmende) */
+#eingabe{display:flex;gap:.5rem;margin-top:.3rem;align-items:flex-start}
+#eingabe input,#eingabe textarea{flex:1;min-width:0;font-size:1.05rem;border:2px solid var(--fg);border-radius:.55rem;padding:0 .9rem;background:var(--karte);outline:none}
+#eingabe input{height:3.2rem}
+#eingabe textarea{padding:.7rem .9rem;min-height:5.2rem;resize:vertical;line-height:1.35}
+#eingabe input:focus,#eingabe textarea:focus{outline:3px solid var(--akzent);outline-offset:1px}
+#eingabe ::placeholder{color:var(--fg);opacity:.5}
+#eingabe button{height:3.2rem;padding:0 1.1rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer;white-space:nowrap}
+#eingabe button:disabled{opacity:.4;cursor:default}
+#eingabe.karten{flex-direction:column;align-items:stretch}
+#eingabe.karten button{align-self:flex-start}
+.zaehler{font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8;font-variant-numeric:tabular-nums}
+#meine{display:flex;flex-direction:column;gap:.5rem}
+.mein{display:flex;align-items:center;gap:.6rem;padding:.55rem .6rem .55rem .9rem;border:2px solid var(--linie);border-radius:.6rem;background:var(--karte);line-height:1.3}
+.mein .text{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.mein .weg{flex:none;width:2.2rem;height:2.2rem;border:2px solid var(--fg);border-radius:.45em;background:transparent;cursor:pointer;font-weight:800;font-size:1rem;display:grid;place-items:center}
+.mein .weg:hover{background:var(--fg);color:var(--grund)}
+.danke{font-family:var(--serif);font-style:italic;font-size:1.1rem}
+
+.fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
+
+/* Beamer: Wolke oder Karten, so gross wie möglich, ohne Scrollen */
+body.beamer{height:100vh;overflow:hidden}
+body.beamer main{max-width:none;min-height:0;overflow:hidden;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
+body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem))}
+body.beamer .fuss{font-size:clamp(.85rem,1.4vw,1.2rem)}
+#flaeche{flex:1;min-height:0;position:relative;overflow:hidden}
+#wolke{position:absolute;inset:0;overflow:hidden}
+.wort{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;line-height:1;transform-origin:center center;
+  transition:left .8s cubic-bezier(.3,.7,.3,1),top .8s cubic-bezier(.3,.7,.3,1),font-size .8s cubic-bezier(.3,.7,.3,1),transform .8s cubic-bezier(.3,.7,.3,1),color .6s ease,opacity .5s ease}
+.wort.neu{opacity:0}
+/* Statistik neben der Wolke (nur Beamer) */
+#stat{position:fixed;z-index:11;right:16px;bottom:calc(16px + var(--qr-h,0px));top:4.6rem;width:calc(clamp(120px,18vmin,240px) + 26px);justify-content:flex-end;display:flex;flex-direction:column;gap:.6rem;overflow:hidden}
+.stat-titel{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(.6rem,1.5vmin,.8rem);opacity:.85}
+#stat-liste{display:flex;flex-direction:column;gap:clamp(.35rem,1.2vh,.6rem)}
+.stat-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:.45rem;row-gap:.15rem;font-weight:800;font-size:clamp(.72rem,2vmin,1rem);line-height:1.15}
+.stat-zeile i{width:.8em;height:.8em;border-radius:.2em;background:currentColor;flex:none}
+.stat-zeile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-zeile b{font-variant-numeric:tabular-nums;opacity:.85}
+.stat-zeile em{grid-column:2 / 4;height:.45em;border-radius:99px;background:currentColor;opacity:.9;transform-origin:left center;transition:width .6s cubic-bezier(.3,.7,.3,1)}
+#karten{display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--s) * .8rem)}
+/* Sehr viele Karten: Fläche scrollt langsam von selbst, Rollbalken in der Farbe der Darstellung */
+#karten.scrollt{position:absolute;inset:0;overflow-y:auto;padding-right:.8rem}
+@supports not selector(::-webkit-scrollbar){#karten.scrollt{scrollbar-color:var(--sb-thumb) var(--sb-track)}}
+#karten.scrollt::-webkit-scrollbar{width:16px}
+#karten.scrollt::-webkit-scrollbar-track{background:var(--sb-track);border-radius:99px}
+#karten.scrollt::-webkit-scrollbar-thumb{min-height:3rem;background:var(--sb-thumb);border-radius:99px;border:3px solid var(--sb-track)}
+.kartchen[hidden]{display:none}
+.kartchen{background:var(--feld);color:var(--fg);border-radius:.7rem;padding:calc(var(--s) * .8rem) calc(var(--s) * 1rem);
+  font-size:calc(var(--s) * clamp(1rem,1.8vw,1.6rem));line-height:1.3;max-width:100%;overflow-wrap:anywhere;font-weight:700;animation:rein .6s ease}
+@keyframes rein{from{opacity:0}to{opacity:1}}
+.leer{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 1.3rem);opacity:.75;padding:1rem 0}
+
+#qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid #1c1c1c;border-radius:.8rem;padding:10px;line-height:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+#qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+.eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
+.eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+
+#meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+#meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+  padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);color:#1c1c1c;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+#overlay.offen{display:flex}
+#overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+#overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+#overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+#overlay.mit-code .karte img{width:min(54vh,84vw)}
+#overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+#overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+#overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+#overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+
+.mein{border-color:var(--fg)}
+.kartchen{border:2px solid #1c1c1c}
+/* Weiss: heller Grund, Kopfzeile in Rosa (Kontrollzentrum: «Weiss») */
+body.m-weiss{--sb-thumb:#e66fa5;--sb-track:#f3e4ec;--grund:#ffffff;--kopf:#e66fa5;--karte:#fdf2f7;--feld:#f3e4ec;--linie:#ecd3df}
+body.m-weiss .mein{border-color:var(--linie)}
+body.m-weiss .kartchen{border:0}
+/* Dunkel: wie die Startseite, rosa Akzent */
+body.m-dunkel{--sb-thumb:#e66fa5;--sb-track:#3a3d42;--fg:#f2f2f2;--akzent:#e66fa5;--grund:#26282b;--kopf:#2f3236;--karte:#33363a;--feld:#3a3d42;--linie:#4a4d52;color-scheme:dark}
+body.m-dunkel .kopf{color:var(--fg)}
+body.m-dunkel .knopf:hover{background:var(--fg);color:var(--grund)}
+body.m-dunkel h1{border-bottom:.09em solid var(--akzent);padding-bottom:.12em;align-self:flex-start}
+body.m-dunkel #eingabe button{background:var(--akzent);color:#1c1c1c;border-color:var(--akzent)}
+body.m-dunkel .kartchen,body.m-dunkel .mein{border:2px solid var(--linie)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:520px){.status span{display:none}}
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+/* Lizenzhinweis: klein und zurückhaltend */
+.lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1rem 1.4rem;font-size:.72rem;opacity:.7}
+.lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+body.beamer .lizenz{display:none}

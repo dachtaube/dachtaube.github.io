@@ -1,0 +1,174 @@
+:root{
+  --fg:#1c1c1c;--akzent:#f2b705;--panel:#f4f4f1;--linie:#e2e2dc;
+  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  --zettel-w:200px;--zettel-h:150px;
+  --grund:#fff;--karte:#fff;--raster:#d6d6d0;--spaltenlinie:#d4d4cc;--mix:22%;--gegen:#fff;
+}
+/* Dunkelmodus (stellt die Kursleitung pro Board ein) */
+body.dunkel{--fg:#fbfbf9;--panel:#1f2023;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--raster:#45484e;--spaltenlinie:#4a4d53;--mix:30%;--gegen:#1c1c1c;
+  color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr auto;
+  grid-template-areas:"kopf kopf" "flaeche palette";-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+button,textarea{font-family:inherit;color:inherit}
+
+/* Kopfzeile */
+.kopf{grid-area:kopf;display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:var(--karte);z-index:20;min-width:0}
+.kopf h1{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:1.25rem;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kopf h1.zweizeilig{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+.status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#2e9e4f}
+.status.aus::before{background:#d33}
+.knoepfe{display:flex;gap:.3rem;align-items:center}
+.knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid var(--fg);border-radius:.45em;background:var(--karte);cursor:pointer;
+  font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.knopf:hover{background:var(--akzent);color:#1c1c1c}
+.knopf:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#zoom-wert{min-width:3.6rem}
+
+/* Board */
+#flaeche{grid-area:flaeche;position:relative;overflow:hidden;touch-action:none;cursor:grab;
+  background-color:var(--grund);background-image:radial-gradient(circle,var(--raster) 1.2px,transparent 1.4px)}
+#flaeche.ziehen{cursor:grabbing}
+#welt{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#brett{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;background:var(--grund);box-shadow:0 0 0 .35rem var(--linie),0 0 0 100000px rgba(128,128,128,.18)}
+body.dunkel #brett{box-shadow:0 0 0 .35rem var(--linie),0 0 0 100000px rgba(0,0,0,.28)}
+
+.zettel{position:absolute;width:var(--zettel-w);height:var(--zettel-h);padding:12px;display:flex;align-items:center;justify-content:center;
+  text-align:center;line-height:1.22;color:#1c1c1c;cursor:grab;touch-action:none;
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 6px 12px -4px rgba(0,0,0,.28);border-radius:2px;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.04))}
+.zettel .text{width:100%;max-height:100%;overflow:hidden;overflow-wrap:normal;white-space:pre-wrap}
+.zettel.eng .text,.zettel.eng textarea{overflow-wrap:anywhere}
+.zettel .text:empty::before{content:'Doppelklick zum Schreiben';opacity:.45;font-style:italic;font-family:var(--serif)}
+.zettel.gewaehlt{outline:2px solid #3b6ef5;outline-offset:3px}
+.zettel.gezogen{cursor:grabbing;box-shadow:0 2px 3px rgba(0,0,0,.1),0 18px 28px -8px rgba(0,0,0,.35)}
+.zettel textarea{width:100%;height:100%;border:0;outline:0;background:transparent;resize:none;text-align:center;font:inherit;line-height:inherit;
+  -webkit-user-select:text;user-select:text;overflow:hidden;display:block;overflow-wrap:normal}
+.zettel .wer{position:absolute;right:6px;bottom:4px;font-size:11px;opacity:.45;font-weight:700}
+
+/* Werkzeugleiste zum gewählten Zettel */
+#werkzeug{position:absolute;z-index:15;display:flex;gap:.25rem;padding:.25rem;background:var(--karte);border-radius:.55em;
+  box-shadow:0 2px 10px rgba(0,0,0,.2);transform:translate(-50%,-100%)}
+#werkzeug .knopf{border-width:0;font-size:.8rem;gap:.3em}
+
+/* Palette mit den Blöcken */
+#palette{grid-area:palette;width:17rem;background:var(--panel);border-left:1px solid var(--linie);overflow-y:auto;padding:1rem;
+  display:flex;flex-direction:column;gap:1rem;z-index:10}
+.stapel{background:var(--karte);border-radius:.8rem;padding:.9rem .9rem 1.1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stapel-titel{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;line-height:1.3;margin-bottom:.6rem;overflow-wrap:anywhere}
+.block{position:relative;height:7rem;cursor:grab;touch-action:none;border-radius:2px;
+  box-shadow:0 3px 0 -1px var(--dunkel),0 6px 0 -2px var(--dunkel),0 9px 0 -3px var(--dunkel),0 12px 14px -6px rgba(0,0,0,.35);
+  background-image:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.05));transition:transform .15s}
+/* Gewölbte, leicht abstehende Ecke unten rechts; hebt sich beim Darüberfahren */
+.block::after{content:'';position:absolute;right:0;bottom:0;width:2.2rem;height:1.6rem;
+  background:linear-gradient(135deg,var(--bg) 45%,var(--dunkel) 50%,rgba(0,0,0,.12) 100%);border-top-left-radius:60% 100%;opacity:.9;
+  transition:width .22s ease,height .22s ease}
+.block:hover::after,.block.greifen::after{width:3.4rem;height:2.6rem}
+.block:hover{transform:translateY(-2px) rotate(-.6deg)}
+.block.nachwachsen{animation:nachwachsen .45s ease-out}
+.block.nachwachsen::after{animation:ecke .45s ease-out}
+@keyframes nachwachsen{from{filter:brightness(1.1) saturate(1.1)}}
+@keyframes ecke{from{width:0;height:0}}
+.block:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+.hinweis{font-family:var(--serif);font-style:italic;font-size:.88rem;line-height:1.4;opacity:.75}
+body.dunkel .hinweis,body.dunkel .status{opacity:.9}
+body.dunkel .spalte h2{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+/* Zettel, der gerade vom Block abgezogen wird */
+#geist{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform-origin:50% 50%;border-radius:2px;
+  box-shadow:0 6px 10px -4px rgba(0,0,0,.35);will-change:transform,width,height;
+  transition:width .24s ease,height .24s ease,box-shadow .24s ease,border-radius .24s ease}
+#geist::before{content:'';position:absolute;inset:0;border-radius:inherit;transition:opacity .24s;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.38) 68%,rgba(0,0,0,.10) 100%)}
+#geist::after{content:'';position:absolute;right:0;bottom:0;width:36%;height:30%;border-top-left-radius:100% 80%;transition:opacity .24s,width .24s,height .24s;
+  background:linear-gradient(135deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.45) 60%,rgba(0,0,0,.18) 100%)}
+#geist.biegen{border-radius:2px 2px 2px 40% / 2px 2px 2px 18%}
+#geist.flach{box-shadow:0 22px 32px -12px rgba(0,0,0,.42)}
+#geist.flach::before{opacity:.35}
+#geist.flach::after{opacity:0;width:0;height:0}
+#geist.fliegen{transition:transform .38s cubic-bezier(.3,.7,.3,1),width .38s ease,height .38s ease,box-shadow .38s ease}
+.zettel.landen{animation:landen .32s ease-out}
+@keyframes landen{from{transform:scale(1.07) rotate(-2deg);box-shadow:0 22px 32px -12px rgba(0,0,0,.42)}}
+@media (prefers-reduced-motion:reduce){#geist,#geist.fliegen{transition:none}.block.nachwachsen,.block.nachwachsen::after,.zettel.landen{animation:none}}
+
+/* Spalten pro Block */
+.spalte{position:absolute;top:0;border-right:3px dashed var(--spaltenlinie);pointer-events:none}
+.spalte h2{margin:0;padding:32px 30px 0;font-size:26px;line-height:1.25;font-weight:800;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+.spalte h2.zwei{white-space:normal;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Punkte */
+.punkt{position:absolute;left:6px;bottom:6px;min-width:44px;height:30px;padding:0 9px;border-radius:99px;border:2px solid rgba(0,0,0,.55);
+  background:rgba(255,255,255,.55);font:800 15px var(--sans);display:flex;align-items:center;gap:5px;cursor:pointer;color:#1c1c1c}
+.punkt.meins{background:#1c1c1c;color:#fff;border-color:#1c1c1c}
+.punkt:disabled{cursor:default}
+.punkt[hidden]{display:none}
+.meine-punkte{font-weight:800;font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Ausgeblendet (nur Kursleitung sieht sie) */
+.zettel.mit-punkt{padding-bottom:38px}
+.zettel.aus{opacity:.35;outline:2px dashed #555;outline-offset:2px}
+body.dunkel .zettel.aus{opacity:.45;outline-color:#bbb}
+.zettel.aus.gewaehlt{outline:2px solid #3b6ef5}
+
+/* Eingefroren */
+body.gesperrt #palette .block{filter:grayscale(.8);opacity:.45;cursor:not-allowed;transform:none}
+body.gesperrt .zettel{cursor:default}
+.sperre{font-weight:800;font-size:.85rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .8rem}
+
+/* Beamer */
+body.beamer{grid-template-columns:1fr;grid-template-areas:"kopf" "flaeche"}
+body.beamer #palette,body.beamer #werkzeug{display:none!important}
+body.beamer .zettel{cursor:default}
+body.beamer .status span{display:none}
+#qr-ecke{position:absolute;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid var(--fg);border-radius:.8rem;padding:10px;line-height:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+#qr-ecke img{width:clamp(120px,16vmin,220px);height:auto;aspect-ratio:1}
+.eck-code{width:clamp(120px,16vmin,220px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.35vmin,.85rem)}
+.eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+
+/* Meldungen */
+#meldung{position:absolute;inset:0;display:grid;place-items:center;z-index:30;background:var(--grund);padding:2rem;text-align:center}
+#meldung p{font-family:var(--serif);font-style:italic;font-size:1.2rem;max-width:30rem;line-height:1.4}
+#meldung a{color:inherit}
+.toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+  padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+#overlay.offen{display:flex}
+#overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid var(--fg);line-height:0}
+#overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+#overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+#overlay.mit-code .karte img{width:min(54vh,84vw)}
+#overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+#overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+#overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+#overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+/* Schmale Bildschirme: Blöcke unten in einer Reihe */
+@media (max-width:700px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"kopf" "flaeche" "palette"}
+  #palette{width:auto;border-left:0;border-top:1px solid var(--linie);flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:.6rem .7rem .9rem;gap:.6rem}
+  .stapel{flex:0 0 8.5rem;padding:.5rem .55rem .8rem;border-radius:.6rem}
+  .stapel-titel{font-size:.72rem;text-transform:none;letter-spacing:0;overflow-wrap:normal;hyphens:auto;margin-bottom:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+  .block{height:3.6rem}
+  .block::after{width:1.3rem;height:1rem}
+  .hinweis{display:none}
+  .sperre{flex:0 0 10rem;font-size:.75rem;padding:.5rem .6rem}
+  .status span{display:none}
+  #zoom-wert{min-width:2.3rem;padding:0 .3rem;font-size:.75rem}
+}
+/* Schlichte Strichsymbole (folgen der Textfarbe) */
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+.ic-eimer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5'/%3E%3C/svg%3E")}
+.ic-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4'/%3E%3Cpath d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4'/%3E%3C/svg%3E")}
+.ic-schluessel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='16' r='4.5'/%3E%3Cpath d='M11.2 12.8 20 4M16.5 7.5l2.5 2.5M14.5 9.5l2 2'/%3E%3C/svg%3E")}
+.ic-auge{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.ic-auge-zu{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18'/%3E%3C/svg%3E")}
+.ic-stift{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 4.5l4 4L8 20H4v-4z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E")}

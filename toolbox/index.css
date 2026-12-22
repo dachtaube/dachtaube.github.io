@@ -1,0 +1,328 @@
+:root{
+  --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
+  --bg:#23b2c6;--fg:#1c1c1c;
+  --sans:'DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --serif:'DejaVu Serif',Georgia,'Times New Roman',serif;
+  --line:color-mix(in srgb,var(--fg) 28%,transparent);
+  --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+  --mid:color-mix(in srgb,var(--fg) 16%,transparent);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+/* Scrollbalken in den Seitenfarben */
+html{scrollbar-color:color-mix(in srgb,var(--fg) 50%,transparent) transparent}
+::-webkit-scrollbar{width:.75rem;height:.75rem}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 45%,transparent);border-radius:99px;border:.2rem solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--fg);
+  display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+  counter-reset:karte;
+}
+button,select,input,textarea{font-family:inherit;color:inherit}
+button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+
+.kopf{width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-klein);opacity:.85}
+.kopfzeile{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem 1rem}
+.zur-start{margin-left:auto;color:inherit;text-decoration:none}
+.zur-start:hover{text-decoration:underline}
+@media print{.zur-start{display:none}}
+.title{
+  font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+  font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;overflow-wrap:anywhere;
+}
+.lead{font-family:var(--serif);font-style:italic;font-size:var(--fs-gross);line-height:1.3;max-width:46rem;text-wrap:balance}
+
+main{
+  flex:1 0 auto;width:100%;max-width:84rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:1.6rem 2.2rem;align-items:start;
+}
+.spalte{display:flex;flex-direction:column;gap:1.4rem;min-width:0}
+
+.glass{padding-top:1.3rem;border-top:3px solid var(--fg);counter-increment:karte}
+.spalte{gap:2.2rem}
+.karten-titel{display:flex;align-items:center;gap:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-gross);margin-bottom:1rem;flex-wrap:wrap}
+.karten-titel::before{content:counter(karte,decimal-leading-zero);background:var(--fg);color:var(--bg);border-radius:.35em;padding:.2em .5em;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.hint{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);line-height:1.4;opacity:.9;margin-top:.7rem}
+
+label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8;margin-bottom:.5rem}
+label.mit-abstand{margin-top:1rem}
+input[type=text],textarea,select{
+  width:100%;font-size:var(--fs-text);color:var(--fg);background:var(--soft);
+  border:.14em solid var(--fg);border-radius:.45em;padding:.75em .85em;outline:none;
+}
+input[type=text]:focus,textarea:focus,select:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5}
+select,input[type=text]{height:2.8rem;padding-top:0;padding-bottom:0}
+textarea{min-height:7.6rem;line-height:1.55;resize:vertical}
+textarea.klein{min-height:5.5rem}
+select{-webkit-appearance:none;appearance:none;-webkit-appearance:none;font-weight:700;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
+  background-position:calc(100% - 1.2em) 55%,calc(100% - .85em) 55%;background-size:.38em .38em;background-repeat:no-repeat;padding-right:2.4em}
+select option{color:#000}
+
+.zeile{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.zeile + .zeile{margin-top:.8rem}
+.presets{display:flex;gap:.5rem;flex-wrap:wrap}
+.preset{
+  min-height:2.6rem;padding:.4em 1em;border:.14em solid var(--fg);border-radius:99px;background:transparent;
+  font-weight:800;font-size:var(--fs-mittel);cursor:pointer;transition:background .2s,color .2s;
+}
+.preset.aktiv,.preset:hover{background:var(--fg);color:var(--bg)}
+.zahl-feld{width:4.4rem!important;text-align:center;font-weight:800;font-size:var(--fs-text)!important;font-variant-numeric:tabular-nums;padding:0 .4em!important}
+.einheit{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.8}
+
+.btn{
+  font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+  min-height:2.8rem;padding:.6em 1em;border:.14em solid var(--fg);border-radius:.45em;
+  background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease,background .2s,color .2s;
+}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+.ic{width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic .voll{fill:currentColor;stroke:none}
+.umschalter button{display:inline-flex;align-items:center;gap:.45em}
+.hint .ic{width:1em;height:1em}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn-voll{background:var(--fg);color:var(--bg)}
+.btn-gross{min-height:3.4rem;padding:.6em 1.4em}
+.btn-sec{opacity:.85}
+.btn-icon{width:2.8rem;padding:0;flex:none}
+.zeile:has(> .btn-icon){gap:.4rem}
+.btn-icon .ic{width:1.25em;height:1.25em}
+.umschalter{display:inline-flex;border:.14em solid var(--fg);border-radius:.45em;overflow:hidden}
+.umschalter button{border:0;background:transparent;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-klein);padding:.7em .9em;cursor:pointer}
+.umschalter button.aktiv{background:var(--fg);color:var(--bg)}
+
+.zaehler{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);opacity:.85}
+.meldung{margin-top:.9rem;font-size:var(--fs-text);line-height:1.45;border:.14em solid var(--fg);border-radius:.45em;padding:.65em .85em}
+.meldung.ok{background:var(--fg);color:var(--bg)}
+
+/* ── Sitzplan ─────────────────────────────── */
+.plan-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
+.plan-titel{font-weight:800;font-size:var(--fs-gross);line-height:1.1}
+.plan-raum{font-weight:400}
+.plan-datum{font-family:var(--serif);font-style:italic;opacity:.85;font-size:var(--fs-text)}
+.tafel{
+  display:grid;grid-template-columns:1fr 2fr 1fr;text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.3em;font-size:var(--fs-klein);
+  border:.14em solid var(--fg);border-radius:.45em;background:var(--mid);overflow:hidden;
+}
+.tafel button{border:0;background:transparent;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:.55em .4em;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:2.3em}
+.tafel button:hover{background:var(--soft)}
+.tafel .pult-marke{display:inline-flex;align-items:center;gap:.4em;background:var(--fg);color:var(--bg);border-radius:99px;padding:.2em .75em;letter-spacing:.14em}
+.tafel .seite:not(.aktiv) .pult-marke{display:none}
+.tafel .seite:not(.aktiv):hover::after{content:'LP-Pult hier';opacity:.6;letter-spacing:.12em}
+body.beamer .tafel button{cursor:default}
+.tafel.oben{margin:0 12% 1.2rem}
+.tafel.unten{margin:1.2rem 12% 0}
+.zimmer{border:.14em solid var(--fg);border-radius:.6em;padding:1rem;min-height:18rem}
+#raster-huelle{container-type:inline-size}
+#raster{--gap:clamp(.25rem,.7vw,.55rem);--cols:9;display:grid;gap:var(--gap);
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  grid-auto-rows:calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 2 / 3)}
+/* Zweiertisch: zwei Plätze als ein Tisch mit Trennlinie */
+.zelle.platz.links{margin-right:calc(-1 * var(--gap));padding-right:calc(var(--gap) + .2em);border-right:0;border-radius:.45em 0 0 .45em}
+.zelle.platz.rechts{border-left:.1em dashed currentColor;border-radius:0 .45em .45em 0}
+.zelle.platz.oben{margin-bottom:calc(-1 * var(--gap));padding-bottom:calc(var(--gap) + .2em);border-bottom:0;border-radius:.45em .45em 0 0}
+.zelle.platz.unten{border-top:.1em dashed currentColor;border-radius:0 0 .45em .45em}
+body.bearbeiten .zelle.platz.rechts{border-left-color:var(--line)}
+body.bearbeiten .zelle.platz.unten{border-top-color:var(--line)}
+.werkzeuge{margin-bottom:1rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+body:not(.bearbeiten) .werkzeuge{display:none}
+.zelle{
+  position:relative;min-width:0;min-height:0;border-radius:.45em;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-weight:800;font-size:clamp(.55rem,calc(100cqw / var(--cols) * .13),2.4rem);line-height:1.15;padding:.2em;
+  overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;user-select:none;-webkit-user-select:none;
+}
+.zelle.leer{background:transparent}
+.zelle.platz{border:.14em solid var(--fg);background:var(--soft);cursor:pointer}
+.zelle.platz.besetzt{background:var(--fg);color:var(--bg)}
+.zelle.platz.frei::after{content:'frei';font-weight:700;font-size:.85em;opacity:.45;text-transform:uppercase;letter-spacing:.1em}
+.zelle.platz.gewaehlt{outline:.25em solid #ffd84d;outline-offset:.12em}
+.zelle.platz.ziel{outline:.2em dashed var(--fg);outline-offset:.12em}
+.zelle.platz.besetzt.gewaehlt{background:#ffd84d;color:#2b1a2a;border-color:#ffd84d}
+.zelle .pin{
+  position:absolute;top:.1em;right:.15em;border:0;background:transparent;cursor:pointer;color:inherit;
+  font-size:.9em;line-height:0;opacity:0;transition:opacity .15s;padding:.15em;
+}
+.zelle.besetzt:hover .pin,.zelle.frei:hover .pin{opacity:.45}
+.zelle .pin.an{opacity:1!important}
+@media (hover:none){.zelle.besetzt .pin,.zelle.frei .pin{opacity:.35}}
+.zelle.frei.fix{box-shadow:none;background:repeating-linear-gradient(135deg,var(--soft) 0 .45em,var(--mid) .45em .9em)}
+.zelle.platz.frei.fix::after{opacity:.75}
+.zelle.fix{box-shadow:inset 0 0 0 .2em var(--bg)}
+.zelle.platz.konflikt{background:repeating-linear-gradient(135deg,#ed6a69 0 .5em,#f39695 .5em 1em);color:#1c1c1c}
+
+body.bearbeiten .zelle{cursor:pointer}
+body.bearbeiten .zelle.leer{border:.12em dashed var(--line)}
+body.bearbeiten .zelle.leer:hover{background:var(--soft)}
+body.bearbeiten .zelle.platz{background:var(--mid);color:var(--fg)}
+body.bearbeiten .zelle.platz::after{content:'Platz';font-weight:700;font-size:.85em;opacity:.7;text-transform:uppercase;letter-spacing:.1em}
+body.bearbeiten .zelle .name,body.bearbeiten .zelle .pin{display:none}
+.mischt .zelle.besetzt{animation:zittern .12s linear infinite alternate}
+@keyframes zittern{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+@media (prefers-reduced-motion:reduce){.mischt .zelle.besetzt{animation:none}}
+
+.pool{margin-top:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.chip{border:.14em solid var(--fg);border-radius:99px;padding:.3em .8em;font-weight:800;font-size:var(--fs-mittel);background:var(--fg);color:var(--bg);cursor:pointer}
+.chip.aus{background:transparent;color:var(--fg);border-style:dashed;opacity:.6;text-decoration:line-through}
+.chip-leiste{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:1rem}
+.chip-leiste label{margin:0}
+.text-btn{border:0;background:transparent;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:var(--fs-klein);text-decoration:underline;text-underline-offset:.25em;cursor:pointer;padding:.3em 0}
+.zelle.platz.besetzt.abwesend{opacity:.45;text-decoration:line-through}
+body.beamer .zieh-wahl{display:none!important}
+.pool-liste{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+.pool-name{border:.14em dashed var(--fg);border-radius:99px;padding:.35em .85em;font-weight:800;font-size:var(--fs-mittel);background:transparent;cursor:pointer}
+.pool-name.gewaehlt{background:#ffd84d;color:#2b1a2a;border-style:solid;border-color:#ffd84d}
+
+.aktionen{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
+.aktionen .rechts{display:flex;gap:.4rem;flex-wrap:wrap}
+
+.toast{
+  position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
+  background:var(--fg);color:var(--bg);font-weight:800;font-size:var(--fs-mittel);padding:.75em 1.2em;border-radius:99px;
+  z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Auslosen */
+.gezogen{margin-top:.9rem;min-height:4.4rem;display:flex;align-items:center;justify-content:center;text-align:center;
+  border:.14em solid var(--fg);border-radius:.45rem;font-weight:800;font-size:clamp(1.5rem,3.4vw,2.6rem);padding:.3em .6em;background:var(--soft)}
+.gezogen.leer{font-size:var(--fs-text);font-family:var(--serif);font-style:italic;font-weight:400;opacity:.8}
+.gruppen{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.7rem;margin-top:.9rem}
+.gruppe{border:.14em solid var(--fg);border-radius:.45em;padding:.6em .8em;background:var(--soft)}
+.gruppe b{display:block;font-size:var(--fs-klein);text-transform:uppercase;letter-spacing:.14em;margin-bottom:.35em;opacity:.85}
+.gruppe span{display:block;font-weight:700;line-height:1.4}
+.unterteil + .unterteil{margin-top:1.4rem}
+
+/* Beamer-Ansicht: nur der Plan, so gross wie möglich */
+body.beamer .kopf,body.beamer #einstellungen,body.beamer .nur-editor,body.beamer #plan-box::before{display:none!important}
+body.beamer .beamer-teil{display:none!important}
+body.beamer[data-beamer=plan] [data-teil~=plan],body.beamer[data-beamer=ziehen] [data-teil~=ziehen],body.beamer[data-beamer=gruppen] [data-teil~=gruppen],
+body.beamer[data-beamer=timer] [data-teil~=timer]{display:block!important}
+body.beamer #timer-box{border-top:0;padding-top:0;counter-increment:none;max-width:min(52rem,66vw);margin:0 auto}
+body.beamer #timer-box .karten-titel,body.beamer #timer-box .hint,body.beamer .auf-beamer,body.beamer .ton-wahl{display:none}
+body.beamer:not([data-beamer=plan]) .nur-plan{display:none!important}
+body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
+body.beamer #los-box .karten-titel,body.beamer #los-box .hint,body.beamer #los-box .auf-beamer,body.beamer #los-box label{display:none}
+body.beamer[data-beamer=ziehen] #teil-gruppen,body.beamer[data-beamer=gruppen] #teil-ziehen{display:none}
+body.beamer #los-box,body.beamer #timer-box{padding-top:3.6rem!important}
+body.beamer #los-box .zeile{min-height:3.2rem}
+body.beamer .gezogen{border-radius:calc(.45 * clamp(1.4rem,3vw,2.6rem));font-size:clamp(3rem,11vw,12rem);min-height:calc(100vh - 11rem);margin-top:1.2rem;border-width:.2rem}
+body.beamer .gezogen.leer{font-size:clamp(1.4rem,3vw,2.6rem)}
+body.beamer .gruppen{grid-template-columns:repeat(auto-fill,minmax(clamp(12rem,22vw,24rem),1fr));gap:1rem;margin-top:1.4rem}
+body.beamer .gruppe{padding:.8em 1em}
+body.beamer .gruppe b{font-size:clamp(.8rem,1.2vw,1.2rem)}
+body.beamer .gruppe span{font-size:clamp(1.1rem,2.2vw,2.2rem);line-height:1.3}
+.gezogen.rollt{opacity:.55}
+body.beamer .flyover-btn{display:none}
+/* Flyover-Fenster */
+body.flyover{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+body.flyover #fly-inhalt{display:flex;align-items:center;justify-content:center}
+.fly-klingel{display:flex;flex-direction:column;align-items:center;gap:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:5vw;opacity:.7}
+.fly-klingel .ic{width:22vw;height:22vw}
+#fly-dingdong{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--fg);color:var(--bg);font-weight:800;font-size:13vw;white-space:nowrap;text-align:center}
+#fly-dingdong[hidden]{display:none}
+
+/* Timer */
+.timer-anzeige{display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;min-width:6.2rem;padding:0 .7em;
+  font-weight:800;font-variant-numeric:tabular-nums;font-size:var(--fs-gross);line-height:1;border:.14em solid var(--fg);border-radius:.45em;background:var(--soft)}
+.timer-balken{height:.45rem;border-radius:99px;background:var(--soft);border:.12em solid var(--fg);margin-top:.8rem;overflow:hidden}
+.timer-balken div{height:100%;width:100%;background:var(--fg);transition:width .25s linear}
+.timer-anzeige.fertig{animation:blinken 1s ease-in-out 4;background:var(--fg);color:var(--bg)}
+@keyframes blinken{50%{background:var(--soft);color:var(--fg)}}
+.zeit-feld{width:4.6rem!important}
+.ton-wahl{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:.8rem}
+.ton-wahl label{margin:0;min-width:3.6rem}
+.ton-wahl select{width:auto;min-width:min(13rem,100%);padding:.55em 2.4em .55em .85em}
+body.beamer #timer-box .zeile{justify-content:center;margin-right:0}
+body.beamer #timer-box .presets{justify-content:center}
+body.beamer #timer-box .timer-zeile{flex-direction:column;gap:1.2rem}
+body.beamer .timer-anzeige{display:flex;width:100%;font-size:clamp(3rem,12vw,15rem);padding:.15em .2em;margin-top:1rem;border-width:.2rem}
+body.beamer .timer-balken{display:none}
+/* Zeit mit Rahmen, der mit der ablaufenden Zeit verschwindet (Beamer und Flyover) */
+.timer-rahmen{position:relative;display:inline-flex}
+.timer-ring{display:none}
+body.beamer .timer-rahmen,body.flyover .timer-rahmen{display:flex;width:100%}
+body.beamer .timer-rahmen{margin-top:1rem}
+body.beamer .timer-anzeige,body.flyover .timer-anzeige{border-color:transparent;margin:0}
+body.beamer .timer-ring,body.flyover .timer-ring{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none;overflow:visible;z-index:1}
+.timer-ring .spur{stroke:var(--fg);opacity:.18}
+.timer-ring .rest{stroke:var(--fg)}
+body.flyover #fly-inhalt{width:100%;padding:6vh 6vw}
+body.flyover .timer-anzeige{display:flex;width:100%;font-size:min(20vw,40vh);padding:.15em .2em;cursor:pointer}
+
+/* Klingel */
+.klingel-knopf{width:100%;display:flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;
+  font:800 var(--fs-mittel) var(--sans);text-transform:uppercase;letter-spacing:.08em;
+  min-height:3.4rem;border:.18em solid var(--fg);border-radius:.6em;background:var(--fg);color:var(--bg);transition:transform .12s}
+.klingel-knopf:active{transform:scale(.98)}
+.klingel-knopf .ic{width:1.3em;height:1.3em}
+/* Endspurt: in den letzten 10 Sekunden pulsiert das Feld mit jeder Sekunde */
+.timer-rahmen:has(> .timer-anzeige.endspurt){transform-origin:center}
+.timer-rahmen:has(> .takt0){animation:puls0 1s ease-out}
+.timer-rahmen:has(> .takt1){animation:puls1 1s ease-out}
+.timer-anzeige.takt0{animation:blitz0 1s ease-out}
+.timer-anzeige.takt1{animation:blitz1 1s ease-out}
+/* Rahmen im dunklen Moment weiss, damit er sichtbar bleibt */
+.timer-rahmen:has(> .takt0) .timer-ring path{animation:ring0 1s}
+.timer-rahmen:has(> .takt1) .timer-ring path{animation:ring1 1s}
+@keyframes ring0{0%,32%{stroke:#fff}33%,100%{stroke:var(--fg)}}
+@keyframes ring1{0%,32%{stroke:#fff}33%,100%{stroke:var(--fg)}}
+@keyframes puls0{0%{transform:scale(1.04)}35%,100%{transform:scale(1)}}
+@keyframes puls1{0%{transform:scale(1.04)}35%,100%{transform:scale(1)}}
+@keyframes blitz0{0%,32%{background:var(--fg);color:var(--bg)}33%,100%{background:var(--soft);color:var(--fg)}}
+@keyframes blitz1{0%,32%{background:var(--fg);color:var(--bg)}33%,100%{background:var(--soft);color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){.timer-anzeige.fertig,.timer-anzeige.endspurt,.timer-rahmen,.timer-ring path{animation:none!important}}
+body.beamer main{grid-template-columns:1fr;max-width:none;padding:1.4rem 2rem}
+body.beamer #plan-box{border-top:0;padding-top:0;width:var(--beamer-breite,100%);margin:0 auto}
+body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
+#beamer-leiste{position:fixed;top:.6rem;right:.6rem;z-index:80;display:flex;gap:.4rem;align-items:center;
+  background:var(--bg);border:.14em solid var(--fg);border-radius:.6em;padding:.3rem;box-shadow:0 .3rem 1rem rgba(0,0,0,.2);
+  flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 1.2rem)}
+body.beamer main{padding-top:calc(var(--leiste-h,3.4rem) + 1.2rem)}
+#beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
+body:not(.beamer-fenster) .nur-fenster{display:none}
+/* Im Beamer-Fenster wird nur angezeigt, bedient wird im Hauptfenster */
+body.beamer-fenster #timer-box .presets,body.beamer-fenster #timer-box > .zeile:not(.timer-zeile),body.beamer-fenster .timer-zeile > .zeile:not(:has(.timer-anzeige)),body.beamer-fenster #los-box .zeile{display:none!important}
+body.beamer-fenster .timer-rahmen{margin-top:3rem}
+#zoom-wert{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;font-size:var(--fs-mittel)}
+
+@media (max-width:960px){main{grid-template-columns:1fr}}
+/* Schmale Bildschirme: Auswahlliste allein auf eine Zeile, Symbole darunter */
+@media (max-width:560px){#klasse,#raum{flex-basis:100%!important}}
+
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  :root{--bg:#ffffff;--fg:#000000}
+  html,body{min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
+  body{background:#fff;color:#000;display:block}
+  #plan-box{break-inside:avoid;page-break-inside:avoid;margin:0!important}
+  #plan-box>*:last-child{margin-bottom:0}
+  /* Raster so schmal, dass alle Reihen auf eine A4-Seite quer passen */
+  #raster-huelle{width:min(100%,calc(135mm * var(--cols) * 1.5 / var(--rows)));margin:0 auto}
+  .kopf,#einstellungen,#los-box,#timer-box,#klingel-box,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
+  main{display:block;padding:0;max-width:none}
+  #plan-box{border:0;padding:0}
+  #plan-box::before{display:none}
+  .zelle.platz,.zelle.platz.besetzt{background:#fff!important;color:#000!important;border:.14em solid #000;box-shadow:none}
+  .zelle.platz.frei::after{opacity:.35}
+  .zelle.platz.links.besetzt,.zelle.platz.links{border-right:0}
+  .zelle.platz.rechts.besetzt,.zelle.platz.rechts{border-left:.1em dashed #000}
+  .zelle.platz.oben.besetzt,.zelle.platz.oben{border-bottom:0}
+  .zelle.platz.unten.besetzt,.zelle.platz.unten{border-top:.1em dashed #000}
+  .zelle{font-size:11pt}
+  .tafel{background:#eee;color:#000;border-color:#000}
+  .zimmer{border-color:#000;padding:.6rem}
+}
+/* Lizenzhinweis: klein und zurückhaltend */
+.lizenz{width:100%;max-width:84rem;margin:0 auto;padding:0 1.2rem 1.4rem;font-size:.72rem;opacity:.7}
+.lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+body.beamer .lizenz{display:none}
