@@ -180,6 +180,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../gemeinsam.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="sync.js"></script>
 <script src="../qr.js"></script>
@@ -192,7 +193,7 @@ const wolkeId = (param.get('w') || '').toLowerCase();
 const beamer = param.get('beamer') === '1';
 document.body.classList.toggle('beamer', beamer);
 
-let ich = null, verbindung = null, toastTimer = null;
+let ich = null, verbindung = null;
 let daten = { meta: null, beitraege: {} };
 let qrEcke = beamer && localStorage.getItem('wolke-qr-ecke') !== 'aus';
 const mz = (n, eins, mehr) => n + ' ' + (n === 1 ? eins : mehr);
@@ -527,12 +528,7 @@ requestAnimationFrame(scrollSchritt);
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => new URL('wolke.html?w=' + wolkeId, location.href).href;
 
-function qrBild(px) {
-  const img = new Image();
-  img.alt = 'QR-Code zur Wortwolke';
-  img.src = qrDatenUrl(teilnahmeLink());
-  return img;
-}
+function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Wortwolke'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
@@ -567,18 +563,6 @@ function zeigeGross() {
   $('overlay').classList.add('offen');
 }
 
-function codeFett(code) {
-  const b = document.createElement('b');
-  b.textContent = code;
-  return b;
-}
-
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
-}
 </script>
 </body>
 </html>

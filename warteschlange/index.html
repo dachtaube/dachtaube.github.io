@@ -167,6 +167,7 @@
   .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
   body.beamer .lizenz{display:none}
 </style>
+<script src="../gemeinsam.js"></script>
 <script src="../statistik.js" data-tool="warteschlange" defer></script>
 </head>
 <body>
@@ -348,7 +349,7 @@ let entwurf = null;          // {titel, namen, fertig, dringend}
 let live = null;             // Verbindung zur geladenen Warteschlange
 let stand = { meta: null, meldungen: {} };
 let bekannte = null;         // Ids beim letzten Stand (für den Signalton)
-let speicherTimer = null, toastTimer = null;
+let speicherTimer = null;
 let tonAn = localStorage.getItem('schlange-ton-an') !== 'aus';
 
 $('testmodus').hidden = !!DB_URL;
@@ -897,13 +898,6 @@ function zeichneListe() {
     el.append(name, bearb, oeff, weg);
     $('liste').appendChild(el);
   });
-}
-
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
 
 start();

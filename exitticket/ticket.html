@@ -208,6 +208,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../gemeinsam.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="sync.js"></script>
 <script src="../qr.js"></script>
@@ -220,7 +221,7 @@ const ticketId = (param.get('t') || '').toLowerCase();
 const beamer = param.get('beamer') === '1';
 document.body.classList.toggle('beamer', beamer);
 
-let ich = null, verbindung = null, toastTimer = null;
+let ich = null, verbindung = null;
 let daten = { meta: null, antworten: {} };
 let qrEcke = beamer && localStorage.getItem('ticket-qr-ecke') !== 'aus';
 let eingabe = {};            // Entwurf der Teilnehmenden: { f1: 2, f2: 'Text' }
@@ -524,12 +525,7 @@ function passeEin(box) {
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => new URL('ticket.html?t=' + ticketId, location.href).href;
 
-function qrBild() {
-  const img = new Image();
-  img.alt = 'QR-Code zum Exit-Ticket';
-  img.src = qrDatenUrl(teilnahmeLink());
-  return img;
-}
+function qrBild() { return qrBildFuer(teilnahmeLink(), 'zum Exit-Ticket'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
@@ -563,18 +559,6 @@ function zeigeGross() {
   $('overlay').classList.add('offen');
 }
 
-function codeFett(code) {
-  const b = document.createElement('b');
-  b.textContent = code;
-  return b;
-}
-
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
-}
 </script>
 </body>
 </html>

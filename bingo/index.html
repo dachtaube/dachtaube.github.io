@@ -194,6 +194,7 @@
   .ueberraschung p{font-size:var(--fs-mittel);opacity:.9;margin-top:.3rem}
   @media (max-width:520px){.zahlen{grid-template-columns:repeat(2,1fr)}}
 </style>
+<script src="../gemeinsam.js"></script>
 <script src="../statistik.js" data-tool="bingo" defer></script>
 </head>
 <body>
@@ -369,7 +370,7 @@ let bingoId = null;          // null: Entwurf, noch nicht erstellt
 let entwurf = null;          // {titel, vorlage, aussagen, groesse, mehrfach}
 let live = null;             // Verbindung zum geladenen Bingo
 let stand = { meta: null, spieler: {} };
-let speicherTimer = null, toastTimer = null;
+let speicherTimer = null;
 
 $('testmodus').hidden = !!DB_URL;
 $('titel').addEventListener('input', titelGeaendert);
@@ -742,12 +743,7 @@ function zeigeOverlayCode(code) {
   el.append('Code auf ' + kurzcodeAdresse(), b);
 }
 
-function qrBild(link) {
-  const img = new Image();
-  img.alt = 'QR-Code zum Bingo';
-  img.src = qrDatenUrl(link);
-  return img;
-}
+function qrBild(link) { return qrBildFuer(link, 'zum Bingo'); }
 
 function zeigeGross() {
   $('overlay-titel').textContent = $('titel').value.trim() || 'Eisbrecher-Bingo';
@@ -816,13 +812,6 @@ function zeichneListe() {
   meineBingos().forEach(u => sel.add(new Option((u.titel || 'Eisbrecher-Bingo') + ' · ' + new Date(u.t).toLocaleDateString('de-CH', { day: 'numeric', month: 'short' }), u.id)));
   sel.value = bingoId || '';
   $('bingo-umbenennen').disabled = !bingoId;
-}
-
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
 
 start();

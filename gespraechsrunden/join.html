@@ -192,6 +192,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../gemeinsam.js"></script>
 <script>
 'use strict';
 
@@ -224,7 +225,6 @@ let laeuft      = false;
 let tick        = null;
 let endeZeit    = 0;   // Zeitstempel, an dem die Runde ausläuft
 let audioCtx    = null;
-let toastTimer  = null;
 let meilensteine = [];       // Restzeiten, bei denen eine Meldung erscheint
 let gemeldet     = new Set();
 
@@ -587,14 +587,6 @@ function entb64u(s) {
 }
 
 /* ── Kleinkram ───────────────────────────────────────────── */
-function toast(text) {
-  const el = $('toast');
-  el.textContent = text;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-}
-
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

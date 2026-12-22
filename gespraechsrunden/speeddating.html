@@ -132,6 +132,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../gemeinsam.js"></script>
 <script src="../kurzcode.js"></script>
 <script src="speeddating-sync.js"></script>
 <script>
@@ -154,7 +155,7 @@ let dauer = 180, wechsel = 30, n = 12, M = 6, R = 6, notizen = false, beamer = f
 let t0 = 0;                    // Zeitstempel des Starts (0 = noch nicht gestartet)
 let platz = null;              // { reihe: 'A'|'B', nr: 1..M }
 let zuletzt = '';              // letzter Zustand, für Töne bei Übergängen
-let tick = null, audioCtx = null, toastTimer = null;
+let tick = null, audioCtx = null;
 let eingaben = {};             // Stichworte pro Runde
 let sitzung = null;            // Sitzungs-Kennung (?s=…); sonst läuft alles lokal
 let sitzungsCode = '';
@@ -517,10 +518,6 @@ function entb64u(s) {
   const a = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return a;
-}
-function toast(text) {
-  const el = $('toast'); el.textContent = text; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 </script>
 </body>

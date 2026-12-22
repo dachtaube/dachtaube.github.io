@@ -163,6 +163,7 @@
   .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
   body.beamer .lizenz{display:none}
 </style>
+<script src="../gemeinsam.js"></script>
 <script src="../statistik.js" data-tool="umfrage" defer></script>
 </head>
 <body>
@@ -324,7 +325,7 @@ let umfrageId = null;        // null: Entwurf, noch nicht erstellt
 let entwurf = null;          // {frage, antworten: [text], punkte, vorschlaege, ergebnisse}
 let live = null;             // Verbindung zur geladenen Umfrage
 let stand = { meta: null, antworten: {} };
-let speicherTimer = null, toastTimer = null;
+let speicherTimer = null;
 
 $('testmodus').hidden = !!DB_URL;
 $('frage').addEventListener('input', frageGeaendert);
@@ -842,13 +843,6 @@ function zeichneListe() {
     el.append(name, bearb, oeff, weg);
     $('liste').appendChild(el);
   });
-}
-
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
 
 start();

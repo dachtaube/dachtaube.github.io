@@ -210,6 +210,7 @@
   .fehlt{font-family:var(--serif);font-style:italic;font-size:var(--fs-text);opacity:.85}
   #titel{min-height:4.6rem}
 </style>
+<script src="../gemeinsam.js"></script>
 <script src="../statistik.js" data-tool="exitticket" defer></script>
 </head>
 <body>
@@ -382,7 +383,7 @@ let ticketId = null;         // null: Entwurf, noch nicht erstellt
 let entwurf = null;          // {frage, fragen:[{typ,text}], ergebnisse, mindest, texte}
 let live = null;             // Verbindung zum geladenen Exit-Ticket
 let stand = { meta: null, antworten: {} };
-let speicherTimer = null, toastTimer = null, textTimer = {};
+let speicherTimer = null, textTimer = {};
 let fragenSignatur = '';
 
 $('testmodus').hidden = !!DB_URL;
@@ -855,12 +856,7 @@ function zeigeOverlayCode(code) {
   el.append('Code auf ' + kurzcodeAdresse(), b);
 }
 
-function qrBild(link) {
-  const img = new Image();
-  img.alt = 'QR-Code zum Exit-Ticket';
-  img.src = qrDatenUrl(link);
-  return img;
-}
+function qrBild(link) { return qrBildFuer(link, 'zum Exit-Ticket'); }
 
 function zeigeGross() {
   $('overlay-titel').textContent = $('titel').value.trim() || 'Exit-Ticket';
@@ -1007,13 +1003,6 @@ function zeichneListe() {
     el.append(name, bearb, oeff, weg);
     $('liste').appendChild(el);
   });
-}
-
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
 
 start();

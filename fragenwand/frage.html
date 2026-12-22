@@ -201,6 +201,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../gemeinsam.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="sync.js"></script>
 <script src="../qr.js"></script>
@@ -216,7 +217,7 @@ const NAME_KEY = 'wand-name';
 const WARTEND = 'wand-wartend-' + wandId;       // eigene Fragen im Eingang: {fid: {text, name, t}}
 document.body.classList.toggle('beamer', beamer);
 
-let ich = null, verbindung = null, toastTimer = null, pruefTimer = null;
+let ich = null, verbindung = null, pruefTimer = null;
 let daten = { meta: null, fragen: {} };
 let sortierung = localStorage.getItem('wand-sortierung') === 'neu' ? 'neu' : 'beliebt';
 let nurOffen = localStorage.getItem('wand-filter') === 'offen';
@@ -440,18 +441,7 @@ function einpassen() {
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
 const teilnahmeLink = () => new URL('frage.html?w=' + wandId, location.href).href;
 
-function qrBild(px) {
-  const img = new Image();
-  img.alt = 'QR-Code zur Fragenwand';
-  img.src = qrDatenUrl(teilnahmeLink());
-  return img;
-}
-
-function codeFett(code) {
-  const b = document.createElement('b');
-  b.textContent = code;
-  return b;
-}
+function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Fragenwand'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
@@ -486,12 +476,6 @@ function zeigeGross() {
   $('overlay').classList.add('offen');
 }
 
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
-}
 </script>
 </body>
 </html>

@@ -219,6 +219,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../gemeinsam.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="sync.js"></script>
 <script src="../qr.js"></script>
@@ -245,7 +246,7 @@ const elemente = new Map();           // Zettel-Id → Element
 let gewaehlt = null;                  // Id des gewählten Zettels
 let bearbeitet = null;                // Id des Zettels im Schreibmodus
 let gezogen = null;                   // Id des Zettels, der gerade verschoben wird
-let verbindung = null, toastTimer = null, metaSig = '';
+let verbindung = null, metaSig = '';
 
 /* Rollen und Zustand */
 let leitung = null;                   // wird beim ersten Laden geprüft
@@ -915,12 +916,7 @@ window.addEventListener('resize', () => {
 
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => new URL('board.html?b=' + boardId, location.href).href;
-function qrBild(px) {
-  const img = new Image();
-  img.alt = 'QR-Code zum Board';
-  img.src = qrDatenUrl(teilnahmeLink());
-  return img;
-}
+function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zum Board'); }
 function zeigeQrGross() {
   $('overlay-titel').textContent = (daten.meta && daten.meta.titel) || 'Feedbackboard';
   $('overlay-link').textContent = teilnahmeLink();
@@ -948,11 +944,6 @@ function zeigeQrEcke(an) {
   }
   $('qr-ecke-btn').setAttribute('aria-pressed', an);
 }
-function codeFett(code) {
-  const b = document.createElement('b');
-  b.textContent = code;
-  return b;
-}
 $('qr-btn').addEventListener('click', zeigeQrGross);
 $('qr-ecke').addEventListener('click', zeigeQrGross);
 $('qr-ecke-btn').addEventListener('click', () => {
@@ -968,12 +959,6 @@ function melde(text) {
   p.textContent = text;
   $('meldung').appendChild(p);
   $('meldung').hidden = false;
-}
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
 wendeAn();
 </script>

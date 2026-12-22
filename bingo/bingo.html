@@ -244,6 +244,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../gemeinsam.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="sync.js"></script>
 <script src="../qr.js"></script>
@@ -256,7 +257,7 @@ const bingoId = (param.get('b') || '').toLowerCase();
 const beamer = param.get('beamer') === '1';
 document.body.classList.toggle('beamer', beamer);
 
-let ich = null, verbindung = null, toastTimer = null;
+let ich = null, verbindung = null;
 let daten = { meta: null, spieler: {} };
 let beigetreten = false;        // Beitritt läuft oder ist geschehen
 let hatteKarte = false;
@@ -503,17 +504,7 @@ function einpassen() {
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
 const teilnahmeLink = () => new URL('bingo.html?b=' + bingoId, location.href).href;
 
-function qrBild() {
-  const img = new Image();
-  img.alt = 'QR-Code zum Bingo';
-  img.src = qrDatenUrl(teilnahmeLink());
-  return img;
-}
-function codeFett(code) {
-  const b = document.createElement('b');
-  b.textContent = code;
-  return b;
-}
+function qrBild() { return qrBildFuer(teilnahmeLink(), 'zum Bingo'); }
 function zeigeQrEcke(an) {
   qrEcke = an;
   localStorage.setItem('bingo-qr-ecke', an ? 'an' : 'aus');
@@ -545,12 +536,6 @@ function zeigeGross() {
   $('overlay').classList.add('offen');
 }
 
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
-}
 </script>
 </body>
 </html>
