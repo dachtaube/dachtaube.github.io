@@ -137,15 +137,48 @@ function zeichneRaeume() {
   liste.forEach(r => {
     const z = el('div', 'eintrag');
     const n = el('span', 'name', r.name);
-    n.append(el('span', 'datum', new Date(r.t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' })));
+    const datum = el('span', 'datum', new Date(r.t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }));
+    n.append(datum);
     const a = el('a', 'btn btn-sec btn-klein', 'Steuern');
     a.href = 'raum.html?r=' + r.id;
     const e = el('a', 'btn btn-sec btn-klein', 'Ergebnisse');
     e.href = 'ergebnisse.html?r=' + r.id;
-    z.append(n, a, e);
+    const ende = knopf('btn btn-sec btn-klein', 'Beenden', async () => {
+      if (!confirm('«' + r.name + '» beenden? Die Ergebnisse bleiben.')) return;
+      try { await beendeRaum(r.id); zeichneRaeume(); toast('Ablauf beendet.'); }
+      catch (f) { toast('Nicht beendet (' + f.message + ').', 5000); }
+    });
+    const weg = knopf('btn btn-sec btn-klein', 'Löschen', () => loescheNachFrage(r, weg));
+    z.append(n, a, e, ende, weg);
     $('raeume').appendChild(z);
+    /* Schon beendet? */
+    raumStand(r.id).then(stand => {
+      if (stand && stand.meta.pos < stand.schritte.length) return;
+      ende.remove();
+      if (stand) datum.textContent += ' · beendet';
+    }).catch(() => {});
   });
 }
+
+async function loescheNachFrage(r, b) {
+  b.disabled = true;
+  try {
+    const stand = await raumStand(r.id);
+    if (stand && DB_URL && stand.meta.owner !== await raumKennung()) {
+      if (confirm('Löschen kann «' + r.name + '» nur das Gerät, das den Ablauf gestartet hat. Hier aus der Liste entfernen?')) vergissRaum(r.id);
+    } else {
+      const briefe = stand && stand.schritte.some(s => s.typ === 'brief') ? ' Versiegelte Briefe bleiben erhalten.' : '';
+      if (confirm('«' + r.name + '» mit allen Ergebnissen endgültig löschen?' + briefe)) {
+        await loescheRaum(r.id);
+        toast('Ablauf gelöscht.');
+      }
+    }
+    zeichneRaeume();
+  } catch (e) { toast('Löschen fehlgeschlagen (' + e.message + ').', 5000); }
+  b.disabled = false;
+}
+/* «Zurück» aus dem Raum: Stand neu lesen */
+addEventListener('pageshow', e => { if (e.persisted) zeichneRaeume(); });
 
 /* ── Exportieren und importieren ──────────────────────────── */
 $('export-btn').addEventListener('click', () => {

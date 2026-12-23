@@ -27,6 +27,8 @@ siehe `gemeinsam.js`). Die Toolbox ist ebenso eingebettet und nutzt dieselben Li
 
 **Nebenbei** (`NEBEN` in `sync.js`): Fragenwand und Warteschlange, je eine Sitzung pro Raum (`meta/wand`, `meta/schlange`); `…zeigen` legt eine davon auf den Beamer.
 
+**Beenden und löschen:** in der Planung unter «Gestartet». Beenden stellt ans Ende, Löschen entfernt Raum und Sitzungen (nur auf dem Gerät, das gestartet hat). Versiegelte Briefe bleiben. Der Kurzcode des Raums verfällt erst mit der Zeit bzw. wird neu vergeben.
+
 **Timer:** `min` am Schritt, im Raum `meta/uhr` (Ende in ms, negativ: angehalten).
 
 **Zweites Gerät:** Der Steuerungs-Link trägt den Schlüssel aus `raum-geheim`; die

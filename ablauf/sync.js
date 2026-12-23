@@ -362,6 +362,60 @@ function merkeRaum(id, daten) {
   localStorage.setItem('raum-meine', JSON.stringify(liste.slice(0, 20)));
 }
 
+/* ── Beenden und löschen ──────────────────────────────────── */
+function vergissRaum(id) {
+  localStorage.setItem('raum-meine', JSON.stringify(meineRaeume().filter(r => r.id !== id)));
+}
+
+/* Wert lesen; null: gibt es nicht. Wirft, wenn die Datenbank nicht antwortet. */
+async function liesSicher(pfad, testSchluessel) {
+  if (!DB_URL) {
+    try { return JSON.parse(localStorage.getItem(testSchluessel)); } catch (e) { return null; }
+  }
+  const r = await fetch(wurzelUrl(pfad, await token()));
+  if (r.status === 401) return null;   // abgelaufen
+  if (!r.ok) throw new Error('Datenbank antwortet mit ' + r.status);
+  return r.json();
+}
+
+/* {meta, schritte} eines Raums, sonst null */
+async function raumStand(id) {
+  const baum = await liesSicher('raeume/' + id, 'raum-test-' + id);
+  return baum && baum.meta ? { meta: baum.meta, schritte: schrittListe(baum) } : null;
+}
+
+/* Ans Ende stellen; die Ergebnisse bleiben */
+async function beendeRaum(id) {
+  const stand = await raumStand(id);
+  if (!stand) return;
+  const meta = 'raeume/' + id + '/meta/';
+  await raumSchreibe({ [meta + 'pos']: stand.schritte.length, [meta + 'pause']: false, [meta + 'uhr']: null });
+}
+
+/* Raum samt Ergebnissen löschen (nur das Gerät, das ihn gestartet hat).
+   Versiegelte Briefe bleiben, sie werden erst später abgeholt. */
+async function loescheRaum(id) {
+  const stand = await raumStand(id);
+  if (!stand) return vergissRaum(id);
+  const liste = sitzungen(stand.meta, stand.schritte).filter(s => s.typ !== 'brief');
+  await uebernimmSitzungen(id, liste);   // auf anderen Geräten ergänzte Schritte
+  for (const s of liste) {
+    const art = ARTEN[s.typ], wurzel = art.sammlung + '/' + s.id;
+    const lies = () => liesSicher(wurzel + '/meta', art.test(s.id));
+    const m = await lies();
+    if (m) {
+      const weg = { [wurzel]: null, [art.frist + '/' + s.id]: null, [art.geheim + '/' + s.id]: null, [art.leiter + '/' + s.id]: null };
+      if (m.code) weg['kurzcodes/' + m.code] = null;
+      await raumSchreibe(weg);
+    }
+    localStorage.setItem(art.meine, JSON.stringify(meineSitzungen(art).filter(e => e.id !== s.id)));
+  }
+  const weg = {};
+  ['raeume', 'raum-ablauf', 'raum-geheim', 'raum-leiter', 'raum-schluessel'].forEach(n => { weg[n + '/' + id] = null; });
+  await raumSchreibe(weg);
+  vergissRaum(id);
+}
+
 /* Darf dieses Gerät den Raum steuern? */
 async function binRaumLeitung(id, meta, ich) {
   if (!DB_URL || meta.owner === ich) return true;

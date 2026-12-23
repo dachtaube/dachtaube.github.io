@@ -175,12 +175,17 @@ function zeichne() {
     : pos >= n - 1 ? 'Ablauf beenden' : 'Weiter: ' + ARTEN[schritte[pos + 1].typ].name + ' →';
   $('zurueck-btn').disabled = pos < 0;
   $('pause-btn').hidden = !laeuft();
-  $('toolbox-btn').hidden = !laeuft() || !meta.toolbox;
+  $('ende-btn').hidden = pos >= n - 1;   // beim letzten Schritt übernimmt «Weiter»
+  const beendet = n > 0 && pos >= n;
+  $('ende').hidden = !beendet;
+  $('lage').hidden = beendet;
+  $('toolbox-btn').hidden = !(laeuft() || beendet) || !meta.toolbox;
   $('toolbox-btn').setAttribute('aria-pressed', toolboxAuf);
 
-  const zeigeToolbox = meta.toolbox && (!laeuft() || toolboxAuf);
+  /* Nach dem Ende erst auf Wunsch, sonst sieht es aus, als liefe es weiter */
+  const zeigeToolbox = meta.toolbox && (toolboxAuf || (!laeuft() && !beendet));
   $('lage').textContent = laeuft() ? 'Jetzt: ' + ARTEN[jetzt.typ].name
-    : (pos < 0 ? 'Noch nicht gestartet' : pos >= n ? 'Der Ablauf ist beendet' : 'Pause') + (meta.toolbox ? ' · Toolbox' : '');
+    : (pos < 0 ? 'Noch nicht gestartet' : 'Pause') + (meta.toolbox ? ' · Toolbox' : '');
 
   const checkin = laeuft() && jetzt.typ === 'checkin';
   $('checkin').hidden = !checkin;
@@ -249,6 +254,7 @@ sortierbar($('chips'), {
 $('weiter-btn').addEventListener('click', () => gehe(meta.pause && schritte[meta.pos] ? meta.pos : meta.pos + 1));
 $('zurueck-btn').addEventListener('click', () => gehe(meta.pos - 1));
 $('pause-btn').addEventListener('click', () => gehe(meta.pos, true));
+$('ende-btn').addEventListener('click', () => { if (confirm('Ablauf beenden? Die Ergebnisse bleiben.')) gehe(schritte.length); });
 $('toolbox-btn').addEventListener('click', () => { toolboxAuf = !toolboxAuf; zeichne(); });
 $('qr-btn').addEventListener('click', () => live.ergaenze('meta', { qr: meta.qr === false }));
 $('checkin-andere').addEventListener('click', () => {
