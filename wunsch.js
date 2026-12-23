@@ -257,10 +257,10 @@ html.imraum .wunsch-fenster{display:none}
       zum.href = STAND_SEITE + '#' + m.id;
       zum.target = '_blank';
       zum.rel = 'noopener';
-      const weg = el('button', '', 'Vom Gerät entfernen');
+      const weg = el('button', '', 'Aus diesem Browser entfernen');
       weg.type = 'button';
       weg.addEventListener('click', () => {
-        if (!confirm('Von diesem Gerät entfernen? Ohne gespeicherten Link findest du die Meldung nicht wieder.')) return;
+        if (!confirm('Aus diesem Browser entfernen? Ohne gespeicherten Link findest du die Meldung nicht wieder.')) return;
         merke(gemerkt().filter(x => x.id !== m.id));
         zeige(gemerkt().length ? 'meine' : 'neu');
       });
@@ -326,8 +326,9 @@ html.imraum .wunsch-fenster{display:none}
       linkMeldung.textContent = '';
       const gespeichert = merke(gemerkt().concat({ id, gesehen: 'neu|' }).slice(-20));
       gesendet.querySelector('.wunsch-zusatz').textContent = !gespeichert ? '' :
-        'Auf diesem Gerät brauchst du ihn nicht: Gibt es Neues, erscheint ein roter Punkt ' +
-        (kachel ? 'auf der Kachel «Was fehlt dir?».' : 'am Knopf «Idee oder Fehler?».');
+        'In diesem Browser zeigt dir zudem ein roter Punkt ' +
+        (kachel ? 'auf der Kachel «Was fehlt dir?»' : 'am Knopf «Idee oder Fehler?»') +
+        ', dass es Neues gibt, solange die Browserdaten nicht gelöscht werden. Verlässlich ist nur der gespeicherte Link.';
       zeige('gesendet');
     } catch (fehler) {
       meldung.textContent = 'Nicht gesendet. Bitte nochmals versuchen.';
