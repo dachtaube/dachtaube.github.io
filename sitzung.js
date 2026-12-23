@@ -66,7 +66,7 @@ function verfolge(pfad, { beiAenderung, beiStatus = () => {} }) {
     if (quelle) quelle.close();
     clearTimeout(erneuern);
     if (t) erneuern = setTimeout(oeffne, Math.max(60000, anmeldung.ablauf - Date.now() - 4 * 60000));
-    const q = quelle = new EventSource(wurzelUrl(pfad, t));
+    const q = quelle = datenstrom(wurzelUrl(pfad, t));
     q.addEventListener('open', () => { warte = 1000; beiStatus('verbunden', true); });
     const anwenden = patch => e => {
       let d;

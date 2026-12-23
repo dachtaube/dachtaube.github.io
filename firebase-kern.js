@@ -76,6 +76,50 @@ async function holeToken() {
   return anmeldung.idToken;
 }
 
+/* ── Datenstrom, der im Hintergrund pausiert ──────────────
+   Die Datenbank erlaubt nur begrenzt viele gleichzeitige Verbindungen. Auf
+   Teilnahmeseiten (<body data-sparsam>) wird der Datenstrom darum getrennt,
+   wenn die Seite eine Minute lang nicht sichtbar ist, und beim Zurückkehren
+   neu aufgebaut; die Datenbank schickt dann den ganzen Stand. Steuerung und
+   Beamer bleiben verbunden. Schreiben geht unabhängig davon. */
+const PAUSE_NACH = 60000;
+let verstecktSeit = document.hidden ? Date.now() : 0;
+document.addEventListener('visibilitychange', () => { verstecktSeit = document.hidden ? Date.now() : 0; });
+
+/* Wie new EventSource(url); liefert addEventListener, readyState und close */
+function datenstrom(url) {
+  if (!document.body.hasAttribute('data-sparsam') || /[?&]beamer=1(&|$)/.test(location.search)) return new EventSource(url);
+  const hoerer = [];
+  let quelle = null, uhr = null, zu = false, baut = false;
+  const pausiert = () => !!verstecktSeit && Date.now() - verstecktSeit >= PAUSE_NACH;
+  async function verbinden() {
+    if (quelle || baut || zu || pausiert()) return;
+    baut = true;
+    let adresse = url;
+    /* Nach langer Pause kann das Token abgelaufen sein */
+    if (/[?&]auth=/.test(url)) {
+      try { const t = await token(); adresse = url.replace(/([?&]auth=)[^&]*/, (m, a) => a + encodeURIComponent(t)); } catch (e) {}
+    }
+    baut = false;
+    if (quelle || zu || pausiert()) return;
+    quelle = new EventSource(adresse);
+    for (const [art, f] of hoerer) quelle.addEventListener(art, f);
+  }
+  function pruefe() {
+    clearTimeout(uhr);
+    if (!document.hidden) return verbinden();
+    uhr = setTimeout(() => { if (quelle) quelle.close(); quelle = null; }, Math.max(0, verstecktSeit + PAUSE_NACH - Date.now()));
+  }
+  document.addEventListener('visibilitychange', pruefe);
+  pruefe();
+  if (document.hidden) verbinden();
+  return {
+    addEventListener(art, f) { hoerer.push([art, f]); if (quelle) quelle.addEventListener(art, f); },
+    get readyState() { return quelle ? quelle.readyState : EventSource.CONNECTING; },
+    close() { zu = true; clearTimeout(uhr); document.removeEventListener('visibilitychange', pruefe); if (quelle) quelle.close(); quelle = null; }
+  };
+}
+
 /* Zufällige Kennung aus n Zeichen (ohne verwechselbare Zeichen) */
 function neueId(n) {
   const z = 'abcdefghijkmnpqrstuvwxyz23456789';

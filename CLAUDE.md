@@ -53,6 +53,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 
 - Grössere Seiten haben ihre Teile in eigenen Dateien: `<seite>.html` (Struktur), `<seite>.css`, `<seite>.js`. Die Vorbereitungsseite eines Tools heisst `index`, die Seite für Teilnehmende z. B. `wolke`, `ticket`, `duell`.
 - `firebase-kern.js` (Wurzel): Adresse und Schlüssel der Datenbank, anonyme Anmeldung, Zeitstempel, Datenbaum-Hilfen. Wird vor dem `sync.js` des Tools geladen. `DB_URL` leer = Testmodus ohne Datenbank.
+- Datenströme mit `datenstrom(url)` statt `new EventSource` öffnen. Neue Teilnahmeseiten bekommen `<body data-sparsam>`: Sie trennen nach einer Minute im Hintergrund.
 - `gemeinsam.js` (Wurzel): `toast`, `codeFett`, `qrBildFuer`. Braucht ein Element mit der Kennung `toast`.
 - `sitzung.js`, `leitung.js`, `teilnahme.js`: Sitzungen, Vorbereitungsseite und Teilnahmeseite für `standpunkt/` und `brief/`.
 - `kurzcode.js`, `qr.js`, `statistik.js`: Kurzcode, QR-Code, Nutzungszähler.

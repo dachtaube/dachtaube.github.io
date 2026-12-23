@@ -71,7 +71,7 @@ function firebaseVerbindung(id, cb) {
     if (quelle) quelle.close();
     clearTimeout(erneuern);
     if (t) erneuern = setTimeout(oeffne, Math.max(60000, anmeldung.ablauf - Date.now() - 4 * 60000));
-    quelle = new EventSource(umfrageUrl(id, '', t));
+    quelle = datenstrom(umfrageUrl(id, '', t));
     quelle.addEventListener('open', () => { warte = 1000; cb.beiStatus && cb.beiStatus('verbunden', true); });
     const anwenden = art => e => {
       let d;
