@@ -32,7 +32,7 @@
   .beitritt-bereich{width:100%;max-width:84rem;margin:0 auto;padding:1.4rem 1.2rem 0;display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));column-gap:1.8rem}
   .beitritt{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.5rem;border:.14em solid var(--fg);border-radius:.8rem;background:var(--soft);padding:.8rem .8rem .8rem 1.3rem}
   .beitritt-frage{font-weight:700;font-size:1.2rem;line-height:1.3}
-  .beitritt-zeile{display:flex;gap:.6rem}
+  .beitritt-zeile{display:flex;gap:.6rem;min-width:0;max-width:100%}
   .beitritt input{
     width:9.5em;min-width:0;flex:1 1 auto;height:3rem;padding:0 .6em;font:800 1.35rem var(--sans);letter-spacing:.2em;text-transform:uppercase;
     color:var(--fg);background:var(--soft);border:.112rem solid var(--fg);border-radius:.36rem;outline:none;
@@ -106,7 +106,7 @@
   /* Ablauf zusammenstellen: Kacheln in der gewünschten Reihenfolge antippen */
   /* Gleiche Spalten wie die Kacheln, damit «Anleitung» bündig mit der letzten Spalte steht */
   .ablauf-start{width:100%;max-width:84rem;margin:0 auto;padding:1.2rem 1.2rem 0;display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));gap:.8rem 1.8rem;align-items:start}
-  .ablauf-gruppe{grid-row:1;grid-column:1/-1;justify-self:start;display:flex;flex-wrap:wrap;gap:.6rem}
+  .ablauf-gruppe{grid-row:1;grid-column:1/-1;justify-self:start;display:flex;flex-wrap:wrap;gap:.6rem;padding-right:9.5rem} /* Platz für «Anleitung» */
   .anleitung{grid-row:1;grid-column:-2/-1;justify-self:end}
   .ablauf-aus{display:flex;flex-wrap:wrap;gap:.6rem}
   .ablauf-gruppe.mit-liste .ablauf-aus{visibility:hidden;clip-path:inset(0 100% 0 0);transform:translateX(-.8rem);transition:clip-path .35s ease,transform .35s ease,visibility 0s .35s}
@@ -114,7 +114,9 @@
   .ablauf-gruppe.mit-liste .ablauf-aus .ablauf-knopf{background:var(--fg);color:var(--bg)}
   .tri{width:.6rem;height:.6rem;margin-left:.6em;fill:currentColor;transition:transform .35s ease}
   .offen .tri{transform:rotate(180deg)}
-  @media (max-width:47rem){
+  /* Unter zwei Kachelspalten steht «Anleitung» auf einer eigenen Zeile */
+  @media (max-width:49.19rem){
+    .ablauf-gruppe{padding-right:0}
     .anleitung{grid-row:2;grid-column:1/-1;justify-self:start}
     .ablauf-gruppe.mit-liste:not(.offen) .ablauf-aus{display:none}
   }
