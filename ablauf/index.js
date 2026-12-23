@@ -149,7 +149,9 @@ function zeichneRaeume() {
       catch (f) { toast('Nicht beendet (' + f.message + ').', 5000); }
     });
     const weg = knopf('btn btn-sec btn-klein', 'Löschen', () => loescheNachFrage(r, weg));
-    z.append(n, a, e, ende, weg);
+    const k = el('div', 'knoepfe');
+    k.append(a, e, ende, weg);
+    z.append(n, k);
     $('raeume').appendChild(z);
     /* Schon beendet? */
     raumStand(r.id).then(stand => {

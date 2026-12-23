@@ -15,6 +15,11 @@ main{max-width:76rem}
 .dazu{margin-top:1rem}
 .dazu-knopf{border-color:var(--c);opacity:1}
 .liste{display:flex;flex-direction:column;gap:.6rem}
+/* Gestartet: Name oben, alle Knöpfe auf einer Linie (schmal: zwei mal zwei) */
+#raeume .eintrag{display:block;container-type:inline-size}
+#raeume .knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.6rem}
+#raeume .knoepfe .btn{justify-content:center;padding-inline:.3em}
+@container (min-width:23rem){#raeume .knoepfe{display:flex}#raeume .knoepfe .btn{flex:1 1 auto}}
 .schalter{display:flex;align-items:center;gap:.7rem;font-weight:700;cursor:pointer}
 .schalter input{width:1.4rem;height:1.4rem;accent-color:var(--fg);flex:none}
 .gross{width:100%;min-height:4.2rem;font-size:1.25rem}
