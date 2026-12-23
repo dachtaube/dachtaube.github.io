@@ -136,11 +136,6 @@
   [hidden]{display:none!important}
   .kachel{position:relative}
   body.waehlen .kachel:not([data-ablauf]){opacity:.3;pointer-events:none}
-  /* Läuft nur nebenbei: kein Schritt, darum nur leicht abgedunkelt und mit Hinweis */
-  .kachel .nebenbei-hinweis{display:none}
-  body.waehlen .kachel[data-nebenbei]{opacity:.75}
-  body.waehlen [data-nebenbei] .oeffnen{display:none}
-  body.waehlen [data-nebenbei] .nebenbei-hinweis{display:inline-flex}
   .wahl-nr{position:absolute;top:1.4rem;right:1.4rem;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.3rem;border:.16em dashed currentColor}
   .kachel[aria-pressed=true] .wahl-nr{background:#1c1c1c;border:.16em solid #1c1c1c;color:#fff}
   .ablauf-knopf:focus-visible,.ablauf-leiste button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
@@ -215,13 +210,12 @@
     <p>Abstimmen, Ergebnis live auf dem Beamer.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel blau" data-nebenbei href="warteschlange/">
+  <a class="kachel blau" data-ablauf="schlange" href="warteschlange/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19.5" cy="12" r="2.5"/><path d="M7 12h2.5"/><path d="M14.5 12H17"/></svg></span>
     <span class="kicker">Organisation im Raum</span>
     <h2>Warteschlange</h2>
     <p>Fragen anmelden, der Beamer zeigt, wer dran ist.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-    <span class="oeffnen nebenbei-hinweis">Nebenbei, im nächsten Schritt</span>
   </a>
   <a class="kachel orange" data-ablauf="fragenwand" href="fragenwand/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></span>

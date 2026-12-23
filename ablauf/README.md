@@ -25,6 +25,8 @@ siehe `gemeinsam.js`). Die Toolbox ist ebenso eingebettet und nutzt dieselben Li
 
 **Standpunkt-Linie und Brief an mich:** eigenes «meta» (`neueSitzung`), beim Brief unter `stand/`. Solange der Code nicht gesichert ist, lässt `mit.js` die Seite offen (`data-halten`, Nachricht `frei`).
 
+**Auswahl auf der Startseite:** Toolbox und Warteschlange laufen nur nebenbei; die Fragenwand schaltet beim Antippen durch: Schritt, nebenbei, abgewählt (`auswahl.js`).
+
 **Nebenbei** (`NEBEN` in `sync.js`): Fragenwand und Warteschlange, je eine Sitzung pro Raum (`meta/wand`, `meta/schlange`); `…zeigen` legt eine davon auf den Beamer.
 
 **Beenden und löschen:** in der Planung unter «Gestartet». Beenden stellt ans Ende, Löschen entfernt Raum und Sitzungen (nur auf dem Gerät, das gestartet hat). Versiegelte Briefe bleiben. Der Kurzcode des Raums verfällt erst mit der Zeit bzw. wird neu vergeben.

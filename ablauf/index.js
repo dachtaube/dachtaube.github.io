@@ -14,6 +14,7 @@ function start() {
   const neu = (p.get('neu') || '').split(',').filter(t => SCHRITT_ARTEN.includes(t)).slice(0, MAX_SCHRITTE);
   if (p.has('neu') || p.has('tb')) {
     entwurf = { name: '', toolbox: p.get('tb') === '1', schritte: neu.map(neuerSchritt) };
+    NEBEN.forEach(n => { entwurf[n.wahl] = p.get(n.wahl) === '1'; });
     speichere();
     history.replaceState(null, '', location.pathname);
   } else entwurf = lies(ENTWURF, null);

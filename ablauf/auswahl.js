@@ -3,7 +3,9 @@
 (() => {
   const $ = id => document.getElementById(id);
   const kacheln = [...document.querySelectorAll('.kachel[data-ablauf]')];
-  let reihe = [], toolbox = false, waehlt = false;
+  /* Schritte in ihrer Reihenfolge; «neben» läuft ohne Nummer mit */
+  const NUR_NEBEN = ['toolbox', 'schlange'], AUCH_NEBEN = 'fragenwand';
+  let reihe = [], neben = new Set(), waehlt = false;
 
   try {
     /* Mit Gespeichertem: ein Knopf «Abläufe», der beide Wege ausfährt */
@@ -27,8 +29,8 @@
     $('ablauf-start').hidden = waehlt;
     $('ablauf-leiste').hidden = !waehlt;
     kacheln.forEach(k => {
-      const typ = k.dataset.ablauf, istTb = typ === 'toolbox';
-      const i = reihe.indexOf(typ), an = istTb ? toolbox : i >= 0;
+      const typ = k.dataset.ablauf, mit = neben.has(typ);
+      const i = reihe.indexOf(typ), an = mit || i >= 0;
       let nr = k.querySelector('.wahl-nr');
       if (!waehlt) {
         if (nr) nr.remove();
@@ -48,27 +50,34 @@
       }
       k.setAttribute('role', 'button');
       k.setAttribute('aria-pressed', an);
-      nr.textContent = an ? (istTb ? '✓' : i + 1) : '＋';
-      k.querySelector('.wahl-hinweis').textContent = istTb ? (an ? '✓ Läuft nebenbei mit' : 'Nebenbei dazunehmen') : (an ? '✓ Ausgewählt' : 'Antippen zum Wählen');
+      nr.textContent = mit ? '✓' : an ? i + 1 : '＋';
+      k.querySelector('.wahl-hinweis').textContent = mit ? '✓ Läuft nebenbei mit'
+        : NUR_NEBEN.includes(typ) ? 'Nebenbei dazunehmen'
+        : !an ? 'Antippen zum Wählen'
+        : typ === AUCH_NEBEN ? '✓ Gewählt · nochmals: nebenbei' : '✓ Ausgewählt';
     });
     $('ablauf-los').disabled = !reihe.length;
     $('ablauf-text').textContent = reihe.length
-      ? reihe.length + (reihe.length === 1 ? ' Aktivität' : ' Aktivitäten') + (toolbox ? ' + Toolbox' : '')
+      ? reihe.length + (reihe.length === 1 ? ' Aktivität' : ' Aktivitäten')
+        + kacheln.filter(k => neben.has(k.dataset.ablauf)).map(k => ' + ' + k.querySelector('h2').textContent).join('')
       : 'Kacheln in der gewünschten Reihenfolge antippen.';
   }
 
   $('ablauf-knopf').addEventListener('click', () => { waehlt = true; zeichne(); });
-  $('ablauf-abbrechen').addEventListener('click', () => { waehlt = false; reihe = []; toolbox = false; klappe(false); zeichne(); });
+  $('ablauf-abbrechen').addEventListener('click', () => { waehlt = false; reihe = []; neben.clear(); klappe(false); zeichne(); });
   $('ablauf-los').addEventListener('click', () => {
-    location.href = 'ablauf/index.html?neu=' + reihe.join(',') + '&tb=' + (toolbox ? 1 : 0);
+    location.href = 'ablauf/index.html?neu=' + reihe.join(',') + '&tb=' + (neben.has('toolbox') ? 1 : 0)
+      + '&fragen=' + (neben.has('fragenwand') ? 1 : 0) + '&schlange=' + (neben.has('schlange') ? 1 : 0);
   });
   function waehle(e) {
     if (!waehlt) return;
     e.preventDefault();
     const typ = e.currentTarget.dataset.ablauf;
-    if (typ === 'toolbox') toolbox = !toolbox;
-    else if (reihe.includes(typ)) reihe = reihe.filter(t => t !== typ);
-    else reihe.push(typ);
+    if (NUR_NEBEN.includes(typ)) { if (!neben.delete(typ)) neben.add(typ); }
+    else if (reihe.includes(typ)) {
+      reihe = reihe.filter(t => t !== typ);
+      if (typ === AUCH_NEBEN) neben.add(typ);
+    } else if (!neben.delete(typ)) reihe.push(typ);
     zeichne();
   }
   kacheln.forEach(k => {
@@ -76,5 +85,5 @@
     k.addEventListener('keydown', e => { if (e.key === ' ') waehle(e); });
   });
   /* «Zurück» aus der Planung: wieder die normale Startseite */
-  addEventListener('pageshow', e => { if (e.persisted) { waehlt = false; reihe = []; toolbox = false; klappe(false); zeichne(); } });
+  addEventListener('pageshow', e => { if (e.persisted) { waehlt = false; reihe = []; neben.clear(); klappe(false); zeichne(); } });
 })();
