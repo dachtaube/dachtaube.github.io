@@ -4,6 +4,8 @@
    nicht. Keine Kennung, keine Anmeldung, keine Inhalte, keine Cookies. Gezählt
    wird einmal pro Browser-Tab (Merker im sessionStorage), nicht bei jedem
    Neuladen. Schlägt die Meldung fehl, passiert nichts: Das Tool läuft normal.
+   Ein Browser lässt sich ausnehmen (Häkchen im Reiter «Nutzung», gemerkt im
+   localStorage unter «statistik-nicht-zaehlen»).
 
    Einbinden (Tool-Name wie in den Datenbankregeln unter «statistik»):
    <script src="../statistik.js" data-tool="toolbox" defer></script>
@@ -20,6 +22,11 @@
 
     /* Gleiche Datenbank wie firebase-kern.js */
     const DB = 'https://feedbackboard-c850f-default-rtdb.europe-west1.firebasedatabase.app/';
+
+    /* Dieser Browser ist ausgenommen (eigene Besuche) */
+    try {
+      if (localStorage.getItem('statistik-nicht-zaehlen')) return;
+    } catch (e) { /* localStorage gesperrt: normal zählen */ }
 
     const merker = 'statistik-' + tool;
     try {

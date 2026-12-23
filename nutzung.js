@@ -39,6 +39,16 @@ function verlauf(werte) {
   return td;
 }
 
+/* Eigene Besuche ausnehmen: gilt für diesen Browser, statistik.js liest den Merker */
+const nichtZaehlen = document.getElementById('nicht-zaehlen');
+try {
+  nichtZaehlen.checked = !!localStorage.getItem('statistik-nicht-zaehlen');
+  nichtZaehlen.addEventListener('change', () => {
+    if (nichtZaehlen.checked) localStorage.setItem('statistik-nicht-zaehlen', '1');
+    else localStorage.removeItem('statistik-nicht-zaehlen');
+  });
+} catch (e) { nichtZaehlen.disabled = true; }
+
 async function ladeNutzung() {
   meldung.textContent = 'Lade …';
   try {
