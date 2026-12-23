@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#26282b">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Deine Meldung · Holodeck</title>
+<link rel="stylesheet" href="schriften/schrift.css">
+<style>
+  :root{--bg:#26282b;--fg:#f2f2f2;--sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:var(--sans);background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;line-height:1.45}
+  main,footer{max-width:34rem;margin:0 auto;padding:1.8rem 1.2rem 3rem}
+  a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.15em}
+  a:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+  .kicker{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.85;margin-bottom:.7rem;text-align:right}
+  .kicker a{text-decoration:none}
+  h1{font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.6rem,7vw,2.4rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;display:inline-block;margin:0 0 1.4rem}
+  article{border:2px solid color-mix(in srgb,var(--fg) 30%,transparent);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:.8rem;padding:1rem 1.2rem}
+  .meta{display:flex;gap:.3rem .8rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+  .wann{margin-left:auto;opacity:.75}
+  .art{font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;border-radius:99px;padding:.2em .8em;color:#1c1c1c;background:#8fc1ef}
+  .art.fehler{background:#ef6f53}
+  .text{font-size:1.1rem;margin:.6rem 0 1.1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .weg{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;list-style:none;text-align:center;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+  .weg li{border-top:.35rem solid color-mix(in srgb,var(--fg) 25%,transparent);padding-top:.45rem;opacity:.55}
+  .weg li.an{border-color:var(--fg);opacity:1}
+  .antwort{margin-top:1.1rem;border-left:.25rem solid var(--fg);padding-left:.8rem}
+  .antwort b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
+  .antwort p{white-space:pre-wrap;overflow-wrap:anywhere}
+  footer{padding-top:0;font-size:.75rem;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+  <span class="kicker"><a href="index.html">← <img src="favicon.svg" alt="" width="16" height="17" style="height:1.7em;width:auto;vertical-align:-.52em;margin:0 .45em 0 .2em">Holodeck</a></span>
+  <h1>Deine Meldung</h1>
+  <article id="karte" hidden>
+    <div class="meta"><span class="art" id="art"></span><strong id="tool"></strong><span class="wann" id="wann"></span></div>
+    <p class="text" id="text"></p>
+    <ol class="weg" id="weg"><li data-status="neu">Eingegangen</li><li data-status="geplant">Geplant</li><li data-status="erledigt">Erledigt</li></ol>
+    <div class="antwort" id="antwort" hidden><b>Antwort</b><p></p></div>
+  </article>
+  <p id="meldung" aria-live="polite">Lade …</p>
+</main>
+<footer>dachtaube.github.io · © dachtaube (ZoF) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> · <a href="datenschutz.html">Datenschutz</a></footer>
+<script src="stand.js"></script>
+</body>
+</html>

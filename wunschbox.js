@@ -50,10 +50,42 @@ function zeichne() {
     weg.addEventListener('click', () => loesche(e));
     const fuss = element('div', 'fuss');
     fuss.append(status, weg);
-    karte.append(meta, element('p', '', e.text), fuss);
+    karte.append(meta, element('p', '', e.text), antwortFeld(e), fuss);
     return karte;
   }));
   $('meldung').textContent = sichtbar.length ? '' : 'Keine Einträge.';
+}
+
+/* Antwort an die Person: sichtbar über ihren Link. Der Entwurf übersteht das Neuzeichnen. */
+function antwortFeld(e) {
+  const huelle = element('form', 'antwort');
+  const beschriftung = element('label', '', 'Antwort an die Person (freiwillig)');
+  const feld = element('textarea');
+  feld.id = 'antwort-' + e.id;
+  feld.rows = 1;
+  feld.maxLength = 500;
+  feld.value = e.entwurf !== undefined ? e.entwurf : e.antwort || '';
+  beschriftung.htmlFor = feld.id;
+  const ok = element('button', '', 'Speichern');
+  ok.type = 'submit';
+  feld.addEventListener('input', () => { e.entwurf = feld.value; ok.textContent = 'Speichern'; });
+  huelle.addEventListener('submit', async ereignis => {
+    ereignis.preventDefault();
+    const wert = feld.value.trim();
+    try {
+      await db('wunschbox/' + e.id + '/antwort', wert ? 'PUT' : 'DELETE', wert || undefined);
+      e.antwort = wert;
+      delete e.entwurf;
+      ok.textContent = 'Gespeichert';
+      $('meldung').textContent = '';
+    } catch (f) {
+      $('meldung').textContent = 'Nicht gespeichert. Bitte nochmals versuchen.';
+    }
+  });
+  const zeile = element('div');
+  zeile.append(feld, ok);
+  huelle.append(beschriftung, zeile);
+  return huelle;
 }
 
 async function setze(e, status) {
@@ -89,8 +121,8 @@ async function lade() {
 function csv() {
   /* Fremde Eingaben: Excel soll nichts davon als Formel ausführen */
   const feld = t => '"' + String(t || '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
-  const zeilen = [['Datum', 'Art', 'Tool', 'Status', 'Name', 'Text']]
-    .concat(eintraege.map(e => [datum(e.t), ART[e.art] || e.art, e.tool, e.status, e.name, e.text]))
+  const zeilen = [['Datum', 'Art', 'Tool', 'Status', 'Name', 'Text', 'Antwort']]
+    .concat(eintraege.map(e => [datum(e.t), ART[e.art] || e.art, e.tool, e.status, e.name, e.text, e.antwort]))
     .map(z => z.map(feld).join(';'));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + zeilen.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));

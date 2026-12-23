@@ -5,6 +5,7 @@
     "wunschbox": {
       ".read": "auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()",
       "$id": {
+        ".read": "$id.matches(/^[a-z0-9]{16}$/)",
         ".write": "(!data.exists() && newData.exists() && $id.matches(/^[a-z0-9]{16}$/)) || (auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val())",
         ".validate": "newData.hasChildren(['art', 'tool', 'text', 't', 'status'])",
         "art": { ".validate": "newData.val() === 'idee' || newData.val() === 'fehler'" },
@@ -13,6 +14,7 @@
         "name": { ".validate": "newData.isString() && newData.val().length <= 60" },
         "t": { ".validate": "newData.val() === now || newData.val() === data.val()" },
         "status": { ".validate": "newData.val() === 'neu' || ((newData.val() === 'geplant' || newData.val() === 'erledigt') && auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val())" },
+        "antwort": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500 && (newData.val() === data.val() || (auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()))" },
         "$andere": { ".validate": false }
       }
     },
