@@ -9,7 +9,9 @@
     /* Mit Gespeichertem: ein Knopf «Abläufe», der beide Wege ausfährt */
     if (['ablauf-meine', 'raum-meine'].some(n => (JSON.parse(localStorage.getItem(n)) || []).length)) {
       $('ablauf-meine').hidden = $('ablauf-menue').hidden = false;
-      $('ablauf-knopf').textContent = 'Neu zusammenstellen';
+      /* Mini-Kacheln wandern auf den sichtbaren Knopf «Abläufe» */
+      $('ablauf-menue').prepend($('ablauf-knopf').querySelector('.minikette'));
+      $('ablauf-knopf-text').textContent = 'Neu zusammenstellen';
       $('ablauf-gruppe').classList.add('mit-liste');
     }
   } catch (e) {}
