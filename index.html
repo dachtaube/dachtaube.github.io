@@ -106,7 +106,7 @@
   /* Ablauf zusammenstellen: Kacheln in der gewünschten Reihenfolge antippen */
   /* Gleiche Spalten wie die Kacheln, damit «Anleitung» bündig mit der letzten Spalte steht */
   .ablauf-start{width:100%;max-width:84rem;margin:0 auto;padding:1.2rem 1.2rem 0;display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));gap:.8rem 1.8rem;align-items:start}
-  .ablauf-gruppe{grid-row:1;grid-column:1/-1;justify-self:start;display:flex;flex-wrap:wrap;gap:.6rem;padding-right:9.5rem} /* Platz für «Anleitung» */
+  .ablauf-gruppe{grid-row:1;grid-column:1/-1;justify-self:start;display:flex;flex-wrap:wrap;gap:.6rem;padding-right:14rem} /* Platz für «Anleitung» */
   .anleitung{grid-row:1;grid-column:-2/-1;justify-self:end}
   .ablauf-aus{display:flex;flex-wrap:wrap;gap:.6rem}
   .ablauf-gruppe.mit-liste .ablauf-aus{visibility:hidden;clip-path:inset(0 100% 0 0);transform:translateX(-.8rem);transition:clip-path .35s ease,transform .35s ease,visibility 0s .35s}
@@ -170,7 +170,7 @@
       <a class="ablauf-knopf" href="ablauf/" id="ablauf-meine" hidden>Meine Abläufe</a>
     </div>
   </div>
-  <a class="ablauf-knopf anleitung" href="anleitung.html">Anleitung</a>
+  <a class="ablauf-knopf anleitung" href="anleitung.html">Neu hier? → Anleitung</a>
 </div>
 <main>
   <div class="ablauf-leiste" id="ablauf-leiste" hidden>
