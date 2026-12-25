@@ -457,3 +457,11 @@ function zeichneListe() {
 
 start();
 raeumeAuf().then(ids => { ids.forEach(vergissBingo); if (ids.length) zeichneListe(); }).catch(() => {});
+
+/* ── Auf Papier ───────────────────────────────────────────── */
+$('druck-btn').addEventListener('click', () => {
+  const g = einst().groesse === 16 ? 16 : 9;
+  const aussagen = bingoId ? aussagenListe(stand.meta).map(([, t]) => t) : aussagenAusText(entwurf.aussagen, MAX_AUSSAGE, MAX_AUSSAGEN);
+  if (aussagen.length < g) return toast('Für ' + g + ' Felder braucht es mindestens ' + g + ' Aussagen.');
+  druckVorlage('bingo', { groesse: g, aussagen });
+});

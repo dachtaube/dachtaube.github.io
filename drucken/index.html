@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Druckvorlage</title>
+<link rel="stylesheet" href="../schriften/schrift.css">
+<link rel="stylesheet" href="drucken.css">
+<style id="format">@page{size:A4;margin:0}</style>
+</head>
+<body>
+<div class="leiste">
+  <h1 id="kopf">Druckvorlage</h1>
+  <div id="wahl" class="wahl"></div>
+  <button class="btn" id="druck"><span class="ic ic-drucker" aria-hidden="true"></span> Drucken oder als PDF speichern</button>
+</div>
+<p class="hinweis" id="hinweis"></p>
+<div id="blaetter"></div>
+<script src="drucken.js"></script>
+</body>
+</html>

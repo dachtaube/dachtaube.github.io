@@ -694,3 +694,11 @@ function zeichneListe() {
 
 start();
 raeumeAuf().then(ids => { ids.forEach(vergissDuell); if (ids.length) zeichneListe(); }).catch(() => {});
+
+/* ── Auf Papier ───────────────────────────────────────────── */
+$('druck-btn').addEventListener('click', () => {
+  const m = einst() || {};
+  const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
+  if (!karten.length) return toast('Es gibt noch keine Karten.');
+  druckVorlage('lernkarten', { titel: $('titel').value.trim(), karten, fuellen: !!m.fuellen, teams: m.teams || STANDARD_TEAMS });
+});

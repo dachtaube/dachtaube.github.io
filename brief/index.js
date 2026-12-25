@@ -57,3 +57,10 @@ for (const feld of ['ab', 'bis']) $(feld).addEventListener('change', () => {
   if (t) L.setze({ ab: t.ab, ablauf: t.ablauf }, { ['brief-ablauf/' + L.id]: t.ablauf });
 });
 $('abhol-link-btn').addEventListener('click', () => L.kopiere(L.link(L.id) + '&abholen=1', 'Link zum Abholen kopiert.'));
+
+/* ── Auf Papier ───────────────────────────────────────────── */
+$('druck-btn').addEventListener('click', () => {
+  const frage = bereinigeText($('frage').value).slice(0, 160);
+  if (!frage) { $('frage').focus(); return toast('Bitte zuerst eine Frage eingeben.'); }
+  druckVorlage('brief', { frage });
+});

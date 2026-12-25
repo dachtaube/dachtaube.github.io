@@ -128,3 +128,10 @@ $('pdf-btn').addEventListener('click', () => {
   w.document.close();
   setTimeout(() => w.document.fonts.ready.then(() => { try { w.focus(); w.print(); } catch (e) {} }), 500);
 });
+
+/* ── Auf Papier ───────────────────────────────────────────── */
+$('druck-btn').addEventListener('click', () => {
+  const these = bereinigeText($('frage').value).slice(0, MAX_FRAGE);
+  if (!these) { $('frage').focus(); return toast('Bitte zuerst eine These eingeben.'); }
+  druckVorlage('standpunkt', { these });
+});

@@ -11,7 +11,7 @@ const ABLAUF = new URLSearchParams(location.search);
 if (ABLAUF.has('imraum')) {
   document.documentElement.classList.add('imraum');
   const stil = document.createElement('style');
-  stil.textContent = 'html.imraum .kopf,html.imraum .lizenz,html.imraum #qr-box,html.imraum #meine-box,html.imraum #vorlagen-box,html.imraum .nur-eigen{display:none!important}'
+  stil.textContent = 'html.imraum .kopf,html.imraum .lizenz,html.imraum #qr-box,html.imraum #meine-box,html.imraum #vorlagen-box,html.imraum #druck-box,html.imraum .nur-eigen{display:none!important}'
     + 'html.imraum,html.imraum body{min-height:0}html.imraum body{border-radius:1rem}html.imraum main{padding-top:.5rem;padding-bottom:1.5rem}';
   document.head.appendChild(stil);
 }
@@ -38,6 +38,13 @@ function toast(text, dauerMs = 2600) {
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), dauerMs);
+}
+
+/* Kontrollseite: Inhalt für die Druckvorlage (drucken/) ablegen und diese öffnen */
+function druckVorlage(tool, daten) {
+  try { localStorage.setItem('druck-' + tool, JSON.stringify(daten)); }
+  catch (e) { return toast('Der Browser lässt das Speichern nicht zu.'); }
+  if (!window.open('../drucken/#' + tool, 'druck-' + tool)) toast('Das Fenster wurde blockiert. Bitte Pop-ups erlauben.');
 }
 
 /* Kurzcode fett, für die Anzeige neben dem QR-Code */

@@ -635,3 +635,10 @@ function zeichneListe() {
 
 start();
 raeumeAuf().then(ids => { ids.forEach(vergissTicket); if (ids.length) zeichneListe(); }).catch(() => {});
+
+/* ── Auf Papier ───────────────────────────────────────────── */
+$('druck-btn').addEventListener('click', () => {
+  const fragen = (ticketId ? fragenListe(stand.meta).map(([, q]) => q) : entwurf.fragen.map(q => ({ typ: q.typ, text: bereinigeText(q.text) }))).filter(q => q.text);
+  if (!fragen.length) return toast('Bitte zuerst eine Frage eingeben.');
+  druckVorlage('exitticket', { titel: bereinigeText($('titel').value), fragen });
+});

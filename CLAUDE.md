@@ -60,6 +60,11 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - `wunsch.js`: Knopf «Idee oder Fehler?» auf den Vorbereitungsseiten, neue Seiten binden ihn nach `statistik.js` ein (Name auch in dessen `TOOLS`). Gelesen wird in `wunschbox.html` mit geheimem Link. Meldende sehen Stand und Antwort zu ihrer Meldung in `stand.html#<Kennung>` und im Fenster unter «Meine Meldungen».
 - Datenbankregeln für alle Tools: `feedbackboard/database.rules.json`. Nach jeder Änderung müssen sie in der Firebase-Konsole neu veröffentlicht werden.
 
+## Auf Papier
+
+- `drucken/` setzt die Druckvorlagen (Bingo, Lernkarten-Duell, Standpunkt-Linie, Brief an mich, Exit-Ticket). Die Vorbereitungsseite übergibt ihren Inhalt mit `druckVorlage` (`gemeinsam.js`).
+- Farbsparend, schwarze durchgezogene Linien zum Schneiden, keine Anleitungen zum Falten oder Kleben auf dem Blatt.
+
 ## Ablauf
 
 - `ablauf/` reiht Tools zu einem Ablauf mit einem Beitritt. Die Tool-Seiten werden eingebettet; Änderungen an ihren Vorbereitungs-, Beamer- und Teilnahmeseiten wirken auch dort (siehe `ablauf/README.md`).
