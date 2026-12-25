@@ -198,6 +198,13 @@ body.beamer .zieh-wahl{display:none!important}
 .gruppe{border:.14em solid var(--fg);border-radius:.45em;padding:.6em .8em;background:var(--soft)}
 .gruppe b{display:block;font-size:var(--fs-klein);text-transform:uppercase;letter-spacing:.14em;margin-bottom:.35em;opacity:.85}
 .gruppe span{display:block;font-weight:700;line-height:1.4}
+/* Gruppenpuzzle: je Phase eine Karte, als Ganzes anwählbar */
+#gp-ansicht{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.7rem;margin-top:1rem}
+.gp-karte{border:.14em solid var(--fg);border-radius:.45em;padding:.75em .85em;background:var(--soft);cursor:pointer}
+.gp-plakette{font:700 var(--fs-klein) var(--sans);text-transform:uppercase;letter-spacing:.1em;border:.14em solid var(--fg);border-radius:99px;padding:.3em .8em;background:transparent;color:var(--fg);cursor:pointer}
+.gp-karte.aktiv .gp-plakette{background:var(--fg);color:var(--bg)}
+.gp-karte-zeile{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
+.gp-karte-zeile .gp-start{margin-left:auto}
 /* Gruppenpuzzle: Überschriften über den Kästen, Themen als Band darunter */
 .gruppen.puzzle{display:block}
 .gp-titel{display:none}
@@ -301,7 +308,7 @@ body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
 body.beamer main{padding-top:calc(var(--leiste-h,3.4rem) + 1.2rem)}
 #beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
 body:not(.beamer-fenster) .nur-fenster{display:none}
-body.beamer .gp-nur-editor{display:none!important}
+body.beamer .gp-nur-editor,body.beamer-fenster #gp-ansicht{display:none!important}
 body.beamer .gruppen.puzzle{display:block}
 body.beamer .gp-titel{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:700;font-size:clamp(1.4rem,2.5vw,2.8rem);min-height:1.7em}
 body.beamer .gp-uhr{border:.1em solid var(--fg);border-radius:99px;padding:0 .6em;font-variant-numeric:tabular-nums}

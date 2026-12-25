@@ -1402,7 +1402,11 @@ function zeigePuzzle() {
   box.innerHTML = '';
   if (!p) return;
   const stamm = p.ansicht === 'stamm';
-  document.querySelectorAll('[data-gp]').forEach(b => b.classList.toggle('aktiv', b.dataset.gp === p.ansicht));
+  document.querySelectorAll('[data-gp]').forEach(k => {
+    const an = k.dataset.gp === p.ansicht;
+    k.classList.toggle('aktiv', an);
+    k.querySelector('.gp-plakette').setAttribute('aria-pressed', an);
+  });
   box.className = 'gruppen puzzle ' + p.ansicht;
   const titel = element('div', 'gp-titel');
   titel.append(element('span', '', stamm ? 'Stammgruppen: einander erklären' : 'Expertengruppen: Thema erarbeiten'), element('span', 'gp-uhr'));
@@ -1457,32 +1461,41 @@ document.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click',
   kl().gruppenArt = b.dataset.art;
   speichere(); zeigeGruppenArt();
 }));
-document.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', () => {
-  if (!kl().puzzle) return;
-  kl().puzzle.ansicht = b.dataset.gp;
-  speichere();
-  // Ist die Zeit der anderen Phase abgelaufen, soll sie nicht als 00:00 stehen bleiben
-  if (gpPhase && gpPhase !== b.dataset.gp && !tTakt && tRest <= 0) setzeTimer(gpSekunden(b.dataset.gp));
-  zeigePuzzle();
-}));
 $('themen').addEventListener('input', () => { kl().themen = $('themen').value; speichere(); });
-// Zeiten je Phase: der Knopf neben der Auswahl startet den Timer der gezeigten Phase
+// Zeiten je Phase: je eine Karte, die als Ganzes die Ansicht wählt und den Timer startet
 let gpPhase = null;          // für welche Phase der Timer gerade läuft
 const gpSekunden = phase => (phase === 'stamm' ? kl().zeitStamm : kl().zeitExperten) * 60;
+// Läuft oder pausiert der Timer dieser Phase?
+const gpEigene = phase => gpPhase === phase && tRest > 0 && (!!tTakt || tRest < tDauer);
 function zeigeGpStart() {
   const p = daten && kl().puzzle;
   if (!p) return;
-  const eigene = gpPhase === p.ansicht && tRest > 0 && (!!tTakt || tRest < tDauer);
-  const html = eigene ? (tTakt ? ic('pause') + 'Pause' : ic('play') + 'Weiter') : ic('play') + 'Start · ' + gpSekunden(p.ansicht) / 60 + ' Min';
-  const knopf = $('gp-start');
-  if (knopf.dataset.stand !== html) { knopf.dataset.stand = html; knopf.innerHTML = html; }
+  document.querySelectorAll('[data-gp]').forEach(karte => {
+    const phase = karte.dataset.gp, knopf = karte.querySelector('.gp-start');
+    const html = !gpEigene(phase) ? ic('play') + 'Start' : tTakt ? ic('pause') + 'Pause' : ic('play') + 'Weiter';
+    if (knopf.dataset.stand !== html) { knopf.dataset.stand = html; knopf.innerHTML = html; }
+    const voll = phase === p.ansicht;
+    knopf.classList.toggle('btn-voll', voll);
+    knopf.classList.toggle('btn-sec', !voll);
+  });
 }
-$('gp-start').addEventListener('click', () => {
+function waehlePhase(phase) {
   const p = kl().puzzle;
-  if (!p) return;
-  if (!(gpPhase === p.ansicht && tRest > 0 && (tTakt || tRest < tDauer))) { setzeTimer(gpSekunden(p.ansicht)); gpPhase = p.ansicht; }
+  if (!p || p.ansicht === phase) return;
+  p.ansicht = phase;
+  speichere();
+  // Ist die Zeit der anderen Phase abgelaufen, soll sie nicht als 00:00 stehen bleiben
+  if (gpPhase && gpPhase !== phase && !tTakt && tRest <= 0) setzeTimer(gpSekunden(phase));
+  zeigePuzzle();
+}
+document.querySelectorAll('[data-gp]').forEach(karte => karte.addEventListener('click', e => {
+  if (!kl().puzzle) return;
+  const phase = karte.dataset.gp;
+  waehlePhase(phase);
+  if (!e.target.closest('.gp-start')) return;
+  if (!gpEigene(phase)) { setzeTimer(gpSekunden(phase)); gpPhase = phase; }
   timerStartPause();
-});
+}));
 [['zeit-experten', 'zeitExperten', 15], ['zeit-stamm', 'zeitStamm', 20]].forEach(([id, feld, std]) => $(id).addEventListener('change', () => {
   kl()[feld] = zahl($(id).value, 1, 99, std);
   $(id).value = kl()[feld];
