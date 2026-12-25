@@ -103,4 +103,7 @@ dialog .btn{border-color:#1c1c1c;color:#1c1c1c}
   .leiste,.hinweis{display:none}
   .blatt{margin:0;box-shadow:none;break-after:page}
   .blatt:last-child{break-after:auto}
+  /* Auswertung: Hochformat gedreht auf die Querseite */
+  .blatt.auswertung{width:297mm;height:209.8mm}
+  .auswertung .poster{width:210mm;height:296.8mm;transform-origin:0 0;transform:translate(296.8mm,0) rotate(90deg)}
 }

@@ -150,48 +150,42 @@ function lernkarten(d) {
 function standpunkt(d) {
   const these = esc(d.these);
   const stufen = f => Array.from({ length: 11 }, (_, i) => f(i)).join('');
-  let teil = 'boden';
-  function zeichne(neu, mitPolen = true) {
-    teil = neu;
+  /* Alles in einem Auftrag: A4 quer, die Auswertung (Hochformat) liegt beim Drucken gedreht darauf */
+  seitenFormat(true);
+  function zeichne(mitPolen) {
     leeren();
-    seitenFormat(teil === 'boden');
-    if (teil === 'boden') {
-      /* Die Plakate stehen ohne These da und lassen sich wiederverwenden */
-      if (mitPolen) [['Nein', '←'], ['Ja', '→']].forEach(([wort, pfeil]) =>
-        blatt('<div class="pol"><div class="wort">' + wort + '</div><div class="pfeil">' + pfeil + '</div></div>', 'quer'));
-      const b = blatt('<div class="these-blatt"><h2>' + these + '</h2><div class="strahl">' + stufen(i => '<i style="left:' + i * 10 + '%"></i>') + '</div>'
-        + '<div class="enden"><span>Nein</span><span>Mitte</span><span>Ja</span></div></div>', 'quer');
-      /* Lange These kleiner setzen */
-      const t = b.firstElementChild, h = t.firstElementChild;
-      for (let mm = 19; mm > 8 && t.scrollHeight > t.clientHeight; mm--) h.style.fontSize = mm - 1 + 'mm';
-      $('hinweis').textContent = '«Nein» und «Ja» an die beiden Enden des Raums, die These gut sichtbar. Die Plakate passen zu jeder These. A4 quer, lässt sich auf A3 vergrössern.';
-    } else {
-      const skala = '<div class="skala">' + stufen(i => '<i style="left:' + i * 10 + '%"><b>' + i + '</b></i>') + '</div><div class="enden"><span>Nein</span><span>Ja</span></div>';
-      const b = blatt('<div class="poster"><div class="band">' + these + '</div><p>Ein Kreuz oder Klebepunkt pro Person, übereinander stapeln.</p>'
-        + '<h3>1. Runde</h3>' + skala + '<h3>2. Runde, nach der Diskussion</h3>' + skala + '<h3>Was hat bewegt?</h3>' + linien(3) + '</div>');
-      /* Lange These: Skalen etwas niedriger */
-      const p = b.firstElementChild;
-      for (let h = 64; h > 40 && p.scrollHeight > b.clientHeight; h -= 2) p.style.setProperty('--hoehe', h + 'mm');
-      $('hinweis').textContent = 'Poster zum Festhalten, vor und nach der Diskussion.';
-    }
+    /* Die Plakate stehen ohne These da und lassen sich wiederverwenden */
+    if (mitPolen) [['Nein', '←'], ['Ja', '→']].forEach(([wort, pfeil]) =>
+      blatt('<div class="pol"><div class="wort">' + wort + '</div><div class="pfeil">' + pfeil + '</div></div>', 'quer'));
+    const b = blatt('<div class="these-blatt"><h2>' + these + '</h2><div class="strahl">' + stufen(i => '<i style="left:' + i * 10 + '%"></i>') + '</div>'
+      + '<div class="enden"><span>Nein</span><span>Mitte</span><span>Ja</span></div></div>', 'quer');
+    /* Lange These kleiner setzen */
+    const t = b.firstElementChild, h = t.firstElementChild;
+    for (let mm = 19; mm > 8 && t.scrollHeight > t.clientHeight; mm--) h.style.fontSize = mm - 1 + 'mm';
+
+    const skala = '<div class="skala">' + stufen(i => '<i style="left:' + i * 10 + '%"><b>' + i + '</b></i>') + '</div><div class="enden"><span>Nein</span><span>Ja</span></div>';
+    const a = blatt('<div class="poster"><div class="band">' + these + '</div><p>Ein Kreuz oder Klebepunkt pro Person, übereinander stapeln.</p>'
+      + '<h3>1. Runde</h3>' + skala + '<h3>2. Runde, nach der Diskussion</h3>' + skala + '<h3>Was hat bewegt?</h3>' + linien(3) + '</div>', 'auswertung');
+    /* Lange These: Skalen etwas niedriger */
+    const p = a.firstElementChild;
+    for (let hoehe = 64; hoehe > 40 && p.scrollHeight > a.clientHeight; hoehe -= 2) p.style.setProperty('--hoehe', hoehe + 'mm');
   }
-  schalter([['boden', 'Pole und These (quer)'], ['poster', 'Poster (hoch)']], 'boden', zeichne);
-  zeichne('boden');
+  zeichne(true);
+  $('hinweis').textContent = '«Nein» und «Ja» an die beiden Enden des Raums, die These gut sichtbar, die Auswertung zum Festhalten. Die Plakate passen zu jeder These. Alles A4.';
 
   /* Wurden die Plakate hier schon einmal gedruckt, vor dem Drucken nachfragen */
   const GEDRUCKT = 'druck-standpunkt-plakate';
   return weiter => {
-    if (teil !== 'boden') return weiter();
     const drucke = mitPolen => {
-      zeichne('boden', mitPolen);
+      zeichne(mitPolen);
       if (mitPolen) { try { localStorage.setItem(GEDRUCKT, '1'); } catch (e) {} }
-      else addEventListener('afterprint', () => zeichne('boden'), { once: true });
+      else addEventListener('afterprint', () => zeichne(true), { once: true });
       weiter();
     };
     let schon = false;
     try { schon = !!localStorage.getItem(GEDRUCKT); } catch (e) {}
     if (!schon) return drucke(true);
-    frage('Plakate «Ja» und «Nein» nochmals drucken?', [['Nein, nur die These', () => drucke(false)], ['Ja, alles drucken', () => drucke(true)]]);
+    frage('Plakate «Ja» und «Nein» nochmals drucken?', [['Nein, nur These und Auswertung', () => drucke(false)], ['Ja, alles drucken', () => drucke(true)]]);
   };
 }
 
