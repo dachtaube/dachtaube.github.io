@@ -1,7 +1,7 @@
 # Holodeck
 
 - [Gesprächsrunden (Interview zu zweit, Speeddating)](https://dachtaube.github.io/gespraechsrunden/)
-- [Toolbox (Sitzplan, Ziehen, Gruppen)](https://dachtaube.github.io/toolbox/)
+- [Toolbox (Sitzplan, Ziehen, Gruppen, Gruppenpuzzle, Timer)](https://dachtaube.github.io/toolbox/)
 - [Feedbackboard (Post-its per Link/QR-Code)](https://dachtaube.github.io/feedbackboard/)
 - [Check-in (Einstiegs- und Ausstiegsfragen)](https://dachtaube.github.io/checkin/)
 - [Umfrage (abstimmen per Link/QR-Code, Ergebnis live)](https://dachtaube.github.io/umfrage/)
@@ -14,6 +14,12 @@
 - [Lernkarten-Duell (Teams treten mit Lernkarten gegeneinander an, Frage auf dem Beamer, Antwort auf dem eigenen Gerät, Teamwertung)](https://dachtaube.github.io/lernkarten/)
 - [Standpunkt-Linie (These auf dem Beamer, Punkt zwischen Nein und Ja, vor und nach der Diskussion)](https://dachtaube.github.io/standpunkt/)
 - [Brief an mich (Vorsatz schreiben, Wochen später mit eigenem Code lesen)](https://dachtaube.github.io/brief/)
+
+## Für mehrere Tools
+- **Ablauf:** mehrere Tools nacheinander mit einem Beitritt («Ablauf zusammenstellen» auf der Startseite)
+- **Vorlage weitergeben:** vorbereiteten Inhalt per Link teilen (Feedbackboard, Umfrage, Exit-Ticket, Eisbrecher-Bingo, Lernkarten-Duell, Check-in, Gesprächsrunden, Ablauf)
+- **Auf Papier:** Druckvorlagen für den Einsatz ohne Geräte (Eisbrecher-Bingo, Lernkarten-Duell, Standpunkt-Linie, Brief an mich, Exit-Ticket)
+- [Anleitung](https://dachtaube.github.io/anleitung.html)
 
 ## Lizenz
 © dachtaube (ZoF). Alle Tools stehen unter CC BY-NC-SA 4.0, ausser:

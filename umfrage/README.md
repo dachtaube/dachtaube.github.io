@@ -7,6 +7,8 @@ Eine Frage, ein Link oder QR-Code: Die Teilnehmenden stimmen auf dem eigenen Ger
 - `sync.js` – Datenbankadresse und Echtzeit-Abgleich
 - `../kurzcode.js` – Kurzcode für den Beitritt ohne QR-Code (gemeinsam mit dem Feedbackboard)
 
+**Vorlage weitergeben:** Frage, Antworten und Einstellungen als Link teilen, ohne Stimmen.
+
 Jede Umfrage bekommt zusätzlich einen Code aus 5 Zeichen (Kontrollzentrum, Beamer-Ecke, «QR-Code gross»). Auf der Startseite bei «Code eingeben» eintippen führt direkt zur Umfrage, z. B. am Laptop ohne Kamera. Der Link funktioniert weiterhin.
 
 ## Bedienung

@@ -33,6 +33,7 @@ Nach «Board erstellen» (oder «Bearbeiten» unter «Meine Boards») steuert di
 - **Punkte:** jede Person verteilt 1–5 Punkte, höchstens einen pro Zettel. «Aus» beendet die Abstimmung, das Ergebnis bleibt sichtbar.
 - **Zettel:** Liste aller Zettel, nach Punkten sortiert, zum Ausblenden oder Löschen.
 - **Export:** Bild (PNG) oder PDF/Drucken (Board als Bild und alle Zettel als Liste nach Block). Ausgeblendete Zettel fehlen.
+- **Vorlage weitergeben:** Titel, Blöcke und Anordnung als Link teilen, ohne Zettel.
 - **Automatisch löschen:** nach 1 Tag, 1 Woche, 1 Monat (Standard), 3 Monaten oder nie, jeweils ab dem Zeitpunkt der Wahl. Ab Ablauf lässt sich das Board nicht mehr öffnen (Datenbankregeln); beim nächsten Öffnen der Vorbereitung wird es endgültig gelöscht.
 - **Steuerungs-Link:** holt die Leitungsrechte in einen anderen Browser (oder zurück, nachdem die Browserdaten gelöscht wurden). Gut aufbewahren und nicht weitergeben.
 

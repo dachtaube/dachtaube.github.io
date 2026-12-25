@@ -21,6 +21,8 @@ Fragen lassen sich auch nach dem Erstellen ändern, hinzufügen und entfernen (h
 - **Beamer:** Erst ab 1, 3 oder 5 Antworten (Standard 3) erscheint die Auswertung, damit niemand an einer einzelnen Antwort erkannt wird. Freitexte lassen sich zeigen, nur als Stichwörter zeigen oder ausblenden. Einzelne Freitexte kann die Leitung im Kontrollzentrum ausblenden oder löschen.
 - **Verborgen:** Der Beamer zeigt nur, wie viele Antworten eingegangen sind, bis auf «Live sichtbar» geschaltet wird.
 - **Abgeschlossen:** Niemand kann mehr antworten oder ändern, die Auswertung bleibt sichtbar.
+- **Vorlage weitergeben:** Thema, Fragen und Einstellungen als Link teilen, ohne Antworten.
+- **Auf Papier:** Zettel zum Ausfüllen drucken, ohne Geräte.
 
 Noch nicht enthalten: ein Verlauf über mehrere Lektionen. Dafür lassen sich die Ergebnisse als PDF oder Tabelle exportieren.
 

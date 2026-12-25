@@ -10,6 +10,8 @@ Zwei Modi: das **Partnerinterview** und das **Speeddating** (siehe unten).
 - `speeddating-sync.js` – gemeinsame Sitzung (Firebase)
 - `saetze/` – Fragensätze als JSON; neue Datei ablegen **und** in `saetze/index.json` eintragen
 
+**Vorlage weitergeben:** Titel, Fragen und Einstellungen als Link teilen.
+
 ## Speeddating
 In der Vorbereitung «Speeddating» einschalten und die Sitzung starten. Zwei Reihen sitzen sich gegenüber, Reihe A bleibt, Reihe B rückt nach jeder Runde einen Platz weiter, bis alle Paare aus A und B sich getroffen haben. Jede Runde hat eine Leitfrage (der Reihe nach aus dem Fragensatz, z. B. «Kennenlernen»).
 

@@ -15,6 +15,10 @@ Alle wählen auf dem Handy ein Team (2 bis 6, keine Namen). Die Leitung startet 
 
 Die Frage wird automatisch aufgelöst, wenn die Zeit abläuft oder alle geantwortet haben. Dafür muss das Kontrollzentrum offen bleiben. Gewertet werden die Punkte je Person (Durchschnitt im Team), damit ungleich grosse Teams fair verglichen werden. Es gibt keine Einzelrangliste.
 
+**Vorlage weitergeben:** Titel, Karten und Einstellungen als Link teilen.
+
+**Auf Papier:** Anleitung, Fragen, Antwortkarten und Punktetabelle drucken, ohne Geräte.
+
 ## Datenbank
 Gespeichert wird unter `duelle/<id>` (`meta` mit Karten und Einstellungen, `spieler` mit dem Team, `lauf` mit dem Stand der Runde, `antw` mit den Antworten), dazu `duell-ablauf`, `duell-geheim`, `duell-leiter` und der Code unter `kurzcodes/<CODE>`. Die Regeln stehen in `feedbackboard/database.rules.json`; nach Änderungen den ganzen Inhalt in der Firebase-Konsole unter Realtime Database › Regeln einfügen und veröffentlichen. **Ohne diese Regeln kann das Lernkarten-Duell nicht speichern.**
 

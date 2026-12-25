@@ -33,5 +33,7 @@ siehe `gemeinsam.js`). Die Toolbox ist ebenso eingebettet und nutzt dieselben Li
 
 **Timer:** `min` am Schritt, im Raum `meta/uhr` (Ende in ms, negativ: angehalten).
 
+**Vorlage weitergeben:** Die Planung teilt den ganzen Ablauf als Link, ohne Ergebnisse und Steuerung (`../vorlage-teilen.js`).
+
 **Zweites Gerät:** Der Steuerungs-Link trägt den Schlüssel aus `raum-geheim`; die
 Schlüssel der Sitzungen liegen in `raum-schluessel` (nur für die Leitung lesbar).
