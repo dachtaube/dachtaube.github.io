@@ -25,7 +25,14 @@
   .sub{margin-bottom:1.1rem;opacity:.85}
   h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;margin:1.4rem 0 .4rem}
   ul,ol{list-style:none}
-  .zeile{display:grid;grid-template-columns:13rem 11rem 1fr;gap:1rem;align-items:center;border-top:1px solid var(--linie);padding:.42rem 0}
+  .zeile{display:grid;grid-template-columns:13rem 11rem 1fr 7.5rem 1rem;gap:1rem;align-items:center;border-top:1px solid var(--linie);padding:.42rem 0;cursor:pointer;list-style:none}
+  .zeile::-webkit-details-marker{display:none}
+  .zeile:focus-visible{outline:.15em solid var(--fg)}
+  .zeile em{grid-column:4;font-style:normal;font-size:.75rem;border:1px solid;border-radius:2rem;padding:0 .5rem;text-align:center;white-space:nowrap}
+  .zeile i{grid-column:5;font-style:normal;font-weight:700;text-align:center}
+  .zeile i::after{content:'＋'}
+  details[open] .zeile i::after{content:'−'}
+  .mehr{list-style:disc;font-size:.92rem;padding:.1rem 0 .8rem calc(24rem + 2rem + 1.1rem)}
   .zeile span{font-size:.95rem;opacity:.85}
   .chip{border-radius:.45rem;padding:.25rem .7rem;font-weight:700;font-size:.92rem;text-decoration:none}
   .tuerkis{background:#23b2c6;color:#1c1c1c}
@@ -47,15 +54,17 @@
   .schritt b,.schritt p{padding-top:.35rem}
   .karte{border:2px solid;border-radius:.8rem;padding:1rem 1.2rem;background:color-mix(in srgb,var(--fg) 7%,transparent);margin-top:1rem}
   .karte h3{font-size:1rem;letter-spacing:0;text-transform:none;margin:0 0 .3rem}
-  .dateien{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem;margin-top:.6rem}
-  .dateien a{border:1.5px solid;border-radius:.5rem;padding:.5rem .7rem;font-weight:700;font-size:.9rem;text-decoration:none}
-  .dateien small{display:block;font-weight:400;opacity:.75}
   .paar{display:grid;grid-template-columns:16rem 1fr;gap:.2rem 1rem;border-top:1px solid var(--linie);padding:.7rem 0}
   dt{font-weight:700}
   footer{font-size:.75rem;opacity:.7;padding-top:0}
   @media (max-width:42rem){
-    .zeile{grid-template-columns:1fr auto}
-    .zeile span{grid-column:1/-1}
+    .zeile{grid-template-columns:1fr auto 1rem;gap:.3rem .7rem}
+    .zeile b{grid-area:1/1}
+    .zeile .chip{grid-area:1/2}
+    .zeile i{grid-area:1/3}
+    .zeile span{grid-area:2/1/auto/-1}
+    .zeile em{grid-area:3/1;justify-self:start}
+    .mehr{padding-left:1.1rem}
     .schritt{grid-template-columns:2.4rem 1fr}
     .schritt p{grid-column:2}
     .paar{grid-template-columns:1fr}
@@ -71,26 +80,26 @@
   <nav aria-label="Abschnitte"><a href="#wahl">Tool wählen</a><a href="#start">Loslegen</a><a href="#daten">Daten</a><a href="#hilfe">Hilfe</a></nav>
 
   <h2 id="wahl">Tool wählen</h2>
-  <p class="sub">Was soll in der Gruppe passieren?</p>
+  <p class="sub">Was soll in der Gruppe passieren? Ein Klick auf die Zeile zeigt, was möglich ist.</p>
   <h3>Alle machen mit dem eigenen Gerät mit</h3>
   <ul>
-    <li class="zeile"><b>Sich kennenlernen</b><a class="chip sand" href="bingo/">Eisbrecher-Bingo</a><span>Personen finden, auf die Aussagen zutreffen</span></li>
-    <li class="zeile"><b>Zu zweit reden</b><a class="chip violett" href="gespraechsrunden/">Gesprächsrunden</a><span>Partnerinterview oder Speeddating</span></li>
-    <li class="zeile"><b>Stichworte sammeln</b><a class="chip rosa" href="wortwolke/">Wortwolke</a><span>Häufige Wörter erscheinen grösser</span></li>
-    <li class="zeile"><b>Position beziehen</b><a class="chip petrol" href="standpunkt/">Standpunkt-Linie</a><span>Vor und nach der Diskussion</span></li>
-    <li class="zeile"><b>Abstimmen</b><a class="chip gruen" href="umfrage/">Umfrage</a><span>Ergebnis live am Beamer</span></li>
-    <li class="zeile"><b>Ideen ordnen</b><a class="chip gelb" href="feedbackboard/">Feedbackboard</a><span>Alle kleben Zettel auf ein Board</span></li>
-    <li class="zeile"><b>Rückfragen stellen</b><a class="chip orange" href="fragenwand/">Fragenwand</a><span>Die beliebtesten Fragen stehen oben</span></li>
-    <li class="zeile"><b>Stoff üben</b><a class="chip himmel" href="lernkarten/">Lernkarten-Duell</a><span>Teams treten gegeneinander an</span></li>
-    <li class="zeile"><b>Hilfe anfordern</b><a class="chip blau" href="warteschlange/">Warteschlange</a><span>Der Beamer zeigt, wer dran ist</span></li>
-    <li class="zeile"><b>Vorsatz fassen</b><a class="chip bordeaux" href="brief/">Brief an mich</a><span>Wochen später wieder lesen</span></li>
-    <li class="zeile"><b>Rückblick halten</b><a class="chip lavendel" href="exitticket/">Exit-Ticket</a><span>2 bis 4 anonyme Fragen</span></li>
+    <li><details><summary class="zeile"><b>Sich kennenlernen</b><a class="chip sand" href="bingo/">Eisbrecher-Bingo</a><span>Personen finden, auf die Aussagen zutreffen</span><em>auch auf Papier</em><i aria-hidden="true"></i></summary><ul class="mehr"><li>Karte mit 9 oder 16 Feldern</li><li>Eigene Aussagen oder Vorlagen, auch als Datei laden</li><li>Der Beamer zeigt Fortschritt und Häufigkeiten</li><li>Auf Papier: Karten drucken, ganz ohne Geräte</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Zu zweit reden</b><a class="chip violett" href="gespraechsrunden/">Gesprächsrunden</a><span>Partnerinterview oder Speeddating</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Partnerinterview: Fragen streichen oder ergänzen, eigener Timer</li><li>Speeddating: Plätze wechseln nach jeder Runde, gesteuert von der Leitung</li><li>Eigene Fragensätze importieren und exportieren</li><li>Sitzplatz-Kärtchen fürs Speeddating drucken</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Stichworte sammeln</b><a class="chip rosa" href="wortwolke/">Wortwolke</a><span>Häufige Wörter erscheinen grösser</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Als Wortwolke oder als Karten zeigen</li><li>1 bis 10 Beiträge pro Person</li><li>Ergebnis zuerst verbergen</li><li>Einzelne Beiträge ausblenden, alles als PDF oder CSV sichern</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Position beziehen</b><a class="chip petrol" href="standpunkt/">Standpunkt-Linie</a><span>Vor und nach der Diskussion</span><em>auch auf Papier</em><i aria-hidden="true"></i></summary><ul class="mehr"><li>Punkt setzen, diskutieren, neu setzen</li><li>Die Verschiebung als Hügel, Strömung, Wege oder Kometen zeigen</li><li>Ergebnis als PDF oder CSV sichern</li><li>Auf Papier: «Ja», «Nein», These und Poster für den Raum, ganz ohne Geräte</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Abstimmen</b><a class="chip gruen" href="umfrage/">Umfrage</a><span>Ergebnis live am Beamer</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Teilnehmende schlagen eigene Antworten vor</li><li>Eine oder mehrere Stimmen pro Person</li><li>Ergebnis erst verbergen, dann aufdecken</li><li>Als PDF oder CSV sichern</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Ideen ordnen</b><a class="chip gelb" href="feedbackboard/">Feedbackboard</a><span>Alle kleben Zettel auf ein Board</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Bis zu 6 Zettelblöcke mit eigener Beschriftung</li><li>Zettel frei oder in Spalten anordnen</li><li>Board einfrieren, Punkte vergeben lassen</li><li>Als Bild oder PDF sichern</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Rückfragen stellen</b><a class="chip orange" href="fragenwand/">Fragenwand</a><span>Die beliebtesten Fragen stehen oben</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Anonym oder mit freiwilligem Namen</li><li>Andere stimmen zu, die wichtigsten Fragen stehen oben</li><li>Auf Wunsch zuerst prüfen, dann freigeben</li><li>Kurz antworten, eine Frage gross zeigen</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Stoff üben</b><a class="chip himmel" href="lernkarten/">Lernkarten-Duell</a><span>Teams treten gegeneinander an</span><em>auch auf Papier</em><i aria-hidden="true"></i></summary><ul class="mehr"><li>Antworten auswählen, eintippen oder selbst einschätzen</li><li>2 bis 6 Teams, ohne Namen</li><li>Karten als Liste importieren</li><li>Allein weiterüben mit dem Übungslink</li><li>Auf Papier: Fragen, Antwortkarten und Punktetabelle, ganz ohne Geräte</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Hilfe anfordern</b><a class="chip blau" href="warteschlange/">Warteschlange</a><span>Der Beamer zeigt, wer dran ist</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>«Ich habe eine Frage», «Dringende Frage» oder «Ich bin fertig»</li><li>Mit Namensliste oder selbst eingetragenem Namen</li><li>Signalton bei neuen Meldungen</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Vorsatz fassen</b><a class="chip bordeaux" href="brief/">Brief an mich</a><span>Wochen später wieder lesen</span><em>auch auf Papier</em><i aria-hidden="true"></i></summary><ul class="mehr"><li>Vorsatz schreiben, später mit dem eigenen Code lesen</li><li>Abholdatum frei wählbar, höchstens ein Jahr</li><li>Verschlüsselt: Auch die Leitung kann nicht mitlesen</li><li>Auf Papier: Faltbrief von Hand ausfüllen, ganz ohne Geräte</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Rückblick halten</b><a class="chip lavendel" href="exitticket/">Exit-Ticket</a><span>2 bis 4 anonyme Fragen</span><em>auch auf Papier</em><i aria-hidden="true"></i></summary><ul class="mehr"><li>Ampel, Skala oder Freitext</li><li>Vorlagen wie 3-2-1</li><li>Auswertung erst ab einer Mindestzahl an Antworten</li><li>Als PDF oder CSV sichern</li><li>Auf Papier: Zettel zum Ausfüllen, ganz ohne Geräte</li></ul></details></li>
   </ul>
   <h3>Ein Gerät und der Beamer genügen</h3>
   <ul>
-    <li class="zeile"><b>Runde öffnen, schliessen</b><a class="chip koralle" href="checkin/">Check-in</a><span>Zufallsfrage für die Runde</span></li>
-    <li class="zeile"><b>Organisieren</b><a class="chip tuerkis" href="toolbox/">Toolbox</a><span>Gruppen, Auslosen, Sitzplan, Timer</span></li>
-    <li class="zeile"><b>Spielen</b><a class="chip limette" href="eilemitweile/">Eile mit Weile</a><span>Brettspiel zum Ausdrucken</span></li>
+    <li><details><summary class="zeile"><b>Runde öffnen, schliessen</b><a class="chip koralle" href="checkin/">Check-in</a><span>Zufallsfrage für die Runde</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Fragen zum Einstieg oder Abschluss, nach Fokus gefiltert</li><li>Eigene Fragen ergänzen</li><li>Link zu genau einer Frage kopieren</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Organisieren</b><a class="chip tuerkis" href="toolbox/">Toolbox</a><span>Gruppen, Auslosen, Sitzplan, Timer</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Sitzplan mit Regeln, wer (nicht) nebeneinander sitzt</li><li>Personen auslosen, Gruppen bilden</li><li>Timer und Klingel</li><li>Listen bleiben im eigenen Browser</li></ul></details></li>
+    <li><details><summary class="zeile"><b>Spielen</b><a class="chip limette" href="eilemitweile/">Eile mit Weile</a><span>Brettspiel mit digitalem Würfel</span><i aria-hidden="true"></i></summary><ul class="mehr"><li>Ein Gerät pro Tisch liefert Würfel und Karten</li><li>Szenarien für Schule, Team und Weiterbildung</li><li>Spielfeld zum Drucken</li></ul></details></li>
   </ul>
 
   <h2 id="start">Loslegen</h2>
@@ -105,16 +114,6 @@
   <div class="karte">
     <h3>Mehrere Tools nacheinander?</h3>
     <p>Auf der <a href="./">Startseite</a> «Ablauf zusammenstellen» wählen. Alle treten nur einmal bei.</p>
-  </div>
-  <div class="karte">
-    <h3>Zuerst ausprobieren</h3>
-    <p>Beispiel herunterladen und im Tool importieren.</p>
-    <div class="dateien">
-      <a href="beispiele/lernkarten.csv" download>Lernkarten ↓<small>Lernkarten-Duell</small></a>
-      <a href="beispiele/bingo-aussagen.txt" download>Aussagen ↓<small>Eisbrecher-Bingo</small></a>
-      <a href="beispiele/namensliste.txt" download>Namensliste ↓<small>Warteschlange</small></a>
-      <a href="beispiele/ablauf-erste-sitzung.json" download>Ablauf ↓<small>Ablauf</small></a>
-    </div>
   </div>
 
   <h2 id="daten">Daten</h2>
