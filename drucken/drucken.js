@@ -25,6 +25,23 @@ function einpassen(el, min = 2) {
 }
 const seitenFormat = quer => { $('format').textContent = '@page{size:A4' + (quer ? ' landscape' : '') + ';margin:0}'; };
 
+/* Rückfrage mit beschrifteten Antworten; Esc bricht ab */
+function frage(text, antworten) {
+  const d = document.createElement('dialog');
+  d.innerHTML = '<p></p><div></div>';
+  d.firstElementChild.textContent = text;
+  antworten.forEach(([name, tu]) => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = name;
+    b.addEventListener('click', () => { d.close(); tu(); });
+    d.lastElementChild.appendChild(b);
+  });
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d);
+  d.showModal();
+}
+
 /* Schalter und Zahlenfelder in der Leiste */
 function schalter(liste, start, beiWahl) {
   const knoepfe = liste.map(([wert, name]) => {
@@ -133,18 +150,21 @@ function lernkarten(d) {
 function standpunkt(d) {
   const these = esc(d.these);
   const stufen = f => Array.from({ length: 11 }, (_, i) => f(i)).join('');
-  function zeichne(teil) {
+  let teil = 'boden';
+  function zeichne(neu, mitPolen = true) {
+    teil = neu;
     leeren();
     seitenFormat(teil === 'boden');
     if (teil === 'boden') {
-      [['Nein', '←'], ['Ja', '→']].forEach(([wort, pfeil]) =>
-        blatt('<div class="pol"><div class="wort">' + wort + '</div><div class="pfeil">' + pfeil + '</div><div class="these">' + these + '</div></div>', 'quer'));
+      /* Die Plakate stehen ohne These da und lassen sich wiederverwenden */
+      if (mitPolen) [['Nein', '←'], ['Ja', '→']].forEach(([wort, pfeil]) =>
+        blatt('<div class="pol"><div class="wort">' + wort + '</div><div class="pfeil">' + pfeil + '</div></div>', 'quer'));
       const b = blatt('<div class="these-blatt"><h2>' + these + '</h2><div class="strahl">' + stufen(i => '<i style="left:' + i * 10 + '%"></i>') + '</div>'
         + '<div class="enden"><span>Nein</span><span>Mitte</span><span>Ja</span></div></div>', 'quer');
       /* Lange These kleiner setzen */
       const t = b.firstElementChild, h = t.firstElementChild;
       for (let mm = 19; mm > 8 && t.scrollHeight > t.clientHeight; mm--) h.style.fontSize = mm - 1 + 'mm';
-      $('hinweis').textContent = '«Nein» und «Ja» an die beiden Enden des Raums, die These gut sichtbar. A4 quer, lässt sich auf A3 vergrössern.';
+      $('hinweis').textContent = '«Nein» und «Ja» an die beiden Enden des Raums, die These gut sichtbar. Die Plakate passen zu jeder These. A4 quer, lässt sich auf A3 vergrössern.';
     } else {
       const skala = '<div class="skala">' + stufen(i => '<i style="left:' + i * 10 + '%"><b>' + i + '</b></i>') + '</div><div class="enden"><span>Nein</span><span>Ja</span></div>';
       const b = blatt('<div class="poster"><div class="band">' + these + '</div><p>Ein Kreuz oder Klebepunkt pro Person, übereinander stapeln.</p>'
@@ -157,6 +177,22 @@ function standpunkt(d) {
   }
   schalter([['boden', 'Pole und These (quer)'], ['poster', 'Poster (hoch)']], 'boden', zeichne);
   zeichne('boden');
+
+  /* Wurden die Plakate hier schon einmal gedruckt, vor dem Drucken nachfragen */
+  const GEDRUCKT = 'druck-standpunkt-plakate';
+  return weiter => {
+    if (teil !== 'boden') return weiter();
+    const drucke = mitPolen => {
+      zeichne('boden', mitPolen);
+      if (mitPolen) { try { localStorage.setItem(GEDRUCKT, '1'); } catch (e) {} }
+      else addEventListener('afterprint', () => zeichne('boden'), { once: true });
+      weiter();
+    };
+    let schon = false;
+    try { schon = !!localStorage.getItem(GEDRUCKT); } catch (e) {}
+    if (!schon) return drucke(true);
+    frage('Plakate «Ja» und «Nein» nochmals drucken?', [['Nein, nur die These', () => drucke(false)], ['Ja, alles drucken', () => drucke(true)]]);
+  };
 }
 
 /* ── Brief an mich ────────────────────────────────────────── */
@@ -224,8 +260,11 @@ async function start() {
   document.documentElement.style.setProperty('--auf', v.auf);
   /* Erst mit geladener Schrift messen */
   await Promise.all(['400', '700'].map(g => document.fonts.load(g + ' 4mm "IBM Plex Sans"'))).catch(() => {});
-  v.baue(d);
+  /* Ein Tool kann vor dem Drucken noch etwas klären */
+  vorDemDrucken = v.baue(d) || vorDemDrucken;
 }
-$('druck').addEventListener('click', () => window.print());
+let vorDemDrucken = weiter => weiter();
+/* Kurz warten, damit geänderte Seiten gesetzt sind */
+$('druck').addEventListener('click', () => vorDemDrucken(() => setTimeout(() => window.print(), 50)));
 addEventListener('hashchange', () => location.reload());
 start();
