@@ -164,14 +164,28 @@
       </div>
       <div class="unterteil" id="teil-gruppen">
         <label for="gruppengroesse">Gruppen bilden</label>
+        <div class="umschalter gp-nur-editor" role="group" aria-label="Art der Gruppen" style="margin-bottom:.8rem">
+          <button data-art="zufall" class="aktiv">Zufallsgruppen</button>
+          <button data-art="puzzle">Gruppenpuzzle</button>
+        </div>
+        <div class="gp-nur-editor" id="gp-eingabe" hidden>
+          <label for="themen">Teilthemen · eines pro Zeile</label>
+          <textarea id="themen" class="klein" placeholder="Verdunstung&#10;Wolken&#10;Niederschlag&#10;Abfluss" style="margin-bottom:.8rem;min-height:8rem"></textarea>
+        </div>
         <div class="zeile">
-          <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld" value="3">
-          <span class="einheit">pro Gruppe</span>
+          <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld nur-zufall" value="3">
+          <span class="einheit nur-zufall">pro Gruppe</span>
           <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
           <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
         </div>
+        <div class="zeile" id="gp-ansicht" hidden style="margin-top:.9rem">
+          <div class="umschalter" role="group" aria-label="Welche Gruppen">
+            <button data-gp="experten">Expertengruppen</button>
+            <button data-gp="stamm">Stammgruppen</button>
+          </div>
+        </div>
         <div class="gruppen" id="gruppen"></div>
-        <div class="hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
+        <div class="hint" id="gruppen-hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
       </div>
     </div>
 

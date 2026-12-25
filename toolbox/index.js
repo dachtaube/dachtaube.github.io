@@ -40,7 +40,7 @@ let bearbeiten = false;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [] };
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', themen: '', puzzle: null };
   return k;
 }
 // Ältere oder unvollständige Daten auf das aktuelle Format bringen
@@ -50,7 +50,9 @@ function normiereKlasse(x) {
   ['namen', 'plaetze', 'fix', 'abwesend', 'ziehAuswahl'].forEach(f => { if (!Array.isArray(k[f])) k[f] = []; });
   if (!Array.isArray(k.paare)) k.paare = autoPaare(k.plaetze);
   if (!k.plan || typeof k.plan !== 'object' || Array.isArray(k.plan)) k.plan = {};
-  ['getrennt', 'zusammen', 'vorne', 'datum'].forEach(f => { k[f] = String(k[f] || ''); });
+  ['getrennt', 'zusammen', 'vorne', 'datum', 'themen'].forEach(f => { k[f] = String(k[f] || ''); });
+  if (k.gruppenArt !== 'puzzle') k.gruppenArt = 'zufall';
+  k.puzzle = normierePuzzle(k.puzzle);
   k.reihen = zahl(k.reihen, 1, 15, 7); k.spalten = zahl(k.spalten, 1, 15, 9);
   return k;
 }
@@ -519,7 +521,7 @@ function fuelleFormular() {
   zeigeVorneArt();
   zeichneTafel();
   $('misch-meldung').hidden = true;
-  $('gruppen').innerHTML = '';
+  zeigeGruppenArt();
   setzeZiehenZurueck();
   fuelleAuswahl($('klasse'), daten.klassen, daten.aktiv);
   fuelleRaeume();
@@ -532,6 +534,7 @@ function merkeEingaben() {
   k.getrennt = $('getrennt').value;
   k.zusammen = $('zusammen').value;
   k.vorne = $('vorne').value;
+  k.themen = $('themen').value;
   // Plan von Namen bereinigen, die nicht mehr in der Liste stehen
   const da = new Set(k.namen), weg = new Set();
   Object.keys(k.plan).forEach(p => { if (!da.has(k.plan[p])) { delete k.plan[p]; weg.add(p); } });
@@ -824,6 +827,7 @@ function zeigeBeamer(ansicht) {
   $('beamer-leiste').querySelectorAll('[data-ansicht]').forEach(b => b.classList.toggle('aktiv', b.dataset.ansicht === ansicht));
   window.scrollTo(0, 0);
   if (ansicht === 'plan') wendeZoomAn();
+  if (ansicht === 'gruppen') passeKoepfe();
 }
 /* ── Beamer als eigenes Fenster (für den erweiterten Bildschirm) ── */
 const BEAMER_FENSTER = new URLSearchParams(location.search).get('beamer');
@@ -834,6 +838,7 @@ function beamerZustand() {
     typ: 'zustand',
     gezogen: { html: $('gezogen').innerHTML, cls: $('gezogen').className },
     gruppen: $('gruppen').innerHTML,
+    gruppenCls: $('gruppen').className,
     timer: { text: $('timer-anzeige').textContent, cls: $('timer-anzeige').className, fuell: $('timer-fuell').style.width, laeuft: !!tTakt, ende: tEnde, rest: tRest, dauer: tDauer }
   };
 }
@@ -849,7 +854,9 @@ function wendeZustandAn(z) {
   letzterZustand = z;
   $('gezogen').innerHTML = z.gezogen.html; $('gezogen').className = z.gezogen.cls;
   $('gruppen').innerHTML = z.gruppen;
+  $('gruppen').className = z.gruppenCls || 'gruppen';
   $('timer-anzeige').textContent = z.timer.text; $('timer-anzeige').className = z.timer.cls; $('timer-fuell').style.width = z.timer.fuell;
+  passeKoepfe(); zeigeGpUhr();
 }
 function oeffneBeamerFenster(ansicht) {
   if (beamerFenster && !beamerFenster.closed) {
@@ -1323,14 +1330,24 @@ $('gruppen-btn').addEventListener('click', () => {
   const namen = anwesend();
   if (!namenListe().length) return toast('Trag zuerst Namen ein.');
   if (!namen.length) return toast('Niemand ist anwesend.');
-  const g = zahl($('gruppengroesse').value, 2, 20, 3);
-  $('gruppengroesse').value = g;
+  const puzzle = kl().gruppenArt === 'puzzle';
+  const themen = puzzle ? themenListe() : [];
+  if (puzzle && (themen.length < 2 || themen.length > 6)) return toast('Trag 2 bis 6 Teilthemen ein.');
+  if (puzzle && namen.length < themen.length) return toast('Für ' + themen.length + ' Teilthemen braucht es mindestens ' + themen.length + ' Personen.');
+  const g = puzzle ? themen.length : zahl($('gruppengroesse').value, 2, 20, 3);
+  if (!puzzle) $('gruppengroesse').value = g;
   const r = regeln();
   const { gruppen, fehler } = bildeGruppen(namen, g, r.konflikt, r.zusammen);
   const teileM = [];
   if (fehler.trennen) teileM.push('«Nicht nebeneinander»: ' + fehler.trennen + ' Paar' + (fehler.trennen === 1 ? '' : 'e') + ' in derselben Gruppe');
   if (fehler.zusammen) teileM.push('«Am selben Tisch»: ' + fehler.zusammen + ' Wunsch' + (fehler.zusammen === 1 ? '' : 'e') + ' nicht erfüllt');
   if (teileM.length) toast('Nicht alle Regeln liessen sich einhalten. ' + teileM.join(', ') + '.');
+  if (puzzle) {
+    kl().themen = $('themen').value;
+    kl().puzzle = { themen, gruppen: verteileThemen(gruppen, themen.length), ansicht: 'experten' };
+    speichere();
+    return zeigePuzzle();
+  }
   $('gruppen').innerHTML = '';
   gruppen.forEach((gr, i) => {
     const d = document.createElement('div');
@@ -1343,6 +1360,105 @@ $('gruppen-btn').addEventListener('click', () => {
   });
 });
 $('namen').addEventListener('input', zeigeRest);   // Zähler beim Ziehen
+
+/* ── Gruppenpuzzle ─────────────────────────────────────── */
+// Stammgruppen kommen aus bildeGruppen; hier bekommt jede Person ein Teilthema.
+// Jede Gruppe deckt alle Themen ab, Überzählige verdoppeln reihum eines.
+const BUCHSTABEN = 'ABCDEF';
+function themenListe() { return $('themen').value.split('\n').map(z => z.trim()).filter(Boolean); }
+function verteileThemen(gruppen, anzahl) {
+  let extra = 0;
+  return gruppen.map(gr => gr.map((n, i) => ({ n, t: i < anzahl ? i : extra++ % anzahl })).sort((a, b) => a.t - b.t));
+}
+// Gespeichertes oder Importiertes nur in bekannter Form übernehmen
+function normierePuzzle(p) {
+  if (!p || !Array.isArray(p.themen) || !Array.isArray(p.gruppen) || p.themen.length < 2 || p.themen.length > 6) return null;
+  const themen = p.themen.map(String);
+  const gruppen = p.gruppen.filter(Array.isArray).map(gr => gr.filter(x => x && themen[x.t] !== undefined).map(x => ({ n: String(x.n), t: +x.t })));
+  return gruppen.length ? { themen, gruppen, ansicht: p.ansicht === 'stamm' ? 'stamm' : 'experten' } : null;
+}
+function element(tag, klasse, text) {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function zeigeGruppenArt() {
+  const k = kl(), puzzle = k.gruppenArt === 'puzzle';
+  document.querySelectorAll('[data-art]').forEach(b => b.classList.toggle('aktiv', b.dataset.art === k.gruppenArt));
+  document.querySelectorAll('.nur-zufall').forEach(e => { e.hidden = puzzle; });
+  $('gp-eingabe').hidden = !puzzle;
+  if ($('themen').value !== k.themen) $('themen').value = k.themen;
+  $('gruppen-hint').textContent = puzzle ? 'Die Regeln gelten für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
+  zeigePuzzle();
+}
+function zeigePuzzle() {
+  const box = $('gruppen'), p = kl().gruppenArt === 'puzzle' ? kl().puzzle : null;
+  $('gp-ansicht').hidden = !p;
+  box.className = 'gruppen';
+  box.innerHTML = '';
+  if (!p) return;
+  const stamm = p.ansicht === 'stamm';
+  document.querySelectorAll('[data-gp]').forEach(b => b.classList.toggle('aktiv', b.dataset.gp === p.ansicht));
+  box.className = 'gruppen puzzle ' + p.ansicht;
+  const titel = element('div', 'gp-titel');
+  titel.append(element('span', '', stamm ? 'Stammgruppen: einander erklären' : 'Expertengruppen: Thema erarbeiten'), element('span', 'gp-uhr'));
+  const spalten = element('div', 'gp-spalten');
+  const spalte = (kopf, namen) => {
+    const s = element('div', 'gp-spalte'), g = element('div', 'gruppe' + (namen.length > 9 ? ' viele' : ''));
+    namen.forEach(n => g.appendChild(element('span', '', n)));
+    s.append(kopf, g);
+    spalten.appendChild(s);
+  };
+  if (stamm) p.gruppen.forEach((gr, i) => spalte(element('div', 'gp-kopf', 'Stammgruppe ' + (i + 1)), gr.map(x => BUCHSTABEN[x.t] + ' · ' + x.n)));
+  else p.themen.forEach((thema, t) => {
+    const kopf = element('div', 'gp-kopf');
+    kopf.append(element('span', 'gp-b', BUCHSTABEN[t]), element('span', 'gp-punkt', ' · '), element('span', 'gp-t', thema));
+    spalte(kopf, p.gruppen.flatMap(gr => gr.filter(x => x.t === t).map(x => x.n)));
+  });
+  const anzahl = spalten.children.length;
+  spalten.style.setProperty('--n', anzahl <= 6 ? anzahl : Math.ceil(anzahl / 2));
+  spalten.classList.toggle('zwei-reihen', anzahl > 6);
+  box.append(titel, spalten);
+  if (stamm) {
+    const band = element('div', 'gp-band');
+    p.themen.forEach((thema, t) => { const s = element('span', '', thema); s.prepend(element('b', '', BUCHSTABEN[t])); band.appendChild(s); });
+    box.appendChild(band);
+  }
+  passeKoepfe();
+  zeigeGpUhr();
+}
+// Passt ein Thema nicht auf eine Zeile, stehen bei allen Buchstabe und Thema untereinander
+function passeKoepfe() {
+  const box = $('gruppen');
+  if (!box.classList.contains('experten') || !box.clientWidth) return;
+  box.classList.remove('zwei');
+  if ([...box.querySelectorAll('.gp-kopf')].some(k => k.scrollWidth > k.clientWidth + 1)) box.classList.add('zwei');
+}
+if (window.ResizeObserver) {
+  let breite = 0;
+  new ResizeObserver(() => { const b = $('gruppen').clientWidth; if (b !== breite) { breite = b; passeKoepfe(); } }).observe($('gruppen'));
+}
+// Läuft der Timer, steht die Zeit auch bei den Gruppen
+function zeigeGpUhr() {
+  const u = document.querySelector('#gruppen .gp-uhr');
+  if (!u) return;
+  const z = BEAMER_FENSTER ? (letzterZustand && letzterZustand.timer) : { laeuft: !!tTakt, rest: tRest, dauer: tDauer };
+  const an = !!z && (z.laeuft || z.rest < z.dauer);
+  const text = an ? $('timer-anzeige').textContent : '';
+  if (u.textContent !== text) u.textContent = text;
+  if (u.hidden === an) u.hidden = !an;
+}
+document.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click', () => {
+  kl().gruppenArt = b.dataset.art;
+  speichere(); zeigeGruppenArt();
+}));
+document.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', () => {
+  if (!kl().puzzle) return;
+  kl().puzzle.ansicht = b.dataset.gp;
+  speichere(); zeigePuzzle();
+}));
+$('themen').addEventListener('input', () => { kl().themen = $('themen').value; speichere(); });
 
 /* ── Klänge (Web Audio, ohne Dateien) ─────────────────── */
 let audio = null;
@@ -1453,6 +1569,7 @@ function zeigeTimer() {
   $('timer-fuell').style.width = (tDauer ? Math.max(0, Math.min(1, tRest / tDauer)) * 100 : 0) + '%';
   $('timer-start').innerHTML = tTakt ? ic('pause') + 'Pause' : ic('play') + (tRest < tDauer && tRest > 0 ? 'Weiter' : 'Start');
   $('timer-presets').querySelectorAll('.preset').forEach(b => b.classList.toggle('aktiv', +b.dataset.sek === tDauer));
+  zeigeGpUhr();
 }
 function stoppeTakt() { clearInterval(tTakt); tTakt = null; }
 function setzeTimer(sek, felderLassen) {

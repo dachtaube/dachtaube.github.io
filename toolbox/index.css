@@ -198,6 +198,19 @@ body.beamer .zieh-wahl{display:none!important}
 .gruppe{border:.14em solid var(--fg);border-radius:.45em;padding:.6em .8em;background:var(--soft)}
 .gruppe b{display:block;font-size:var(--fs-klein);text-transform:uppercase;letter-spacing:.14em;margin-bottom:.35em;opacity:.85}
 .gruppe span{display:block;font-weight:700;line-height:1.4}
+/* Gruppenpuzzle: Überschriften über den Kästen, Themen als Band darunter */
+.gruppen.puzzle{display:block}
+.gp-titel{display:none}
+.gp-spalten{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1rem .7rem}
+.gp-spalte{display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.gp-spalte .gruppe{flex:1;overflow-wrap:anywhere}
+.gp-kopf{font-weight:700;text-align:center;line-height:1.25;white-space:nowrap;overflow:hidden}
+.puzzle.zwei .gp-kopf{white-space:normal;overflow-wrap:anywhere;flex:0 0 3.8em}
+.puzzle.zwei .gp-kopf .gp-b,.puzzle.zwei .gp-kopf .gp-t{display:block}
+.puzzle.zwei .gp-punkt{display:none}
+.gp-band{display:flex;flex-wrap:wrap;justify-content:space-around;gap:.4rem 1.6rem;margin-top:.9rem;padding:.7em 1em;border-radius:.45em;background:#12626f;color:#fff}
+.gp-band span{overflow-wrap:anywhere}
+.gp-band b{color:#8fe0ea;margin-right:.6em}
 .unterteil + .unterteil{margin-top:1.4rem}
 
 /* Beamer-Ansicht: nur der Plan, so gross wie möglich */
@@ -288,6 +301,20 @@ body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
 body.beamer main{padding-top:calc(var(--leiste-h,3.4rem) + 1.2rem)}
 #beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
 body:not(.beamer-fenster) .nur-fenster{display:none}
+body.beamer .gp-nur-editor{display:none!important}
+body.beamer .gruppen.puzzle{display:block}
+body.beamer .gp-titel{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:700;font-size:clamp(1.4rem,2.5vw,2.8rem);min-height:1.7em}
+body.beamer .gp-uhr{border:.1em solid var(--fg);border-radius:99px;padding:0 .6em;font-variant-numeric:tabular-nums}
+body.beamer .gp-spalten{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:1.6rem 1rem;margin-top:clamp(1.4rem,3.5vw,3.4rem)}
+body.beamer .gp-spalte{gap:.7rem}
+body.beamer .gp-kopf{font-size:clamp(1.1rem,2.1vw,2.2rem)}
+body.beamer .gruppe.viele{columns:2;column-gap:.8em}
+body.beamer .gp-band{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0;padding:.8em 1.5em;font-size:clamp(1.1rem,2.1vw,2.2rem)}
+body.beamer .puzzle.stamm{padding-bottom:6rem}
+body.beamer .gp-spalten.zwei-reihen{gap:.8rem 1rem;margin-top:1rem}
+body.beamer .gp-spalten.zwei-reihen .gp-spalte{gap:.3rem}
+body.beamer .gp-spalten.zwei-reihen .gp-kopf{font-size:clamp(1rem,1.7vw,1.8rem)}
+body.beamer .gp-spalten.zwei-reihen .gruppe span{font-size:clamp(1rem,1.8vw,1.9rem)}
 /* Im Beamer-Fenster wird nur angezeigt, bedient wird im Hauptfenster */
 body.beamer-fenster #timer-box .presets,body.beamer-fenster #timer-box > .zeile:not(.timer-zeile),body.beamer-fenster .timer-zeile > .zeile:not(:has(.timer-anzeige)),body.beamer-fenster #los-box .zeile{display:none!important}
 body.beamer-fenster .timer-rahmen{margin-top:3rem}
