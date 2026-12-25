@@ -20,16 +20,16 @@
   stil.textContent = ".ic-weitergeben{--i:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='m8.6 13.5 6.8 4'/%3E%3Cpath d='m15.4 6.5-6.8 4'/%3E%3C/svg%3E\")}"
     + '.vt-zeile{display:flex;justify-content:flex-end;margin-top:.9rem}'
     + 'html.imraum .vt-zeile,html.imraum .vt-knopf{display:none!important}'
-    + '.vt-fenster,.vt-angebot{background:#fff;color:#1c1c1c;border:2px solid #1c1c1c;border-radius:14px;font-family:var(--sans);line-height:1.45}'
+    + '.vt-fenster,.vt-angebot{background:var(--vt-grund,#fff);color:var(--vt-schrift,#1c1c1c);border:2px solid currentColor;border-radius:14px;font-family:var(--sans);line-height:1.45}'
     + '.vt-fenster{width:min(32rem,calc(100vw - 2rem));padding:1.4rem;margin:auto}'
     + '.vt-fenster::backdrop{background:rgba(0,0,0,.55)}'
     + '.vt-fenster h2,.vt-angebot h2{font-size:1.15rem;margin:0 0 .5rem;text-transform:none;letter-spacing:0;border:0;padding:0}'
     + '.vt-fenster p,.vt-angebot p{margin:.2rem 0}'
-    + '.vt-fenster input{width:100%;margin-top:.9rem;padding:.6rem .7rem;border:1px solid #999;border-radius:8px;font:inherit;font-size:.85rem;background:#fff;color:#1c1c1c}'
+    + '.vt-fenster input{width:100%;margin-top:.9rem;padding:.6rem .7rem;border:1px solid currentColor;border-radius:8px;font:inherit;font-size:.85rem;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit}'
     + '.vt-knoepfe{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem}'
-    + '.vt-knoepfe button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid #1c1c1c;background:#fff;color:#1c1c1c;padding:.55rem 1rem}'
-    + '.vt-knoepfe button.vt-voll{background:#1c1c1c;color:#fff}'
-    + '.vt-knoepfe button:focus-visible{outline:3px solid #1c1c1c;outline-offset:2px}'
+    + '.vt-knoepfe button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;padding:.55rem 1rem}'
+    + '.vt-knoepfe button.vt-voll{background:var(--vt-schrift,#1c1c1c);border-color:var(--vt-schrift,#1c1c1c);color:var(--vt-grund,#fff)}'
+    + '.vt-knoepfe button:focus-visible{outline:3px solid currentColor;outline-offset:2px}'
     + '.vt-angebot{grid-column:1/-1;width:100%;padding:1.1rem 1.3rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.2rem;overflow-wrap:anywhere}'
     + '.vt-angebot .vt-knoepfe{margin:0}';
   document.head.appendChild(stil);
@@ -67,10 +67,18 @@
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
+  /* Grund und Schrift wie die Seite, auch nach einem Wechsel der Darstellung */
+  function faerbe(e) {
+    const s = getComputedStyle(document.body);
+    e.style.setProperty('--vt-grund', s.backgroundColor);
+    e.style.setProperty('--vt-schrift', s.color);
+  }
+
   async function zeigeFenster(tool, inhalt, dabei, nicht) {
     const link = location.origin + location.pathname + '#' + PARAMETER + await packe({ tool, d: inhalt });
     const f = el('dialog', 'vt-fenster');
     f.setAttribute('aria-label', 'Vorlage weitergeben');
+    faerbe(f);
     const zeile = (titel, text) => { const p = el('p'); p.append(el('b', '', titel + ': '), text); return p; };
     const feld = el('input');
     feld.readOnly = true;
@@ -129,6 +137,7 @@
       angebot = el('div', 'vt-angebot');
       angebot.setAttribute('role', 'region');
       angebot.setAttribute('aria-label', 'Geteilte Vorlage');
+      faerbe(angebot);
       const text = el('div');
       text.append(el('h2', '', 'Geteilte Vorlage: «' + neu.titel + '»'), el('p', '', neu.info));
       const reihe = el('div', 'vt-knoepfe');
