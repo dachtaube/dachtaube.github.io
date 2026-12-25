@@ -812,10 +812,12 @@ function zoome(delta) {
     setzeBreite(w);
     if (!passtGanz() && delta > 0) toast('Der Plan ist jetzt grösser als der Bildschirm.');
   }
+  meldeStand();
 }
 function wendeZoomAn() {
   const gemerkt = daten.zoom[zoomSchluessel()];
   if (gemerkt) setzeBreite(gemerkt); else einpassen();
+  meldeStand();
 }
 function leisteHoehe() {
   const l = $('beamer-leiste');
@@ -829,11 +831,25 @@ function zeigeBeamer(ansicht) {
   window.scrollTo(0, 0);
   if (ansicht === 'plan') wendeZoomAn();
   if (ansicht === 'gruppen') passeKoepfe();
+  meldeStand();
 }
 /* ── Beamer als eigenes Fenster (für den erweiterten Bildschirm) ── */
 const BEAMER_FENSTER = new URLSearchParams(location.search).get('beamer');
 const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('toolbox-beamer') : null;
 let beamerFenster = null;
+/* Grösse auf dem Beamer: Das Beamer-Fenster rechnet, das Kontrollfenster bedient */
+function meldeStand() {
+  if (BEAMER_FENSTER && kanal) kanal.postMessage({ typ: 'stand', ansicht: document.body.dataset.beamer, breite: aktuelleBreite() });
+}
+function zeigeFernGroesse(stand) {
+  const offen = !!beamerFenster && !beamerFenster.closed;
+  if (stand) { $('fern-wert').textContent = stand.breite + ' %'; $('beamer-groesse').dataset.ansicht = stand.ansicht; }
+  $('beamer-groesse').hidden = !offen || $('beamer-groesse').dataset.ansicht !== 'plan';
+}
+if (!BEAMER_FENSTER) setInterval(zeigeFernGroesse, 1000);   // Fenster geschlossen?
+for (const [id, was] of [['fern-minus', -5], ['fern-plus', 5], ['fern-fit', 'fit']]) {
+  $(id).addEventListener('click', () => kanal.postMessage({ typ: 'befehl', was: 'zoom', delta: was }));
+}
 function beamerZustand() {
   return {
     typ: 'zustand',
@@ -878,7 +894,11 @@ if (kanal) kanal.onmessage = ev => {
     if (m.typ === 'ansicht') zeigeBeamer(m.ansicht);
     if (m.typ === 'vorschau') { $('raster').classList.add('mischt'); zeichne(m.plan); }
     if (m.typ === 'vorschau-ende') { $('raster').classList.remove('mischt'); zeichne(); }
+    if (m.typ === 'befehl' && m.was === 'zoom') {
+      if (m.delta === 'fit') $('zoom-fit').click(); else zoome(m.delta);
+    }
   } else {
+    if (m.typ === 'stand') zeigeFernGroesse(m);
     if (m.typ === 'hallo') sendeZustand();
     if (m.typ === 'befehl' && m.was === 'timer') timerStartPause();
     if (m.typ === 'befehl' && m.was === 'klingeln') glocke();
@@ -951,6 +971,7 @@ $('zoom-fit').addEventListener('click', () => {
   delete daten.zoom[zoomSchluessel()];   // wieder automatisch
   speichere();
   einpassen();
+  meldeStand();
   toast('Eingepasst. Diese Grösse passt sich jedem Bildschirm an.');
 });
 window.addEventListener('resize', () => { if (imBeamer() && document.body.dataset.beamer === 'plan') wendeZoomAn(); });
@@ -1856,7 +1877,15 @@ if (BEAMER_FENSTER) {
   document.body.classList.add('beamer-fenster');
   document.title = 'Toolbox – Beamer';
   oeffneBeamer(['plan', 'ziehen', 'gruppen', 'timer'].includes(BEAMER_FENSTER) ? BEAMER_FENSTER : 'plan');
-  $('beamer-zu').title = 'Beamer-Fenster schliessen';
+  /* Nur «Vollbild», und auch das verschwindet, wenn die Maus ruht */
+  let ruhe = null;
+  const wach = () => {
+    document.body.classList.add('zeiger');
+    clearTimeout(ruhe);
+    ruhe = setTimeout(() => document.body.classList.remove('zeiger'), 3000);
+  };
+  ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, wach, { passive: true }));
+  wach();
   kanal && kanal.postMessage({ typ: 'hallo' });
 }
 

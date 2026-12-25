@@ -308,6 +308,13 @@ body.beamer .plan-titel{font-size:clamp(1.4rem,3vw,2.8rem)}
 body.beamer main{padding-top:calc(var(--leiste-h,3.4rem) + 1.2rem)}
 #beamer-leiste .btn{min-height:2.4rem;padding:.35em .8em}
 body:not(.beamer-fenster) .nur-fenster{display:none}
+body.beamer-fenster #beamer-leiste > :not(#beamer-vollbild){display:none}
+body.beamer-fenster #beamer-leiste{background:none;border:0;box-shadow:none;padding:0;opacity:0;pointer-events:none;transition:opacity .4s}
+body.beamer-fenster.zeiger #beamer-leiste,body.beamer-fenster #beamer-leiste:focus-within{opacity:1;pointer-events:auto}
+body.beamer-fenster:not(.zeiger){cursor:none}
+body.beamer-fenster main{padding-top:1.4rem}
+.beamer-groesse{margin-top:.8rem;justify-content:flex-end;align-items:center}
+.beamer-groesse[hidden]{display:none}
 body.beamer .gp-nur-editor,body.beamer-fenster #gp-ansicht{display:none!important}
 body.beamer .gruppen.puzzle{display:block}
 body.beamer .gp-titel{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:700;font-size:clamp(1.4rem,2.5vw,2.8rem);min-height:1.7em}
