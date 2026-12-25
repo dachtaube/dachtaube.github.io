@@ -40,7 +40,7 @@ let bearbeiten = false;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', themen: '', puzzle: null };
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', themen: '', puzzle: null, zeitExperten: 15, zeitStamm: 20 };
   return k;
 }
 // Ältere oder unvollständige Daten auf das aktuelle Format bringen
@@ -53,6 +53,7 @@ function normiereKlasse(x) {
   ['getrennt', 'zusammen', 'vorne', 'datum', 'themen'].forEach(f => { k[f] = String(k[f] || ''); });
   if (k.gruppenArt !== 'puzzle') k.gruppenArt = 'zufall';
   k.puzzle = normierePuzzle(k.puzzle);
+  k.zeitExperten = zahl(k.zeitExperten, 1, 99, 15); k.zeitStamm = zahl(k.zeitStamm, 1, 99, 20);
   k.reihen = zahl(k.reihen, 1, 15, 7); k.spalten = zahl(k.spalten, 1, 15, 9);
   return k;
 }
@@ -1389,6 +1390,8 @@ function zeigeGruppenArt() {
   document.querySelectorAll('.nur-zufall').forEach(e => { e.hidden = puzzle; });
   $('gp-eingabe').hidden = !puzzle;
   if ($('themen').value !== k.themen) $('themen').value = k.themen;
+  $('zeit-experten').value = k.zeitExperten;
+  $('zeit-stamm').value = k.zeitStamm;
   $('gruppen-hint').textContent = puzzle ? 'Die Regeln gelten für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
   zeigePuzzle();
 }
@@ -1427,6 +1430,7 @@ function zeigePuzzle() {
   }
   passeKoepfe();
   zeigeGpUhr();
+  zeigeGpStart();
 }
 // Passt ein Thema nicht auf eine Zeile, stehen bei allen Buchstabe und Thema untereinander
 function passeKoepfe() {
@@ -1456,9 +1460,34 @@ document.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click',
 document.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', () => {
   if (!kl().puzzle) return;
   kl().puzzle.ansicht = b.dataset.gp;
-  speichere(); zeigePuzzle();
+  speichere();
+  // Ist die Zeit der anderen Phase abgelaufen, soll sie nicht als 00:00 stehen bleiben
+  if (gpPhase && gpPhase !== b.dataset.gp && !tTakt && tRest <= 0) setzeTimer(gpSekunden(b.dataset.gp));
+  zeigePuzzle();
 }));
 $('themen').addEventListener('input', () => { kl().themen = $('themen').value; speichere(); });
+// Zeiten je Phase: der Knopf neben der Auswahl startet den Timer der gezeigten Phase
+let gpPhase = null;          // für welche Phase der Timer gerade läuft
+const gpSekunden = phase => (phase === 'stamm' ? kl().zeitStamm : kl().zeitExperten) * 60;
+function zeigeGpStart() {
+  const p = daten && kl().puzzle;
+  if (!p) return;
+  const eigene = gpPhase === p.ansicht && tRest > 0 && (!!tTakt || tRest < tDauer);
+  const html = eigene ? (tTakt ? ic('pause') + 'Pause' : ic('play') + 'Weiter') : ic('play') + 'Start · ' + gpSekunden(p.ansicht) / 60 + ' Min';
+  const knopf = $('gp-start');
+  if (knopf.dataset.stand !== html) { knopf.dataset.stand = html; knopf.innerHTML = html; }
+}
+$('gp-start').addEventListener('click', () => {
+  const p = kl().puzzle;
+  if (!p) return;
+  if (!(gpPhase === p.ansicht && tRest > 0 && (tTakt || tRest < tDauer))) { setzeTimer(gpSekunden(p.ansicht)); gpPhase = p.ansicht; }
+  timerStartPause();
+});
+[['zeit-experten', 'zeitExperten', 15], ['zeit-stamm', 'zeitStamm', 20]].forEach(([id, feld, std]) => $(id).addEventListener('change', () => {
+  kl()[feld] = zahl($(id).value, 1, 99, std);
+  $(id).value = kl()[feld];
+  speichere(); zeigeGpStart();
+}));
 
 /* ── Klänge (Web Audio, ohne Dateien) ─────────────────── */
 let audio = null;
@@ -1570,12 +1599,14 @@ function zeigeTimer() {
   $('timer-start').innerHTML = tTakt ? ic('pause') + 'Pause' : ic('play') + (tRest < tDauer && tRest > 0 ? 'Weiter' : 'Start');
   $('timer-presets').querySelectorAll('.preset').forEach(b => b.classList.toggle('aktiv', +b.dataset.sek === tDauer));
   zeigeGpUhr();
+  zeigeGpStart();
 }
 function stoppeTakt() { clearInterval(tTakt); tTakt = null; }
 function setzeTimer(sek, felderLassen) {
   stoppeTakt();
   brichTonAb();
   tDauer = tRest = Math.max(1, Math.min(5999, sek));
+  gpPhase = null;
   if (!felderLassen) {
     $('timer-min').value = Math.floor(tDauer / 60);
     $('timer-sek').value = tDauer % 60;

@@ -171,6 +171,14 @@
         <div class="gp-nur-editor" id="gp-eingabe" hidden>
           <label for="themen">Teilthemen · eines pro Zeile</label>
           <textarea id="themen" class="klein" placeholder="Verdunstung&#10;Wolken&#10;Niederschlag&#10;Abfluss" style="margin-bottom:.8rem;min-height:8rem"></textarea>
+          <div class="zeile" style="margin-bottom:.8rem">
+            <span class="einheit">Experten</span>
+            <input type="text" inputmode="numeric" id="zeit-experten" class="zahl-feld" value="15" aria-label="Expertenrunde in Minuten">
+            <span class="einheit" style="margin-right:.8rem">Min</span>
+            <span class="einheit">Stamm</span>
+            <input type="text" inputmode="numeric" id="zeit-stamm" class="zahl-feld" value="20" aria-label="Stammrunde in Minuten">
+            <span class="einheit">Min</span>
+          </div>
         </div>
         <div class="zeile">
           <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld nur-zufall" value="3">
@@ -183,6 +191,7 @@
             <button data-gp="experten">Expertengruppen</button>
             <button data-gp="stamm">Stammgruppen</button>
           </div>
+          <button class="btn btn-voll" id="gp-start"></button>
         </div>
         <div class="gruppen" id="gruppen"></div>
         <div class="hint" id="gruppen-hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
