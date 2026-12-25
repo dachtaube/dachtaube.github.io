@@ -17,7 +17,7 @@
   let ankunft = location.hash;
 
   const stil = document.createElement('style');
-  stil.textContent = ".ic-weitergeben{--i:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'/%3E%3C/svg%3E\")}"
+  stil.textContent = ".ic-weitergeben{--i:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='m8.6 13.5 6.8 4'/%3E%3Cpath d='m15.4 6.5-6.8 4'/%3E%3C/svg%3E\")}"
     + '.vt-zeile{display:flex;justify-content:flex-end;margin-top:.9rem}'
     + 'html.imraum .vt-zeile,html.imraum .vt-knopf{display:none!important}'
     + '.vt-fenster,.vt-angebot{background:#fff;color:#1c1c1c;border:2px solid #1c1c1c;border-radius:14px;font-family:var(--sans);line-height:1.45}'

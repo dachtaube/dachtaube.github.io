@@ -19,7 +19,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 ```
 
 - SVG-Vorgaben: `viewBox='0 0 24 24'`, `fill='none'`, `stroke='black'`, `stroke-width='2'`, runde Enden und Ecken. Nur für Start, Pause und Stopp gefüllte Formen.
-- Vorhandene Symbole aus einem anderen Tool kopieren, statt neue zu zeichnen, damit alles gleich aussieht. Bestehende Namen: `link`, `schluessel`, `schloss`, `eimer`, `auge`, `auge-zu`, `beamer`, `vollbild`, `download`, `drucker`, `sonne`, `mond`, `warnung`, `haken`, `stift`, `ordner`, `import`, `export`, `neu-laden`, `zuruecksetzen`, `start`, `pause`, `stopp`.
+- Vorhandene Symbole aus einem anderen Tool kopieren, statt neue zu zeichnen, damit alles gleich aussieht. Bestehende Namen: `link`, `schluessel`, `schloss`, `eimer`, `auge`, `auge-zu`, `beamer`, `vollbild`, `download`, `drucker`, `sonne`, `mond`, `warnung`, `haken`, `stift`, `ordner`, `import`, `export`, `weitergeben`, `neu-laden`, `zuruecksetzen`, `start`, `pause`, `stopp`.
 - Symbol-Spans immer mit `aria-hidden="true"`; der Text daneben trägt die Bedeutung (bei reinen Symbolknöpfen `title` und `aria-label` setzen).
 - Erlaubt bleiben typografische Zeichen im Text: Pfeile (← → ↑ ↓), ✓, ✕, ＋, −.
 
