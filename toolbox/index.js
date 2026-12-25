@@ -843,9 +843,10 @@ function meldeStand() {
 }
 function zeigeFernGroesse(stand) {
   const offen = !!beamerFenster && !beamerFenster.closed;
-  if (stand) { $('fern-wert').textContent = stand.breite + ' %'; $('beamer-groesse').dataset.ansicht = stand.ansicht; }
-  $('beamer-groesse').hidden = !offen || $('beamer-groesse').dataset.ansicht !== 'plan';
+  if (stand) { $('fern-wert').textContent = stand.breite + ' %'; fernAnsicht = stand.ansicht; }
+  document.querySelectorAll('.fern').forEach(e => { e.hidden = !offen || fernAnsicht !== 'plan'; });
 }
+let fernAnsicht = '';
 if (!BEAMER_FENSTER) setInterval(zeigeFernGroesse, 1000);   // Fenster geschlossen?
 for (const [id, was] of [['fern-minus', -5], ['fern-plus', 5], ['fern-fit', 'fit']]) {
   $(id).addEventListener('click', () => kanal.postMessage({ typ: 'befehl', was: 'zoom', delta: was }));

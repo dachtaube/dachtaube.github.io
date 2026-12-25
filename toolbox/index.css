@@ -181,7 +181,11 @@ body.beamer .zieh-wahl{display:none!important}
 .pool-name.gewaehlt{background:#ffd84d;color:#2b1a2a;border-style:solid;border-color:#ffd84d}
 
 .aktionen{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
-.aktionen .rechts{display:flex;gap:.4rem;flex-wrap:wrap}
+.fern[hidden]{display:none}
+.umschalter.fern{align-items:stretch;min-height:2.8rem;border-width:1px;opacity:.85}
+.umschalter.fern button{min-width:2.4rem;font-size:1.1rem;padding:0;justify-content:center}
+.umschalter.fern span{display:flex;align-items:center;justify-content:center;min-width:3.6em;font-weight:800;font-size:var(--fs-klein);font-variant-numeric:tabular-nums}
+.aktionen.beamer-zeile{margin-top:.6rem}
 
 .toast{
   position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(12px);
@@ -313,8 +317,6 @@ body.beamer-fenster #beamer-leiste{background:none;border:0;box-shadow:none;padd
 body.beamer-fenster.zeiger #beamer-leiste,body.beamer-fenster #beamer-leiste:focus-within{opacity:1;pointer-events:auto}
 body.beamer-fenster:not(.zeiger){cursor:none}
 body.beamer-fenster main{padding-top:1.4rem}
-.beamer-groesse{margin-top:.8rem;justify-content:flex-end;align-items:center}
-.beamer-groesse[hidden]{display:none}
 body.beamer .gp-nur-editor,body.beamer-fenster #gp-ansicht{display:none!important}
 body.beamer .gruppen.puzzle{display:block}
 body.beamer .gp-titel{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:700;font-size:clamp(1.4rem,2.5vw,2.8rem);min-height:1.7em}
