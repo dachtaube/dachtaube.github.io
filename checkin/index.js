@@ -351,3 +351,28 @@ if (BEAMER_FENSTER) {
   knoepfe();
   neuMischen(geteilt);
 }
+
+// ---------- Vorlage weitergeben ----------
+const fragenZahl = n => n === 1 ? '1 Frage' : n + ' Fragen';
+if (!BEAMER_FENSTER) {
+  vorlageKnopf({
+    tool: 'checkin', karte: $('nur-eigene').closest('.glass'), klasse: 'btn',
+    holen: () => {
+      const x = satz(), ein = zeilen(x.ein), aus = zeilen(x.aus);
+      return ein.length || aus.length ? { name: x.name, ein, aus } : null;
+    },
+    dabei: d => 'Fragensatz «' + d.name + '», ' + fragenZahl(d.ein.length + d.aus.length)
+  });
+  vorlageEmpfang('checkin', d => {
+    const liste = a => (Array.isArray(a) ? a : []).filter(t => typeof t === 'string').map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 200);
+    const ein = liste(d.ein), aus = liste(d.aus);
+    if (!ein.length && !aus.length) return null;
+    const inhalt = { name: String(d.name || '').trim().slice(0, 80) || 'Fragensatz', ein: ein.join('\n'), aus: aus.join('\n') };
+    return { inhalt, titel: inhalt.name, info: fragenZahl(ein.length + aus.length) };
+  }, inhalt => {
+    const id = neueSatzId();
+    zustand.saetze[id] = inhalt;
+    zustand.aktiv = id;
+    satzGewechselt();
+  });
+}

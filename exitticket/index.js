@@ -642,3 +642,30 @@ $('druck-btn').addEventListener('click', () => {
   if (!fragen.length) return toast('Bitte zuerst eine Frage eingeben.');
   druckVorlage('exitticket', { titel: bereinigeText($('titel').value), fragen });
 });
+
+/* ── Vorlage weitergeben ──────────────────────────────────── */
+vorlageKnopf({
+  tool: 'exitticket', zeile: $('frage-add').parentElement, nicht: 'Antworten, Steuerung',
+  holen: () => {
+    const m = einst();
+    const fragen = (ticketId ? fragenListe(stand.meta).map(([, q]) => q) : entwurf.fragen).map(q => ({ typ: q.typ, text: bereinigeText(q.text) })).filter(q => q.text);
+    return fragen.length ? { frage: bereinigeText($('titel').value), fragen, ergebnisse: m.ergebnisse, mindest: m.mindest, texte: m.texte } : null;
+  },
+  dabei: d => 'Thema, ' + mzahl(d.fragen.length, 'Frage', 'Fragen') + ', Einstellungen'
+});
+vorlageEmpfang('exitticket', d => {
+  const fragen = (Array.isArray(d.fragen) ? d.fragen : []).filter(q => q && Object.prototype.hasOwnProperty.call(FRAGETYPEN, q.typ))
+    .slice(0, MAX_FRAGEN).map(q => ({ typ: q.typ, text: bereinigeText(q.text).slice(0, MAX_FRAGE) })).filter(q => q.text);
+  if (!fragen.length) return null;
+  const inhalt = {
+    frage: bereinigeText(d.frage).slice(0, MAX_TITEL), fragen,
+    ergebnisse: d.ergebnisse === 'verborgen' ? 'verborgen' : 'live',
+    mindest: MINDEST_ANTWORTEN.includes(d.mindest) ? d.mindest : STANDARD_MINDEST,
+    texte: d.texte === 'stichwoerter' || d.texte === 'aus' ? d.texte : 'zeigen'
+  };
+  return { inhalt, titel: inhalt.frage || 'Exit-Ticket', info: mzahl(fragen.length, 'Frage', 'Fragen') };
+}, inhalt => {
+  if (localStorage.getItem(ENTWURF) && !confirm('Den aktuellen Entwurf durch die Vorlage ersetzen?')) return false;
+  localStorage.setItem(ENTWURF, JSON.stringify(inhalt));
+  if (ticketId) location.hash = ''; else ladeEntwurf();
+});

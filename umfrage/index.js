@@ -531,3 +531,35 @@ function zeichneListe() {
 
 start();
 raeumeAuf().then(ids => { ids.forEach(vergissUmfrage); if (ids.length) zeichneListe(); }).catch(() => {});
+
+/* ── Vorlage weitergeben ──────────────────────────────────── */
+const antwortZahl = n => n === 1 ? '1 Antwort' : n + ' Antworten';
+const antwortKarte = $('neu-btn').closest('.glass');
+vorlageKnopf({
+  tool: 'umfrage', karte: antwortKarte, nicht: 'Stimmen, Vorschläge der Teilnehmenden, Steuerung',
+  holen: () => {
+    const m = einst();
+    const frage = $('frage').value.trim();
+    const antworten = (umfrageId
+      ? antwortListe(stand, false).map(([, o]) => o).filter(o => !o.von || o.von === m.owner).map(o => o.text)
+      : entwurf.antworten).map(a => a.trim()).filter(Boolean);
+    return frage || antworten.length ? { frage, antworten, punkte: m.punkte, vorschlaege: m.vorschlaege, ergebnisse: m.ergebnisse } : null;
+  },
+  dabei: d => 'Frage, ' + antwortZahl(d.antworten.length) + ', Einstellungen'
+});
+vorlageEmpfang('umfrage', d => {
+  const sauber = (t, n) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, n);
+  const inhalt = {
+    frage: sauber(d.frage, MAX_FRAGE),
+    antworten: (Array.isArray(d.antworten) ? d.antworten : []).map(a => sauber(a, MAX_ANTWORT)).filter(Boolean).slice(0, MAX_ANTWORTEN),
+    punkte: PUNKTE.includes(d.punkte) ? d.punkte : 1,
+    vorschlaege: d.vorschlaege === true,
+    ergebnisse: d.ergebnisse === 'verborgen' ? 'verborgen' : 'live'
+  };
+  if (!inhalt.frage && !inhalt.antworten.length) return null;
+  return { inhalt, titel: inhalt.frage || 'Umfrage', info: antwortZahl(inhalt.antworten.length) };
+}, inhalt => {
+  if (localStorage.getItem(ENTWURF) && !confirm('Den aktuellen Entwurf durch die Vorlage ersetzen?')) return false;
+  localStorage.setItem(ENTWURF, JSON.stringify(inhalt));
+  if (umfrageId) location.hash = ''; else ladeEntwurf();
+});

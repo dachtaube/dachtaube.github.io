@@ -632,3 +632,22 @@ raeumeAuf().then(ids => {
   ids.forEach(vergissBoard);
   if (ids.length) zeichneListe();
 }).catch(() => {});
+
+/* ── Vorlage weitergeben ──────────────────────────────────── */
+const blockZahl = n => n === 1 ? '1 Block' : n + ' Blöcke';
+vorlageKnopf({
+  tool: 'feedbackboard', zeile: $('block-neu').parentElement, klasse: 'btn btn-sec', nicht: 'Zettel, Steuerung',
+  holen: () => bloecke.length ? { titel: $('titel').value.trim(), layout, bloecke: bloecke.map(b => ({ farbe: b.farbe, text: b.text.trim() })) } : null,
+  dabei: d => 'Titel, ' + blockZahl(d.bloecke.length) + ', Anordnung'
+});
+vorlageEmpfang('feedbackboard', d => {
+  const liste = (Array.isArray(d.bloecke) ? d.bloecke : []).filter(b => b && FARBEN.some(f => f.id === b.farbe)).slice(0, 6)
+    .map(b => ({ id: neueId(6), farbe: b.farbe, text: String(b.text || '').slice(0, 80) }));
+  if (!liste.length) return null;
+  const inhalt = { titel: String(d.titel || '').slice(0, 120), layout: d.layout === 'spalten' ? 'spalten' : 'frei', bloecke: liste };
+  return { inhalt, titel: inhalt.titel || 'Feedbackboard', info: blockZahl(liste.length) };
+}, inhalt => {
+  if (localStorage.getItem(ENTWURF) && !confirm('Den aktuellen Entwurf durch die Vorlage ersetzen?')) return false;
+  localStorage.setItem(ENTWURF, JSON.stringify(inhalt));
+  if (boardId) location.hash = ''; else ladeEntwurf();
+});

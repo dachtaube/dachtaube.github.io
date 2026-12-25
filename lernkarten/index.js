@@ -35,6 +35,12 @@ $('duell-export').addEventListener('click', () => {
   const obj = { format: 'lernkarten-v1', titel: $('titel').value.trim(), modus: MODI[m.modus] ? m.modus : STANDARD_MODUS, teams: m.teams || STANDARD_TEAMS, anzahl: ANZAHLEN.includes(m.anzahl) ? m.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(m.zeit) ? m.zeit : STANDARD_ZEIT, fuellen: !!m.fuellen, karten };
   lade('lernkarten-' + (obj.titel.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export') + '.json', JSON.stringify(obj, null, 2), 'application/json');
 });
+/* Fremde Daten (Datei oder Vorlagen-Link) prüfen → Entwurf oder null */
+function entwurfAusObjekt(x, ersatzTitel) {
+  if (!x || !Array.isArray(x.karten)) return null;
+  const liste = x.karten.map(c => c && typeof c === 'object' ? c : {}).map(c => ({ f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT), w: (Array.isArray(c.w) ? c.w : []).slice(0, MAX_FALSCH).map(t => bereinigeText(t).slice(0, MAX_ANTWORT)) })).filter(c => c.f && c.a);
+  return { titel: String(x.titel || ersatzTitel).slice(0, MAX_TITEL), vorlage: 'eigene', karten: kartenAlsText(liste.slice(0, MAX_KARTEN)), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT, fuellen: !!x.fuellen };
+}
 $('duell-import').addEventListener('click', () => $('import-datei').click());
 $('import-datei').addEventListener('change', ev => {
   const datei = ev.target.files && ev.target.files[0];
@@ -47,10 +53,7 @@ $('import-datei').addEventListener('change', ev => {
     let neu = null;
     try {
       const x = JSON.parse(text);
-      if (x && Array.isArray(x.karten)) {
-        const liste = x.karten.map(c => c && typeof c === 'object' ? c : {}).map(c => ({ f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT), w: (Array.isArray(c.w) ? c.w : []).slice(0, MAX_FALSCH).map(t => bereinigeText(t).slice(0, MAX_ANTWORT)) })).filter(c => c.f && c.a);
-        neu = { titel: String(x.titel || dateiName), vorlage: 'eigene', karten: kartenAlsText(liste.slice(0, MAX_KARTEN)), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT , fuellen: !!x.fuellen };
-      }
+      neu = entwurfAusObjekt(x, dateiName);
     } catch (e) {
       /* Textdatei oder CSV: «Frage; richtige Antwort; falsch 1; falsch 2; falsch 3» pro Zeile */
       const k = kartenAusText(text);
@@ -701,4 +704,24 @@ $('druck-btn').addEventListener('click', () => {
   const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
   if (!karten.length) return toast('Es gibt noch keine Karten.');
   druckVorlage('lernkarten', { titel: $('titel').value.trim(), karten, fuellen: !!m.fuellen, teams: m.teams || STANDARD_TEAMS });
+});
+
+/* ── Vorlage weitergeben ──────────────────────────────────── */
+vorlageKnopf({
+  tool: 'lernkarten', karte: $('karten').closest('.glass'), nicht: 'Teams, Antworten, Steuerung',
+  holen: () => {
+    const m = einst();
+    const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
+    return karten.length ? { titel: $('titel').value.trim(), modus: m.modus, teams: m.teams, anzahl: m.anzahl, zeit: m.zeit, fuellen: !!m.fuellen, karten } : null;
+  },
+  dabei: d => 'Titel, ' + mz(d.karten.length, 'Karte', 'Karten') + ', Einstellungen'
+});
+vorlageEmpfang('lernkarten', d => {
+  const inhalt = entwurfAusObjekt(d, 'Lernkarten');
+  const n = inhalt ? kartenAusText(inhalt.karten).karten.length : 0;
+  return n ? { inhalt, titel: inhalt.titel, info: mz(n, 'Karte', 'Karten') } : null;
+}, inhalt => {
+  if (localStorage.getItem(ENTWURF) && !confirm('Den aktuellen Entwurf durch die Vorlage ersetzen?')) return false;
+  localStorage.setItem(ENTWURF, JSON.stringify(inhalt));
+  if (duellId) location.hash = ''; else ladeEntwurf();
 });

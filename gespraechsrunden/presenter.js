@@ -594,3 +594,28 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
 }
+
+/* ── Vorlage weitergeben ─────────────────────────────────── */
+const fragenZahl = n => n === 1 ? '1 Frage' : n + ' Fragen';
+vorlageKnopf({
+  tool: 'gespraechsrunden', karte: $('export-btn').closest('.glass'), klasse: 'btn btn-sec',
+  holen: () => {
+    const s = lesen();
+    if (!s.fragen.length) return null;
+    const obj = { titel: s.titel, timer_sekunden: s.sekunden, fragen: s.fragen };
+    if (s.rl) obj.speeddating = { n: s.rl.n, r: s.rl.r, w: s.rl.w, k: s.rl.k };
+    return obj;
+  },
+  dabei: d => 'Titel, ' + fragenZahl(d.fragen.length) + ', Einstellungen'
+});
+vorlageEmpfang('gespraechsrunden', d => {
+  const fragen = (Array.isArray(d.fragen) ? d.fragen : []).map(f => String(f).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 200);
+  if (!fragen.length) return null;
+  const inhalt = { titel: String(d.titel || '').slice(0, 120), timer_sekunden: Number(d.timer_sekunden) || 300, fragen, speeddating: d.speeddating };
+  return { inhalt, titel: inhalt.titel || 'Fragensatz', info: fragenZahl(fragen.length) };
+}, inhalt => {
+  if ($('fragen').value.trim() && !confirm('Die aktuellen Fragen durch die Vorlage ersetzen?')) return false;
+  $('vorlage').value = '';
+  if (!inhalt.speeddating) $('rl-an').checked = false;
+  uebernimm(inhalt);
+});

@@ -259,3 +259,23 @@ $('start-btn').addEventListener('click', async () => {
 addEventListener('pageshow', () => { $('start-btn').disabled = false; });
 
 start();
+
+/* ── Vorlage weitergeben ──────────────────────────────────── */
+const schrittZahl = n => n === 1 ? '1 Schritt' : n + ' Schritte';
+vorlageKnopf({
+  tool: 'ablauf', karte: $('dazu').closest('.glass'), nicht: 'Ergebnisse, Steuerung',
+  holen: () => entwurf.schritte.length ? entwurf : null,
+  dabei: d => 'Ablauf mit ' + schrittZahl(d.schritte.length) + ' und allen Einstellungen'
+});
+vorlageEmpfang('ablauf', d => {
+  const schritte = (Array.isArray(d.schritte) ? d.schritte : []).map(sauberSchritt).filter(Boolean).slice(0, MAX_SCHRITTE);
+  if (!schritte.length) return null;
+  const inhalt = { name: sauber(d.name, 80), toolbox: !!d.toolbox, fragen: !!d.fragen, schlange: !!d.schlange, schritte };
+  return { inhalt, titel: inhalt.name || 'Ablauf', info: schrittZahl(schritte.length) };
+}, inhalt => {
+  if (entwurf.schritte.length && !confirm('Den aktuellen Ablauf durch die Vorlage ersetzen? Gespeicherte Abläufe bleiben.')) return false;
+  entwurf = inhalt;
+  wahl = 0;
+  speichere();
+  zeichneAlles();
+});

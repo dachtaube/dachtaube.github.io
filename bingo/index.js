@@ -465,3 +465,24 @@ $('druck-btn').addEventListener('click', () => {
   if (aussagen.length < g) return toast('Für ' + g + ' Felder braucht es mindestens ' + g + ' Aussagen.');
   druckVorlage('bingo', { groesse: g, aussagen });
 });
+
+/* ── Vorlage weitergeben ──────────────────────────────────── */
+vorlageKnopf({
+  tool: 'bingo', karte: $('aussagen').closest('.glass'), nicht: 'Karten der Teilnehmenden, Steuerung',
+  holen: () => {
+    const m = einst();
+    const aussagen = bingoId ? aussagenListe(stand.meta).map(([, t]) => t) : aussagenAusText(entwurf.aussagen, MAX_AUSSAGE, MAX_AUSSAGEN);
+    return aussagen.length ? { titel: $('titel').value.trim(), groesse: m.groesse, mehrfach: m.mehrfach === true, aussagen } : null;
+  },
+  dabei: d => 'Titel, ' + mz(d.aussagen.length, 'Aussage', 'Aussagen') + ', Einstellungen'
+});
+vorlageEmpfang('bingo', d => {
+  const aussagen = aussagenAusText((Array.isArray(d.aussagen) ? d.aussagen : []).map(String).join('\n'), MAX_AUSSAGE, MAX_AUSSAGEN);
+  if (!aussagen.length) return null;
+  const inhalt = { titel: String(d.titel || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL), vorlage: 'eigene', groesse: d.groesse === 16 ? 16 : 9, mehrfach: d.mehrfach === true, aussagen: aussagen.join('\n') };
+  return { inhalt, titel: inhalt.titel || 'Bingo', info: mz(aussagen.length, 'Aussage', 'Aussagen') };
+}, inhalt => {
+  if (localStorage.getItem(ENTWURF) && !confirm('Den aktuellen Entwurf durch die Vorlage ersetzen?')) return false;
+  localStorage.setItem(ENTWURF, JSON.stringify(inhalt));
+  if (bingoId) location.hash = ''; else ladeEntwurf();
+});
