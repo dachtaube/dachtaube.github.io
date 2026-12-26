@@ -222,6 +222,7 @@ function ladeEntwurf() {
   if (!entwurf || typeof entwurf !== 'object') entwurf = { titel: '', namen: '', fertig: true, dringend: true };
   $('titel').value = entwurf.titel || '';
   $('namen').value = entwurf.namen || '';
+  starteSchutz();
   zeichneKlassen();
   zeigeTeilen();
   zeichneEinstellungen();
@@ -240,6 +241,7 @@ function ladeSchlange(id) {
   trenneLive();
   schlangeId = id;
   let erstes = true;
+  starteSchutz();
   zeigeTeilen();
   live = verbinde(id, {
     beiAenderung: baum => {
@@ -254,6 +256,8 @@ function ladeSchlange(id) {
         meineKennung().then(ich => binLeitung(id, stand.meta, ich)).then(ok => {
           if (schlangeId !== id) return;
           $('keine-leitung').hidden = ok;
+          /* Ältere Warteschlangen: Schutz einschalten, dann laden */
+          if (ok) (stand.meta.schutz ? Promise.resolve() : setze({ schutz: true })).then(ladeSchutz);
           if (ok) { verlaengere(); if (!meineSchlangen().some(u => u.id === id && u.titel)) { merkeSchlange(id, stand.meta.titel); zeichneListe(); } }
           /* Warteschlange ohne Kurzcode: jetzt einen vergeben */
           if (ok && stand.meta && !stand.meta.code) vergebeKurzcode('schlange', id, 'schlangen/' + id, schreibeWurzel).catch(() => {});
@@ -294,7 +298,7 @@ async function setze(werte) {
 
 function textGeaendert(feld) {
   const roh = $(feld).value;
-  if (!schlangeId) { entwurf[feld] = roh; speichereEntwurf(); if (feld === 'namen') zeichneNamenHinweis(); return; }
+  if (!schlangeId) { entwurf[feld] = roh; speichereEntwurf(); if (feld === 'namen') { zeichneNamenHinweis(); zeichneWortSchalter(); } return; }
   $('gespeichert').textContent = '…';
   clearTimeout(speicherTimer);
   const id = schlangeId;
@@ -302,8 +306,12 @@ function textGeaendert(feld) {
     if (!live || schlangeId !== id) return;   // inzwischen andere Warteschlange geöffnet
     const titel = $('titel').value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITEL);
     const liste = namenListe($('namen').value);
+    const alt = lokaleNamen(id);
     speichereLokaleNamen(id, liste);
+    zeigeLink();
     await setze({ titel: titel || 'Warteschlange', namen: nummernListe(liste.length) });
+    await listeGeaendert(id, alt, liste);
+    zeichneWortSchalter();
     merkeSchlange(id, titel);
     zeichneListe();
   }, 600);
@@ -325,6 +333,7 @@ function zeichneEinstellungen() {
   $('dringend-ja').setAttribute('aria-pressed', m.dringend === true);
   $('dringend-nein').setAttribute('aria-pressed', m.dringend !== true);
   zeichneNamenHinweis();
+  zeichneWortSchalter();
   if (!schlangeId) return;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('zu-btn').setAttribute('aria-pressed', !!m.gesperrt);
@@ -394,7 +403,7 @@ async function erstelle() {
   const jetzt = Date.now();
   const m = {
     titel, owner: ich, t: jetzt, gesperrt: false, namen: nummernListe(namenListe(entwurf.namen).length),
-    fertig: entwurf.fertig !== false, dringend: entwurf.dringend !== false, darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
+    fertig: entwurf.fertig !== false, dringend: entwurf.dringend !== false, schutz: true, darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);
   const aenderungen = { ['schlangen/' + id + '/meta']: m, ['schlange-ablauf/' + id]: m.ablauf, ['schlange-geheim/' + id]: k };
@@ -406,6 +415,14 @@ async function erstelle() {
       aenderungen['kurzcodes/' + m.code] = { typ: 'schlange', id };
       try { await schreibeWurzel(aenderungen); break; }
       catch (e) { if (versuch >= 4) throw e; }
+    }
+    /* Zufallswörter: erst nach dem Anlegen, die Regeln kennen dann die Leitung */
+    const namen = namenListe(entwurf.namen);
+    if (entwurf.wort && namen.length) {
+      try {
+        await schreibeWurzel({ ['schlange-worte/' + id]: await verteileWorte(id, namen) });
+        await schreibeWurzel({ ['schlangen/' + id + '/meta/wort']: true });
+      } catch (e) { toast('Zufallswörter nicht gespeichert. Bitte nochmals einschalten.'); }
     }
     speichereLokaleNamen(id, namenListe(entwurf.namen));
     merkeSchlange(id, titel, k);
@@ -434,12 +451,17 @@ function zeigeTeilen() {
   $('strahl-box').innerHTML = '';
   $('strahl-box')._strahl = null;
   if (!schlangeId) return;
+  zeigeLink();
+  zeigeCode();
+}
+
+/* Link und QR-Code enthalten die Namen: nach Änderungen der Liste neu zeigen */
+function zeigeLink() {
   const link = schlangeLink(schlangeId);
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
   $('qr-bild').appendChild(qrBild(link, 300));
-  zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */

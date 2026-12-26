@@ -51,10 +51,12 @@
   .chip{min-height:2.9rem;padding:.4em 1em;border:.14em solid var(--fg);border-radius:99px;background:var(--karte);font-weight:700;font-size:1rem;cursor:pointer;transition:background .2s,color .2s}
   .chip:hover{background:var(--fg);color:var(--grund)}
   .chip:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
-  #name-form{display:flex;gap:.5rem}
-  #name-form input{flex:1;min-width:0;height:3rem;font-size:1rem;border:.14em solid var(--fg);border-radius:.45em;padding:0 .9rem;background:var(--feld);outline:none}
-  #name-form input:focus{outline:3px solid var(--akzent);outline-offset:1px}
-  #name-form input::placeholder{color:var(--fg);opacity:.5}
+  #name-form,.wort-felder{display:flex;gap:.5rem;flex-wrap:wrap}
+  #wort-form{display:flex;flex-direction:column;gap:.7rem}
+  #wort-nr{flex:0 0 5rem!important}
+  #name-form input,.wort-felder input{flex:1;min-width:0;height:3rem;font-size:1rem;border:.14em solid var(--fg);border-radius:.45em;padding:0 .9rem;background:var(--feld);outline:none}
+  #name-form input:focus,.wort-felder input:focus{outline:3px solid var(--akzent);outline-offset:1px}
+  #name-form input::placeholder,.wort-felder input::placeholder{color:var(--fg);opacity:.5}
   .hallo{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;font-size:1.1rem}
   .hallo strong{font-weight:800}
   .link-knopf{border:0;background:none;text-decoration:underline;cursor:pointer;font-size:.9rem;opacity:.75}
@@ -173,6 +175,8 @@
     <span id="jetzt-info"></span>
   </div>
 
+  <div class="sperre" id="name-sperre" role="alert" hidden></div>
+
   <!-- Name wählen -->
   <section id="wer" hidden>
     <span class="kicker">Wer bist du?</span>
@@ -180,6 +184,17 @@
     <form id="name-form">
       <input type="text" id="name-text" maxlength="30" placeholder="Dein Name" autocomplete="off" autocapitalize="words">
       <button type="submit" class="btn voll">Weiter</button>
+    </form>
+    <!-- Zufallswort vom Zettel; ohne Namensliste auf diesem Gerät mit Nummer -->
+    <form id="wort-form" hidden>
+      <div class="hallo" id="wort-wer"><span>Hallo <strong id="wort-name"></strong></span><button type="button" class="link-knopf" id="wort-zurueck">Anderer Name</button></div>
+      <span class="kicker" id="wort-titel">Dein Wort</span>
+      <div class="wort-felder">
+        <input type="text" id="wort-nr" inputmode="numeric" maxlength="4" placeholder="Nr." aria-label="Nummer" autocomplete="off">
+        <input type="text" id="wort-text" maxlength="20" placeholder="Dein Wort" aria-label="Dein Wort" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="submit" class="btn voll">Weiter</button>
+      </div>
+      <div class="serif" id="wort-hinweis"></div>
     </form>
   </section>
 
@@ -252,6 +267,11 @@ let meinName = localStorage.getItem(NAME_KEY) || '';
 let nameWaehlen = false;          // «Name ändern» gedrückt
 let hatteMeldung = null;          // war ich beim letzten Stand gemeldet?
 let selbstZurueck = false;
+/* Schutz: an welchen Namen dieses Gerät gebunden ist (null: an keinen, undefined: noch unbekannt) */
+let bindung;
+let bindungStand = null;          // meta.frei / meta.wort beim letzten Nachsehen
+let wortNr = null;                // Name gewählt, Wort noch offen
+let sperrText = '';
 let warSchonJemand = false;       // Beamer: nach der ersten Meldung keine grosse Bühne mehr
 let qrEcke = beamer;            // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 
@@ -262,7 +282,9 @@ $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
 $('name-form').addEventListener('submit', e => { e.preventDefault(); waehleName($('name-text').value); });
-$('name-aendern').addEventListener('click', () => { nameWaehlen = true; zeichne(); });
+$('name-aendern').addEventListener('click', () => { nameWaehlen = true; sperrText = ''; zeichne(); });
+$('wort-zurueck').addEventListener('click', () => { wortNr = null; sperrText = ''; zeichne(); });
+$('wort-form').addEventListener('submit', e => { e.preventDefault(); sendeWort(); });
 $('melde-frage').addEventListener('click', () => melde('frage', false));
 $('melde-dringend').addEventListener('click', () => melde('frage', true));
 $('melde-fertig').addEventListener('click', () => melde('fertig', false));
@@ -317,6 +339,9 @@ function beiAenderung(baum) {
   if (!jetztDa) selbstZurueck = false;
   hatteMeldung = jetztDa;
 
+  const marke = m.schutz ? String(m.frei || 0) + '/' + !!m.wort : null;
+  if (marke && marke !== bindungStand && ich && !beamer) { bindungStand = marke; ladeBindung(); }
+
   zeichne();
 }
 
@@ -331,12 +356,29 @@ function zeichne() {
     /* Ohne Namensliste auf diesem Gerät (z. B. Beitritt per Kurzcode): Name selbst eintippen */
     const namen = lokaleNamen(schlangeId).length ? namenListe(m.namen) : [];
     const meine = meineMeldung();
-    const ohneName = !meinName || nameWaehlen || (namen.length && !namen.includes(meinName) && !meine);
-    $('wer').hidden = !ohneName;
-    $('melden').hidden = ohneName || !!meine;
-    $('position').hidden = !meine || ohneName;
+    if (bindung) meinName = bindung.n;
+    /* Mit Zufallswort braucht es zuerst die Bindung */
+    const wortFehlt = mitWort() && !bindung;
+    const ohneName = !meinName || nameWaehlen || wortFehlt || (namen.length && !namen.includes(meinName) && !meine);
+    const wartet = geschuetzt() && bindung === undefined;
+    const wortOhneListe = wortFehlt && !namen.length;
+    $('wer').hidden = !ohneName || wartet;
+    $('melden').hidden = ohneName || wartet || !!meine;
+    $('position').hidden = !meine || ohneName || wartet;
     if (ohneName) zeichneNamen(namen);
-    $('mein-name').textContent = aufloesen(schlangeId, meinName);
+    /* Wort-Eingabe statt Namenswahl */
+    const wort = wortFehlt && (wortOhneListe || wortNr !== null);
+    $('wort-form').hidden = !wort;
+    $('wer').firstElementChild.hidden = wort && !wortOhneListe;
+    if (wort) { $('namen').hidden = true; $('name-form').hidden = true; }
+    $('wort-wer').hidden = wortOhneListe;
+    $('wort-titel').hidden = wortOhneListe;
+    $('wort-nr').hidden = !wortOhneListe;
+    $('wort-name').textContent = wortNr === null ? '' : aufloesen(schlangeId, wortNr);
+    $('wort-hinweis').textContent = wortOhneListe ? 'Nummer und Wort stehen auf deinem Zettel.' : 'Es steht auf deinem Zettel. Nur beim ersten Mal nötig.';
+    $('name-sperre').hidden = !sperrText || !ohneName;
+    $('name-sperre').textContent = sperrText;
+    $('mein-name').textContent = anzeigeName(meinName);
     $('melde-dringend').hidden = m.dringend !== true;
     $('melde-fertig').hidden = m.fertig !== true;
     $('wahl').querySelectorAll('.melden').forEach(b => { b.disabled = geschlossen() || !ich; });
@@ -388,6 +430,76 @@ function zeichneBeamerKopf(liste) {
   $('jetzt-info').hidden = !erste;
 }
 
+/* ── Schutz: ein Gerät, ein Name ──────────────────────────── */
+const geschuetzt = () => !!(daten.meta && daten.meta.schutz && daten.meta.namen);
+const mitWort = () => geschuetzt() && daten.meta.wort === true;
+/* Ohne Namensliste auf diesem Gerät bleibt nur die Nummer */
+const anzeigeName = n => geschuetzt() && /^\d+$/.test(n) && !lokaleNamen(schlangeId)[n - 1] ? 'Nr. ' + n : aufloesen(schlangeId, n);
+
+async function ladeBindung() {
+  try {
+    const b = await liesWurzel('schlange-bindung/' + schlangeId + '/' + ich);
+    bindung = b && typeof b.n === 'string' ? b : null;
+    /* War gebunden und wurde freigegeben (auch während die Seite zu war): Name neu wählen */
+    if (!bindung && localStorage.getItem(NAME_KEY + '-gebunden')) { meinName = ''; localStorage.removeItem(NAME_KEY); nameWaehlen = false; }
+    merkeBindung(bindung);
+    if (bindung) wortNr = null;
+    sperrText = '';
+  } catch (e) { bindungStand = null; }
+  zeichne();
+}
+
+function merkeBindung(b) {
+  if (b) localStorage.setItem(NAME_KEY + '-gebunden', '1');
+  else localStorage.removeItem(NAME_KEY + '-gebunden');
+}
+
+/* Die Leitung sieht, wer welchen Namen wollte */
+async function merkeVersuch(nr) {
+  const k = 'schlange-versuche-' + schlangeId + '-' + nr;
+  const z = Math.min(999, Number(localStorage.getItem(k) || 0) + 1);
+  localStorage.setItem(k, z);
+  try { await schreibeWurzel({ ['schlange-versuche/' + schlangeId + '/' + ich + '/' + nr]: { t: SERVERZEIT, z } }); } catch (e) {}
+}
+
+function sperre(text) { sperrText = text; wortNr = null; zeichne(); }
+function fremderName(nr) {
+  nameWaehlen = true;
+  merkeVersuch(nr);
+  sperre('Dieses Gerät gehört zu ' + anzeigeName(bindung.n) + '. Nur die Leitung kann das ändern.');
+}
+function belegt(nr) {
+  merkeVersuch(nr);
+  meinName = ''; localStorage.removeItem(NAME_KEY);
+  sperre(anzeigeName(nr) + ' ist schon auf einem anderen Gerät angemeldet. Bitte bei der Leitung melden.');
+}
+
+let prueft = false;
+async function sendeWort() {
+  const nr = wortNr !== null ? wortNr : $('wort-nr').value.trim();
+  const wort = wortForm($('wort-text').value);
+  if (!/^[1-9]\d{0,3}$/.test(nr)) { $('wort-nr').focus(); return; }
+  if (!wort) { $('wort-text').focus(); return; }
+  if (prueft || !ich) return;
+  prueft = true;
+  const erg = await beanspruche(schlangeId, ich, nr, wort);
+  prueft = false;
+  if (erg === 'belegt') return belegt(nr);
+  if (erg === 'wort') {
+    merkeVersuch(nr);
+    sperrText = 'Das Wort stimmt nicht.';
+    return zeichne();
+  }
+  if (erg !== 'ok') return toast('Das ging nicht. Bitte noch einmal versuchen.');
+  bindung = { n: nr };
+  merkeBindung(bindung);
+  meinName = nr;
+  localStorage.setItem(NAME_KEY, nr);
+  $('wort-text').value = '';
+  wortNr = null; sperrText = ''; nameWaehlen = false;
+  zeichne();
+}
+
 function zeichneNamen(namen) {
   const box = $('namen');
   const schluessel = namen.join('\n');
@@ -407,9 +519,19 @@ function zeichneNamen(namen) {
   if (!namen.length && !$('name-text').value) $('name-text').value = meinName;
 }
 
-function waehleName(n) {
+async function waehleName(n) {
   n = String(n || '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
   if (!n) { $('name-text').focus(); return; }
+  sperrText = '';
+  if (geschuetzt() && lokaleNamen(schlangeId).length) {
+    if (bindung && bindung.n !== n) return fremderName(n);
+    if (!bindung) {
+      let wer = null;
+      try { wer = await liesWurzel('schlange-namen/' + schlangeId + '/' + n); } catch (e) {}
+      if (wer && wer !== ich) return belegt(n);
+      if (mitWort()) { wortNr = n; $('wort-text').value = ''; zeichne(); $('wort-text').focus(); return; }
+    }
+  }
   meinName = n;
   localStorage.setItem(NAME_KEY, n);
   nameWaehlen = false;
@@ -422,6 +544,14 @@ function waehleName(n) {
 async function melde(art, dringend) {
   if (!ich || !verbindung || !meinName || geschlossen()) return;
   if (navigator.vibrate) navigator.vibrate(15);
+  /* Ohne Zufallswort bindet sich das Gerät erst mit der ersten Meldung */
+  if (geschuetzt() && !bindung && /^\d+$/.test(meinName)) {
+    const nr = meinName, erg = await beanspruche(schlangeId, ich, nr);
+    if (erg === 'belegt') return belegt(nr);
+    if (erg !== 'ok') return toast('Das ging nicht. Bitte noch einmal versuchen.');
+    bindung = { n: nr };
+    merkeBindung(bindung);
+  }
   const ok = await verbindung.schreibe('meldungen/' + ich, { name: meinName, art, dringend: !!dringend, t: SERVERZEIT });
   if (!ok) toast('Das ging nicht – vielleicht ist die Warteschlange geschlossen.');
 }

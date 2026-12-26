@@ -98,6 +98,20 @@ dialog .btn{border-color:#1c1c1c;color:#1c1c1c}
 .zettel .name{margin-top:auto;display:flex;gap:2mm;align-items:flex-end;font-size:3.2mm;color:#666;padding-top:3mm}
 .zettel .name span:last-child{flex:1;border-bottom:.3mm solid #999}
 
+/* Warteschlange: Liste der Wörter und Zettel (16 pro Blatt) */
+.woerter{padding:14mm}
+.woerter .band{font-size:5.5mm}
+.woerter table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:5mm;font-size:4.2mm;text-align:left}
+.woerter th:first-child{width:18mm}
+.woerter th{border-bottom:.5mm solid #000;padding:2mm}
+.woerter td{border-bottom:.2mm solid #999;padding:0 2mm;height:8.3mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.woerter b{letter-spacing:.08em}
+.wort-zettel{display:grid;grid-template-columns:repeat(2,105mm);grid-auto-rows:37.1mm}
+.wort-zettel > div{padding:3mm 9mm;display:flex;flex-direction:column;justify-content:center;gap:1.2mm;overflow:hidden;overflow-wrap:anywhere;border-bottom:.2mm solid #000;font-size:3.4mm}
+.wort-zettel > div:nth-child(odd){border-right:.2mm solid #000}
+.wort-zettel strong{font-size:1.6em}
+.wort-zettel b{font-size:2.35em;letter-spacing:.1em}
+
 @media print{
   body{background:#fff}
   .leiste,.hinweis{display:none}

@@ -231,12 +231,31 @@ function exitticket(d) {
   $('hinweis').textContent = 'Vier Zettel pro Blatt, an den schwarzen Linien schneiden.';
 }
 
+/* ── Warteschlange: Zufallswörter ─────────────────────────── */
+function schlange(d) {
+  const teile = (liste, n) => Array.from({ length: Math.ceil(liste.length / n) }, (_, i) => liste.slice(i * n, (i + 1) * n));
+  if (d.was === 'liste') {
+    teile(d.liste, 28).forEach(l => blatt('<div class="woerter"><div class="band">' + esc(d.titel) + ' · Wörter (nur für die Leitung)</div>'
+      + '<table><tr><th>Nr.</th><th>Name</th><th>Wort</th></tr>'
+      + l.map(p => '<tr><td>' + p.nr + '</td><td>' + esc(p.name) + '</td><td><b>' + esc(p.wort) + '</b></td></tr>').join('') + '</table></div>'));
+    $('hinweis').textContent = 'Nicht auflegen oder projizieren: Hier stehen alle Wörter.';
+    return;
+  }
+  teile(d.liste, 16).forEach(l => {
+    const b = blatt('<div class="wort-zettel">' + l.map(p => '<div><span>Warteschlange · ' + esc(d.titel) + '</span><strong>' + p.nr + ' · ' + esc(p.name)
+      + '</strong><span>Dein Wort (nicht weitergeben)</span><b>' + esc(p.wort) + '</b></div>').join('') + '</div>');
+    b.querySelectorAll('.wort-zettel > div').forEach(z => einpassen(z));
+  });
+  $('hinweis').textContent = 'An den schwarzen Linien schneiden.';
+}
+
 /* ── Start ────────────────────────────────────────────────── */
 const VORLAGEN_DRUCK = {
   bingo: { name: 'Eisbrecher-Bingo', farbe: '#d9c28f', auf: '#1c1c1c', baue: bingo, gut: d => Array.isArray(d.aussagen) && d.aussagen.length },
   lernkarten: { name: 'Lernkarten-Duell', farbe: '#8fc1ef', auf: '#1c1c1c', baue: lernkarten, gut: d => Array.isArray(d.karten) && d.karten.length },
   standpunkt: { name: 'Standpunkt-Linie', farbe: '#146c68', auf: '#ffffff', baue: standpunkt, gut: d => d.these },
   brief: { name: 'Brief an mich', farbe: '#9b2c43', auf: '#ffffff', baue: brief, gut: d => d.frage },
+  schlange: { name: 'Warteschlange', farbe: '#0027a9', auf: '#ffffff', baue: schlange, gut: d => Array.isArray(d.liste) && d.liste.length },
   exitticket: { name: 'Exit-Ticket', farbe: '#a99bf0', auf: '#1c1c1c', baue: exitticket, gut: d => Array.isArray(d.fragen) && d.fragen.length }
 };
 async function start() {

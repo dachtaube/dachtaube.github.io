@@ -16,10 +16,16 @@ Fragen beim selbstständigen Arbeiten: Die Schüler:innen melden sich per Link, 
 - **Neue Lektion:** «Alle entfernen». Link, QR-Code, Code, Titel und Klassenliste bleiben; die Warteschlange lässt sich also immer wieder verwenden.
 - **Geschlossen:** Niemand kann sich neu melden (z. B. im Klassengespräch). Zurückziehen geht weiterhin.
 
+## Schutz vor Namensmissbrauch (nur mit Namensliste)
+- **Ein Gerät, ein Name:** Das Gerät bindet sich mit der ersten Meldung an seinen Namen, ein Name gehört nur einem Gerät. Die Leitung gibt unter «Angemeldete Geräte» wieder frei.
+- **Versuche:** Wählt ein Gerät einen weiteren oder schon vergebenen Namen, steht das im Kontrollzentrum.
+- **Zufallswort** (schaltbar): Beim ersten Anmelden braucht es das Wort vom Zettel, beim Beitritt per Code zusätzlich die Nummer. Gesamtliste und Zettel kommen aus `../drucken/`. Die Datenbank prüft das Wort, lesen kann die Wörter nur die Leitung.
+- **Grenzen:** Ohne Zufallswort umgeht ein privates Fenster oder ein zweites Gerät die Bindung, mit noch freiem Namen oder per Code.
+
 ## Datenbank
 Die Warteschlange nutzt dieselbe Firebase-Datenbank und dieselbe anonyme Anmeldung wie das Feedbackboard (Einrichtung siehe `feedbackboard/README.md`). Die Regeln für alle Apps stehen gemeinsam in `feedbackboard/database.rules.json`; nach Änderungen den ganzen Inhalt in der Firebase-Konsole unter Realtime Database › Regeln einfügen und veröffentlichen.
 
-Gespeichert wird unter `schlangen/<id>` (Titel, Klassenliste, Einstellungen, Meldungen), dazu `schlange-ablauf`, `schlange-geheim` und `schlange-leiter` wie beim Feedbackboard sowie der Kurzcode unter `kurzcodes/` (Typ `schlange`, siehe `kurzcode.js`).
+Gespeichert wird unter `schlangen/<id>` (Titel, Klassenliste, Einstellungen, Meldungen), dazu `schlange-bindung`, `schlange-namen`, `schlange-worte`, `schlange-versuche`, `schlange-ablauf`, `schlange-geheim` und `schlange-leiter` wie beim Feedbackboard sowie der Kurzcode unter `kurzcodes/` (Typ `schlange`, siehe `kurzcode.js`).
 
 ## Datenschutz und Sicherheit
 - Kein Login. Mit Klassenliste liegen die Namen nur im Browser der Leitung (localStorage `schlange-namenliste-<id>`). In der Datenbank stehen nur Nummern (1, 2, 3 …), die Meldungen (Nummer, Art, Zeitpunkt, die zufällige Gerätekennung) und der Titel. Die Namen stehen im Link bzw. QR-Code hinter dem «#» (`#n=…`); Browser senden diesen Teil nie an einen Server. Handys merken die Liste in ihrem localStorage. Kontrollzentrum und Beamer-Fenster (gleicher Browser) lösen die Nummern lokal in Namen auf. Wer nur den Kurzcode benutzt, hat keine Namensliste und tippt den eigenen Vornamen selbst ein; dieser steht dann in der Datenbank. Ohne Klassenliste tippen die Schüler:innen selbst einen Namen ein; dieser liegt dann in der Datenbank.

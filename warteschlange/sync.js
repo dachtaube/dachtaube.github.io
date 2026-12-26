@@ -246,7 +246,9 @@ async function schreibeWurzel(aenderungen) {
 
 async function loescheSchlange(id) {
   const code = (meineSchlangen().find(u => u.id === id) || {}).c;
-  await schreibeWurzel({ ['schlangen/' + id]: null, ['schlange-ablauf/' + id]: null, ['schlange-geheim/' + id]: null, ['schlange-leiter/' + id]: null });
+  await schreibeWurzel({ ['schlangen/' + id]: null, ['schlange-ablauf/' + id]: null, ['schlange-geheim/' + id]: null, ['schlange-leiter/' + id]: null,
+    ['schlange-bindung/' + id]: null, ['schlange-namen/' + id]: null, ['schlange-worte/' + id]: null, ['schlange-versuche/' + id]: null });
+  localStorage.removeItem('schlange-worte-' + id);
   /* Kurzcode erst danach freigeben: Schlägt das fehl, bleibt das Löschen gültig */
   if (code && typeof gibKurzcodeFrei === 'function') await gibKurzcodeFrei(code, schreibeWurzel);
   return true;
@@ -294,6 +296,41 @@ async function werdeLeitung(id, schluessel) {
   const ich = await meineKennung();
   const r = await fetch(wurzelUrl('schlange-leiter/' + id + '/' + ich, await token()), { method: 'PUT', body: JSON.stringify(schluessel) });
   return r.ok;
+}
+
+/* ── Schutz vor Namensmissbrauch (nur mit Namensliste) ─────
+   schlange-bindung/<id>/<Gerät>: {n: Nummer, w: Wort}  – ein Gerät, ein Name
+   schlange-namen/<id>/<Nummer>: Gerät                   – ein Name, ein Gerät
+   schlange-worte/<id>/<Nummer>: Wort                    – lesbar nur für die Leitung
+   schlange-versuche/<id>/<Gerät>/<Nummer>: {t, z}       – wollte auch diesen Namen
+   «meta/schutz» schaltet die Prüfung ein, «meta/wort» die Zufallswörter,
+   «meta/frei» ändert sich bei jeder Freigabe, damit die Geräte neu nachsehen. */
+async function liesWurzel(pfad) {
+  if (!DB_URL) {
+    const t = teile(pfad);
+    let w = null;
+    try { w = JSON.parse(localStorage.getItem('schlange-test-' + t[0])); } catch (e) {}
+    for (const k of t.slice(1)) w = w && w[k] !== undefined ? w[k] : null;
+    return w;
+  }
+  const r = await fetch(wurzelUrl(pfad, await token()));
+  if (!r.ok) throw new Error(r.status === 401 ? 'keine Berechtigung' : 'Datenbank antwortet mit ' + r.status);
+  return r.json();
+}
+const wortForm = w => String(w || '').replace(/\s+/g, '').toUpperCase().slice(0, 20);
+
+/* Name (Nummer) für dieses Gerät sichern: 'ok', 'belegt', 'wort' oder 'fehler' */
+async function beanspruche(id, ich, nr, wort) {
+  try {
+    const wer = await liesWurzel('schlange-namen/' + id + '/' + nr);
+    if (wer && wer !== ich) return 'belegt';
+    if (!DB_URL && wort !== undefined && wort !== await liesWurzel('schlange-worte/' + id + '/' + nr)) return 'wort';
+    await schreibeWurzel({
+      ['schlange-bindung/' + id + '/' + ich]: wort === undefined ? { n: nr } : { n: nr, w: wort },
+      ['schlange-namen/' + id + '/' + nr]: ich
+    });
+    return 'ok';
+  } catch (e) { return e.message === 'keine Berechtigung' && wort !== undefined ? 'wort' : 'fehler'; }
 }
 
 /* ── Meldungen ────────────────────────────────────────────
