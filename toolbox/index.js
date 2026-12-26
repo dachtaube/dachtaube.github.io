@@ -1364,10 +1364,12 @@ $('gruppen-btn').addEventListener('click', () => {
   const teileM = [];
   if (fehler.trennen) teileM.push('«Nicht nebeneinander»: ' + fehler.trennen + ' Paar' + (fehler.trennen === 1 ? '' : 'e') + ' in derselben Gruppe');
   if (fehler.zusammen) teileM.push('«Am selben Tisch»: ' + fehler.zusammen + ' Wunsch' + (fehler.zusammen === 1 ? '' : 'e') + ' nicht erfüllt');
+  const verteilt = puzzle ? verteileThemen(gruppen, themen.length, r.konflikt) : null;
+  if (verteilt && verteilt.paare) teileM.push('«Nicht nebeneinander»: ' + verteilt.paare + ' Paar' + (verteilt.paare === 1 ? '' : 'e') + ' in derselben Expertengruppe');
   if (teileM.length) toast('Nicht alle Regeln liessen sich einhalten. ' + teileM.join(', ') + '.');
   if (puzzle) {
     kl().themen = $('themen').value;
-    kl().puzzle = { themen, gruppen: verteileThemen(gruppen, themen.length), ansicht: 'experten' };
+    kl().puzzle = { themen, gruppen: verteilt.gruppen, ansicht: 'experten' };
     speichere();
     return zeigePuzzle();
   }
@@ -1389,9 +1391,22 @@ $('namen').addEventListener('input', zeigeRest);   // Zähler beim Ziehen
 // Jede Gruppe deckt alle Themen ab, Überzählige verdoppeln reihum eines.
 const BUCHSTABEN = 'ABCDEF';
 function themenListe() { return $('themen').value.split('\n').map(z => z.trim()).filter(Boolean); }
-function verteileThemen(gruppen, anzahl) {
-  let extra = 0;
-  return gruppen.map(gr => gr.map((n, i) => ({ n, t: i < anzahl ? i : extra++ % anzahl })).sort((a, b) => a.t - b.t));
+// «Nicht nebeneinander» gilt auch in den Expertengruppen: gleiches Thema möglichst vermeiden
+function verteileThemen(gruppen, anzahl, konflikt) {
+  let beste = null, wenigste = Infinity;
+  for (let v = 0; v < 2000 && wenigste > 0; v++) {
+    let extra = Math.floor(Math.random() * anzahl);
+    const experten = Array.from({ length: anzahl }, () => []);
+    let paare = 0;
+    const verteilt = gruppen.map(gr => mische(gr.slice()).map((n, i) => {
+      const t = i < anzahl ? i : extra++ % anzahl;
+      paare += experten[t].filter(m => konflikt.get(n)?.has(m)).length;
+      experten[t].push(n);
+      return { n, t };
+    }).sort((a, b) => a.t - b.t));
+    if (paare < wenigste) { beste = verteilt; wenigste = paare; }
+  }
+  return { gruppen: beste, paare: wenigste };
 }
 // Gespeichertes oder Importiertes nur in bekannter Form übernehmen
 function normierePuzzle(p) {
@@ -1414,7 +1429,7 @@ function zeigeGruppenArt() {
   if ($('themen').value !== k.themen) $('themen').value = k.themen;
   $('zeit-experten').value = k.zeitExperten;
   $('zeit-stamm').value = k.zeitStamm;
-  $('gruppen-hint').textContent = puzzle ? 'Die Regeln gelten für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
+  $('gruppen-hint').textContent = puzzle ? '«Nicht nebeneinander» gilt für Stamm- und Expertengruppen, «Am selben Tisch» für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
   zeigePuzzle();
 }
 function zeigePuzzle() {
