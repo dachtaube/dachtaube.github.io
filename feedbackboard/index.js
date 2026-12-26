@@ -28,6 +28,24 @@ $('kopieren-btn').addEventListener('click', kopiere);
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neu-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
+/* Grösse des Board auf dem Beamer: sichtbar, solange ein Beamer-Fenster antwortet */
+let groesseKanal = null, groesseZeit = 0;
+function verbindeGroesse() {
+  const name = 'feedbackboard-groesse-' + boardId;
+  if (!window.BroadcastChannel || !boardId || (groesseKanal && groesseKanal.name === name)) return;
+  if (groesseKanal) groesseKanal.close();
+  groesseZeit = 0;
+  groesseKanal = new BroadcastChannel(name);
+  groesseKanal.onmessage = e => {
+    if (!e.data || !e.data.groesse) return;
+    groesseZeit = Date.now();
+    $('groesse-wert').textContent = e.data.groesse + ' %';
+    $('groesse-teil').hidden = false;
+  };
+}
+setInterval(() => { verbindeGroesse(); if (Date.now() - groesseZeit > 2500) $('groesse-teil').hidden = true; }, 500);
+[['kleiner-btn', 'kleiner'], ['groesser-btn', 'groesser'], ['einpassen-btn', 'einpassen']].forEach(([id, befehl]) =>
+  $(id).addEventListener('click', () => groesseKanal && groesseKanal.postMessage({ befehl })));
 $('qr-beamer-btn').addEventListener('click', () => live && live.ergaenze('meta', { qr: !(stand.meta && stand.meta.qr !== false) }));
 $('offen-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: false }));
 $('frieren-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: true }));

@@ -63,6 +63,10 @@ input::placeholder{color:var(--fg);opacity:.5}
 .btn-link{background:var(--fg);color:var(--bg)}
 .btn-sec{opacity:.85}
 .btn-klein{min-height:2.4rem;padding:.3em .7em}
+.umschalter{display:inline-flex;align-items:stretch;min-height:2.4rem;border:1px solid var(--fg);border-radius:.45em;overflow:hidden;opacity:.85}
+.umschalter button{min-width:2.4rem;border:0;background:none;color:inherit;font:700 1.1rem var(--sans);cursor:pointer}
+.umschalter button:hover{background:var(--fg);color:var(--bg)}
+.umschalter span{display:flex;align-items:center;justify-content:center;min-width:3.6em;font-weight:700;font-size:var(--fs-klein);font-variant-numeric:tabular-nums}
 
 /* Blöcke */
 #bloecke{display:flex;flex-direction:column;gap:.9rem}

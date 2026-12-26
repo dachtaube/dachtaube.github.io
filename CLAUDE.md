@@ -44,7 +44,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 
 ## QR-Code und Beamer
 
-- Gesteuert wird nur auf der Vorbereitungsseite. Das Beamer-Fenster hat keine Schalter.
+- Gesteuert wird nur auf der Vorbereitungsseite. Das Beamer-Fenster hat keine Schalter ausser «Vollbild», das sich ausblendet; neue Beamer-Seiten binden dafür `beamer-vollbild.js` im `<head>` ein. Was man am Beamer einstellen will (z. B. die Grösse), steht in einer eigenen Zeile auf der Vorbereitungsseite.
 - Jedes Tool mit Beitritt hat dort «QR-Code auf Beamer ausblenden» (`meta/qr`, Standard an).
 - Bis zum ersten Beitrag füllt der QR-Code die Beamer-Fläche (`beitrittsBuehne` in `gemeinsam.js`).
 - «Beamer» öffnet immer ein eigenes Fenster.

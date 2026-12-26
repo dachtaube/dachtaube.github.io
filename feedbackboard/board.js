@@ -602,6 +602,7 @@ function wendeAn() {
   flaeche.style.backgroundPosition = ansicht.x + 'px ' + ansicht.y + 'px';
   $('zoom-wert').textContent = Math.round(ansicht.z * 100) + ' %';
   positioniereWerkzeug();
+  meldeGroesse();
 }
 function zoomBei(faktor, sx, sy) {
   const z = Math.min(3, Math.max(0.1, ansicht.z * faktor));
@@ -687,6 +688,20 @@ window.addEventListener('resize', () => {
   if (bearbeitet && daten.notes[bearbeitet]) setTimeout(() => bearbeitet && daten.notes[bearbeitet] && zeigeBereich(daten.notes[bearbeitet]), 50);
   if (automatisch && daten.meta) einpassen(false); else wendeAn();
 });
+
+/* Beamer: keine Zoom-Schalter im Fenster. Die Vorbereitungsseite erfährt die
+   Grösse und schickt ihre Befehle über einen Kanal je Board. */
+const kanal = beamer && window.BroadcastChannel ? new BroadcastChannel('feedbackboard-groesse-' + boardId) : null;
+function meldeGroesse() { if (kanal) kanal.postMessage({ groesse: Math.round(ansicht.z * 100) }); }
+if (kanal) {
+  setInterval(meldeGroesse, 1000);
+  kanal.onmessage = e => {
+    const was = e.data && e.data.befehl;
+    if (was === 'kleiner') zoomUm(1 / 1.25);
+    else if (was === 'groesser') zoomUm(1.25);
+    else if (was === 'einpassen') { automatisch = true; einpassen(false); }
+  };
+}
 
 /* ── QR-Code ──────────────────────────────────────────────── */
 const teilnahmeLink = () => raumLink(new URL('board.html?b=' + boardId, location.href).href);

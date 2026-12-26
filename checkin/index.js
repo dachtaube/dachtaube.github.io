@@ -165,7 +165,7 @@ function beamerFensterAuf() {
   const w = kanal && window.open(location.pathname + '?beamer=1', 'checkin-beamer', 'popup,width=1280,height=800');
   if (!w) return beamerAuf();
   beamerFenster = w;
-  toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer und doppelklick dort für Vollbild.');
+  toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer und klick dort auf «Vollbild».');
 }
 function anzeigeAnwenden(m) {
   const fr = $('b-frage');
