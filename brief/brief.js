@@ -13,6 +13,28 @@ function zeige(a) {
   for (const [id, n] of [['schreiben', 'schreiben'], ['code-ansicht', 'code'], ['abholen', 'abholen'], ['lesen', 'lesen']]) $(id).hidden = n !== a;
 }
 
+/* Satzanfänge der Leitung als Knöpfe über dem Brief */
+let anfaengeStand = null;
+function zeigeAnfaenge() {
+  const zeilen = meta.anfaengeAn && typeof meta.anfaenge === 'string'
+    ? meta.anfaenge.split('\n').map(z => z.replace(/[\s.…]+$/, '').trim()).filter(Boolean).slice(0, 8) : [];
+  const stand = zeilen.join('\n');
+  $('anfaenge').hidden = !zeilen.length;
+  if (stand === anfaengeStand) return;
+  anfaengeStand = stand;
+  $('anfaenge').replaceChildren(...zeilen.map(z => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = z + ' …';
+    b.addEventListener('click', () => {
+      const t = $('text'), bisher = t.value.replace(/\s+$/, '');
+      const neu = (bisher ? bisher + '\n' : '') + z + ' ';
+      if (neu.length > t.maxLength) return toast('Dein Brief ist voll.');
+      t.value = neu; t.focus(); t.setSelectionRange(neu.length, neu.length);
+    });
+    return b;
+  }));
+}
+
 (async () => {
   if (!SITZUNG_ID.test(sitzungId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Leitung verwenden.');
   verfolge(basis + '/stand', { beiStatus, beiAenderung: baum => {
@@ -24,6 +46,7 @@ function zeige(a) {
     zeigeDarstellung(meta);
     document.title = meta.frage + ' · Brief an mich';
     $('titel').textContent = meta.frage;
+    zeigeAnfaenge();
     qr = { link: raumLink(eigenerLink), code: meta.code, titel: meta.frage, beschreibung: 'zum Brief an mich' };
     if (beamer) return zeichneBeamer();
     if (!ansicht) zeige(param.get('abholen') || meta.ab <= Date.now() ? 'abholen' : 'schreiben');

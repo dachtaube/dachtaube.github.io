@@ -730,6 +730,12 @@
             "darstellung": {
               ".validate": "newData.val() === 'farbe' || newData.val() === 'dunkel' || newData.val() === 'weiss'"
             },
+            "anfaenge": {
+              ".validate": "newData.isString() && newData.val().length <= 600"
+            },
+            "anfaengeAn": {
+              ".validate": "newData.isBoolean()"
+            },
             "qr": {
               ".validate": "newData.isBoolean()"
             },

@@ -31,6 +31,16 @@
     </div>
 
     <div class="glass">
+      <div class="karten-titel">Satzanfänge</div>
+      <div class="presets">
+        <button type="button" class="preset" id="anfaenge-aus" aria-pressed="true">Aus</button>
+        <button type="button" class="preset" id="anfaenge-an" aria-pressed="false">An</button>
+      </div>
+      <textarea id="anfaenge" rows="4" maxlength="600" aria-label="Satzanfänge, einer pro Zeile" style="margin-top:.8rem"></textarea>
+      <div class="hint">Einer pro Zeile. Antippen setzt den Anfang in den Brief.</div>
+    </div>
+
+    <div class="glass">
       <div class="karten-titel">Termine</div>
       <div class="enden-felder" style="margin-top:0">
         <label><span class="steuer-label">Abholen ab</span><input type="date" id="ab"></label>

@@ -15,10 +15,22 @@ function termine() {
   return { ab, ablauf };
 }
 
+/* Satzanfänge als Schreibhilfe, standardmässig aus */
+const ANFAENGE = 'Bis dahin möchte ich\nStolz bin ich, wenn\nSchwierig wird\nDabei hilft mir';
+let anfaengeAn = false;
+function zeigeAnfaenge(an) {
+  anfaengeAn = an;
+  $('anfaenge-an').setAttribute('aria-pressed', an);
+  $('anfaenge-aus').setAttribute('aria-pressed', !an);
+}
+const anfaengeText = () => $('anfaenge').value.split('\n').map(z => bereinigeText(z)).filter(Boolean).join('\n').slice(0, 600);
+
 const L = leitung({
   art: BR, sache: 'Briefrunde', hash: 'b', seite: 'brief.html?b=',
   zweig: id => 'briefe/' + id + '/stand',
   leer() {
+    $('anfaenge').value = ANFAENGE;
+    zeigeAnfaenge(false);
     $('ab').value = inTagen(42);
     $('bis').value = inTagen(100);
   },
@@ -26,6 +38,8 @@ const L = leitung({
     if (document.activeElement !== $('frage')) $('frage').value = m.frage;
     if (document.activeElement !== $('ab')) $('ab').value = tagWert(m.ab);
     if (document.activeElement !== $('bis')) $('bis').value = tagWert(m.ablauf);
+    if (document.activeElement !== $('anfaenge')) $('anfaenge').value = typeof m.anfaenge === 'string' ? m.anfaenge : ANFAENGE;
+    zeigeAnfaenge(!!m.anfaengeAn);
     const n = Object.keys(baum.marken || {}).length;
     $('summe').textContent = n + (n === 1 ? ' Brief versiegelt' : ' Briefe versiegelt');
   },
@@ -34,11 +48,27 @@ const L = leitung({
     if (!frage) { $('frage').focus(); toast('Bitte zuerst eine Frage eingeben.'); return null; }
     const t = termine();
     if (!t) return null;
+    const meta = { frage, owner, t: Date.now(), qr: true, ab: t.ab, ablauf: t.ablauf };
+    // Nur mitschreiben, was gebraucht wird
+    if (anfaengeAn) meta.anfaengeAn = true;
+    if (anfaengeAn || anfaengeText() !== ANFAENGE) meta.anfaenge = anfaengeText();
     return {
-      meta: { frage, owner, t: Date.now(), qr: true, ab: t.ab, ablauf: t.ablauf },
+      meta,
       weitere: (id, k) => ({ ['brief-ablauf/' + id]: t.ablauf, ['brief-geheim/' + id]: k })
     };
   }
+});
+
+for (const an of [false, true]) $(an ? 'anfaenge-an' : 'anfaenge-aus').addEventListener('click', () => {
+  zeigeAnfaenge(an);
+  if (L.id && L.meta) L.setze({ anfaengeAn: an, anfaenge: anfaengeText() });
+});
+let anfaengeTimer = null;
+$('anfaenge').addEventListener('input', () => {
+  if (!L.id) return;
+  clearTimeout(anfaengeTimer);
+  const id = L.id;
+  anfaengeTimer = setTimeout(() => { if (L.id === id) L.setze({ anfaenge: anfaengeText() }); }, 500);
 });
 
 let frageTimer = null;
