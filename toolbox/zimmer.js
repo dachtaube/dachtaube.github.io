@@ -10,6 +10,8 @@
 'use strict';
 (() => {
   const KUERZEL = 'zimmer-kuerzel';
+  const NAMEN = ['Standard', 'Gruppen', 'Prüfung', 'Hufeisen', 'Reihen', 'Kreis'];
+  let zurueckZu = null;   // nach «Jetzt Tische setzen» gleich wieder in dieses Zimmer
   let kuerzel = '';
   try { kuerzel = localStorage.getItem(KUERZEL) || ''; } catch (e) {}
   let admin = false, zimmer = {}, plaene = {};
@@ -74,7 +76,8 @@
       try { await lade(); }
       catch (e) { if (darfNicht(e)) return anmelden(true); throw e; }
       if (kuerzel.length !== 3) return anmelden(false);
-      liste();
+      const zid = zurueckZu; zurueckZu = null;
+      if (zid && zimmer[zid]) raumAnsicht(zid); else liste();
     } catch (e) { fenster.close(); fehler(); }
   }
 
@@ -133,6 +136,11 @@
   const anzahl = n => n === 0 ? 'noch leer' : n === 1 ? '1 Vorlage' : n + ' Vorlagen';
   const vergeben = (obj, name, ausser) => Object.entries(obj).some(([id, x]) => id !== ausser && norm(String(x.name)) === norm(name));
 
+  const kern = name => {
+    const n = norm(String(name)).replace(/[^\p{L}\p{N}]+/gu, '');
+    return n.replace(/^(schulzimmer|klassenzimmer|zimmer|raum|zi)(?=\p{N})/u, '') || n;
+  };
+
   function liste() {
     const [, suche] = feld('Suche', 'Zimmer suchen', 40);
     suche.setAttribute('aria-label', 'Zimmer suchen');
@@ -156,20 +164,44 @@
     nl.className = '';
     const zeile = el('div', 'zeile'); zeile.append(name, el('button', 'btn btn-sec', 'Hinzufügen'));
     neu.append(nl, zeile);
-    neu.addEventListener('submit', async e => {
-      e.preventDefault();
-      const n = name.value.trim();
-      if (!n) return name.focus();
-      if (vergeben(zimmer, n)) return toast('«' + n + '» gibt es schon.');
+    const rueckfrage = el('div', 'zv-kasten'); rueckfrage.hidden = true; rueckfrage.setAttribute('role', 'alert');
+    neu.appendChild(rueckfrage);
+    name.addEventListener('input', () => { rueckfrage.hidden = true; });
+    async function lege(n) {
       const id = neueId(12), z = { name: n, kuerzel, von: anmeldung.uid };
       if (!await schreibe(() => db('zimmer/' + id, 'PUT', z))) return;
       zimmer[id] = z;
       raumAnsicht(id);
+    }
+    neu.addEventListener('submit', e => {
+      e.preventDefault();
+      const n = name.value.trim();
+      if (!n) return name.focus();
+      if (vergeben(zimmer, n)) return toast('«' + n + '» gibt es schon.');
+      const aehnlich = Object.keys(zimmer).find(id => kern(zimmer[id].name) === kern(n));
+      if (!aehnlich) return lege(n);
+      const vorhanden = zimmer[aehnlich].name;
+      const frageText = el('p', null, 'Meinst du «' + vorhanden + '»? Das gibt es schon.');
+      const zeile_ = el('div', 'zeile');
+      zeile_.append(knopf('btn btn-voll', vorhanden + ' öffnen', () => raumAnsicht(aehnlich)), knopf('btn btn-sec', 'Trotzdem neu', () => lege(n)));
+      rueckfrage.replaceChildren(frageText, zeile_);
+      rueckfrage.hidden = false;
     });
 
     const unten = el('div');
     unten.appendChild(knopf('text-btn', 'Kürzel ändern', () => anmelden(false)));
-    if (admin) unten.appendChild(knopf('text-btn', 'Schulcode ändern', codeFestlegen));
+    if (admin) {
+      const anzeige = el('p', 'zv-code'); anzeige.hidden = true; anzeige.setAttribute('role', 'status');
+      const zeigen = knopf('text-btn', 'Schulcode anzeigen', async () => {
+        if (anzeige.hidden) {
+          try { anzeige.replaceChildren('Schulcode: ', el('b', null, await db('zimmer-code'))); }
+          catch (e) { return fehler(); }
+        }
+        anzeige.hidden = !anzeige.hidden;
+        zeigen.textContent = anzeige.hidden ? 'Schulcode anzeigen' : 'Schulcode verbergen';
+      });
+      unten.append(zeigen, knopf('text-btn', 'Schulcode ändern', codeFestlegen), anzeige);
+    }
     zeige('Zimmervorlagen', [suche, ul, neu, unten]);
   }
 
@@ -211,9 +243,7 @@
     });
     if (!ul.children.length) ul.appendChild(el('li', null, 'Noch keine Vorlage.'));
 
-    const zeile = el('div', 'zeile');
-    zeile.appendChild(knopf('btn btn-sec', 'Aktuelle Anordnung hier speichern', () => speichereVorlage(zid)));
-    const teile_ = [ul, zeile, el('div', 'hint', 'Gespeichert werden nur die Tische, keine Namen.')];
+    const teile_ = [schritte(), ul, speicherKasten(zid), el('div', 'hint', 'Gespeichert werden nur die Tische, keine Namen.')];
     if (meine(z)) {
       const unten = el('div');
       unten.appendChild(knopf('text-btn', 'Zimmer umbenennen', () => benenneZimmer(zid)));
@@ -225,12 +255,72 @@
 
   function frage(text, vorschlag) { return (prompt(text, vorschlag || '') || '').trim().slice(0, 40); }
 
-  async function speichereVorlage(zid) {
+  const hatTische = () => !!kl().plaetze.length;
+  const gleich = r => [r.reihen, r.spalten, r.pult || 'mitte', [...r.plaetze].sort(), [...(r.paare || [])].sort()].join(';');
+
+  /* Wo man steht: erledigte Schritte mit Haken, der nächste fett */
+  function schritte() {
+    const ol = el('ol', 'zv-schritte');
+    const fertig = [hatTische(), true, false];   // im Zimmer ist «Zimmer wählen» erledigt
+    const dran = fertig.indexOf(false);
+    ['Tische setzen', 'Zimmer wählen', 'Speichern'].forEach((text, i) => {
+      const li = el('li', i === dran ? 'dran' : null, (fertig[i] ? '✓ ' : '') + text);
+      if (i === dran) li.setAttribute('aria-current', 'step');
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+
+  function speicherKasten(zid) {
+    const kasten = el('div', 'zv-kasten');
+    if (!hatTische()) {
+      kasten.append(el('p', null, 'Im Plan sind noch keine Tische.'), knopf('btn btn-voll', 'Jetzt Tische setzen', () => {
+        zurueckZu = zid;
+        fenster.close();
+        if (!bearbeiten) schalteBearbeiten(true);
+        document.getElementById('plan-box').scrollIntoView({ behavior: 'smooth' });
+        toast('Danach wieder «Zimmervorlagen» öffnen.');
+      }));
+      return kasten;
+    }
+    const k = kl(), eigene = plaene[zid] || {};
+    const schon = Object.values(eigene).find(a => gleich(alsRaum(a)) === gleich(k));
+    if (schon) {
+      kasten.appendChild(el('p', null, 'Die Anordnung im Plan ist hier schon als «' + schon.name + '» gespeichert.'));
+      return kasten;
+    }
+    const form = el('form'), reihe = el('div', 'zv-speichern'), rechts = el('div');
+    const chips = el('div', 'zv-namen'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Name');
+    const [, eigener] = feld('Eigener Name', 'oder eigener Name', 40);
+    eigener.setAttribute('aria-label', 'Eigener Name');
+    let gewaehlt = vergeben(eigene, NAMEN[0]) ? '' : NAMEN[0];
+    const markiere = () => chips.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('aktiv', b.textContent === gewaehlt);
+      b.setAttribute('aria-pressed', b.textContent === gewaehlt);
+    });
+    /* Schon belegte Namen nicht anbieten */
+    NAMEN.filter(n => !vergeben(eigene, n)).forEach(n => {
+      chips.appendChild(knopf('preset', n, () => { gewaehlt = n; eigener.value = ''; markiere(); }));
+    });
+    eigener.addEventListener('input', () => { gewaehlt = ''; markiere(); });
+    markiere();
+    rechts.append(el('label', null, 'Name'), chips, eigener);
+    reihe.append(mini(k), rechts);
+    form.append(el('label', null, 'Das wird gespeichert'), reihe, el('button', 'btn btn-voll', 'Vorlage speichern'));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = eigener.value.trim() || gewaehlt;
+      if (!name) return toast('Wähl zuerst einen Namen.');
+      speichereVorlage(zid, name);
+    });
+    kasten.appendChild(form);
+    return kasten;
+  }
+
+  async function speichereVorlage(zid, name) {
     const k = kl();
     if (!k.plaetze.length) return toast('Setz zuerst Tische im Raum.');
     if (bearbeiten) schalteBearbeiten(false);
-    const name = frage('Name der Vorlage (z. B. Reihen, Hufeisen):');
-    if (!name) return;
     const eigene = plaene[zid] || {};
     let aid = Object.keys(eigene).find(id => norm(String(eigene[id].name)) === norm(name));
     if (aid) {
@@ -289,7 +379,6 @@
   /* Vorlage als eigenen Raum ablegen. Ein gleichnamiger, abweichender Raum bleibt unberührt. */
   function uebernimm(z, a) {
     const r = alsRaum(a), basis = z.name + ' · ' + a.name;
-    const gleich = x => [x.reihen, x.spalten, x.pult || 'mitte', [...x.plaetze].sort(), [...(x.paare || [])].sort()].join(';');
     let name = basis, id;
     for (let n = 2; ; n++) {
       id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(name));

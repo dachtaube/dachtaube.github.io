@@ -22,3 +22,16 @@
 .zv-neu .zeile{flex-wrap:nowrap;margin-top:0}
 .zv-fehler{margin-top:.8rem;font-weight:700}
 .zv .text-btn{margin-top:.9rem;margin-right:1rem}
+
+.zv-schritte{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .6rem;font-size:var(--fs-mittel);margin-bottom:.2rem}
+.zv-schritte li+li::before{content:'→';margin-right:.6rem;font-weight:400}
+.zv-schritte .dran{font-weight:700}
+.zv-kasten{border-top:1.5px solid var(--line);margin-top:1rem;padding-top:1rem}
+.zv-liste+.zv-kasten{border-top:0;margin-top:0}
+.zv-kasten>.btn,.zv-kasten form>.btn{margin-top:.9rem}
+.zv-speichern{display:flex;flex-wrap:wrap;gap:1.3rem;align-items:flex-start}
+.zv-speichern>.zv-mini{width:120px;margin-top:.3rem}
+.zv-speichern>div{flex:1;min-width:13rem}
+.zv-namen{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+.zv-code{margin-top:.6rem;overflow-wrap:anywhere;user-select:all}
+.zv-neu .zv-kasten .zeile{margin-top:.9rem;flex-wrap:wrap}
