@@ -57,13 +57,18 @@ setInterval(() => { verbindeGroesse(); if (Date.now() - groesseZeit > 2500) $('g
 [['kleiner-btn', 'kleiner'], ['groesser-btn', 'groesser'], ['einpassen-btn', 'einpassen']].forEach(([id, befehl]) =>
   $(id).addEventListener('click', () => groesseKanal && groesseKanal.postMessage({ befehl })));
 $('qr-beamer-btn').addEventListener('click', () => live && live.ergaenze('meta', { qr: !(stand.meta && stand.meta.qr !== false) }));
+$('sofort-btn').addEventListener('click', () => live && live.ergaenze('meta', { verdeckt: null }));
+$('verdeckt-btn').addEventListener('click', () => live && live.ergaenze('meta', { verdeckt: true }));
+$('aufdecken-btn').addEventListener('click', () => live && live.ergaenze('meta', { verdeckt: null }));
 $('offen-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: false }));
 $('frieren-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: true }));
 document.querySelectorAll('#verschieben [data-v]').forEach(b => b.addEventListener('click', () => live && live.ergaenze('meta', { verschieben: b.dataset.v })));
 $('aufraeumen-btn').addEventListener('click', () => {
   if (!live || !stand.meta) return;
-  if (!confirm('Alle Zettel neu anordnen? Die bisherige Anordnung geht verloren.')) return;
+  if (!confirm('Alle Zettel neu anordnen? Die bisherige Anordnung und die Gruppen gehen verloren.')) return;
   const neu = aufraeumen(stand.meta, stand.notes);
+  Object.entries(stand.notes).forEach(([nid, n]) => n.g && live.ergaenze('notes/' + nid, { g: null }));
+  Object.keys(stand.meta.gruppen || {}).forEach(g => live.schreibe('meta/gruppen/' + g, null));
   Object.entries(neu).forEach(([nid, p]) => live.ergaenze('notes/' + nid, p));
 });
 $('hell-btn').addEventListener('click', () => live && live.ergaenze('meta', { darstellung: 'hell' }));
@@ -396,6 +401,10 @@ function zeichneSteuerung() {
     ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht. Vorher exportieren, falls nötig.'
     : 'Bleibt, bis du es löschst.';
   $('verschieben').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (m.verschieben || 'alle')));
+  $('sofort-btn').setAttribute('aria-pressed', !m.verdeckt);
+  $('verdeckt-btn').setAttribute('aria-pressed', !!m.verdeckt);
+  $('aufdecken-zeile').hidden = !m.verdeckt;
+  $('aufdecken-btn').textContent = 'Zettel aufdecken · ' + Object.keys(stand.notes).length;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('frieren-btn').setAttribute('aria-pressed', !!m.gesperrt);
   zeichneQrSchalter(m.qr !== false);
@@ -563,6 +572,12 @@ function boardBild(maxBreite) {
       ctx.textBaseline = 'alphabetic';
     }
   }
+  /* Gruppen: Rahmen unter den Zetteln, Titel darüber */
+  const gruppen = gruppenRahmen(stand.meta, liste.map((n, i) => [i, n]));
+  ctx.save();
+  ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+  gruppen.forEach(r => ctx.strokeRect(r.x + ox, r.y + oy, r.w, r.h));
+  ctx.restore();
   liste.forEach(n => {
     const x = n.x + ox, y = n.y + oy;
     ctx.save();
@@ -592,6 +607,14 @@ function boardBild(maxBreite) {
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
+  });
+  gruppen.forEach(r => {
+    ctx.font = '800 22px ' + schrift;
+    let t = r.titel || 'Gruppe';
+    while (t.length > 1 && ctx.measureText(t).width > r.w - 56) t = t.slice(0, -1);
+    const x = r.x + ox + 14, y = r.y + oy - 20;
+    ctx.fillStyle = '#1c1c1c'; ctx.fillRect(x, y, ctx.measureText(t).width + 28, 34);
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(t, x + 14, y + 18); ctx.textBaseline = 'alphabetic';
   });
   return c;
 }

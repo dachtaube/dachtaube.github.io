@@ -27,6 +27,8 @@ const kursleitung = () => !beamer && !!daten.meta && (leitung === null ? daten.m
 const gesperrt = () => !!(daten.meta && daten.meta.gesperrt) && !kursleitung();
 const spalten = () => !!(daten.meta && daten.meta.layout === 'spalten');
 const darfAendern = n => n && !beamer && (kursleitung() || (n.von === ich && !gesperrt()));
+/* Schreibphase: fremde Zettel sind verdeckt */
+const verdeckt = n => !!(daten.meta && daten.meta.verdeckt && n && n.von !== ich);
 const verschiebeModus = () => (daten.meta && daten.meta.verschieben) || 'alle';
 const darfVerschieben = n => !beamer && !gesperrt() && (kursleitung() || (verschiebeModus() === 'alle') || (verschiebeModus() === 'eigene' && !!n && n.von === ich));
 const brett = () => { maxAnzahl = Math.max(maxAnzahl, Object.keys(daten.notes).length); return brettMass(daten.meta, daten.notes, maxAnzahl); };
@@ -128,6 +130,12 @@ function zeichneMeta() {
   });
   const h = document.createElement('p');
   h.className = 'hinweis';
+  if (m.verdeckt) {
+    const s = document.createElement('p');
+    s.className = 'hinweis schreibphase';
+    s.textContent = 'Schreibphase: Die Zettel der anderen sind noch verdeckt.';
+    p.appendChild(s);
+  }
   h.textContent = matchMedia('(pointer: coarse)').matches
     ? 'Block antippen oder ziehen. Zweimal tippen zum Ändern.'
     : 'Block anklicken oder ziehen. Doppelklick zum Ändern.';
@@ -228,15 +236,18 @@ function zeichneZettel() {
     el.classList.toggle('aus', !!n.aus);
     el.title = n.aus ? 'Ausgeblendet: nur du siehst diesen Zettel' : '';
     if (gezogen !== id) { const k = klemme(n.x, n.y); el.style.left = k.x + 'px'; el.style.top = k.y + 'px'; }
+    const zu = verdeckt(n);
+    el.classList.toggle('verdeckt', zu);
     if (bearbeitet !== id) {
       const tx = el.querySelector('.text');
-      if (tx && tx.textContent !== (n.text || '')) { tx.textContent = n.text || ''; passeSchriftAn(el); }
+      const text = zu ? '' : (n.text || '');
+      if (tx && tx.textContent !== text) { tx.textContent = text; passeSchriftAn(el); }
       else if (tx && !el.dataset.fs) passeSchriftAn(el);
     }
     const pk = el.querySelector('.punkt');
     const anz = stimmen(n);
     const meins = !!(n.stimmen && ich && n.stimmen[ich]);
-    pk.hidden = bearbeitet === id || !(punkteAn || anz) || (!anz && (beamer || gesperrt()));
+    pk.hidden = zu || bearbeitet === id || !(punkteAn || anz) || (!anz && (beamer || gesperrt()));
     pk.disabled = !punkteAn || beamer || gesperrt();
     pk.classList.toggle('meins', meins);
     pk.textContent = '● ' + anz;
@@ -248,7 +259,169 @@ function zeichneZettel() {
   });
   $('meine-punkte').hidden = !punkteAn || beamer || gesperrt();
   $('meine-punkte').textContent = '● ' + Math.max(0, daten.meta.punkte - meine) + ' von ' + daten.meta.punkte + ' übrig';
+  zeichneGruppen();
   positioniereWerkzeug();
+}
+
+/* ── Gruppen ──────────────────────────────────────────────
+   Die Leitung zieht einen Zettel auf einen anderen; Titel, Verschieben und Auflösen am Rahmen. */
+const rahmen = new Map();             // Gruppen-Id → Element
+let titelOffen = null, gruppeGezogen = null;
+function zeichneGruppen() {
+  const liste = gruppenRahmen(daten.meta, Object.entries(daten.notes).filter(([, n]) => sichtbar(n)));
+  for (const [g, el] of rahmen) if (!liste.some(r => r.g === g)) { rahmen.delete(g); el.remove(); }
+  liste.forEach(r => {
+    let el = rahmen.get(r.g);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'gruppe';
+      el.innerHTML = '<div class="gruppe-kopf"></div>';
+      welt.appendChild(el);
+      rahmen.set(r.g, el);
+    }
+    el.style.left = r.x + 'px'; el.style.top = r.y + 'px';
+    el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
+    const darf = kursleitung();
+    const stand = [darf, r.titel, titelOffen === r.g].join('|');
+    if (el.dataset.stand === stand) return;
+    /* Beim Tippen nicht dazwischenfunken */
+    if (titelOffen === r.g && el.querySelector('input')) return;
+    el.dataset.stand = stand;
+    const kopf = el.querySelector('.gruppe-kopf');
+    kopf.textContent = '';
+    kopf.hidden = !darf && !r.titel;
+    if (darf && titelOffen === r.g) {
+      const i = document.createElement('input');
+      i.maxLength = 40;
+      i.value = r.titel;
+      i.placeholder = 'Titel';
+      i.setAttribute('aria-label', 'Titel der Gruppe');
+      i.addEventListener('pointerdown', e => e.stopPropagation());
+      i.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.key === 'Enter') i.blur();
+        if (e.key === 'Escape') { i.value = r.titel; i.blur(); }
+      });
+      i.addEventListener('blur', () => {
+        titelOffen = null;
+        const t = i.value.replace(/\s+/g, ' ').trim();
+        if (t !== r.titel) verbindung.schreibe('meta/gruppen/' + r.g, t || null);
+        el.dataset.stand = '';
+        zeichneGruppen();
+      });
+      kopf.appendChild(i);
+      setTimeout(() => i.focus({ preventScroll: true }));
+      return;
+    }
+    const name = document.createElement(darf ? 'button' : 'span');
+    name.className = 'gruppe-name';
+    name.textContent = r.titel || 'Gruppe';
+    kopf.appendChild(name);
+    if (!darf) return;
+    name.type = 'button';
+    name.title = 'Antippen: Titel ändern. Ziehen: Gruppe verschieben.';
+    name.addEventListener('pointerdown', e => gruppeDruck(e, r.g));
+    name.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); oeffneTitel(r.g); } });
+    const weg = document.createElement('button');
+    weg.type = 'button';
+    weg.className = 'gruppe-weg';
+    weg.textContent = '✕';
+    weg.title = 'Gruppe auflösen';
+    weg.setAttribute('aria-label', 'Gruppe auflösen');
+    weg.addEventListener('pointerdown', e => e.stopPropagation());
+    weg.addEventListener('click', () => loeseGruppe(r.g));
+    kopf.appendChild(weg);
+  });
+}
+function oeffneTitel(g) { titelOffen = g; zeichneGruppen(); }
+const mitglieder = (g, ohne) => Object.entries(daten.notes).filter(([id, n]) => n.g === g && id !== ohne);
+function loeseGruppe(g) {
+  mitglieder(g).forEach(([id]) => verbindung.ergaenze('notes/' + id, { g: null }));
+  if ((daten.meta.gruppen || {})[g]) verbindung.schreibe('meta/gruppen/' + g, null);
+}
+
+/* Ganze Gruppe am Titel verschieben */
+function gruppeDruck(e, g) {
+  if (e.button > 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (bearbeitet) beendeSchreiben();
+  const start = zuWelt(e.clientX, e.clientY);
+  const alle = mitglieder(g).map(([id, n]) => [id, n.x, n.y]);
+  let ziele = null;
+  const bewege = ev => {
+    const w = zuWelt(ev.clientX, ev.clientY);
+    if (!ziele && Math.hypot(w.x - start.x, w.y - start.y) * ansicht.z < 4) return;
+    gruppeGezogen = g;
+    const b = brett();
+    /* Alle um gleich viel, am Rand der Fläche bleibt die Gruppe als Ganzes hängen */
+    const dx = Math.max(-Math.min(...alle.map(a => a[1])), Math.min(b.w - W - Math.max(...alle.map(a => a[1])), w.x - start.x));
+    const dy = spalten() ? w.y - start.y : Math.max(-Math.min(...alle.map(a => a[2])), Math.min(b.h - H - Math.max(...alle.map(a => a[2])), w.y - start.y));
+    ziele = alle.map(([id, x, y]) => [id, Math.round(spalten() ? x : x + dx), Math.round(spalten() ? Math.max(SP_KOPF, y + Math.max(dy, SP_KOPF - Math.min(...alle.map(a => a[2])))) : y + dy)]);
+    ziele.forEach(([id, x, y]) => { const el = elemente.get(id); if (el) { el.style.left = x + 'px'; el.style.top = y + 'px'; } });
+    const el = rahmen.get(g);
+    if (el) { el.style.left = Math.min(...ziele.map(z => z[1])) - RAHMEN + 'px'; el.style.top = Math.min(...ziele.map(z => z[2])) - RAHMEN + 'px'; }
+  };
+  const los = () => {
+    window.removeEventListener('pointermove', bewege);
+    window.removeEventListener('pointerup', los);
+    window.removeEventListener('pointercancel', los);
+    gruppeGezogen = null;
+    if (!ziele) return oeffneTitel(g);
+    ziele.forEach(([id, x, y]) => daten.notes[id] && verbindung.ergaenze('notes/' + id, { x, y }));
+  };
+  window.addEventListener('pointermove', bewege);
+  window.addEventListener('pointerup', los);
+  window.addEventListener('pointercancel', los);
+}
+
+/* Auf welchem Zettel liegt die Mitte des gezogenen? */
+function zielZettel(id, pos) {
+  return Object.entries(daten.notes).filter(([k, n]) => k !== id && sichtbar(n) && Math.abs(n.x - pos.x) < W / 2 && Math.abs(n.y - pos.y) < H / 2)
+    .sort((a, b) => (b[1].z || 0) - (a[1].z || 0))[0];
+}
+/* Nächster freier Platz im Raster der Gruppe (in Spalten untereinander) */
+function platzInGruppe(andere, spalte) {
+  const x0 = Math.min(...andere.map(([, n]) => n.x)), y0 = Math.min(...andere.map(([, n]) => n.y));
+  const breit = spalten() ? 1 : 2;
+  for (let i = 0; i < 80; i++) {
+    let p = { x: x0 + (i % breit) * (W + 14), y: y0 + Math.floor(i / breit) * (H + 14) };
+    if (spalte >= 0) p = inSpalte(spalte, p.x, p.y);
+    p = klemme(p.x, p.y);
+    if (!andere.some(([, n]) => Math.abs(n.x - p.x) < W * .9 && Math.abs(n.y - p.y) < H * .9)) return p;
+  }
+  return { x: x0, y: y0 };
+}
+/* Nach dem Loslassen: zu einer Gruppe dazu oder aus ihr heraus. Liefert die endgültige Lage. */
+function gruppiere(id, pos) {
+  const n = daten.notes[id];
+  const ziel = zielZettel(id, pos);
+  const spalte = spalten() && ziel ? spalteVon(daten.meta, ziel[1]) : -1;
+  const verlasse = g => {
+    const rest = mitglieder(g, id);
+    if (rest.length > 1) return;
+    rest.forEach(([k]) => verbindung.ergaenze('notes/' + k, { g: null }));
+    if ((daten.meta.gruppen || {})[g]) verbindung.schreibe('meta/gruppen/' + g, null);
+  };
+  /* In Spalten nur innerhalb derselben Spalte gruppieren */
+  if (ziel && (spalte < 0 || spalte === spalteVon(daten.meta, n))) {
+    const g = ziel[1].g || neueId(10);
+    let andere = mitglieder(g, id);
+    if (!andere.length) andere = [ziel];
+    const p = platzInGruppe(andere, spalte);
+    const alt = n.g, neu = !ziel[1].g;
+    if (neu) titelOffen = g;   // neue Gruppe: gleich nach dem Titel fragen
+    if (alt && alt !== g) verlasse(alt);
+    if (neu) verbindung.ergaenze('notes/' + ziel[0], { g });
+    if (alt !== g) verbindung.ergaenze('notes/' + id, { g });
+    return p;
+  }
+  if (n.g) {
+    const rest = mitglieder(n.g, id);
+    const nah = rest.some(([, m]) => Math.abs(m.x - pos.x) < W * 1.3 && Math.abs(m.y - pos.y) < H * 1.3);
+    if (!nah) { verlasse(n.g); verbindung.ergaenze('notes/' + id, { g: null }); }
+  }
+  return pos;
 }
 
 function meinePunkte() {
@@ -257,7 +430,7 @@ function meinePunkte() {
 
 function stimme(id) {
   const n = daten.notes[id];
-  if (!n || !(daten.meta.punkte > 0) || beamer || gesperrt()) return;
+  if (!n || !(daten.meta.punkte > 0) || beamer || gesperrt() || verdeckt(n)) return;
   const meins = !!(n.stimmen && n.stimmen[ich]);
   if (!meins && meinePunkte() >= daten.meta.punkte) return toast('Du hast alle Punkte verteilt. Nimm einen Punkt weg, um ihn neu zu setzen.');
   verbindung.schreibe('notes/' + id + '/stimmen/' + ich, meins ? null : true);
@@ -449,6 +622,10 @@ function zettelDruck(e, id) {
     pos = klemme(pos.x, pos.y);           // am Rand der Fläche bleibt der Zettel hängen
     el.style.left = pos.x + 'px';
     el.style.top = pos.y + 'px';
+    if (kursleitung()) {
+      const ziel = zielZettel(id, pos);
+      elemente.forEach((e, k) => e.classList.toggle('ziel', !!ziel && k === ziel[0]));
+    }
     const jetzt = performance.now();
     if (jetzt - letzt > 90) { letzt = jetzt; sende(); }
   };
@@ -457,8 +634,10 @@ function zettelDruck(e, id) {
     window.removeEventListener('pointerup', los);
     window.removeEventListener('pointercancel', los);
     el.classList.remove('gezogen');
+    elemente.forEach(e => e.classList.remove('ziel'));
     if (bewegt) {
       gezogen = null;
+      if (daten.notes[id] && kursleitung()) pos = gruppiere(id, pos);
       if (daten.notes[id]) verbindung.ergaenze('notes/' + id, { x: pos.x, y: pos.y, z: Date.now() });
       waehle(id);
       zeichneZettel();
@@ -486,7 +665,7 @@ function positioniereWerkzeug() {
   const n = gewaehlt && daten.notes[gewaehlt];
   if (!n || !darfAendern(n) || gezogen) return werkzeugAus();
   $('werkzeug').hidden = false;
-  $('w-bearbeiten').hidden = bearbeitet === gewaehlt;
+  $('w-bearbeiten').hidden = bearbeitet === gewaehlt || verdeckt(n);
   $('w-ausblenden').hidden = !kursleitung();
   $('w-ausblenden').innerHTML = n.aus ? '<span class="ic ic-auge" aria-hidden="true"></span> Einblenden' : '<span class="ic ic-auge-zu" aria-hidden="true"></span> Ausblenden';
   const x = (n.x + W / 2) * ansicht.z + ansicht.x;
@@ -510,6 +689,7 @@ function schreibe(id) {
   if (!darfAendern(n)) {
     return toast(gesperrt() ? 'Das Board ist eingefroren.' : 'Diesen Zettel kann nur die Person ändern, die ihn geschrieben hat.');
   }
+  if (verdeckt(n)) return toast('Noch verdeckt.');
   if (bearbeitet === id) return;
   if (bearbeitet) beendeSchreiben();
   bearbeitet = id;
@@ -632,7 +812,7 @@ function einpassen(start) {
 
 const zeiger = new Map();
 flaeche.addEventListener('pointerdown', e => {
-  if (e.target.closest('#werkzeug,#qr-ecke,.punkt')) return;
+  if (e.target.closest('#werkzeug,#qr-ecke,.punkt,.gruppe-kopf')) return;
   if (!beamer && e.target.closest('.zettel')) return;
   if (bearbeitet) beendeSchreiben();
   waehle(null);

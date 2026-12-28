@@ -362,6 +362,23 @@ function klemmeAufBrett(brett, x, y) {
 
 /* Aufräumen: alle Zettel (auch ausgeblendete) neu in Reihen oder Spalten anordnen.
    Liefert {id: {x, y}}; Reihenfolge: nach Block, dann nach Alter; ausgeblendete Zettel ganz am Ende. */
+/* Von der Leitung gruppierte Zettel (Feld «g»): Rahmen um die Mitglieder, ab zwei Zetteln.
+   eintraege: [[id, zettel]] */
+const RAHMEN = 16;
+function gruppenRahmen(meta, eintraege) {
+  const m = new Map();
+  eintraege.forEach(([id, n]) => { if (typeof n.g === 'string' && n.g) (m.get(n.g) || m.set(n.g, []).get(n.g)).push([id, n]); });
+  return [...m].filter(([, z]) => z.length > 1).map(([g, z]) => {
+    const x = Math.min(...z.map(([, n]) => n.x)) - RAHMEN, y = Math.min(...z.map(([, n]) => n.y)) - RAHMEN;
+    return {
+      g, ids: z.map(([id]) => id), titel: String(((meta && meta.gruppen) || {})[g] || ''),
+      x, y,
+      w: Math.max(...z.map(([, n]) => n.x)) + ZETTEL_B + RAHMEN - x,
+      h: Math.max(...z.map(([, n]) => n.y)) + ZETTEL_H + RAHMEN - y
+    };
+  });
+}
+
 function aufraeumen(meta, notes, mindest) {
   const brett = brettMass(meta, notes, mindest);
   const eintraege = Object.entries(notes || {});
