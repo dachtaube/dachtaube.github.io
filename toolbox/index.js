@@ -41,7 +41,7 @@ let bearbeiten = false;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', themen: '', puzzle: null, zeitExperten: 15, zeitStamm: 20 };
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', eigen: { gruppen: [[]], aktiv: 0 }, themen: '', puzzle: null, zeitExperten: 15, zeitStamm: 20 };
   return k;
 }
 // Ältere oder unvollständige Daten auf das aktuelle Format bringen
@@ -52,7 +52,8 @@ function normiereKlasse(x) {
   if (!Array.isArray(k.paare)) k.paare = autoPaare(k.plaetze);
   if (!k.plan || typeof k.plan !== 'object' || Array.isArray(k.plan)) k.plan = {};
   ['getrennt', 'zusammen', 'vorne', 'datum', 'themen'].forEach(f => { k[f] = String(k[f] || ''); });
-  if (k.gruppenArt !== 'puzzle') k.gruppenArt = 'zufall';
+  if (!['puzzle', 'eigen'].includes(k.gruppenArt)) k.gruppenArt = 'zufall';
+  k.eigen = normiereEigen(k.eigen);
   k.puzzle = normierePuzzle(k.puzzle);
   k.zeitExperten = zahl(k.zeitExperten, 1, 99, 15); k.zeitStamm = zahl(k.zeitStamm, 1, 99, 20);
   k.reihen = zahl(k.reihen, 1, 15, 7); k.spalten = zahl(k.spalten, 1, 15, 9);
@@ -1248,6 +1249,7 @@ function zeigeRest() {
   const offen = pool.filter(n => !gezogene.includes(n));
   $('ziehen-rest').textContent = 'Noch ' + offen.length + ' von ' + pool.length;
   $('zieh-auswahl-box').hidden = ziehModus !== 'auswahl';
+  if (kl().gruppenArt === 'eigen') zeigeEigen();
   document.querySelectorAll('[data-zieh]').forEach(b => b.classList.toggle('aktiv', b.dataset.zieh === ziehModus));
   if (ziehModus === 'auswahl') {
     const w = new Set(kl().ziehAuswahl || []);
@@ -1425,12 +1427,15 @@ function element(tag, klasse, text) {
 function zeigeGruppenArt() {
   const k = kl(), puzzle = k.gruppenArt === 'puzzle';
   document.querySelectorAll('[data-art]').forEach(b => b.classList.toggle('aktiv', b.dataset.art === k.gruppenArt));
+  const eigen = k.gruppenArt === 'eigen';
   document.querySelectorAll('.nur-zufall').forEach(e => { e.hidden = puzzle; });
+  $('gruppen-zeile').hidden = eigen;
+  $('eigen-pool').hidden = $('eigen-zeile').hidden = !eigen;
   $('gp-eingabe').hidden = !puzzle;
   if ($('themen').value !== k.themen) $('themen').value = k.themen;
   $('zeit-experten').value = k.zeitExperten;
   $('zeit-stamm').value = k.zeitStamm;
-  $('gruppen-hint').textContent = puzzle ? '«Nicht nebeneinander» gilt für Stamm- und Expertengruppen, «Am selben Tisch» für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
+  $('gruppen-hint').textContent = eigen ? 'Gruppe antippen, dann Namen antippen. Ziehen geht auch.' : puzzle ? '«Nicht nebeneinander» gilt für Stamm- und Expertengruppen, «Am selben Tisch» für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
   zeigePuzzle();
 }
 function zeigePuzzle() {
@@ -1438,6 +1443,7 @@ function zeigePuzzle() {
   $('gp-ansicht').hidden = !p;
   box.className = 'gruppen';
   box.innerHTML = '';
+  if (kl().gruppenArt === 'eigen') return zeigeEigen();
   if (!p) return;
   const stamm = p.ansicht === 'stamm';
   document.querySelectorAll('[data-gp]').forEach(k => {
@@ -1495,6 +1501,140 @@ function zeigeGpUhr() {
   if (u.textContent !== text) u.textContent = text;
   if (u.hidden === an) u.hidden = !an;
 }
+/* ── Eigene Gruppen ─────────────────────────────────────── */
+// Antippen legt in die aktive Gruppe, Ziehen geht mit Maus und Finger.
+// Abwesende bleiben gespeichert, werden aber nicht angezeigt.
+function normiereEigen(e) {
+  const gruppen = e && Array.isArray(e.gruppen) ? e.gruppen.filter(Array.isArray).map(g => g.map(String)) : [];
+  if (!gruppen.length) gruppen.push([]);
+  return { gruppen, aktiv: zahl(e && e.aktiv, 0, gruppen.length - 1, gruppen.length - 1) };
+}
+const freieNamen = () => { const vergeben = new Set(kl().eigen.gruppen.flat()); return anwesend().filter(n => !vergeben.has(n)); };
+function zeigeEigen() {
+  const { gruppen, aktiv } = kl().eigen, da = new Set(anwesend()), frei = freieNamen();
+  const knopf = (klasse, text, label) => {
+    const b = element('button', klasse, text);
+    b.type = 'button';
+    if (label) { b.setAttribute('aria-label', label); b.title = label; }
+    return b;
+  };
+  const pool = $('eigen-pool'), chips = element('div', 'chips');
+  frei.forEach(n => { const c = knopf('chip', n); c.dataset.name = n; chips.appendChild(c); });
+  pool.replaceChildren(element('label', '', da.size ? 'Noch frei · ' + frei.length : 'Trag zuerst Namen ein.'), chips);
+  const box = $('gruppen');
+  box.className = 'gruppen eigen';
+  box.replaceChildren(...gruppen.map((gr, i) => {
+    const namen = gr.filter(n => da.has(n));
+    const d = element('div', 'gruppe' + (i === aktiv ? ' aktiv' : '') + (namen.length ? '' : ' ohne'));
+    d.dataset.g = i;
+    const kopf = knopf('eigen-kopf', '');
+    kopf.setAttribute('aria-pressed', i === aktiv);
+    kopf.appendChild(element('b', '', 'Gruppe ' + (i + 1)));
+    d.appendChild(kopf);
+    if (!namen.length && gruppen.length > 1) d.appendChild(knopf('weg gruppe-weg', '✕', 'Gruppe ' + (i + 1) + ' entfernen'));
+    namen.forEach(n => {
+      const s = element('span', 'eigen-name');
+      s.dataset.name = n;
+      s.append(element('em', '', n), knopf('weg', '✕', n + ' entfernen'));
+      d.appendChild(s);
+    });
+    return d;
+  }), knopf('gruppe eigen-neu', '＋ Gruppe'));
+  $('eigen-rest').disabled = !frei.length;
+}
+// ziel: Nummer der Gruppe, 'neu' oder null (zurück zu «Noch frei»)
+function setzeInGruppe(name, ziel) {
+  const e = kl().eigen;
+  e.gruppen = e.gruppen.map(g => g.filter(n => n !== name));
+  if (ziel === 'neu') ziel = e.gruppen.push([]) - 1;
+  if (ziel !== null) {
+    const konflikt = regeln().konflikt.get(name);
+    const mit = konflikt && e.gruppen[ziel].find(n => konflikt.has(n));
+    if (mit) toast('«Nicht nebeneinander»: ' + name + ' und ' + mit + '.');
+    e.gruppen[ziel].push(name);
+    e.aktiv = ziel;
+  }
+  speichere(); zeigeEigen();
+}
+function verteileRest() {
+  const e = kl().eigen, frei = freieNamen(), da = new Set(anwesend());
+  if (e.gruppen.length < 2) return toast('Leg zuerst mindestens zwei Gruppen an.');
+  const { konflikt, zusammen } = regeln();
+  const start = e.gruppen.map(g => g.filter(n => da.has(n)));
+  let beste = null, besteNote = Infinity;
+  for (let v = 0; v < 500 && besteNote > 1; v++) {
+    const gr = start.map(g => g.slice()), neu = gr.map(() => []);
+    let paare = 0;
+    mische(frei.slice()).forEach(n => {
+      const streit = i => gr[i].filter(m => konflikt.get(n)?.has(m)).length;
+      const i = mische(gr.map((_, j) => j)).sort((a, b) => streit(a) - streit(b) || gr[a].length - gr[b].length)[0];
+      paare += streit(i);
+      gr[i].push(n); neu[i].push(n);
+    });
+    const fehlt = (zusammen || []).filter(({ a, opt }) => da.has(a) && [...opt].some(b => da.has(b)) && !gr.some(g => g.includes(a) && [...opt].some(b => g.includes(b)))).length;
+    const groessen = gr.map(g => g.length);
+    const note = (paare + fehlt) * 100 + Math.max(...groessen) - Math.min(...groessen);
+    if (note < besteNote) { beste = neu; besteNote = note; }
+  }
+  e.gruppen = e.gruppen.map((g, i) => g.concat(beste[i]));
+  if (besteNote >= 100) toast('Nicht alle Regeln liessen sich einhalten.');
+  speichere(); zeigeEigen();
+}
+$('eigen-rest').addEventListener('click', verteileRest);
+$('eigen-leeren').addEventListener('click', () => {
+  if (kl().eigen.gruppen.flat().length && !confirm('Alle eigenen Gruppen leeren?')) return;
+  kl().eigen = normiereEigen();
+  speichere(); zeigeEigen();
+});
+let eigenZug = null, eigenGezogen = false;   // { name, x, y, geist }
+$('teil-gruppen').addEventListener('click', ev => {
+  if (kl().gruppenArt !== 'eigen' || BEAMER_FENSTER || eigenGezogen) return;
+  const e = kl().eigen, t = ev.target, d = t.closest('.gruppe[data-g]'), name = t.closest('[data-name]')?.dataset.name;
+  if (t.closest('.eigen-neu')) { e.aktiv = e.gruppen.push([]) - 1; }
+  else if (t.closest('.gruppe-weg')) { e.gruppen.splice(+d.dataset.g, 1); e.aktiv = e.gruppen.length - 1; }
+  else if (t.closest('.weg')) return setzeInGruppe(name, null);
+  else if (name && !d) return setzeInGruppe(name, e.aktiv);
+  else if (d) e.aktiv = +d.dataset.g;
+  else return;
+  speichere(); zeigeEigen();
+});
+function zugZiel(ev) {
+  const t = document.elementFromPoint(ev.clientX, ev.clientY);
+  return t && t.closest('#gruppen.eigen .gruppe, #eigen-pool');
+}
+function beendeZug() {
+  eigenZug?.geist?.remove();
+  document.querySelectorAll('#teil-gruppen .ziel').forEach(x => x.classList.remove('ziel'));
+  eigenZug = null;
+}
+$('teil-gruppen').addEventListener('pointerdown', ev => {
+  eigenGezogen = false;
+  const q = ev.target.closest('[data-name]');
+  if (!q || BEAMER_FENSTER || ev.button || !ev.isPrimary || ev.target.closest('.weg')) return;
+  eigenZug = { name: q.dataset.name, x: ev.clientX, y: ev.clientY, geist: null };
+});
+document.addEventListener('pointermove', ev => {
+  const z = eigenZug;
+  if (!z) return;
+  if (!z.geist) {
+    if (Math.hypot(ev.clientX - z.x, ev.clientY - z.y) < 8) return;
+    z.geist = document.body.appendChild(element('div', 'chip eigen-geist', z.name));
+  }
+  z.geist.style.left = ev.clientX + 'px';
+  z.geist.style.top = ev.clientY + 'px';
+  document.querySelectorAll('#teil-gruppen .ziel').forEach(x => x.classList.remove('ziel'));
+  zugZiel(ev)?.classList.add('ziel');
+});
+document.addEventListener('pointerup', ev => {
+  const z = eigenZug;
+  if (!z) return;
+  const ziel = z.geist && zugZiel(ev);
+  eigenGezogen = !!z.geist;       // der folgende Klick gehört zum Ziehen
+  beendeZug();
+  if (ziel) setzeInGruppe(z.name, ziel.id === 'eigen-pool' ? null : ziel.classList.contains('eigen-neu') ? 'neu' : +ziel.dataset.g);
+});
+document.addEventListener('pointercancel', beendeZug);
+
 document.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click', () => {
   kl().gruppenArt = b.dataset.art;
   speichere(); zeigeGruppenArt();
