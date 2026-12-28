@@ -20,7 +20,7 @@ const standardBloecke = () => [{ id: neueId(6), farbe: 'gruen', text: 'Das nehme
 let eigene = null;           // selbst beschriftete Blöcke, solange eine Vorlage gewählt ist
 
 $('testmodus').hidden = !!DB_URL;
-$('titel').addEventListener('input', geaendert);
+$('titel').addEventListener('input', () => { markiereVorlage(); geaendert(); });
 $('block-neu').addEventListener('click', () => {
   const frei = FARBEN.find(f => !bloecke.some(b => b.farbe === f.id)) || FARBEN[0];
   bloecke.push({ id: neueId(6), farbe: frei.id, text: '' });
@@ -31,6 +31,7 @@ $('erstellen-btn').addEventListener('click', erstelle);
 document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => {
   layout = b.dataset.layout;
   zeigeLayout();
+  markiereVorlage();
   geaendert();
 }));
 $('kopieren-btn').addEventListener('click', kopiere);
@@ -222,6 +223,9 @@ function markiereVorlage() {
   $('vorlage-box').hidden = !!boardId;
   const n = gewaehlteVorlage();
   [...$('vorlagen').children].forEach((b, i) => b.setAttribute('aria-pressed', i - 1 === n));
+  /* Eine unveränderte Vorlage haben alle schon: Weitergeben erst mit Titel oder eigenen Blöcken */
+  const teilen = document.querySelector('.vt-knopf');
+  if (teilen) teilen.disabled = !boardId && n >= 0 && !$('titel').value.trim() && layout === 'frei';
 }
 function waehleVorlage(n) {
   const jetzt = gewaehlteVorlage();
@@ -699,6 +703,7 @@ vorlageKnopf({
   holen: () => bloecke.length ? { titel: $('titel').value.trim(), layout, bloecke: bloecke.map(b => ({ farbe: b.farbe, text: b.text.trim() })) } : null,
   dabei: d => 'Titel, ' + blockZahl(d.bloecke.length) + ', Anordnung'
 });
+markiereVorlage();   // den eben angelegten Knopf gleich richtig setzen
 vorlageEmpfang('feedbackboard', d => {
   const liste = (Array.isArray(d.bloecke) ? d.bloecke : []).filter(b => b && FARBEN.some(f => f.id === b.farbe)).slice(0, 6)
     .map(b => ({ id: neueId(6), farbe: b.farbe, text: String(b.text || '').slice(0, 80) }));
