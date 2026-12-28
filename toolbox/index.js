@@ -27,6 +27,7 @@ const SYMBOLE = {
   glocke: '<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
   pause: '<path d="M8 4v16M16 4v16"/>',
+  haus: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>',
   pult: '<path d="M2 8h20M4 8v12M20 8v12M14 8v12M14 13h6"/>'
 };
 const ic = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + SYMBOLE[n] + '</svg>';
@@ -69,18 +70,18 @@ function lade() {
       return d;
     }
   } catch (e) { /* neu beginnen */ }
-  const id = neueId();
+  const id = neueKennung();
   return { aktiv: id, klassen: { [id]: neueKlasse('Meine Liste') }, raeume: {}, zoom: {} };
 }
 function speichere() {
   try { localStorage.setItem(SPEICHER, JSON.stringify(daten)); } catch (e) { /* privat-Modus */ }
 }
-function neueId() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function neueKennung() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 const kl = () => daten.klassen[daten.aktiv];
 
 /* ── Hilfen ──────────────────────────────────────────────── */
 const key = (r, c) => r + '-' + c;
-const teile = k => k.split('-').map(Number);
+const koord = k => k.split('-').map(Number);
 function mische(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -101,8 +102,8 @@ const norm = s => s.trim().toLocaleLowerCase('de');
 /* Nebeneinanderliegende Plätze einer Reihe von links her paarweise verbinden (alte Daten). */
 function autoPaare(plaetze) {
   const set = new Set(plaetze), belegt = new Set(), paare = [];
-  plaetze.slice().sort((a, b) => teile(a)[0] - teile(b)[0] || teile(a)[1] - teile(b)[1]).forEach(p => {
-    const [r, c] = teile(p), q = key(r, c + 1);
+  plaetze.slice().sort((a, b) => koord(a)[0] - koord(b)[0] || koord(a)[1] - koord(b)[1]).forEach(p => {
+    const [r, c] = koord(p), q = key(r, c + 1);
     if (belegt.has(p) || !set.has(q) || belegt.has(q)) return;
     paare.push(p + '|' + q); belegt.add(p); belegt.add(q);
   });
@@ -110,13 +111,13 @@ function autoPaare(plaetze) {
 }
 /* Raum aufräumen: Plätze im Raster, Paare nur aus zwei benachbarten Plätzen, jeder Platz höchstens einmal. */
 function bereinigeRaum(r) {
-  const drin = p => { const [a, b] = teile(p); return a < r.reihen && b < r.spalten; };
+  const drin = p => { const [a, b] = koord(p); return a < r.reihen && b < r.spalten; };
   r.plaetze = [...new Set(r.plaetze)].filter(drin);
   const set = new Set(r.plaetze), belegt = new Set();
   r.paare = (r.paare || []).filter(x => {
     const [a, b] = String(x).split('|');
     if (!set.has(a) || !set.has(b) || belegt.has(a) || belegt.has(b)) return false;
-    const [r1, c1] = teile(a), [r2, c2] = teile(b);
+    const [r1, c1] = koord(a), [r2, c2] = koord(b);
     if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return false;
     belegt.add(a); belegt.add(b);
     return true;
@@ -140,7 +141,7 @@ function nachbarn(k, plaetzeSet) {
   let cache = nachbarCache.get(plaetzeSet);
   if (!cache) { cache = new Map(); nachbarCache.set(plaetzeSet, cache); }
   if (cache.has(k)) return cache.get(k);
-  const [r, c] = teile(k);
+  const [r, c] = koord(k);
   const liste = [];
   const suche = (dr, dc, max) => {
     for (let i = 1; i <= max; i++) {
@@ -153,13 +154,13 @@ function nachbarn(k, plaetzeSet) {
   return liste;
 }
 function vordereReihen(plaetze) {
-  const reihen = [...new Set(plaetze.map(k => teile(k)[0]))].sort((a, b) => a - b).slice(0, 2);
-  return new Set(plaetze.filter(k => reihen.includes(teile(k)[0])));
+  const reihen = [...new Set(plaetze.map(k => koord(k)[0]))].sort((a, b) => a - b).slice(0, 2);
+  return new Set(plaetze.filter(k => reihen.includes(koord(k)[0])));
 }
 /* Plätze nahe beim Pult: die nächsten Plätze zur Pultposition vorne links, Mitte oder rechts. */
 function pultPlaetze(k, plaetze, anzahl) {
   const pc = k.pult === 'links' ? 0 : k.pult === 'rechts' ? k.spalten - 1 : (k.spalten - 1) / 2;
-  const dist = p => { const [r, c] = teile(p); return Math.hypot(c - pc, (r + 1) * 0.75); };
+  const dist = p => { const [r, c] = koord(p); return Math.hypot(c - pc, (r + 1) * 0.75); };
   const sortiert = plaetze.slice().sort((a, b) => dist(a) - dist(b));
   const n = Math.min(sortiert.length, Math.max(4, anzahl * 2));
   if (!n) return new Set();
@@ -269,9 +270,9 @@ function berechne() {
   const partner = partnerVon(k);
   const da = new Set(namen);
   // Raumhälften (links/rechts) für «Nicht nebeneinander»: möglichst in die andere Hälfte
-  const spaltenListe = plaetze.map(p => teile(p)[1]);
+  const spaltenListe = plaetze.map(p => koord(p)[1]);
   const mitte = (Math.min(...spaltenListe) + Math.max(...spaltenListe)) / 2;
-  const haelfte = p => { const c = teile(p)[1]; return c < mitte ? -1 : c > mitte ? 1 : 0; };
+  const haelfte = p => { const c = koord(p)[1]; return c < mitte ? -1 : c > mitte ? 1 : 0; };
   let bestes = null, bestesN = Infinity;
 
   for (let v = 0; v < VERSUCHE && bestesN > 0; v++) {
@@ -285,7 +286,7 @@ function berechne() {
         (!feinde || !nachbarn(p, plaetzeSet).some(nk => plan[nk] && feinde.has(plan[nk])));
     };
     // leere Plätze bleiben eher hinten: vordere Reihen zuerst, innerhalb der Reihe zufällig
-    const kandidatenListe = () => mische([...frei]).sort((a, b) => teile(a)[0] - teile(b)[0]);
+    const kandidatenListe = () => mische([...frei]).sort((a, b) => koord(a)[0] - koord(b)[0]);
     let fehler = 0;
 
     // 1. Wünsche «Am selben Tisch» zuerst erfüllen
@@ -613,7 +614,7 @@ function setzeTisch(k, p) {
   const partner = partnerVon(k);
   const loese = q => { k.paare = k.paare.filter(x => !x.split('|').includes(q)); };
   const entferne = q => { const pk = partner.get(q); [q, pk].filter(Boolean).forEach(x => { k.plaetze = k.plaetze.filter(y => y !== x); loese(x); }); };
-  const [r, c] = teile(p);
+  const [r, c] = koord(p);
   if (werkzeug === 'x') { entferne(p); return raumGeaendert(k); }
   if (werkzeug === 'e') {
     if (k.plaetze.includes(p) && !partner.has(p)) k.plaetze = k.plaetze.filter(y => y !== p);
@@ -1018,7 +1019,7 @@ $('neu-btn').addEventListener('click', () => {
   const k = neueKlasse(name);
   const alt = kl();   // Raum der aktuellen Klasse übernehmen
   k.reihen = alt.reihen; k.spalten = alt.spalten; k.plaetze = alt.plaetze.slice(); k.paare = (alt.paare || []).slice(); k.pult = alt.pult || 'mitte'; k.raum = alt.raum || "";
-  const id = neueId();
+  const id = neueKennung();
   daten.klassen[id] = k;
   daten.aktiv = id;
   speichere(); fuelleFormular();
@@ -1035,7 +1036,7 @@ $('loeschen-btn').addEventListener('click', () => {
   delete daten.klassen[daten.aktiv];
   const ids = Object.keys(daten.klassen);
   if (ids.length) daten.aktiv = ids[0];
-  else { const id = neueId(); daten.klassen[id] = neueKlasse('Meine Liste'); daten.aktiv = id; }
+  else { const id = neueKennung(); daten.klassen[id] = neueKlasse('Meine Liste'); daten.aktiv = id; }
   speichere(); fuelleFormular();
 });
 
@@ -1093,12 +1094,12 @@ beimImport('import-datei', 'Diese Datei ist kein gültiger Sitzplan.', (x, datei
     try {
       const rm = pruefeRaumVoll(x.raumDaten);
       let rid = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(rm.name));
-      if (!rid) { rid = neueId(); daten.raeume[rid] = rm; }
+      if (!rid) { rid = neueKennung(); daten.raeume[rid] = rm; }
       k.raum = rid;
     } catch (e) { /* ohne Raum */ }
   }
   merkeEingaben();
-  const id = neueId();
+  const id = neueKennung();
   daten.klassen[id] = k;
   daten.aktiv = id;
   speichere(); fuelleFormular();
@@ -1156,7 +1157,7 @@ $('raum-neu-btn').addEventListener('click', () => {
   if (!name) return;
   const k = kl();
   if (bearbeiten) schalteBearbeiten(false);
-  const id = neueId();
+  const id = neueKennung();
   daten.raeume[id] = { name, reihen: 7, spalten: 9, plaetze: [], paare: [], pult: 'mitte' };
   k.raum = id;
   fuelleRaeume();
@@ -1170,7 +1171,7 @@ $('raum-speichern-btn').addEventListener('click', () => {
   const alt = daten.raeume[k.raum];
   const name = frageRaumName(alt ? 'Name der Kopie:' : 'Name für diese Anordnung:', alt ? alt.name + ' (Kopie)' : '');
   if (!name) return;
-  const id = neueId();
+  const id = neueKennung();
   daten.raeume[id] = { name, reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.slice(), paare: k.paare.slice(), pult: k.pult || 'mitte' };
   const ohneRaum = 'klasse:' + daten.aktiv;   // Beamer-Grösse an den neuen Raum übergeben
   if (daten.zoom[ohneRaum] && !daten.zoom[id]) { daten.zoom[id] = daten.zoom[ohneRaum]; delete daten.zoom[ohneRaum]; }
@@ -1197,7 +1198,7 @@ $('raum-import-btn').addEventListener('click', () => $('raum-import-datei').clic
 beimImport('raum-import-datei', 'Diese Datei ist kein gültiger Raum.', (x, dateiName) => {
   const r = pruefeRaumVoll(Object.assign({ name: dateiName.replace(/^raum-/, '') }, x));
   let id = Object.keys(daten.raeume).find(i => norm(daten.raeume[i].name) === norm(r.name));
-  if (!id) id = neueId();
+  if (!id) id = neueKennung();
   daten.raeume[id] = r;
   kl().raum = id;
   fuelleRaeume();

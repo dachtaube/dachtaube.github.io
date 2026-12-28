@@ -1,10 +1,11 @@
 # Toolbox
 
-Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`), keine Abhängigkeiten, kein Server.
+Zufälliger Sitzplan für die Klasse. Eine einzige statische Seite (`index.html`), keine Abhängigkeiten. Eine Datenbank braucht nur die Funktion «Zimmervorlagen».
 
 ## Funktionen
 - **Klassen:** mehrere Klassen anlegen, umbenennen, löschen. Gespeichert im Browser (localStorage). Export/Import als JSON-Datei zur Sicherung oder für einen anderen Computer; der Raum der Klasse kommt mit. Abwesende per Antippen abwählen, ohne die Namensliste zu ändern; sie werden beim Mischen, Ziehen und Gruppenbilden ausgelassen.
 - **Räume:** mit + einen leeren Raum anlegen, mit Duplizieren eine Kopie zum Abändern (z. B. «Zimmer 12») und für jede Klasse wieder wählen. Export/Import als JSON-Datei.
+- **Zimmervorlagen:** Anordnungen für die Zimmer der Schule, für alle mit Schulcode (`zimmer.js`, Firebase). Gespeichert werden nur Tische, keine Namen. Zimmer fügt jede Person selbst hinzu; ändern und löschen können die erstellende Person und die Verwaltung (Browser mit dem Wunschbox-Schlüssel, der dort auch den Schulcode festlegt). Laden legt eine Kopie unter «Raum» an.
 - **Raum:** Zweiertische waagrecht oder senkrecht setzen (auch gemischt), dazu Einzelplätze. Raster mit Reihen und Spalten (Standard 7 × 9, je bis 15). Mit dem Stift und den Werkzeugen über dem Plan Tische setzen oder entfernen.
 - **Regeln:** «Nicht nebeneinander» (Gruppen pro Zeile, Komma getrennt, oder gezielt «Nina: Fritz, Sofie»; gilt für denselben Tisch, den Nachbartisch über den Gang sowie davor und dahinter, wenn möglich in verschiedenen Raumhälften; beim Gruppenbilden nicht in dieselbe Gruppe), «Am selben Tisch» («Mia, Noah» oder «Lina: Nina, Peter» für eine von mehreren Personen; beim Gruppenbilden in derselben Gruppe) und «Sitzen vorne» (erste zwei Tischreihen) bzw. «Sitzen nahe beim LP-Pult» (nächste Plätze zum LP-Pult; Position links/Mitte/rechts per Klick auf die Wandtafel, gespeichert mit dem Raum). Mit der Stecknadel bleiben Personen an ihrem Platz und freie Plätze frei.
 - **Mischen:** zufällige Verteilung unter Einhaltung der Regeln. Freie Plätze bleiben eher hinten. Lassen sich Regeln nicht einhalten, werden die Plätze rot gestreift markiert.

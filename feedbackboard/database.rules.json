@@ -339,6 +339,74 @@
         }
       }
     },
+    "zimmer-code": {
+      ".read": "auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()",
+      ".write": "auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()",
+      ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 40"
+    },
+    "zimmer-zugang": {
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        ".write": "auth != null && $uid === auth.uid && (!newData.exists() || newData.val() === root.child('zimmer-code').val())",
+        ".validate": "newData.isString()"
+      }
+    },
+    "zimmer": {
+      ".read": "(auth != null && ((auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || (root.child('zimmer-code').exists() && root.child('zimmer-zugang').child(auth.uid).val() === root.child('zimmer-code').val())))",
+      "$z": {
+        ".write": "(auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || ((auth != null && ((auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || (root.child('zimmer-code').exists() && root.child('zimmer-zugang').child(auth.uid).val() === root.child('zimmer-code').val()))) && $z.matches(/^[a-z0-9]{12}$/) && (data.exists() ? (data.child('von').val() === auth.uid && (newData.exists() || !root.child('zimmer-plaene').child($z).exists())) : newData.child('von').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['name', 'kuerzel', 'von'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "kuerzel": {
+          ".validate": "newData.isString() && newData.val().length === 3"
+        },
+        "von": {
+          ".validate": "newData.isString() && newData.val().length <= 128 && (!data.exists() || data.val() === newData.val())"
+        },
+        "$andere": {
+          ".validate": false
+        }
+      }
+    },
+    "zimmer-plaene": {
+      ".read": "(auth != null && ((auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || (root.child('zimmer-code').exists() && root.child('zimmer-zugang').child(auth.uid).val() === root.child('zimmer-code').val())))",
+      "$z": {
+        ".write": "(auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) && !newData.exists()",
+        "$a": {
+          ".write": "(auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || ((auth != null && ((auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || (root.child('zimmer-code').exists() && root.child('zimmer-zugang').child(auth.uid).val() === root.child('zimmer-code').val()))) && $a.matches(/^[a-z0-9]{12}$/) && (data.exists() ? data.child('von').val() === auth.uid : (newData.child('von').val() === auth.uid && root.child('zimmer').child($z).exists())))",
+          ".validate": "newData.hasChildren(['name', 'kuerzel', 'von', 'reihen', 'spalten', 'plaetze', 'pult'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "kuerzel": {
+            ".validate": "newData.isString() && newData.val().length === 3"
+          },
+          "von": {
+            ".validate": "newData.isString() && newData.val().length <= 128 && (!data.exists() || data.val() === newData.val())"
+          },
+          "reihen": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 15"
+          },
+          "spalten": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 15"
+          },
+          "plaetze": {
+            ".validate": "newData.isString() && newData.val().length <= 1500"
+          },
+          "paare": {
+            ".validate": "newData.isString() && newData.val().length <= 2500"
+          },
+          "pult": {
+            ".validate": "newData.val() === 'links' || newData.val() === 'mitte' || newData.val() === 'rechts'"
+          },
+          "$andere": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "raeume": {
       "$r": {
         ".read": "$r.matches(/^[a-z0-9]{12}$/) && (!root.child('raum-ablauf').child($r).exists() || root.child('raum-ablauf').child($r).val() > now)",
