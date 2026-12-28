@@ -43,6 +43,16 @@ PRESETS.forEach(m => {
   $('presets').appendChild(b);
 });
 
+let dreier = false;   // bei ungerader Zahl: Dreiergruppe statt Pause
+function setzeDreier(an) {
+  dreier = !!an;
+  document.querySelectorAll('[data-d]').forEach(b => {
+    const aktiv = (b.dataset.d === '1') === dreier;
+    b.classList.toggle('aktiv', aktiv);
+    b.setAttribute('aria-pressed', aktiv);
+  });
+}
+document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { setzeDreier(b.dataset.d === '1'); aktualisiere(); }));
 ['titel', 'fragen', 'dauer', 'rl-an', 'rl-n', 'rl-r', 'rl-w', 'rl-k'].forEach(id => $(id).addEventListener('input', aktualisiere));
 $('beamer-btn').addEventListener('click', () => {
   if (!sitzung) return toast('Starte zuerst die Sitzung.');
@@ -227,6 +237,7 @@ function uebernimm(satz) {
     $('rl-r').value = parseInt(r.r, 10) || 6;
     $('rl-w').value = Number.isFinite(parseInt(r.w, 10)) ? parseInt(r.w, 10) : 30;
     $('rl-k').checked = !!r.k;
+    setzeDreier(r.d);
   }
   aktualisiere();
 }
@@ -239,7 +250,7 @@ function lesen() {
     sekunden: Math.max(30, Math.min(3600, (parseInt($('dauer').value, 10) || 5) * 60)),
     rl: !$('rl-an').checked ? null : (() => {
       const n = Math.max(2, Math.min(200, parseInt($('rl-n').value, 10) || 12)), M = Math.ceil(n / 2);
-      return { n: n, r: Math.max(1, Math.min(M, parseInt($('rl-r').value, 10) || M)), w: Math.max(0, Math.min(300, parseInt($('rl-w').value, 10) || 0)), k: $('rl-k').checked };
+      return { n: n, r: Math.max(1, Math.min(M, parseInt($('rl-r').value, 10) || M)), w: Math.max(0, Math.min(300, parseInt($('rl-w').value, 10) || 0)), k: $('rl-k').checked, d: dreier };
     })()
   };
 }
@@ -249,7 +260,7 @@ function merke() {
     localStorage.setItem(SPEICHER, JSON.stringify({
       titel: $('titel').value, fragen: $('fragen').value,
       dauer: $('dauer').value, vorlage: $('vorlage').value,
-      rl: { an: $('rl-an').checked, n: $('rl-n').value, r: $('rl-r').value, w: $('rl-w').value, k: $('rl-k').checked }
+      rl: { an: $('rl-an').checked, n: $('rl-n').value, r: $('rl-r').value, w: $('rl-w').value, k: $('rl-k').checked, d: dreier }
     }));
   } catch (e) { /* privater Modus: dann eben ohne Gedächtnis */ }
 }
@@ -261,7 +272,7 @@ function stelleWiederHer() {
     $('titel').value = g.titel || '';
     $('fragen').value = g.fragen;
     $('dauer').value = g.dauer || 5;
-    if (g.rl) { $('rl-an').checked = !!g.rl.an; $('rl-n').value = g.rl.n || 12; $('rl-r').value = g.rl.r || 6; $('rl-w').value = g.rl.w || 30; $('rl-k').checked = !!g.rl.k; }
+    if (g.rl) { $('rl-an').checked = !!g.rl.an; $('rl-n').value = g.rl.n || 12; $('rl-r').value = g.rl.r || 6; $('rl-w').value = g.rl.w || 30; $('rl-k').checked = !!g.rl.k; setzeDreier(g.rl.d); }
     if (g.vorlage && [...$('vorlage').options].some(o => o.value === g.vorlage)) {
       $('vorlage').value = g.vorlage;
     }
@@ -306,9 +317,10 @@ function aktualisiere() {
   if (s.rl) {
     const gesamt = s.rl.r * s.sekunden + (s.rl.r - 1) * s.rl.w;
     $('rl-plan').innerHTML = 'Es entstehen <b>' + Math.ceil(s.rl.n / 2) + ' Plätze pro Reihe</b>'
-      + (s.rl.n % 2 ? ' (eine Person macht jede Runde abwechselnd Pause)' : '') + '. Gesamtdauer etwa <b>' + Math.ceil(gesamt / 60)
+      + (s.rl.n % 2 ? (s.rl.d ? ' (jede Runde eine Dreiergruppe)' : ' (eine Person macht jede Runde abwechselnd Pause)') : '') + '. Gesamtdauer etwa <b>' + Math.ceil(gesamt / 60)
       + ' Minuten</b>. Maximal ' + Math.ceil(s.rl.n / 2) + ' Runden, danach hätten sich alle Paare aus A und B getroffen. Die Leitfragen kommen der Reihe nach aus der Liste.';
   }
+  $('rl-ungerade').hidden = !s.rl || s.rl.n % 2 === 0;
   merke();
 
   /* Der QR-Dienst wird erst nach kurzer Ruhe angefragt, nicht bei jedem Tastendruck. */
@@ -338,7 +350,7 @@ function passenderSlug(s) {
 }
 
 function rlParameter(s) {
-  return s.rl ? '&n=' + s.rl.n + '&r=' + s.rl.r + '&w=' + s.rl.w + (s.rl.k ? '&k=1' : '') : '';
+  return s.rl ? '&n=' + s.rl.n + '&r=' + s.rl.r + '&w=' + s.rl.w + (s.rl.k ? '&k=1' : '') + (s.rl.d && s.rl.n % 2 ? '&d=1' : '') : '';
 }
 
 async function baueLink(s) {
@@ -571,7 +583,7 @@ function exportiere() {
   if (!s.fragen.length) return toast('Trag zuerst ein paar Fragen ein.');
   const slug = machSlug($('vorlage').value || s.titel || 'fragensatz');
   const obj = { slug: slug, titel: s.titel, timer_sekunden: s.sekunden, fragen: s.fragen };
-  if (s.rl) obj.speeddating = { n: s.rl.n, r: s.rl.r, w: s.rl.w, k: s.rl.k };
+  if (s.rl) obj.speeddating = { n: s.rl.n, r: s.rl.r, w: s.rl.w, k: s.rl.k, d: s.rl.d };
   const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url; a.download = slug + '.json'; a.click();
@@ -603,7 +615,7 @@ vorlageKnopf({
     const s = lesen();
     if (!s.fragen.length) return null;
     const obj = { titel: s.titel, timer_sekunden: s.sekunden, fragen: s.fragen };
-    if (s.rl) obj.speeddating = { n: s.rl.n, r: s.rl.r, w: s.rl.w, k: s.rl.k };
+    if (s.rl) obj.speeddating = { n: s.rl.n, r: s.rl.r, w: s.rl.w, k: s.rl.k, d: s.rl.d };
     return obj;
   },
   dabei: d => 'Titel, ' + fragenZahl(d.fragen.length) + ', Einstellungen'

@@ -99,6 +99,7 @@
   .b-unten{display:flex;align-items:flex-end;justify-content:space-between;gap:3vw;margin-top:auto;flex-wrap:wrap}
   .paare{display:flex;flex-wrap:wrap;gap:.7vh .8vw;flex:1 1 20em;min-width:0}
   .paar{border:.12em solid var(--fg);border-radius:.4em;padding:.2em .6em;font-weight:800;font-size:clamp(.95rem,1.6vw,1.6rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .paar.drei{background:var(--fg);color:var(--bg)}
   /* Mitmachen: eigener Kasten, klar getrennt von der Leitfrage */
   .b-mit{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:.4vh;padding:1.6vh 1.8vw;border:.14em solid var(--fg);border-radius:.8em}
   .b-code{font-weight:800;font-size:clamp(2.2rem,4.6vw,4.8rem);line-height:1;letter-spacing:.16em;font-variant-numeric:tabular-nums}
@@ -170,7 +171,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
 let fragen = [], titel = '';
-let dauer = 180, wechsel = 30, n = 12, M = 6, R = 6, notizen = false, beamer = false;
+let dauer = 180, wechsel = 30, n = 12, M = 6, R = 6, notizen = false, dreier = false, beamer = false;
 let t0 = 0;                    // Zeitstempel des Starts (0 = noch nicht gestartet)
 let platz = null;              // { reihe: 'A'|'B', nr: 1..M }
 let zuletzt = '';              // letzter Zustand, für Töne bei Übergängen
@@ -215,7 +216,7 @@ const par = k => H.get(k) !== null ? H.get(k) : Q.get(k);
   if (!fragen.length) return fehler();
   uebernimm({
     titel: par('titel') || satz.titel, t: par('t') || satz.timer_sekunden, w: par('w'),
-    n: par('n'), r: par('r'), k: par('k') === '1'
+    n: par('n'), r: par('r'), k: par('k') === '1', d: par('d') === '1'
   });
   beamer = par('b') === '1';
   starteAnzeige(true);
@@ -229,6 +230,7 @@ function uebernimm(m) {
   M = Math.ceil(n / 2);
   R = Math.max(1, Math.min(M, parseInt(m.r, 10) || M));
   notizen = !!m.k;
+  dreier = !!m.d && n % 2 === 1;
   document.title = titel + ' · Speeddating';
 }
 
@@ -291,6 +293,9 @@ function merke() {
    Bei ungerader Zahl fehlt die letzte Person in Reihe B; wer ihr gegenübersitzt, macht Pause. */
 const fehlt = j => n % 2 === 1 && j === M - 1;
 const partnerVonA = (i, k) => { const j = ((i - k) % M + M) % M; return fehlt(j) ? null : j; };
+/* Dreiergruppe: Wer in Reihe A allein wäre, setzt sich zum Nachbarpaar davor. */
+const freiA      = k => (k + M - 1) % M;
+const gastgeberA = k => (freiA(k) + M - 1) % M;
 const platzVonB   = (j, k) => (j + k) % M;
 const partnerVonB = (j, k) => platzVonB(j, k);
 const name = (r, i) => r + (i + 1);
@@ -379,10 +384,21 @@ function zeichnePlatzwahl() {
 function beschreibe(k) {
   const i = platz.nr - 1;
   if (platz.reihe === 'A') {
+    if (dreier && i === freiA(k)) {
+      const h = gastgeberA(k);
+      return { mit: name('A', h) + ' und ' + name('B', partnerVonA(h, k)), sitz: 'Ihr seid zu dritt. Setz dich zu ' + name('A', h) + '.' };
+    }
     const j = partnerVonA(i, k);
+    if (dreier && i === gastgeberA(k)) {
+      // Der Gastgeber war in der Runde davor selbst unterwegs
+      return { mit: name('B', j) + ' und ' + name('A', freiA(k)), sitz: 'Ihr seid zu dritt. ' + (k ? 'Geh zurück auf deinen Stuhl.' : 'Du bleibst auf deinem Stuhl sitzen.') };
+    }
     return { mit: j === null ? null : name('B', j), sitz: 'Du bleibst auf deinem Stuhl sitzen.' };
   }
   const a = partnerVonB(i, k);
+  if (dreier && a === gastgeberA(k)) {
+    return { mit: name('A', a) + ' und ' + name('A', freiA(k)), sitz: 'Setz dich auf den Stuhl gegenüber von A' + (a + 1) + '. Ihr seid zu dritt.' };
+  }
   return { mit: name('A', a), sitz: 'Setz dich auf den Stuhl gegenüber von A' + (a + 1) + '.' };
 }
 
@@ -451,7 +467,9 @@ function zeichneBeamer(st) {
     h += '<div class="b-unten"><div class="paare">';
     for (let i = 0; i < M; i++) {
       const j = partnerVonA(i, k);
-      h += '<span class="paar">A' + (i + 1) + ' – ' + (j === null ? 'Pause' : 'B' + (j + 1)) + '</span>';
+      if (dreier && i === freiA(k)) continue;
+      const drei = dreier && i === gastgeberA(k);
+      h += '<span class="paar' + (drei ? ' drei' : '') + '">A' + (i + 1) + (drei ? ' – A' + (freiA(k) + 1) : '') + ' – ' + (j === null ? 'Pause' : 'B' + (j + 1)) + '</span>';
     }
     h += '</div>';
     if (st.z === 'bereit' && sitzungsCode) h += '<div class="b-mit"><div class="b-label">Mitmachen</div><div class="b-code">' + esc(sitzungsCode) + '</div><div class="b-adresse">auf ' + esc(kurzcodeAdresse()) + ' eingeben</div></div>';

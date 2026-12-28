@@ -90,6 +90,13 @@
           <div><label for="rl-r">Runden</label><input type="text" inputmode="numeric" id="rl-r" value="6"></div>
           <div><label for="rl-w">Wechselzeit (s)</label><input type="text" inputmode="numeric" id="rl-w" value="30"></div>
         </div>
+        <div id="rl-ungerade" hidden style="margin-top:1rem">
+          <label>Bei ungerader Zahl</label>
+          <div class="zeile" role="group" aria-label="Bei ungerader Zahl">
+            <button type="button" class="preset aktiv" data-d="0" aria-pressed="true">Pause</button>
+            <button type="button" class="preset" data-d="1" aria-pressed="false">Dreiergruppe</button>
+          </div>
+        </div>
         <div class="zeile" style="margin-top:1rem"><label class="schalter"><input type="checkbox" id="rl-k"> Stichwort pro Gespräch notieren</label></div>
         <div class="tipp" id="rl-plan"></div>
       </div>

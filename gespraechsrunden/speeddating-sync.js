@@ -3,7 +3,7 @@
    Gleiche Datenbank und gleiche anonyme Anmeldung wie Feedbackboard und
    Warteschlange (DB_URL und API_KEY wie in firebase-kern.js).
    Eine Sitzung liegt unter «speeddating/<id>»:
-     meta = { owner, titel, fragen (Text, eine Frage pro Zeile), n, r, w, t, k, ablauf, code }
+     meta = { owner, titel, fragen (Text, eine Frage pro Zeile), n, r, w, t, k, d, ablauf, code }
      lauf = Startzeitpunkt der ersten Runde (Zahl, fehlt = nicht gestartet)
    Lesen darf jede Person mit dem Link, schreiben nur die Leitung (Ersteller).
    Die Teilnehmenden schreiben nichts: Platz und Stichworte bleiben im Browser.
@@ -108,6 +108,7 @@ function sitzungMeta(s, owner, ablauf, code) {
     owner, titel: s.titel.slice(0, 120), fragen: s.fragen.join('\n').slice(0, 8000),
     n: s.rl.n, r: s.rl.r, w: s.rl.w, t: s.sekunden, k: !!s.rl.k, ablauf
   };
+  if (s.rl.d && s.rl.n % 2) m.d = true;   // nur dann: ältere Regeln kennen «d» nicht
   if (code) m.code = code;
   return m;
 }
