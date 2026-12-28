@@ -327,8 +327,10 @@ function zeichneLive() {
   $('schluss-teil').hidden = meta.schlussrunde !== true;
   $('schluss-start').hidden = !!fi;
   $('schluss-start').disabled = !w.summe;
-  $('schluss-auf').hidden = !fi || !!fi.auf;
-  $('schluss-weiter').hidden = !fi || fi.nr >= fi.von;
+  $('schluss-auf').hidden = !fi;
+  $('schluss-auf').disabled = !!(fi && fi.auf);
+  $('schluss-weiter').hidden = !fi;
+  $('schluss-weiter').disabled = !!(fi && fi.nr >= fi.von);
   $('schluss-ende').hidden = !fi;
   $('schluss-stand').hidden = !fi;
   if (fi) {
