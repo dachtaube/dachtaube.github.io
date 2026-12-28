@@ -5,7 +5,10 @@
    Verwaltung (alles ändern, Schulcode festlegen): der Browser, der die
    Wunschbox mit dem geheimen Link geöffnet hat.
 
-   Datenbank: zimmer-code, zimmer-zugang/<uid>, zimmer/<z>, zimmer-plaene/<z>/<a>
+   Datenbank, erste Schule: zimmer-code, zimmer-zugang/<uid>, zimmer/<z>,
+   zimmer-plaene/<z>/<a>. Weitere Schulen (nur die Verwaltung legt sie an):
+   zimmer-schulen/<s> (Name, Code), zimmer-codes/<code> → <s>,
+   zimmer-set-zugang/<s>/<uid>, zimmer-set/<s>/zimmer und /plaene.
    Regeln in ../feedbackboard/database.rules.json. */
 'use strict';
 (() => {
@@ -14,7 +17,17 @@
   let zurueckZu = null;   // nach «Jetzt Tische setzen» gleich wieder in dieses Zimmer
   let kuerzel = '';
   try { kuerzel = localStorage.getItem(KUERZEL) || ''; } catch (e) {}
-  let admin = false, zimmer = {}, plaene = {};
+  let admin = false, zimmer = {}, plaene = {}, schulen = {};
+  /* '' ist die erste Schule; ihre Daten liegen direkt an der Wurzel */
+  const SCHULE = 'zimmer-schule', ERSTE = 'Unsere Schule';
+  let schule = '';
+  try { schule = localStorage.getItem(SCHULE) || ''; } catch (e) {}
+  function waehle(s) { schule = s; try { localStorage.setItem(SCHULE, s); } catch (e) {} }
+  const zPfad = () => schule ? 'zimmer-set/' + schule + '/zimmer' : 'zimmer';
+  const pPfad = () => schule ? 'zimmer-set/' + schule + '/plaene' : 'zimmer-plaene';
+  const schulName = s => (schulen[s || 'haupt'] || {}).name || (s ? 'Schule' : ERSTE);
+  /* Als Datenbank-Schlüssel tauglich */
+  const codeOk = c => c.length >= 8 && !/[.$#\[\]\/]/.test(c);
 
   async function db(pfad, methode, wert) {
     const t = await token();
@@ -63,7 +76,7 @@
 
   /* ── Zugang ──────────────────────────────────────────── */
   async function lade() {
-    const [z, p] = await Promise.all([db('zimmer'), db('zimmer-plaene')]);
+    const [z, p] = await Promise.all([db(zPfad()), db(pPfad())]);
     zimmer = z || {}; plaene = p || {};
   }
   async function oeffne() {
@@ -72,13 +85,25 @@
     try {
       await token();
       admin = !!(await db('wunsch-leiter/' + anmeldung.uid).catch(() => null));
-      if (admin && !(await db('zimmer-code'))) return codeFestlegen();
+      if (admin) {
+        schulen = (await db('zimmer-schulen').catch(() => null)) || {};
+        if (schule && !schulen[schule]) waehle('');
+        if (!schule && !(await db('zimmer-code'))) return codeFestlegen();
+      }
       try { await lade(); }
       catch (e) { if (darfNicht(e)) return anmelden(true); throw e; }
       if (kuerzel.length !== 3) return anmelden(false);
       const zid = zurueckZu; zurueckZu = null;
       if (zid && zimmer[zid]) raumAnsicht(zid); else liste();
     } catch (e) { fenster.close(); fehler(); }
+  }
+
+  /* Der Code bestimmt die Schule */
+  async function tritt(c) {
+    const s = codeOk(c) ? await db('zimmer-codes/' + encodeURIComponent(c)).catch(() => null) : null;
+    if (s) await db('zimmer-set-zugang/' + s + '/' + anmeldung.uid, 'PUT', c);
+    else await db('zimmer-zugang/' + anmeldung.uid, 'PUT', c);
+    waehle(s || '');
   }
 
   function anmelden(mitCode) {
@@ -99,7 +124,7 @@
       if (k.length !== 3) { meldung.textContent = 'Das Kürzel hat drei Zeichen.'; return kurz.focus(); }
       weiter.disabled = true;
       try {
-        if (mitCode) await db('zimmer-zugang/' + anmeldung.uid, 'PUT', code.value.trim().toLowerCase());
+        if (mitCode) await tritt(code.value.trim().toLowerCase());
         kuerzel = k;
         try { localStorage.setItem(KUERZEL, k); } catch (err) {}
         await lade();
@@ -122,13 +147,81 @@
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const c = code.value.trim().toLowerCase();
-      if (c.length < 8) { meldung.textContent = 'Mindestens 8 Zeichen.'; return; }
-      if (!await schreibe(() => db('zimmer-code', 'PUT', c))) return;
+      meldung.textContent = await codeFehler(c);
+      if (meldung.textContent) return;
+      const ok = await schreibe(async () => {
+        if (!schule) return db('zimmer-code', 'PUT', c);
+        const alt = schulen[schule].code;
+        await db('zimmer-codes/' + encodeURIComponent(c), 'PUT', schule);
+        await db('zimmer-schulen/' + schule + '/code', 'PUT', c);
+        if (alt) await db('zimmer-codes/' + encodeURIComponent(alt), 'DELETE');
+      });
+      if (!ok) return;
       toast('Schulcode gespeichert.');
       oeffne();
     });
-    zeige('Zimmervorlagen', [form], { schmal: true });
+    zeige(Object.keys(schulen).length ? 'Code: ' + schulName(schule) : 'Zimmervorlagen', [form], { schmal: true });
     code.focus();
+  }
+
+  /* Leer, wenn der Code frei und gültig ist */
+  async function codeFehler(c) {
+    if (c.length < 8) return 'Mindestens 8 Zeichen.';
+    if (!codeOk(c)) return 'Ohne . $ # [ ] und /';
+    const vergebenerCode = c === await db('zimmer-code').catch(() => null) || Object.values(schulen).some(x => x.code === c);
+    return vergebenerCode ? 'Diesen Code gibt es schon.' : '';
+  }
+
+  /* ── Weitere Schulen (nur Verwaltung) ────────────────── */
+  function neueSchule() {
+    const form = el('form');
+    const meldung = el('div', 'zv-fehler'); meldung.setAttribute('role', 'alert');
+    const [nl, name] = feld('Name der Schule', 'z. B. Schule Lindenhof', 40);
+    const [cl, code] = feld('Schulcode', 'mindestens 8 Zeichen', 40);
+    form.append(nl, name, cl, code, meldung, el('div', 'hint', 'Diese Schule sieht nur ihre eigenen Zimmer.'));
+    form.addEventListener('input', () => { meldung.textContent = ''; });
+    const zeile = el('div', 'zeile'); zeile.appendChild(el('button', 'btn btn-voll', 'Anlegen')); form.appendChild(zeile);
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const n = name.value.trim(), c = code.value.trim().toLowerCase();
+      if (!n) return name.focus();
+      meldung.textContent = await codeFehler(c);
+      if (meldung.textContent) return;
+      const id = neueId(12);
+      const ok = await schreibe(async () => {
+        await db('zimmer-schulen/' + id, 'PUT', { name: n, code: c });
+        await db('zimmer-codes/' + encodeURIComponent(c), 'PUT', id);
+      });
+      if (!ok) return;
+      waehle(id);
+      toast('«' + n + '» angelegt.');
+      oeffne();
+    });
+    zeige('Neue Schule', [form], { schmal: true, zurueck: liste });
+    name.focus();
+  }
+
+  async function loescheSchule() {
+    const x = schulen[schule];
+    if (!confirm('«' + x.name + '» mit allen Zimmern und Vorlagen löschen?')) return;
+    const ok = await schreibe(async () => {
+      await db('zimmer-set/' + schule, 'DELETE');
+      if (x.code) await db('zimmer-codes/' + encodeURIComponent(x.code), 'DELETE');
+      await db('zimmer-schulen/' + schule, 'DELETE');
+    });
+    if (!ok) return;
+    waehle('');
+    oeffne();
+  }
+
+  /* Auswahl der Schule über der Zimmerliste */
+  function schulWahl() {
+    const sel = el('select', 'zv-schule'); sel.setAttribute('aria-label', 'Schule');
+    const ids = ['', ...sortiert(schulen).filter(([id]) => id !== 'haupt').map(([id]) => id)];
+    ids.forEach(id => { const o = el('option', null, schulName(id)); o.value = id; sel.appendChild(o); });
+    sel.value = schule;
+    sel.addEventListener('change', () => { waehle(sel.value); oeffne(); });
+    return sel;
   }
 
   /* ── Liste der Zimmer ────────────────────────────────── */
@@ -169,7 +262,7 @@
     name.addEventListener('input', () => { rueckfrage.hidden = true; });
     async function lege(n) {
       const id = neueId(12), z = { name: n, kuerzel, von: anmeldung.uid };
-      if (!await schreibe(() => db('zimmer/' + id, 'PUT', z))) return;
+      if (!await schreibe(() => db(zPfad() + '/' + id, 'PUT', z))) return;
       zimmer[id] = z;
       raumAnsicht(id);
     }
@@ -194,15 +287,19 @@
       const anzeige = el('p', 'zv-code'); anzeige.hidden = true; anzeige.setAttribute('role', 'status');
       const zeigen = knopf('text-btn', 'Schulcode anzeigen', async () => {
         if (anzeige.hidden) {
-          try { anzeige.replaceChildren('Schulcode: ', el('b', null, await db('zimmer-code'))); }
+          try { anzeige.replaceChildren('Schulcode: ', el('b', null, schule ? schulen[schule].code : await db('zimmer-code'))); }
           catch (e) { return fehler(); }
         }
         anzeige.hidden = !anzeige.hidden;
         zeigen.textContent = anzeige.hidden ? 'Schulcode anzeigen' : 'Schulcode verbergen';
       });
-      unten.append(zeigen, knopf('text-btn', 'Schulcode ändern', codeFestlegen), anzeige);
+      unten.append(zeigen, knopf('text-btn', 'Schulcode ändern', codeFestlegen), knopf('text-btn', 'Schule hinzufügen', neueSchule));
+      if (schule) unten.appendChild(knopf('text-btn', 'Schule löschen', loescheSchule));
+      unten.appendChild(anzeige);
     }
-    zeige('Zimmervorlagen', [suche, ul, neu, unten]);
+    const teile_ = [suche, ul, neu, unten];
+    if (admin && Object.keys(schulen).some(id => id !== 'haupt')) teile_.unshift(schulWahl());
+    zeige('Zimmervorlagen', teile_);
   }
 
   /* ── Ein Zimmer ──────────────────────────────────────── */
@@ -331,7 +428,7 @@
     aid = aid || neueId(12);
     const a = { name, kuerzel: alt ? alt.kuerzel : kuerzel, von: alt ? alt.von : anmeldung.uid,
       reihen: k.reihen, spalten: k.spalten, plaetze: k.plaetze.join(','), paare: k.paare.join(','), pult: k.pult || 'mitte' };
-    if (!await schreibe(() => db('zimmer-plaene/' + zid + '/' + aid, 'PUT', a))) return;
+    if (!await schreibe(() => db(pPfad() + '/' + zid + '/' + aid, 'PUT', a))) return;
     (plaene[zid] = eigene)[aid] = a;
     toast('Vorlage «' + name + '» gespeichert.');
     raumAnsicht(zid);
@@ -342,14 +439,14 @@
     if (!name || name === a.name) return;
     if (vergeben(plaene[zid], name, aid)) return toast('«' + name + '» gibt es schon.');
     const neu = Object.assign({}, a, { name });
-    if (!await schreibe(() => db('zimmer-plaene/' + zid + '/' + aid, 'PUT', neu))) return;
+    if (!await schreibe(() => db(pPfad() + '/' + zid + '/' + aid, 'PUT', neu))) return;
     plaene[zid][aid] = neu;
     raumAnsicht(zid);
   }
 
   async function loescheVorlage(zid, aid) {
     if (!confirm('Vorlage «' + plaene[zid][aid].name + '» für alle löschen?')) return;
-    if (!await schreibe(() => db('zimmer-plaene/' + zid + '/' + aid, 'DELETE'))) return;
+    if (!await schreibe(() => db(pPfad() + '/' + zid + '/' + aid, 'DELETE'))) return;
     delete plaene[zid][aid];
     raumAnsicht(zid);
   }
@@ -359,7 +456,7 @@
     if (!name || name === z.name) return;
     if (vergeben(zimmer, name, zid)) return toast('«' + name + '» gibt es schon.');
     const neu = Object.assign({}, z, { name });
-    if (!await schreibe(() => db('zimmer/' + zid, 'PUT', neu))) return;
+    if (!await schreibe(() => db(zPfad() + '/' + zid, 'PUT', neu))) return;
     zimmer[zid] = neu;
     raumAnsicht(zid);
   }
@@ -368,8 +465,8 @@
     const n = Object.keys(plaene[zid] || {}).length;
     if (!confirm('«' + zimmer[zid].name + '»' + (n ? ' mit ' + anzahl(n) : '') + ' für alle löschen?')) return;
     const ok = await schreibe(async () => {
-      if (n) await db('zimmer-plaene/' + zid, 'DELETE');
-      await db('zimmer/' + zid, 'DELETE');
+      if (n) await db(pPfad() + '/' + zid, 'DELETE');
+      await db(zPfad() + '/' + zid, 'DELETE');
     });
     if (!ok) return;
     delete zimmer[zid]; delete plaene[zid];
