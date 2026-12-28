@@ -845,6 +845,7 @@
             ".validate": "newData.isNumber()"
           },
           "qr": { ".validate": "newData.isBoolean()" },
+          "d": { ".validate": "newData.isBoolean()" },
           "code": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
           },
