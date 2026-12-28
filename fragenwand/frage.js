@@ -5,7 +5,8 @@
         wartet (bool: noch nicht freigegeben), fokus (bool: gerade auf dem Beamer),
         knoepfe: [{text, ic, gedrueckt, voll, leise, titel, klick}], unten (Element),
         auch (bool: zusammengelegte Fragen nennen), trennen (fn),
-        waehlen (fn: Karte zum Zusammenlegen antippen), gewaehlt (bool) */
+        waehlen (fn: Karte zum Zusammenlegen antippen), gewaehlt (bool),
+        thema (bool: Thema anzeigen) */
 'use strict';
 
 function ic(name) {
@@ -67,7 +68,7 @@ function karteFrage(fid, f, opt) {
     text.setAttribute('aria-pressed', !!opt.gewaehlt);
     li.classList.add('waehlbar');
     li.classList.toggle('gewaehlt', !!opt.gewaehlt);
-    li.addEventListener('click', e => { if (e.target.closest('.f-text') || !e.target.closest('button,textarea,.f-antwort-form')) opt.waehlen(fid); });
+    li.addEventListener('click', e => { if (e.target.closest('.f-text') || !e.target.closest('button,input,textarea,.f-antwort-form,.f-themen')) opt.waehlen(fid); });
   }
   if (opt.auch && f.auch) {
     const a = document.createElement('div');
@@ -113,6 +114,12 @@ function karteFrage(fid, f, opt) {
     m.textContent = f.name;
     info.appendChild(m);
   }
+  if (opt.thema && f.thema) {
+    const m = document.createElement('span');
+    m.className = 'f-thema';
+    m.textContent = f.thema;
+    info.prepend(m);
+  }
   const zeit = document.createElement('span');
   zeit.textContent = vorZeit(f.t);
   info.appendChild(zeit);
@@ -156,7 +163,7 @@ function sichereFragen(meta, fragen, nurAntworten) {
   l.forEach(([, f], i) => {
     const p = punkte(f);
     zeilen.push((i + 1) + '. ' + f.text.replace(/\n+/g, ' '));
-    zeilen.push('   ' + (p > 0 ? '+' + p : p) + (Math.abs(p) === 1 ? ' Punkt' : ' Punkte') + (f.beantwortet ? ' · beantwortet' : '') + (f.stern ? ' · wichtig' : '') + (f.name ? ' · ' + f.name : ''));
+    zeilen.push('   ' + (p > 0 ? '+' + p : p) + (Math.abs(p) === 1 ? ' Punkt' : ' Punkte') + (f.beantwortet ? ' · beantwortet' : '') + (f.stern ? ' · wichtig' : '') + (f.name ? ' · ' + f.name : '') + (f.thema ? ' · Thema: ' + f.thema : ''));
     if (f.antwort) zeilen.push('   Antwort: ' + f.antwort.replace(/\n+/g, ' '));
     zeilen.push('');
   });

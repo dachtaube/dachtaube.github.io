@@ -326,6 +326,7 @@ function fragenListe(fragen, sortierung) {
   const l = Object.entries(zusammengefuehrt(fragen))
     .map(([fid, f]) => {
       const k = Object.assign({}, f, { text: sauber(f.text).trim() });
+      if (typeof f.thema === 'string') k.thema = sauber(f.thema).replace(/\s+/g, ' ').trim();
       if (typeof f.name === 'string') k.name = sauber(f.name).replace(/\s+/g, ' ').trim();
       if (typeof f.antwort === 'string') k.antwort = sauber(f.antwort).trim();
       return [fid, k];

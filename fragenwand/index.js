@@ -113,6 +113,7 @@ function trenneLive() {
   live = eingangLive = null;
   bekannte = null;
   antwortOffen = null;
+  themaOffen = null; themaNeu = false; themaFilter = '';
   wahl.clear();
   stand = { meta: null, fragen: {} };
   eingang = {};
@@ -253,6 +254,50 @@ function planeFragen() {
   fragenTimer = setTimeout(() => { fragenTimer = null; if (stand.meta) zeichneFragen(); }, 100);
 }
 
+/* Themen: nur die Leitung vergibt und filtert sie */
+const MAX_THEMA = 30;
+let themaOffen = null, themaNeu = false, themaFilter = '';
+function chip(text, an, aktion) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'preset';
+  b.textContent = text;
+  b.setAttribute('aria-pressed', an);
+  b.addEventListener('click', aktion);
+  return b;
+}
+function setzeThema(fid, thema) {
+  themaOffen = null; themaNeu = false;
+  live.ergaenze('fragen/' + fid, { thema: thema || null });
+  zeichneFragen();
+}
+function themenWahl(fid, f, themen) {
+  const box = document.createElement('div');
+  box.className = 'f-themen';
+  themen.forEach(([t]) => box.appendChild(chip(t, f.thema === t, () => setzeThema(fid, f.thema === t ? '' : t))));
+  if (!themaNeu && themen.length) {
+    box.appendChild(chip('+ Neu', false, () => { themaNeu = true; zeichneFragen(); }));
+    return box;
+  }
+  const i = document.createElement('input');
+  i.maxLength = MAX_THEMA;
+  i.placeholder = 'Neues Thema, Enter';
+  i.setAttribute('aria-label', 'Neues Thema');
+  i.enterKeyHint = 'done';
+  i.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { i.blur(); themaOffen = null; themaNeu = false; zeichneFragen(); }
+    if (e.key !== 'Enter' || e.isComposing) return;
+    const t = i.value.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    i.blur();
+    setzeThema(fid, t);
+  });
+  i.addEventListener('blur', () => { if (neuZeichnen) planeFragen(); });
+  box.appendChild(i);
+  if (themaNeu || !themen.length) setTimeout(() => i.isConnected && i.focus());
+  return box;
+}
+
 /* Zum Zusammenlegen angetippte Fragen */
 const wahl = new Set();
 function waehle(fid) {
@@ -277,22 +322,32 @@ $('wahl-ab').addEventListener('click', () => { wahl.clear(); zeichneFragen(); })
 function zeichneFragen() {
   const liste = $('fragen-liste');
   /* Beim Tippen einer Antwort nicht dazwischenfunken */
-  if (liste.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') { neuZeichnen = true; return; }
+  if (liste.contains(document.activeElement) && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) { neuZeichnen = true; return; }
   neuZeichnen = false;
   const m = einst();
   const alle = fragenListe(stand.fragen, sortierung);
-  const sicht = alle.filter(([, f]) => filter === 'offen' ? !f.beantwortet : filter === 'erledigt' ? !!f.beantwortet : true);
+  const zahl = new Map();
+  alle.forEach(([, f]) => f.thema && zahl.set(f.thema, (zahl.get(f.thema) || 0) + 1));
+  const themen = [...zahl].sort((a, b) => a[0].localeCompare(b[0], 'de-CH'));
+  if (!zahl.has(themaFilter)) themaFilter = '';
+  const sicht = alle.filter(([, f]) => (filter === 'offen' ? !f.beantwortet : filter === 'erledigt' ? !!f.beantwortet : true) && (!themaFilter || f.thema === themaFilter));
+  const leiste = $('themen');
+  leiste.hidden = !themen.length;
+  leiste.textContent = '';
+  const zeige = t => () => { themaFilter = t; zeichneFragen(); };
+  leiste.append(chip('Alle Themen', !themaFilter, zeige('')), ...themen.map(([t, n]) => chip(t + ' · ' + n, themaFilter === t, zeige(t))));
   liste.textContent = '';
   sicht.forEach(([fid, f]) => {
     const knoepfe = [
       { text: f.beantwortet ? 'Beantwortet' : 'Beantwortet?', ic: 'haken', gedrueckt: !!f.beantwortet, titel: 'Als beantwortet markieren', klick: () => live.ergaenze('fragen/' + fid, { beantwortet: !f.beantwortet }) },
-      { text: 'Antwort', ic: 'stift', titel: 'Antwort dazu schreiben', klick: () => { antwortOffen = antwortOffen === fid ? null : fid; zeichneFragen(); } },
+      { text: 'Thema', gedrueckt: themaOffen === fid, titel: 'Thema zuweisen', klick: () => { themaOffen = themaOffen === fid ? null : fid; themaNeu = false; zeichneFragen(); } },
+      { text: 'Antwort', ic: 'stift', titel: 'Antwort dazu schreiben', klick: () => { themaOffen = null; antwortOffen = antwortOffen === fid ? null : fid; zeichneFragen(); } },
       { text: 'Wichtig', ic: 'stern', gedrueckt: !!f.stern, titel: 'Frage hervorheben', klick: () => live.ergaenze('fragen/' + fid, { stern: !f.stern }) },
       { text: m.fokus === fid ? 'Auf dem Beamer' : 'Beamer', ic: 'beamer', gedrueckt: m.fokus === fid, titel: 'Diese Frage gross auf dem Beamer zeigen', klick: () => setze({ fokus: m.fokus === fid ? null : fid }) },
       { text: 'Löschen', ic: 'eimer', leise: true, klick: () => { if (confirm('Diese Frage löschen?')) { if (m.fokus === fid) setze({ fokus: null }); live.schreibe('fragen/' + fid, null); } } }
     ];
     liste.appendChild(karteFrage(fid, f, {
-      namen: !m.anonym, knoepfe, fokus: m.fokus === fid, unten: antwortOffen === fid ? antwortFeld(fid, f) : null,
+      namen: !m.anonym, knoepfe, fokus: m.fokus === fid, unten: themaOffen === fid ? themenWahl(fid, f, themen) : antwortOffen === fid ? antwortFeld(fid, f) : null, thema: true,
       auch: true, trennen: () => trenne(f.kinder), gewaehlt: wahl.has(fid),
       waehlen: alle.length > 1 ? waehle : null
     }));

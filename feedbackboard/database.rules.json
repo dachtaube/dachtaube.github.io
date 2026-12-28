@@ -1048,6 +1048,7 @@
             "stern": { ".validate": "newData.isBoolean() && (root.child('waende').child($w).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child($w).child(auth.uid).exists())" },
             "antwort": { ".validate": "newData.isString() && newData.val().length <= 1000 && (root.child('waende').child($w).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child($w).child(auth.uid).exists())" },
             "zu": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8,24}$/) && (newData.val() === data.val() || root.child('waende').child($w).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child($w).child(auth.uid).exists())" },
+            "thema": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30 && (newData.val() === data.val() || root.child('waende').child($w).child('meta/owner').val() === auth.uid || root.child('wand-leiter').child($w).child(auth.uid).exists())" },
             "stimmen": {
               "$uid": {
                 ".write": "auth != null && $uid === auth.uid && data.parent().parent().exists() && root.child('waende').child($w).child('meta').child('abstimmen').val() !== false && data.parent().parent().child('von').val() !== auth.uid",
