@@ -345,7 +345,9 @@ function brettMass(meta, notes, mindest) {
     const proSpalte = {};
     liste.forEach(n => { const s = spalteVon(meta, n); proSpalte[s] = (proSpalte[s] || 0) + 1; });
     const voll = Math.max(0, ...Object.values(proSpalte));
-    const zeilen = Math.ceil(Math.max(voll, Math.ceil(anzahl / 3)) / 2) + 1;   // genutzte Zeilen plus eine Reserve
+    /* Gruppen beginnen und enden auf eigenen Zeilen und brauchen darum etwas mehr Höhe */
+    const gruppen = new Set(liste.map(n => n.g).filter(Boolean)).size;
+    const zeilen = Math.ceil(Math.max(voll, Math.ceil(anzahl / 3)) / 2) + 1 + gruppen;   // genutzte Zeilen plus Reserve
     return { w: spaltenAnzahl(meta, notes) * SP_B, h: SP_KOPF + Math.max(zeilen, 4) * SP_ZEILE };
   }
   const s = Math.max(1, Math.ceil(Math.sqrt(anzahl * (ZETTEL_B + 30) * (ZETTEL_H + 30) * 1.8 / (BRETT_GRUND.w * BRETT_GRUND.h)) * 2) / 2);
@@ -384,21 +386,49 @@ function aufraeumen(meta, notes, mindest) {
   const eintraege = Object.entries(notes || {});
   const aelter = (a, b) => (!!a[1].aus - !!b[1].aus) || (a[1].z || 0) - (b[1].z || 0) || (a[0] < b[0] ? -1 : 1);   // ausgeblendete zuletzt
   const neu = {};
+  /* Gruppen bleiben zusammen und kommen zuerst */
+  const gruppen = gruppenRahmen(meta, eintraege).map(r => r.ids.map(id => [id, notes[id]]).sort(aelter));
+  const inGruppe = new Set(gruppen.flat().map(([id]) => id));
+  const einzeln = eintraege.filter(([id]) => !inGruppe.has(id));
   if (meta && meta.layout === 'spalten') {
-    const kopie = {};
-    eintraege.sort(aelter).forEach(([id, n]) => {
-      const sp = spalteVon(meta, n);
-      const p = freierPlatz(sp, kopie);
-      kopie[id] = { x: p.x, y: p.y };
-      neu[id] = klemmeAufBrett(brett, p.x, p.y);
+    const kopie = {}, unten = {};
+    gruppen.forEach(z => {
+      const sp = spalteVon(meta, z[0][1]), y0 = unten[sp] || SP_KOPF;
+      z.forEach(([id], i) => {
+        const p = { x: sp * SP_B + SP_SLOTS[i % 2], y: y0 + Math.floor(i / 2) * SP_ZEILE };
+        kopie[id] = p;
+        neu[id] = klemmeAufBrett(brett, p.x, p.y);
+      });
+      unten[sp] = y0 + Math.ceil(z.length / 2) * SP_ZEILE + 30;
+    });
+    const zahl = {};
+    einzeln.sort(aelter).forEach(([id, n]) => {
+      const sp = spalteVon(meta, n), i = zahl[sp] = (zahl[sp] || 0) + 1;
+      neu[id] = klemmeAufBrett(brett, sp * SP_B + SP_SLOTS[(i - 1) % 2], (unten[sp] || SP_KOPF) + Math.floor((i - 1) / 2) * SP_ZEILE);
     });
     return neu;
   }
   const dx = ZETTEL_B + 20, dy = ZETTEL_H + 20, rand = 30;
   const spalten = Math.max(1, Math.floor((brett.w - 2 * rand + 20) / dx));
-  eintraege.sort((a, b) => (!!a[1].aus - !!b[1].aus) || (spalteVon(meta, a[1]) - spalteVon(meta, b[1])) || aelter(a, b)).forEach(([id], i) => {
-    neu[id] = klemmeAufBrett(brett, rand + (i % spalten) * dx, rand + Math.floor(i / spalten) * dy);
+  einzeln.sort((a, b) => (!!a[1].aus - !!b[1].aus) || (spalteVon(meta, a[1]) - spalteVon(meta, b[1])) || aelter(a, b));
+  if (!gruppen.length) {
+    einzeln.forEach(([id], i) => { neu[id] = klemmeAufBrett(brett, rand + (i % spalten) * dx, rand + Math.floor(i / spalten) * dy); });
+    return neu;
+  }
+  /* Zeilenweise füllen: eine Gruppe ist ein grosser Block, rundum Platz für Rahmen und Titel */
+  let x = rand, y = rand, zeile = 0;
+  const platz = (w, h) => {
+    if (x > rand && x + w > brett.w - rand) { x = rand; y += zeile; zeile = 0; }
+    const p = { x, y };
+    x += w; zeile = Math.max(zeile, h);
+    return p;
+  };
+  gruppen.forEach(z => {
+    const breit = z.length <= 4 ? 2 : Math.ceil(Math.sqrt(z.length)), luft = 24;
+    const p = platz(breit * (ZETTEL_B + 14) - 14 + 2 * luft + 20, Math.ceil(z.length / breit) * (ZETTEL_H + 14) - 14 + 2 * luft + 20);
+    z.forEach(([id], i) => { neu[id] = klemmeAufBrett(brett, p.x + luft + (i % breit) * (ZETTEL_B + 14), p.y + luft + Math.floor(i / breit) * (ZETTEL_H + 14)); });
   });
+  einzeln.forEach(([id]) => { const p = platz(dx, dy); neu[id] = klemmeAufBrett(brett, p.x, p.y); });
   return neu;
 }
 

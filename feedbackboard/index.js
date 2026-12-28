@@ -65,11 +65,14 @@ $('frieren-btn').addEventListener('click', () => live && live.ergaenze('meta', {
 document.querySelectorAll('#verschieben [data-v]').forEach(b => b.addEventListener('click', () => live && live.ergaenze('meta', { verschieben: b.dataset.v })));
 $('aufraeumen-btn').addEventListener('click', () => {
   if (!live || !stand.meta) return;
-  if (!confirm('Alle Zettel neu anordnen? Die bisherige Anordnung und die Gruppen gehen verloren.')) return;
+  if (!confirm('Alle Zettel neu anordnen? Die bisherige Anordnung geht verloren, Gruppen bleiben.')) return;
   const neu = aufraeumen(stand.meta, stand.notes);
+  Object.entries(neu).forEach(([nid, p]) => live.ergaenze('notes/' + nid, p));
+});
+$('gruppen-weg-btn').addEventListener('click', () => {
+  if (!live || !stand.meta || !confirm('Alle Gruppen auflösen? Die Zettel bleiben liegen.')) return;
   Object.entries(stand.notes).forEach(([nid, n]) => n.g && live.ergaenze('notes/' + nid, { g: null }));
   Object.keys(stand.meta.gruppen || {}).forEach(g => live.schreibe('meta/gruppen/' + g, null));
-  Object.entries(neu).forEach(([nid, p]) => live.ergaenze('notes/' + nid, p));
 });
 $('hell-btn').addEventListener('click', () => live && live.ergaenze('meta', { darstellung: 'hell' }));
 $('dunkel-btn').addEventListener('click', () => live && live.ergaenze('meta', { darstellung: 'dunkel' }));
@@ -405,6 +408,7 @@ function zeichneSteuerung() {
   $('verdeckt-btn').setAttribute('aria-pressed', !!m.verdeckt);
   $('aufdecken-zeile').hidden = !m.verdeckt;
   $('aufdecken-btn').textContent = 'Zettel aufdecken · ' + Object.keys(stand.notes).length;
+  $('gruppen-weg-btn').hidden = !gruppenRahmen(m, Object.entries(stand.notes)).length;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('frieren-btn').setAttribute('aria-pressed', !!m.gesperrt);
   zeichneQrSchalter(m.qr !== false);
