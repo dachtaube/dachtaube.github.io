@@ -177,12 +177,13 @@
         <div class="umschalter gp-nur-editor" role="group" aria-label="Art der Gruppen" style="margin-bottom:.8rem">
           <button data-art="zufall" class="aktiv">Zufallsgruppen</button>
           <button data-art="puzzle">Gruppenpuzzle</button>
+          <button data-art="eigen">Eigene Gruppen</button>
         </div>
         <div class="gp-nur-editor" id="gp-eingabe" hidden>
           <label for="themen">Teilthemen · eines pro Zeile</label>
           <textarea id="themen" class="klein" placeholder="Verdunstung&#10;Wolken&#10;Niederschlag&#10;Abfluss" style="margin-bottom:.8rem;min-height:8rem"></textarea>
         </div>
-        <div class="zeile">
+        <div class="zeile" id="gruppen-zeile">
           <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld nur-zufall" value="3">
           <span class="einheit nur-zufall">pro Gruppe</span>
           <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
@@ -206,7 +207,13 @@
             </div>
           </div>
         </div>
+        <div id="eigen-pool" class="gp-nur-editor" hidden></div>
         <div class="gruppen" id="gruppen"></div>
+        <div class="zeile gp-nur-editor" id="eigen-zeile" hidden>
+          <button class="btn btn-sec" id="eigen-rest"><span data-ic="gruppe"></span>Rest zufällig verteilen</button>
+          <button class="btn btn-sec btn-icon" id="eigen-leeren" title="Gruppen leeren" aria-label="Gruppen leeren"><span data-ic="zurueck"></span></button>
+          <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
+        </div>
         <div class="hint" id="gruppen-hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
       </div>
     </div>

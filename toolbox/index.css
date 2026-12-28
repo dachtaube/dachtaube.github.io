@@ -232,6 +232,36 @@ body.beamer[data-beamer=timer] [data-teil~=timer]{display:block!important}
 body.beamer .auf-beamer,body.beamer .ton-wahl{display:none}
 body.beamer:not([data-beamer=plan]) .nur-plan{display:none!important}
 body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
+/* Eigene Gruppen */
+#eigen-pool label{margin:1rem 0 0}
+#eigen-pool .chip,.eigen-name{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#eigen-pool.ziel{outline:.2em dashed var(--fg);outline-offset:.3em}
+#eigen-zeile{margin-top:1rem}
+#eigen-rest:disabled{opacity:.35;cursor:default}
+.gruppen.eigen .gruppe{position:relative;min-height:7.5rem;cursor:pointer}
+.eigen-kopf,.gruppe .weg{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+.eigen-kopf{display:block;width:100%;text-align:left}
+.gruppe .weg{min-width:2.2rem;min-height:1.9rem;opacity:.55}
+.gruppe .gruppe-weg{position:absolute;top:.2rem;right:.2rem}
+.gruppe span.eigen-name{display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+.eigen-name em{font-style:normal;overflow-wrap:anywhere}
+/* Jeder Titel hat die Masse der Plakette, so stehen Titel und Namen in allen Boxen gleich hoch und bündig */
+.gruppen.eigen .gruppe b{display:inline-block;line-height:1.4;padding:.15em .7em;margin-left:-.7em;border-radius:99px}
+.gruppen.eigen .gruppe.aktiv b{background:var(--fg);color:var(--bg);opacity:1}
+.gruppen.eigen .eigen-neu{border-style:dashed;background:transparent;color:var(--fg);font:700 1em var(--sans)}
+.gruppen.eigen .gruppe.ziel{outline:.2em dashed var(--fg);outline-offset:.2em}
+.eigen-geist{position:fixed;z-index:50;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 .3em .9em rgba(0,0,0,.35)}
+@media (max-width:30rem){
+  #teil-gruppen .umschalter{display:flex}
+  #teil-gruppen .umschalter button{flex:1 1 auto;justify-content:center;letter-spacing:.02em;padding:.7em .35em}
+  #eigen-rest{flex:1 1 0;letter-spacing:.04em;padding-inline:.6em}
+}
+@media (max-width:22rem){
+  #teil-gruppen .umschalter button{font-size:.66rem;letter-spacing:0;padding-inline:.2em}
+}
+body.beamer .gruppen.eigen .gruppe{min-height:0}
+body.beamer .gruppen.eigen .gruppe.aktiv b{background:none;color:inherit;opacity:.85}
+body.beamer .gruppen.eigen .eigen-neu,body.beamer .gruppen.eigen .weg,body.beamer .gruppen.eigen .gruppe.ohne{display:none}
 body.beamer #los-box .karten-titel,body.beamer #los-box .hint,body.beamer #los-box .auf-beamer,body.beamer #los-box label{display:none}
 body.beamer[data-beamer=ziehen] #teil-gruppen,body.beamer[data-beamer=gruppen] #teil-ziehen{display:none}
 body.beamer #los-box,body.beamer #timer-box{padding-top:3.6rem!important}
