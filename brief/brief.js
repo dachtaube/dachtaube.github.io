@@ -14,20 +14,22 @@ function zeige(a) {
 }
 
 /* Satzanfänge der Leitung als Knöpfe über dem Brief */
+const PUNKTE = /\s*(…|\.{2,})$/;
+const anfang = z => z.replace(PUNKTE, '').trim();   // so kommt er in den Brief
 let anfaengeStand = null;
 function zeigeAnfaenge() {
   const zeilen = meta.anfaengeAn && typeof meta.anfaenge === 'string'
-    ? meta.anfaenge.split('\n').map(z => z.replace(/[\s.…]+$/, '').trim()).filter(Boolean).slice(0, 8) : [];
+    ? meta.anfaenge.split('\n').map(z => z.trim()).filter(z => anfang(z)).slice(0, 8) : [];
   const stand = zeilen.join('\n');
   $('anfaenge').hidden = !zeilen.length;
   if (stand === anfaengeStand) return;
   anfaengeStand = stand;
   $('anfaenge').replaceChildren(...zeilen.map(z => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = z + ' …';
+    b.type = 'button'; b.textContent = PUNKTE.test(z) ? z : z + ' …';   // eigene Punkte bleiben
     b.addEventListener('click', () => {
       const t = $('text'), bisher = t.value.replace(/\s+$/, '');
-      const neu = (bisher ? bisher + '\n' : '') + z + ' ';
+      const neu = (bisher ? bisher + '\n' : '') + anfang(z) + ' ';
       if (neu.length > t.maxLength) return toast('Dein Brief ist voll.');
       t.value = neu; t.focus(); t.setSelectionRange(neu.length, neu.length);
     });
