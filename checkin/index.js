@@ -34,6 +34,7 @@ if (!zustand.saetze[zustand.aktiv]) zustand.aktiv = Object.keys(zustand.saetze)[
 delete zustand.eigeneIn; delete zustand.eigeneOut;
 const satz = () => zustand.saetze[zustand.aktiv];
 zustand.nurEigene = zustand.nurEigene === true;
+if (!['zufall', 'liste'].includes(zustand.reihum)) zustand.reihum = 'aus';
 function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(zustand)); } catch (e) {} }
 
 // ---------- Fragen zusammenstellen ----------
@@ -109,7 +110,7 @@ function zeigen(richtung) {
   $('zurueck-btn').disabled = pos <= 0;
   $('weiter-btn').disabled = $('link-btn').disabled = !f;
   if (f) history.replaceState(null, '', '#' + hashFuer(f));
-  letzteAnzeige = { typ: 'anzeige', html: $('frage').innerHTML, etikett: ett, zaehler: zaehl, richtung: richtung || null };
+  letzteAnzeige = { typ: 'anzeige', html: $('frage').innerHTML, etikett: ett, zaehler: zaehl, richtung: richtung || null, reihum: reihumStand() };
   if (kanal && !BEAMER_FENSTER) kanal.postMessage(letzteAnzeige);
 }
 
@@ -121,6 +122,69 @@ function knoepfe() {
   $('fokus').innerHTML = FOKUS.map(([k, n]) =>
     `<button class="preset${zustand.fokus === k ? ' aktiv' : ''}" data-fokus="${k}" aria-pressed="${zustand.fokus === k}"${zustand.nurEigene ? ' disabled style="opacity:.4"' : ''}>${n}<span class="n">${zahl(k)}</span></button>`).join('');
 }
+
+// ---------- Reihum: wer ist dran ----------
+// Namen aus den Listen der Toolbox (gleicher Browser); Abwesende fehlen.
+let runde = [], dran = 0;
+function toolboxListen() {
+  try {
+    const d = JSON.parse(localStorage.getItem('sitzplan-v1'));
+    return Object.entries(d.klassen).map(([id, k]) => {
+      const weg = new Set(k.abwesend || []);
+      const namen = (k.namen || []).map(n => String(n).trim()).filter(n => n && !weg.has(n));
+      return { id, name: String(k.name || 'Liste'), namen, aktiv: id === d.aktiv };
+    }).filter(l => l.namen.length);
+  } catch (e) { return []; }
+}
+const gewaehlteListe = () => { const l = toolboxListen(); return l.find(x => x.id === zustand.liste) || l.find(x => x.aktiv) || l[0]; };
+function neueRunde() {
+  const l = gewaehlteListe();
+  runde = l && zustand.reihum !== 'aus' ? l.namen.slice() : [];
+  if (zustand.reihum === 'zufall') mischen(runde);
+  dran = 0;
+}
+function reihumStand() { return runde.length ? { jetzt: runde[dran], danach: runde[dran + 1] || '' } : null; }
+function zeigeBand(el, r) {
+  el.hidden = !r;
+  el.textContent = '';
+  if (!r) return;
+  const jetzt = document.createElement('span');
+  jetzt.className = 'jetzt'; jetzt.textContent = r.jetzt;
+  el.appendChild(jetzt);
+  if (!r.danach) return;
+  const danach = document.createElement('span'), label = document.createElement('b');
+  danach.className = 'danach'; label.textContent = 'Als Nächstes';
+  danach.append(label, r.danach);
+  el.appendChild(danach);
+}
+function zeigeReihum() {
+  const listen = toolboxListen(), l = gewaehlteListe(), an = runde.length > 0;
+  $('liste').replaceChildren(...listen.map(x => new Option(x.name, x.id, false, x === l || x.id === (l && l.id))));
+  $('liste-zeile').hidden = $('reihum-art').hidden = !listen.length;
+  document.querySelectorAll('[data-reihum]').forEach(b => {
+    b.classList.toggle('aktiv', b.dataset.reihum === zustand.reihum);
+    b.setAttribute('aria-pressed', b.dataset.reihum === zustand.reihum);
+  });
+  $('reihum-hint').innerHTML = listen.length ? 'Listen aus der Toolbox. Abwesende werden ausgelassen.' : 'Noch keine Namen. <a href="../toolbox/">Liste in der Toolbox anlegen →</a>';
+  $('person-steuerung').hidden = !an;
+  $('naechste-person').textContent = an && dran === runde.length - 1 ? 'Neue Runde →' : 'Nächste Person →';
+  $('vor-person').disabled = dran === 0;
+  $('weiter-btn').classList.toggle('btn-voll', !an);
+  $('karte-fuss').hidden = an;
+  zeigeBand($('band'), reihumStand());
+  zeigeBand($('b-band'), reihumStand());
+  document.body.classList.toggle('hat-band', an);
+  if (letzteAnzeige) {
+    letzteAnzeige = Object.assign({}, letzteAnzeige, { reihum: reihumStand(), richtung: null });
+    if (kanal) kanal.postMessage(letzteAnzeige);
+  }
+}
+function naechstePerson() {
+  if (!runde.length) return;
+  if (dran < runde.length - 1) dran++; else neueRunde();
+  zeigeReihum();
+}
+function vorigePerson() { if (dran > 0) { dran--; zeigeReihum(); } }
 
 // ---------- Links ----------
 function hashFuer(f) {
@@ -174,6 +238,8 @@ function anzeigeAnwenden(m) {
   if (m.richtung) { void fr.offsetWidth; fr.classList.add(m.richtung); }
   $('b-etikett').textContent = m.etikett;
   $('b-zaehler').textContent = m.zaehler;
+  zeigeBand($('b-band'), m.reihum);
+  document.body.classList.toggle('hat-band', !!m.reihum);
   document.title = m.etikett.split(' · ')[0] + ' · Beamer';
 }
 if (kanal) kanal.onmessage = ev => {
@@ -184,6 +250,7 @@ if (kanal) kanal.onmessage = ev => {
     if (m.typ === 'hallo' && letzteAnzeige) kanal.postMessage(Object.assign({}, letzteAnzeige, { richtung: null }));
     if (m.typ === 'befehl' && m.was === 'weiter') weiter();
     if (m.typ === 'befehl' && m.was === 'zurueck') zurueck();
+    if (m.typ === 'befehl' && m.was === 'person') naechstePerson();
   }
 };
 function vollbildUmschalten() {
@@ -323,6 +390,7 @@ document.addEventListener('keydown', e => {
     // Im Beamer-Fenster: Tasten (auch eines Presenters) ans Kontrollfenster weitergeben
     if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); kanal && kanal.postMessage({ typ: 'befehl', was: 'weiter' }); }
     else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); kanal && kanal.postMessage({ typ: 'befehl', was: 'zurueck' }); }
+    else if (e.key === 'n' || e.key === 'N') kanal && kanal.postMessage({ typ: 'befehl', was: 'person' });
     else if (e.key === 'f' || e.key === 'F') vollbildUmschalten();
     return;
   }
@@ -330,6 +398,7 @@ document.addEventListener('keydown', e => {
   if (((e.key === ' ' || e.key === 'Enter') && !aufKnopf) || e.key === 'ArrowRight') { e.preventDefault(); weiter(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); zurueck(); }
   else if (e.key === 'b' || e.key === 'B') { $('beamer').classList.contains('offen') ? beamerZu() : beamerFensterAuf(); }
+  else if (e.key === 'n' || e.key === 'N') naechstePerson();
   else if (e.key === 'Escape') beamerZu();
 });
 
@@ -356,7 +425,24 @@ if (BEAMER_FENSTER) {
   }
   fuelleSaetze();
   knoepfe();
+  neueRunde();
   neuMischen(geteilt);
+  zeigeReihum();
+  $('naechste-person').onclick = naechstePerson;
+  $('vor-person').onclick = vorigePerson;
+  $('liste').onchange = () => { zustand.liste = $('liste').value; speichern(); neueRunde(); zeigeReihum(); };
+  $('reihum-art').onclick = e => {
+    const b = e.target.closest('[data-reihum]');
+    if (!b || b.dataset.reihum === zustand.reihum) return;
+    zustand.reihum = b.dataset.reihum; speichern(); neueRunde(); zeigeReihum();
+  };
+  // Liste in der Toolbox geändert: neue Runde nur, wenn sich die Namen ändern
+  addEventListener('storage', e => {
+    if (e.key !== 'sitzplan-v1') return;
+    const l = gewaehlteListe(), neu = l && zustand.reihum !== 'aus' ? l.namen : [];
+    if (neu.slice().sort().join('\n') !== runde.slice().sort().join('\n')) neueRunde();
+    zeigeReihum();
+  });
 }
 
 // ---------- Vorlage weitergeben ----------

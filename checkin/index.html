@@ -33,6 +33,11 @@
         </div>
         <div class="frage" id="frage" aria-live="polite"></div>
         <div class="karte-fuss" id="karte-fuss">Klicken, Leertaste oder wischen: andere Frage</div>
+        <div class="reihum-band" id="band" hidden></div>
+      </div>
+      <div class="steuerung" id="person-steuerung" hidden>
+        <button class="btn" id="vor-person" title="Vorherige Person">← Vorherige Person</button>
+        <button class="btn btn-voll" id="naechste-person" title="Nächste Person (N)">Nächste Person →</button>
       </div>
       <div class="steuerung">
         <button class="btn" id="zurueck-btn" title="Vorherige Frage (Pfeil links)">← Zurück</button>
@@ -44,6 +49,17 @@
   </div>
 
   <div class="spalte">
+    <div class="glass" id="reihum-karte">
+      <div class="karten-titel">Reihum</div>
+      <div class="zeile" id="liste-zeile"><select id="liste" style="flex:1" aria-label="Liste aus der Toolbox"></select></div>
+      <div class="presets gross" id="reihum-art">
+        <button class="preset" data-reihum="aus">Aus</button>
+        <button class="preset" data-reihum="zufall">Zufällig</button>
+        <button class="preset" data-reihum="liste">Liste</button>
+      </div>
+      <div class="hint" id="reihum-hint"></div>
+    </div>
+
     <div class="glass">
       <div class="karten-titel">Art</div>
       <div class="presets gross" id="art"></div>
@@ -89,6 +105,7 @@
       <button class="btn" id="b-zu">✕ Schliessen</button>
     </div>
   </div>
+  <div class="reihum-band" id="b-band" hidden></div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

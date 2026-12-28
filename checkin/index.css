@@ -162,3 +162,17 @@ select option{color:#000}
 .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
 body.beamer .lizenz{display:none}
+
+/* Reihum: Banner «wer ist dran» */
+.reihum-band{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3em 1.5em;background:#8f3322;color:#fff;font-weight:700;padding:.7em 1.1em;border-radius:.45em;overflow-wrap:anywhere}
+.reihum-band[hidden]{display:none}
+.reihum-band .danach{font-weight:400;margin-left:auto}
+.reihum-band .danach b{color:#ffc4b5;margin-right:.6em}
+#band{margin-top:1rem;font-size:1.25rem;cursor:default}
+#b-band{margin:0 calc(-1 * clamp(1.2rem,4vmin,3rem)) calc(-1 * clamp(1.2rem,4vmin,3rem));padding:.8em 4vw;border-radius:0;font-size:clamp(1.4rem,3.2vw,3.4rem)}
+/* Der Knopf «Vollbild» soll den Namen nicht verdecken */
+body.hat-band.fenster #vollbild-knopf{bottom:calc(clamp(1.4rem,3.2vw,3.4rem) * 3)}
+#reihum-art[hidden],#liste-zeile[hidden]{display:none}
+#reihum-art{margin-top:.7rem}
+#reihum-hint a{color:inherit}
+#person-steuerung[hidden]{display:none}
