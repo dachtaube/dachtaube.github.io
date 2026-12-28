@@ -24,7 +24,7 @@ button.f-text{border:0;background:none;padding:0;color:inherit;font-family:var(-
 .frage.gewaehlt{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg);padding-right:2.8em}
 .frage.gewaehlt.stern{box-shadow:inset .45em 0 0 var(--akzent),0 0 0 1px var(--fg)}
 .frage.gewaehlt::after{content:'✓';position:absolute;right:.7em;top:.7em;width:1.6em;height:1.6em;border-radius:50%;background:var(--fg);color:var(--karte);display:grid;place-items:center;font-size:.85em}
-.f-thema{border:.12em solid currentColor;border-radius:99px;padding:0 .7em;font-weight:700}
+.f-thema{border-bottom:.22em solid currentColor;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
 .f-themen{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
 .f-themen input{font:700 .8rem var(--sans);color:var(--fg);background:transparent;border:.14em solid var(--fg);border-radius:99px;min-height:2.2rem;padding:0 .9em;width:11rem}
 .f-auch{font-size:.85em;line-height:1.4;overflow-wrap:anywhere}
