@@ -3,7 +3,9 @@
    opt: ich (eigene Kennung), stimmen (bool: Pfeile zeigen), minus (bool: auch abwerten),
         beiStimme(fid, wert), gesperrt (bool), namen (bool: Namen zeigen),
         wartet (bool: noch nicht freigegeben), fokus (bool: gerade auf dem Beamer),
-        knoepfe: [{text, ic, gedrueckt, voll, leise, titel, klick}], unten (Element) */
+        knoepfe: [{text, ic, gedrueckt, voll, leise, titel, klick}], unten (Element),
+        auch (bool: zusammengelegte Fragen nennen), trennen (fn),
+        waehlen (fn: Karte zum Zusammenlegen antippen), gewaehlt (bool) */
 'use strict';
 
 function ic(name) {
@@ -56,10 +58,31 @@ function karteFrage(fid, f, opt) {
 
   const inhalt = document.createElement('div');
   inhalt.className = 'f-inhalt';
-  const text = document.createElement('div');
+  const text = document.createElement(opt.waehlen ? 'button' : 'div');
   text.className = 'f-text';
   text.textContent = f.text;
   inhalt.appendChild(text);
+  if (opt.waehlen) {
+    text.type = 'button';
+    text.setAttribute('aria-pressed', !!opt.gewaehlt);
+    li.classList.add('waehlbar');
+    li.classList.toggle('gewaehlt', !!opt.gewaehlt);
+    li.addEventListener('click', e => { if (e.target.closest('.f-text') || !e.target.closest('button,textarea,.f-antwort-form')) opt.waehlen(fid); });
+  }
+  if (opt.auch && f.auch) {
+    const a = document.createElement('div');
+    a.className = 'f-auch';
+    a.append('Auch gefragt: ' + f.auch.map(t => '«' + t.replace(/\n+/g, ' ') + '»').join(', '));
+    if (opt.trennen) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'f-trennen';
+      b.textContent = 'Trennen';
+      b.addEventListener('click', () => opt.trennen(fid));
+      a.append(' · ', b);
+    }
+    inhalt.appendChild(a);
+  }
 
   const info = document.createElement('div');
   info.className = 'f-info';

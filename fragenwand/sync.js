@@ -298,9 +298,32 @@ const gueltig = f => f && typeof f.text === 'string' && typeof f.t === 'number';
 const UNSICHTBAR = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
 const sauber = t => String(t == null ? '' : t).replace(UNSICHTBAR, ' ');
 
+/* Von der Leitung zusammengelegt: Eine Frage mit «zu» gehört zur genannten Hauptfrage.
+   Die Hauptfrage erhält die Stimmen aller (pro Person eine), «auch» und «kinder». */
+function zusammengefuehrt(fragen) {
+  const alle = fragen || {}, haupt = {}, kinder = [];
+  for (const [fid, f] of Object.entries(alle)) {
+    if (!FRAGE_ID.test(fid) || !gueltig(f)) continue;
+    let ziel = f.zu, n = 0;
+    while (alle[ziel] && alle[ziel].zu && n++ < 8) ziel = alle[ziel].zu;
+    if (ziel && ziel !== fid && gueltig(alle[ziel]) && !alle[ziel].zu) kinder.push([ziel, fid, f]);
+    else haupt[fid] = f;
+  }
+  kinder.sort((a, b) => a[2].t - b[2].t);
+  for (const [ziel, fid, f] of kinder) {
+    const h = haupt[ziel];
+    haupt[ziel] = Object.assign({}, h, {
+      stimmen: Object.assign({}, f.stimmen, h.stimmen),
+      auch: (h.auch || []).concat(sauber(f.text).trim()),
+      kinder: (h.kinder || []).concat(fid)
+    });
+  }
+  return haupt;
+}
+
 /* sortierung: 'beliebt' (Punkte, dann älteste zuerst) oder 'neu' (neueste zuerst) */
 function fragenListe(fragen, sortierung) {
-  const l = Object.entries(fragen || {}).filter(([fid, f]) => FRAGE_ID.test(fid) && gueltig(f))
+  const l = Object.entries(zusammengefuehrt(fragen))
     .map(([fid, f]) => {
       const k = Object.assign({}, f, { text: sauber(f.text).trim() });
       if (typeof f.name === 'string') k.name = sauber(f.name).replace(/\s+/g, ' ').trim();

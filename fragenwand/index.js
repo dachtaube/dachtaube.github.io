@@ -113,6 +113,7 @@ function trenneLive() {
   live = eingangLive = null;
   bekannte = null;
   antwortOffen = null;
+  wahl.clear();
   stand = { meta: null, fragen: {} };
   eingang = {};
 }
@@ -252,6 +253,27 @@ function planeFragen() {
   fragenTimer = setTimeout(() => { fragenTimer = null; if (stand.meta) zeichneFragen(); }, 100);
 }
 
+/* Zum Zusammenlegen angetippte Fragen */
+const wahl = new Set();
+function waehle(fid) {
+  if (!wahl.delete(fid)) wahl.add(fid);
+  zeichneFragen();
+}
+/* Oben bleibt die Frage mit den meisten Punkten, die anderen verweisen auf sie */
+function legeZusammen() {
+  const gewaehlt = fragenListe(stand.fragen, 'beliebt').filter(([fid]) => wahl.has(fid));
+  if (gewaehlt.length < 2) return;
+  const haupt = gewaehlt[0][0];
+  const andere = gewaehlt.slice(1).flatMap(([fid, f]) => [fid, ...(f.kinder || [])]);
+  wahl.clear();
+  if (andere.includes(einst().fokus)) setze({ fokus: null });
+  andere.forEach(fid => live.ergaenze('fragen/' + fid, { zu: haupt }));
+  zeichneFragen();
+}
+const trenne = ids => ids.forEach(fid => live.ergaenze('fragen/' + fid, { zu: null }));
+$('wahl-los').addEventListener('click', legeZusammen);
+$('wahl-ab').addEventListener('click', () => { wahl.clear(); zeichneFragen(); });
+
 function zeichneFragen() {
   const liste = $('fragen-liste');
   /* Beim Tippen einer Antwort nicht dazwischenfunken */
@@ -269,8 +291,17 @@ function zeichneFragen() {
       { text: m.fokus === fid ? 'Auf dem Beamer' : 'Beamer', ic: 'beamer', gedrueckt: m.fokus === fid, titel: 'Diese Frage gross auf dem Beamer zeigen', klick: () => setze({ fokus: m.fokus === fid ? null : fid }) },
       { text: 'Löschen', ic: 'eimer', leise: true, klick: () => { if (confirm('Diese Frage löschen?')) { if (m.fokus === fid) setze({ fokus: null }); live.schreibe('fragen/' + fid, null); } } }
     ];
-    liste.appendChild(karteFrage(fid, f, { namen: !m.anonym, knoepfe, fokus: m.fokus === fid, unten: antwortOffen === fid ? antwortFeld(fid, f) : null }));
+    liste.appendChild(karteFrage(fid, f, {
+      namen: !m.anonym, knoepfe, fokus: m.fokus === fid, unten: antwortOffen === fid ? antwortFeld(fid, f) : null,
+      auch: true, trennen: () => trenne(f.kinder), gewaehlt: wahl.has(fid),
+      waehlen: alle.length > 1 ? waehle : null
+    }));
   });
+  for (const fid of wahl) if (!sicht.some(([id]) => id === fid)) wahl.delete(fid);
+  $('wahl-leiste').hidden = !wahl.size;
+  $('wahl-los').disabled = wahl.size < 2;
+  $('wahl-los').textContent = wahl.size < 2 ? 'Noch eine Frage antippen' : 'Zusammenlegen';
+  $('wahl-hint').hidden = alle.length < 2;
   const offen = alle.filter(([, f]) => !f.beantwortet).length;
   $('live-zahl').textContent = alle.length ? '· ' + alle.length : '';
   $('leer').hidden = sicht.length > 0;

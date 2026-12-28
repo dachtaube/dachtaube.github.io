@@ -113,7 +113,7 @@ function zeichneListe(sicht, m) {
       if (confirm('Deine Frage löschen?')) verbindung.schreibe('fragen/' + fid, null);
     } }] : [];
     ol.appendChild(karteFrage(fid, f, {
-      ich, stimmen: m.abstimmen !== false, minus: m.minus === true, beiStimme: stimme, namen: m.anonym === false, knoepfe
+      ich, stimmen: m.abstimmen !== false, minus: m.minus === true, beiStimme: (id, wert) => stimme(id, wert, f.kinder), namen: m.anonym === false, knoepfe, auch: true
     }));
   });
 }
@@ -176,9 +176,11 @@ async function stelle() {
   zeichne();
 }
 
-function stimme(fid, wert) {
+function stimme(fid, wert, kinder) {
   if (!ich || !verbindung) return;
   if (navigator.vibrate) navigator.vibrate(10);
+  /* Frühere Stimme bei einer zusammengelegten Frage entfernen, sonst bliebe sie stehen */
+  (kinder || []).forEach(k => { const s = (daten.fragen[k] || {}).stimmen; if (s && s[ich]) verbindung.schreibe('fragen/' + k + '/stimmen/' + ich, null); });
   verbindung.schreibe('fragen/' + fid + '/stimmen/' + ich, wert).then(ok => { if (!ok) toast('Das ging nicht.'); });
 }
 
