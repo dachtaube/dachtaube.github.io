@@ -191,42 +191,118 @@ function knopf(inhalt, titel, aktion) {
 }
 
 const beitraegeEls = new Map();
+/* Zum Zusammenlegen angetippte Wörter (Wortschlüssel) */
+const wahl = new Set();
+/* Zeilen der Liste: einzelne Beiträge, Zusammengelegtes in einer Zeile */
+function beitragZeilen(liste) {
+  if (einst().modus === 'karten') return liste.map(([id, o]) => ({ id, ids: [id], beitraege: [o], k: '', ziel: '' }));
+  const gruppen = zusammengelegt(liste);
+  const zeilen = [], nach = new Map();
+  for (const [id, o] of liste) {
+    const ziel = zielBegriff(o, gruppen);
+    const k = wortSchluessel(ziel || o.text);
+    let z = ziel && nach.get(k);
+    if (!z) {
+      z = { id: ziel ? 'g:' + k : id, ids: [], beitraege: [], k, ziel };
+      if (ziel) nach.set(k, z);
+      zeilen.push(z);
+    }
+    z.ids.push(id);
+    z.beitraege.push(o);
+  }
+  return zeilen;
+}
+const aendereAlle = (ids, werte) => ids.forEach(id => live.ergaenze('beitraege/' + id, werte));
+function waehle(k) {
+  if (!wahl.delete(k)) wahl.add(k);
+  zeichneBeitraege();
+}
 function zeichneBeitraege() {
   $('beitraege-box').hidden = !wolkeId;
   const box = $('beitraege');
-  if (!wolkeId || !stand.meta) { box.innerHTML = ''; beitraegeEls.clear(); return; }
+  if (!wolkeId || !stand.meta) { box.innerHTML = ''; beitraegeEls.clear(); wahl.clear(); $('wahl-leiste').hidden = true; return; }
   /* Neueste zuerst */
   const liste = beitragListe(stand, true).reverse();
   const sichtbar = liste.filter(([, o]) => !o.aus);
-  for (const [id, el] of beitraegeEls) if (!stand.beitraege[id]) { el.remove(); beitraegeEls.delete(id); }
-  liste.forEach(([id, o]) => {
-    let el = beitraegeEls.get(id);
+  const zeilen = beitragZeilen(liste);
+  const da = new Set(zeilen.map(z => z.id));
+  for (const [id, el] of beitraegeEls) if (!da.has(id)) { el.remove(); beitraegeEls.delete(id); }
+  for (const k of wahl) if (!zeilen.some(z => z.k === k)) wahl.delete(k);
+  zeilen.forEach((z, i) => {
+    let el = beitraegeEls.get(z.id);
     if (!el) {
       el = document.createElement('div');
       el.className = 'beitrag';
-      el.innerHTML = '<span class="txt"></span><div class="aktionen"></div>';
-      beitraegeEls.set(id, el);
+      el.innerHTML = '<span class="haken" aria-hidden="true"></span><div class="txt"><button type="button" class="wort"></button><small></small></div><div class="aktionen"></div>';
+      el.querySelector('.txt').addEventListener('click', e => { if (el.dataset.k && !e.target.closest('small button')) waehle(el.dataset.k); });
+      beitraegeEls.set(z.id, el);
     }
-    box.appendChild(el);
-    el.classList.toggle('aus', !!o.aus);
-    el.querySelector('.txt').textContent = o.text;
+    /* Nur verschieben, wenn nötig: sonst geht der Tastaturfokus verloren */
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    const aus = z.beitraege.every(o => o.aus);
+    const gewaehlt = !!z.k && wahl.has(z.k);
+    el.dataset.k = z.k;
+    el.classList.toggle('aus', aus);
+    el.classList.toggle('waehlbar', !!z.k);
+    el.classList.toggle('gewaehlt', gewaehlt);
+    const wort = el.querySelector('.wort');
+    wort.disabled = !z.k;
+    if (z.k) wort.setAttribute('aria-pressed', gewaehlt);
+    else wort.removeAttribute('aria-pressed');
+    el.querySelector('.wort').textContent = z.ziel ? z.ziel + ' · ' + z.ids.length : z.beitraege[0].text;
     /* Knöpfe nur neu bauen, wenn sich der Zustand geändert hat (spart bei vielen Beiträgen Arbeit) */
-    const zustand = o.aus ? 'aus' : 'an';
+    const formen = z.ziel ? [...new Set(z.beitraege.map(o => o.text))].join(', ') : '';
+    const zustand = [aus, z.ids.join(), formen].join('|');
     if (el.dataset.zustand === zustand) return;
     el.dataset.zustand = zustand;
+    const klein = el.querySelector('small');
+    klein.textContent = '';
+    klein.hidden = !z.ziel;
+    if (z.ziel) {
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'trennen';
+      t.textContent = 'Trennen';
+      t.addEventListener('click', () => { wahl.delete(z.k); aendereAlle(z.ids, { zu: null }); });
+      klein.append(formen + ' · ', t);
+    }
     const ak = el.querySelector('.aktionen');
     ak.innerHTML = '';
     ak.append(
-      knopf('<span class="ic ' + (o.aus ? 'ic-auge' : 'ic-auge-zu') + '" aria-hidden="true"></span>', o.aus ? 'Einblenden' : 'Ausblenden', () => live.ergaenze('beitraege/' + id, { aus: !o.aus })),
-      knopf('<span class="ic ic-eimer" aria-hidden="true"></span>', 'Beitrag löschen', () => live.schreibe('beitraege/' + id, null))
+      knopf('<span class="ic ' + (aus ? 'ic-auge' : 'ic-auge-zu') + '" aria-hidden="true"></span>', aus ? 'Einblenden' : 'Ausblenden', () => aendereAlle(z.ids, { aus: !aus })),
+      knopf('<span class="ic ic-eimer" aria-hidden="true"></span>', 'Beitrag löschen', () => {
+        if (z.ids.length > 1 && !confirm('Alle ' + z.ids.length + ' Beiträge zu «' + z.ziel + '» löschen?')) return;
+        z.ids.forEach(id => live.schreibe('beitraege/' + id, null));
+      })
     );
   });
+  zeichneWahl(zeilen);
   $('beitraege-zahl').textContent = liste.length ? '· ' + liste.length : '';
   $('beitraege-leer').hidden = liste.length > 0;
   $('alle-weg').hidden = liste.length === 0;
   const personen = teilnehmende(sichtbar);
   $('summe').textContent = mzahl(sichtbar.length, 'Beitrag', 'Beiträge') + ' von ' + mzahl(personen, 'Person', 'Personen');
 }
+/* Der gemeinsame Begriff ist der kürzeste unter den gewählten */
+function gewaehlterBegriff(zeilen) {
+  const namen = zeilen.filter(z => wahl.has(z.k)).flatMap(z => z.ziel ? [z.ziel] : [z.beitraege[0].text.trim()]);
+  return namen.sort((a, b) => a.length - b.length)[0] || '';
+}
+function zeichneWahl(zeilen) {
+  $('wahl-leiste').hidden = !wahl.size;
+  $('wahl-los').disabled = wahl.size < 2;
+  $('wahl-los').textContent = wahl.size < 2 ? 'Noch ein Wort antippen' : 'Zusammenlegen als «' + gewaehlterBegriff(zeilen) + '»';
+}
+$('wahl-los').addEventListener('click', () => {
+  const zeilen = beitragZeilen(beitragListe(stand, true).reverse());
+  const zu = gewaehlterBegriff(zeilen);
+  if (wahl.size < 2 || !zu) return;
+  const ids = zeilen.filter(z => wahl.has(z.k)).flatMap(z => z.ids);
+  wahl.clear();
+  aendereAlle(ids, { zu });
+  zeichneBeitraege();
+});
+$('wahl-ab').addEventListener('click', () => { wahl.clear(); zeichneBeitraege(); });
 /* Viele Beiträge in kurzer Zeit: nur einmal pro Moment neu zeichnen */
 let beitraegeTimer = null;
 function planeBeitraege() {

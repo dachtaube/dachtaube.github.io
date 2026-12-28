@@ -69,6 +69,17 @@ input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5;font-weight:
 #beitraege{display:flex;flex-direction:column;gap:.6rem}
 .beitrag{position:relative;display:flex;align-items:center;gap:.5rem;padding:.5rem;border:2px solid var(--line);border-radius:.55rem;background:var(--soft);overflow:hidden}
 .beitrag.aus{opacity:.5}
+.beitrag.waehlbar .txt{cursor:pointer}
+.beitrag .wort{display:block;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere}
+.beitrag .wort:enabled{cursor:pointer}
+.beitrag.gewaehlt{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
+.beitrag .haken{display:none}
+.beitrag.gewaehlt .haken{display:grid;place-items:center;flex:0 0 1.5rem;height:1.5rem;border-radius:50%;background:var(--fg);color:var(--bg);font-size:.85rem}
+.beitrag.gewaehlt .haken::after{content:'✓'}
+.beitrag small{display:block;font-weight:400;font-size:var(--fs-klein)}
+.beitrag small[hidden]{display:none}
+.beitrag .trennen{border:0;background:none;padding:.1rem 0;color:inherit;font:700 1em var(--sans);text-decoration:underline;cursor:pointer}
+#wahl-leiste{position:sticky;bottom:0;background:var(--bg);padding:.6rem 0;z-index:2}
 .beitrag .balken{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--fg) 13%,transparent);transition:width .5s ease;pointer-events:none}
 .beitrag > *:not(.balken){position:relative}
 .beitrag .nr{flex:0 0 1.7rem;text-align:center;font-weight:800;font-size:var(--fs-mittel);opacity:.7;font-variant-numeric:tabular-nums}

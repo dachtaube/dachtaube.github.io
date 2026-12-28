@@ -284,26 +284,37 @@ function beitragListe(baum, mitAusgeblendeten) {
     .sort((a, b) => (a[1].t || 0) - (b[1].t || 0) || (a[0] < b[0] ? -1 : 1));
 }
 
+/* Von der Leitung zusammengelegt: Jeder Beitrag trägt in «zu» den gemeinsamen Begriff.
+   Spätere Beiträge mit demselben Wort gehören automatisch dazu. */
+function zusammengelegt(liste) {
+  const m = new Map();
+  for (const [, o] of liste) if (typeof o.zu === 'string' && o.zu) m.set(wortSchluessel(o.text), o.zu);
+  return m;
+}
+const zielBegriff = (o, gruppen) => (typeof o.zu === 'string' && o.zu) || gruppen.get(wortSchluessel(o.text)) || '';
+
 /* Gleiche Wörter zusammenfassen: Gross-/Kleinschreibung, Leerzeichen und
    Satzzeichen am Rand zählen nicht. Angezeigt wird die häufigste Schreibweise. */
 const wortSchluessel = text => String(text).toLocaleLowerCase('de-CH').replace(/\s+/g, ' ').replace(/^[\s.,;:!?«»"'()\-–]+|[\s.,;:!?«»"'()\-–]+$/g, '');
 
 function woerter(liste) {
-  const m = new Map();
+  const m = new Map(), gruppen = zusammengelegt(liste);
   for (const [id, o] of liste) {
-    const k = wortSchluessel(o.text);
+    const ziel = bereinigeText(zielBegriff(o, gruppen));
+    const k = wortSchluessel(ziel || o.text);
     if (!k) continue;
     let w = m.get(k);
     if (!w) { w = { schluessel: k, n: 0, formen: new Map(), ids: [], t: o.t || 0 }; m.set(k, w); }
     w.n++;
     w.ids.push(id);
+    if (ziel) w.ziel = ziel;
     const f = o.text.trim();
     w.formen.set(f, (w.formen.get(f) || 0) + 1);
   }
   return [...m.values()].map(w => {
     let text = '', best = 0;
     for (const [f, n] of w.formen) if (n > best) { best = n; text = f; }
-    return { schluessel: w.schluessel, text, n: w.n, ids: w.ids, t: w.t };
+    return { schluessel: w.schluessel, text: w.ziel || text, n: w.n, ids: w.ids, t: w.t };
   }).sort((a, b) => b.n - a.n || a.t - b.t);
 }
 
