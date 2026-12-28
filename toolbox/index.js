@@ -41,7 +41,7 @@ let bearbeiten = false;
 
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
-  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', eigen: { gruppen: [[]], aktiv: 0 }, themen: '', puzzle: null, zeitExperten: 15, zeitStamm: 20 };
+  const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', eigen: { gruppen: [[]], aktiv: 0 }, themen: '', puzzle: null, zeitExperten: 15, zeitStamm: 20, gedaechtnis: normiereGedaechtnis() };
   return k;
 }
 // Ältere oder unvollständige Daten auf das aktuelle Format bringen
@@ -55,6 +55,7 @@ function normiereKlasse(x) {
   if (!['puzzle', 'eigen'].includes(k.gruppenArt)) k.gruppenArt = 'zufall';
   k.eigen = normiereEigen(k.eigen);
   k.puzzle = normierePuzzle(k.puzzle);
+  k.gedaechtnis = normiereGedaechtnis(k.gedaechtnis);
   k.zeitExperten = zahl(k.zeitExperten, 1, 99, 15); k.zeitStamm = zahl(k.zeitStamm, 1, 99, 20);
   k.reihen = zahl(k.reihen, 1, 15, 7); k.spalten = zahl(k.spalten, 1, 15, 9);
   return k;
@@ -1090,6 +1091,7 @@ beimImport('import-datei', 'Diese Datei ist kein gültiger Sitzplan.', (x, datei
   k.pult = ['links', 'mitte', 'rechts'].includes(x.pult) ? x.pult : 'mitte';
   k.datum = String(x.datum || '');
   k.ziehAuswahl = Array.isArray(x.ziehAuswahl) ? x.ziehAuswahl.map(String) : [];
+  k.gedaechtnis = normiereGedaechtnis(x.gedaechtnis);
   // Raum mitimportieren: gleichnamigen Raum verwenden oder neu anlegen
   if (x.raumDaten) {
     try {
@@ -1363,7 +1365,7 @@ $('gruppen-btn').addEventListener('click', () => {
   const g = puzzle ? themen.length : zahl($('gruppengroesse').value, 2, 20, 3);
   if (!puzzle) $('gruppengroesse').value = g;
   const r = regeln();
-  const { gruppen, fehler } = bildeGruppen(namen, g, r.konflikt, r.zusammen);
+  const { gruppen, fehler } = (puzzle ? bildeGruppen : mischeMitGedaechtnis)(namen, g, r.konflikt, r.zusammen);
   const teileM = [];
   if (fehler.trennen) teileM.push('«Nicht nebeneinander»: ' + fehler.trennen + ' Paar' + (fehler.trennen === 1 ? '' : 'e') + ' in derselben Gruppe');
   if (fehler.zusammen) teileM.push('«Am selben Tisch»: ' + fehler.zusammen + ' Wunsch' + (fehler.zusammen === 1 ? '' : 'e') + ' nicht erfüllt');
@@ -1386,6 +1388,7 @@ $('gruppen-btn').addEventListener('click', () => {
     gr.forEach(n => { const s = document.createElement('span'); s.textContent = n; d.appendChild(s); });
     $('gruppen').appendChild(d);
   });
+  nachMischen(gruppen);
 });
 $('namen').addEventListener('input', zeigeRest);   // Zähler beim Ziehen
 
@@ -1436,6 +1439,8 @@ function zeigeGruppenArt() {
   $('zeit-experten').value = k.zeitExperten;
   $('zeit-stamm').value = k.zeitStamm;
   $('gruppen-hint').textContent = eigen ? 'Gruppe antippen, dann Namen antippen. Ziehen geht auch.' : puzzle ? '«Nicht nebeneinander» gilt für Stamm- und Expertengruppen, «Am selben Tisch» für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
+  gmRunde = null;
+  zeigeGedaechtnis();
   zeigePuzzle();
 }
 function zeigePuzzle() {

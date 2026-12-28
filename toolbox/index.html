@@ -189,6 +189,14 @@
           <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
           <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
         </div>
+        <div class="gm-kopf gp-nur-editor" id="gm-kopf">
+          <div class="umschalter" role="group" aria-label="Wie gemischt wird">
+            <button type="button" data-gm="frei">Frei mischen</button>
+            <button type="button" data-gm="neu">Neue Partner</button>
+          </div>
+          <div class="hint"><span id="gm-stand"></span> <button type="button" class="gm-weg" id="gm-weg" hidden>Vergessen</button></div>
+          <div class="hint gm-fazit" id="gm-fazit" hidden></div>
+        </div>
         <div id="gp-ansicht" hidden>
           <div class="gp-karte" data-gp="experten">
             <button type="button" class="gp-plakette" aria-pressed="false">Expertenrunde</button>
@@ -324,6 +332,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="paare.js"></script>
 <script src="index.js"></script>
 <script src="zeit.js"></script>
 <script src="../firebase-kern.js"></script>
