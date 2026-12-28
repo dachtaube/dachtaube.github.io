@@ -9,6 +9,15 @@ let speicherTimer = null;
 let live = null;             // Verbindung zum geladenen Board
 let stand = { meta: null, notes: {} };
 const PUNKTE = [0, 1, 2, 3, 5];
+const VORLAGEN = [
+  { name: 'Rückblick', info: 'Gut · Schwierig · Idee', bloecke: [['gruen', 'Gut'], ['orange', 'Schwierig'], ['blau', 'Idee']] },
+  { name: 'Start, Stopp, Weiter', info: 'Neu anfangen, lassen, beibehalten', bloecke: [['gruen', 'Neu anfangen'], ['rosa', 'Lassen'], ['blau', 'Beibehalten']] },
+  { name: 'Vier Fragen', info: 'Gefallen · Gelernt · Gefehlt · Gewünscht', bloecke: [['gruen', 'Gefallen'], ['blau', 'Gelernt'], ['rosa', 'Gefehlt'], ['gelb', 'Gewünscht']] },
+  { name: 'Vorbereitung', info: 'Weiss ich · Will ich wissen · Brauche ich', bloecke: [['gelb', 'Weiss ich'], ['blau', 'Will ich wissen'], ['orange', 'Brauche ich']] },
+  { name: 'Ideensammlung', info: 'Sofort machbar · Später · Verrückt', bloecke: [['gruen', 'Sofort machbar'], ['blau', 'Später'], ['violett', 'Verrückt']] }
+];
+const standardBloecke = () => [{ id: neueId(6), farbe: 'gruen', text: 'Das nehme ich mit' }, { id: neueId(6), farbe: 'rosa', text: 'Das hat mir gefehlt' }];
+let eigene = null;           // selbst beschriftete Blöcke, solange eine Vorlage gewählt ist
 
 $('testmodus').hidden = !!DB_URL;
 $('titel').addEventListener('input', geaendert);
@@ -114,9 +123,10 @@ function ladeEntwurf() {
   $('titel').value = (e && e.titel) || '';
   layout = (e && e.layout) || 'frei';
   zeigeLayout();
+  eigene = e && Array.isArray(e.eigene) && e.eigene.length ? e.eigene : null;
   bloecke = e && Array.isArray(e.bloecke) && e.bloecke.length
     ? e.bloecke.map(b => ({ id: b.id || neueId(6), farbe: b.farbe, text: String(b.text || '') }))
-    : [{ id: neueId(6), farbe: 'gruen', text: 'Das nehme ich mit' }, { id: neueId(6), farbe: 'rosa', text: 'Das hat mir gefehlt' }];
+    : standardBloecke();
   zeichneBloecke();
   zeigeTeilen();
 }
@@ -182,7 +192,7 @@ function meta() {
 
 function geaendert() {
   if (!boardId) {
-    try { localStorage.setItem(ENTWURF, JSON.stringify({ titel: $('titel').value, bloecke, layout })); } catch (e) {}
+    try { localStorage.setItem(ENTWURF, JSON.stringify({ titel: $('titel').value, bloecke, layout, eigene })); } catch (e) {}
     return;
   }
   $('gespeichert').textContent = '…';
@@ -204,10 +214,41 @@ function geaendert() {
   }, 500);
 }
 
+/* ── Vorlagen ─────────────────────────────────────────────
+   Gewählt ist eine Vorlage nur, solange die Beschriftungen ihr genau entsprechen,
+   sonst «Eigene Blöcke». Nur vor dem Erstellen: Am Board hängen Zettel an den Blöcken. */
+const gewaehlteVorlage = () => VORLAGEN.findIndex(v => v.bloecke.length === bloecke.length && v.bloecke.every((x, i) => x[1] === bloecke[i].text));
+function markiereVorlage() {
+  $('vorlage-box').hidden = !!boardId;
+  const n = gewaehlteVorlage();
+  [...$('vorlagen').children].forEach((b, i) => b.setAttribute('aria-pressed', i - 1 === n));
+}
+function waehleVorlage(n) {
+  const jetzt = gewaehlteVorlage();
+  if (n === jetzt) return;
+  if (jetzt < 0) eigene = bloecke.map(b => Object.assign({}, b));
+  bloecke = n < 0 ? (eigene || standardBloecke()).map(b => Object.assign({}, b))
+    : VORLAGEN[n].bloecke.map(([farbe, text]) => ({ id: neueId(6), farbe, text }));
+  zeichneBloecke();
+  geaendert();
+}
+[{ name: 'Eigene Blöcke', info: 'Unten selbst beschriften' }, ...VORLAGEN].forEach((v, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'vorlage' + (i ? '' : ' eigen');
+  const name = document.createElement('b'), info = document.createElement('span');
+  name.textContent = v.name;
+  info.textContent = v.info;
+  b.append(name, info);
+  b.addEventListener('click', () => waehleVorlage(i - 1));
+  $('vorlagen').appendChild(b);
+});
+
 /* ── Blöcke ───────────────────────────────────────────────── */
 function zeichneBloecke(fokus) {
   const box = $('bloecke');
   box.innerHTML = '';
+  markiereVorlage();
   bloecke.forEach((b, i) => {
     const el = document.createElement('div');
     el.className = 'block';
@@ -217,7 +258,7 @@ function zeichneBloecke(fokus) {
     el.querySelector('.block-muster').style.background = farbe(b.farbe);
     const inp = el.querySelector('input');
     inp.value = b.text;
-    inp.addEventListener('input', () => { b.text = inp.value; geaendert(); });
+    inp.addEventListener('input', () => { b.text = inp.value; markiereVorlage(); geaendert(); });
     const [hoch, runter, weg] = el.querySelectorAll('.block-aktionen button');
     hoch.disabled = i === 0;
     runter.disabled = i === bloecke.length - 1;

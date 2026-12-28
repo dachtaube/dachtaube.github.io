@@ -161,3 +161,13 @@ body.beamer .lizenz{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .ic-auge{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 .ic-auge-zu{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18'/%3E%3C/svg%3E")}
+
+/* Vorlagen für die Blöcke; «Eigene Blöcke» gestrichelt */
+.vorlagen{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.6rem}
+.vorlage{display:flex;flex-direction:column;gap:.25rem;text-align:left;padding:.7rem .8rem;border:.14em solid var(--fg);border-radius:.55rem;background:transparent;cursor:pointer;min-height:5rem}
+.vorlage b{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-mittel)}
+.vorlage span{font-family:var(--sans);font-size:var(--fs-klein);line-height:1.35}
+.vorlage[aria-pressed=true],.vorlage:hover{background:var(--fg);color:var(--bg)}
+.vorlage:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+.vorlage.eigen{border-style:dashed;border-width:.2em}
+.vorlage.eigen[aria-pressed=true],.vorlage.eigen:hover{background:var(--soft);color:var(--fg)}
