@@ -123,6 +123,10 @@ textarea::placeholder{color:var(--fg);opacity:.5}
 #beamer .b-tipp{font-family:var(--sans);font-size:clamp(.9rem,1.5vw,1.2rem);opacity:.75}
 #beamer .zeile .btn{background:transparent}
 #beamer .zeile .btn-voll{background:var(--fg);color:var(--bg)}
+#beamer .b-fuss{transition:opacity .4s}
+#beamer.still{cursor:none}
+#beamer.still .b-fuss{opacity:0;pointer-events:none}
+#beamer .b-fuss:focus-within{opacity:1;pointer-events:auto}
 /* Eigenes Beamer-Fenster (?beamer=1): nur die Frage, keine Bedienung */
 body.fenster .kopf,body.fenster main,body.fenster .toast{display:none!important}
 body.fenster #beamer{display:flex;cursor:default}

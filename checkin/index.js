@@ -106,8 +106,8 @@ function zeigen(richtung) {
     if (richtung) { void fr.offsetWidth; fr.classList.add(richtung); }
     et.textContent = ett; za.textContent = zaehl;
   }
-  $('zurueck-btn').disabled = $('b-zurueck').disabled = pos <= 0;
-  $('weiter-btn').disabled = $('b-weiter').disabled = $('link-btn').disabled = !f;
+  $('zurueck-btn').disabled = pos <= 0;
+  $('weiter-btn').disabled = $('link-btn').disabled = !f;
   if (f) history.replaceState(null, '', '#' + hashFuer(f));
   letzteAnzeige = { typ: 'anzeige', html: $('frage').innerHTML, etikett: ett, zaehler: zaehl, richtung: richtung || null };
   if (kanal && !BEAMER_FENSTER) kanal.postMessage(letzteAnzeige);
@@ -193,8 +193,17 @@ function vollbildUmschalten() {
   else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
 }
 
+/* Ersatzansicht in diesem Fenster: «Schliessen» blendet aus, wenn die Maus ruht */
+let fussRuhe;
+function fussZeigen() {
+  $('beamer').classList.remove('still'); clearTimeout(fussRuhe);
+  fussRuhe = setTimeout(() => $('beamer').classList.add('still'), 3000);
+}
+['pointermove', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, fussZeigen, { passive: true }));
 function beamerAuf() {
   $('beamer').classList.add('offen');
+  fussZeigen();
+  document.activeElement && document.activeElement.blur();   // Leertaste soll die Frage wechseln, nicht den Knopf drücken
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
 }
@@ -302,8 +311,6 @@ $('nur-eigene').addEventListener('change', () => { zustand.nurEigene = $('nur-ei
 
 $('weiter-btn').onclick = () => weiter();
 $('zurueck-btn').onclick = zurueck;
-$('b-weiter').onclick = () => weiter();
-$('b-zurueck').onclick = zurueck;
 $('beamer-btn').onclick = e => (e.shiftKey ? beamerAuf() : beamerFensterAuf());
 $('b-zu').onclick = beamerZu;
 $('link-btn').onclick = linkKopieren;

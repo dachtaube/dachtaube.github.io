@@ -951,6 +951,7 @@ function oeffneBeamer(ansicht) {
   document.body.classList.add('beamer');
   $('beamer-leiste').hidden = false;
   zeigeBeamer(ansicht);
+  zeigerWach();
   if (!BEAMER_FENSTER) vollbildAn();
 }
 // Klick: eigenes Beamer-Fenster. Mit Umschalttaste: Vollbild in diesem Fenster.
@@ -2045,21 +2046,20 @@ try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300)
 /* ── Start ───────────────────────────────────────────────── */
 daten = lade();
 fuelleFormular();
+/* Beamer: «Vollbild» bzw. «Schliessen» verschwindet, wenn die Maus ruht */
+let zeigerRuhe = null;
+function zeigerWach() {
+  document.body.classList.add('zeiger');
+  clearTimeout(zeigerRuhe);
+  zeigerRuhe = setTimeout(() => document.body.classList.remove('zeiger'), 3000);
+}
+['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, zeigerWach, { passive: true }));
 // Das Beamer-Fenster zeigt immer die Sicht der Klasse
 try { if (!BEAMER_FENSTER && localStorage.getItem(SPEICHER + '-sicht') === 'lp') setzeSicht(true); } catch (e) {}
 if (BEAMER_FENSTER) {
   document.body.classList.add('beamer-fenster');
   document.title = 'Toolbox – Beamer';
   oeffneBeamer(['plan', 'ziehen', 'gruppen', 'timer'].includes(BEAMER_FENSTER) ? BEAMER_FENSTER : 'plan');
-  /* Nur «Vollbild», und auch das verschwindet, wenn die Maus ruht */
-  let ruhe = null;
-  const wach = () => {
-    document.body.classList.add('zeiger');
-    clearTimeout(ruhe);
-    ruhe = setTimeout(() => document.body.classList.remove('zeiger'), 3000);
-  };
-  ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, wach, { passive: true }));
-  wach();
   kanal && kanal.postMessage({ typ: 'hallo' });
 }
 
