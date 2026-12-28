@@ -239,7 +239,22 @@ function zeichneBeamer() {
     r.append(t, bahn, n);
     box.appendChild(r);
   });
+  zeichneSchluss();
   zeigeQrEcke(qrEcke);
+}
+
+/* Schlussrunde: ein Treffer statt der Übersicht, das Kennzeichen erst nach dem Auflösen */
+function zeichneSchluss() {
+  const f = daten.meta.schlussrunde === true ? daten.meta.finale : null;
+  $('beamer').classList.toggle('schluss', !!f);
+  $('b-schluss').hidden = !f;
+  if (!f) return;
+  const text = (aussagenListe(daten.meta).find(([i]) => i === f.a) || [0, ''])[1];
+  $('b-schluss-nr').textContent = 'Schlussrunde · ' + f.nr + ' von ' + f.von;
+  $('b-schluss-text').textContent = '«' + aussageSatz(text) + '»';
+  $('b-schluss-kz').textContent = f.auf ? f.wer : '?';
+  $('b-schluss-kz').classList.toggle('zu', !f.auf);
+  $('b-schluss-unter').textContent = f.auf ? 'gefunden von ' + f.finder : 'Wer ist es?';
 }
 
 /* Alles so gross wie möglich, ohne Scrollen */

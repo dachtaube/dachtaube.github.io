@@ -110,6 +110,11 @@ body.beamer .kopf{display:none}
 #beamer .gross small{font-size:.4em;margin-left:.1em}
 #beamer .balken{height:1.1em;border-width:.14em}
 #beamer .unter{opacity:.8;font-size:.85em;margin-top:.5em}
+#beamer.schluss .spalte,#b-schluss[hidden]{display:none}
+#b-schluss{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em;text-align:center}
+#b-schluss .satz{font-weight:700;font-size:2.6em;line-height:1.2;max-width:22ch;overflow-wrap:anywhere}
+#b-schluss .kz{font-weight:700;font-size:4.2em;line-height:1.3;min-width:3.6em;padding:0 .4em;border:.06em solid currentColor;border-radius:.18em}
+#b-schluss .kz.zu{border-style:dashed;opacity:.55}
 .kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
 .kachel{background:var(--karte);border:2px solid var(--linie);border-radius:.7rem;padding:.55em .7em}
 .kachel b{display:block;font-size:2.1em;line-height:1.05;font-variant-numeric:tabular-nums}
