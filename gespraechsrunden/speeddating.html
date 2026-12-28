@@ -64,6 +64,7 @@
   .rueckblick{list-style:none;border-top:2px solid var(--line)}
   .rueckblick li{padding:.8rem .1rem;border-bottom:2px solid var(--line);display:flex;gap:.8rem;line-height:1.35}
   .rueckblick .nr{flex:none;font-weight:800;font-variant-numeric:tabular-nums;min-width:5.5rem}
+  .sichern{display:flex;gap:.6rem;flex-wrap:wrap}
   .herkunft{margin-top:1.2rem;font-size:.72rem;opacity:.7}
   .herkunft a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 
@@ -434,6 +435,8 @@ function zeichneHandy(st) {
     const kk = st.z === 'wechsel' ? st.k : k;
     nf.addEventListener('input', () => { eingaben[kk] = nf.value; merke(); });
   }
+  if ($('kopieren')) $('kopieren').addEventListener('click', kopiereStichworte);
+  if ($('datei')) $('datei').addEventListener('click', sichereStichworte);
   const pa = $('platz-aendern');
   if (pa) pa.addEventListener('click', () => { platz = null; merke(); zeichne(); });
 }
@@ -445,7 +448,28 @@ function rueckblick() {
     const mit = beschreibe(k).mit || 'Pause';
     h += '<li><span class="nr">Runde ' + (k + 1) + ' · ' + esc(mit) + '</span><span>' + esc(eingaben[k] || '–') + '</span></li>';
   }
-  return h + '</ul>';
+  h += '</ul>';
+  if (!Object.values(eingaben).some(t => String(t).trim())) return h;
+  return h + '<div class="sichern"><button class="btn" id="kopieren">Kopieren</button><button class="btn" id="datei">Als Datei sichern</button></div>' +
+    '<p class="lead">Deine Stichworte liegen nur auf diesem Gerät.</p>';
+}
+
+/* Stichworte als reiner Text: eine Zeile pro Runde */
+function stichworteText() {
+  const zeilen = [titel + ' · ' + new Date().toLocaleDateString('de-CH'), ''];
+  for (let k = 0; k < R; k++) zeilen.push('Runde ' + (k + 1) + ' · ' + (beschreibe(k).mit || 'Pause') + ': ' + (String(eingaben[k] || '').trim() || '–'));
+  return zeilen.join('\n') + '\n';
+}
+async function kopiereStichworte() {
+  try { await navigator.clipboard.writeText(stichworteText()); toast('Kopiert.'); }
+  catch (e) { prompt('Stichworte kopieren:', stichworteText()); }
+}
+function sichereStichworte() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([stichworteText()], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'speeddating-stichworte.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function zeichneBeamer(st) {
