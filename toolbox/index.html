@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../schriften/schrift.css">
 <link rel="stylesheet" href="index.css">
 <link rel="stylesheet" href="zimmer.css">
+<link rel="stylesheet" href="zeit.css">
 <script src="../gemeinsam.js"></script>
 <script src="../statistik.js" data-tool="toolbox" defer></script>
 <script src="../wunsch.js" defer></script>
@@ -210,33 +211,77 @@
       </div>
     </div>
 
-    <div class="glass beamer-teil" id="timer-box" data-teil="timer">
-      <div class="karten-titel">Timer</div>
-      <div class="presets" id="timer-presets"></div>
-      <div class="zeile" style="margin-top:.8rem">
-        <input type="text" inputmode="numeric" id="timer-min" class="zahl-feld zeit-feld" value="5" aria-label="Minuten">
-        <span class="einheit">Min</span>
-        <input type="text" inputmode="numeric" id="timer-sek" class="zahl-feld zeit-feld" value="0" aria-label="Sekunden">
-        <span class="einheit">Sek</span>
+    <div class="glass beamer-teil" id="timer-box" data-teil="timer" data-modus="timer">
+      <div class="karten-titel">Zeit</div>
+      <div class="umschalter zeit-wahl" role="group" aria-label="Art der Anzeige">
+        <button type="button" data-modus="timer" class="aktiv" aria-pressed="true">Timer</button>
+        <button type="button" data-modus="stoppuhr" aria-pressed="false">Stoppuhr</button>
+        <button type="button" data-modus="uhr" aria-pressed="false">Uhr</button>
       </div>
-      <div class="timer-balken"><div id="timer-fuell"></div></div>
-      <div class="zeile timer-zeile" style="margin-top:.8rem">
-        <div class="timer-rahmen"><svg class="timer-ring" aria-hidden="true"><path class="spur"/><path class="rest" pathLength="100"/></svg><div class="timer-anzeige" id="timer-anzeige">05:00</div></div>
-        <div class="zeile" style="margin:0">
+
+      <div class="zeit-schau">
+        <div class="m-uhr u-datum" id="u-datum"></div>
+        <div class="m-timer timer-rahmen"><svg class="timer-ring" aria-hidden="true"><path class="spur"/><path class="rest" pathLength="100"/></svg><div class="timer-anzeige" id="timer-anzeige">05:00</div></div>
+        <div class="m-timer timer-balken"><div id="timer-fuell"></div></div>
+        <div class="m-stoppuhr z-gross" id="sw-anzeige"></div>
+        <div class="m-uhr z-gross" id="u-anzeige"></div>
+        <div class="m-uhr u-blatt" id="u-blatt" hidden></div>
+        <ol class="m-stoppuhr sw-liste" id="sw-liste"></ol>
+        <div class="z-banner" id="z-banner" hidden><div class="z-fuell"></div><span></span><span></span></div>
+      </div>
+
+      <div class="zeile m-timer z-knoepfe">
         <button class="btn btn-voll" id="timer-start"><span data-ic="play"></span>Start</button>
         <button class="btn btn-sec btn-icon" id="timer-reset" title="Zurücksetzen" aria-label="Zurücksetzen"><span data-ic="zurueck"></span></button>
         <button class="btn btn-sec" id="timer-plus">+1 Min</button>
-        </div>
-        <div class="zeile" style="margin:0">
-          <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="timer" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
-          <button class="btn btn-sec flyover-btn" data-fly="timer" title="Kleines schwebendes Fenster öffnen, bleibt beim Wechsel zu anderen Tabs und Programmen sichtbar"><span data-ic="pip"></span>Flyover</button>
-        </div>
       </div>
-      <div class="ton-wahl">
+      <div class="zeile m-stoppuhr z-knoepfe">
+        <button class="btn btn-voll" id="sw-start"><span data-ic="play"></span>Start</button>
+        <button class="btn btn-sec btn-icon" id="sw-reset" title="Zurücksetzen" aria-label="Zurücksetzen"><span data-ic="zurueck"></span></button>
+        <button class="btn btn-sec" id="sw-runde">Zwischenzeit</button>
+      </div>
+
+      <div class="z-raster m-timer">
+        <span class="einheit">Dauer</span>
+        <div>
+          <div class="presets" id="timer-presets"></div>
+          <div class="zeile">
+            <input type="text" inputmode="numeric" id="timer-min" class="zahl-feld zeit-feld" value="5" aria-label="Minuten">
+            <span class="einheit">Min</span>
+            <input type="text" inputmode="numeric" id="timer-sek" class="zahl-feld zeit-feld" value="0" aria-label="Sekunden">
+            <span class="einheit">Sek</span>
+          </div>
+        </div>
         <label for="timer-ton">Signal</label>
-        <select id="timer-ton"></select>
+        <div class="ton-wahl"><select id="timer-ton"></select></div>
       </div>
-      <div class="hint">Leertaste: Start und Pause.</div>
+
+      <div class="z-raster m-uhr">
+        <span class="einheit">Anzeige</span>
+        <div class="umschalter" role="group" aria-label="Anzeige">
+          <button type="button" data-blatt="0">Ziffern</button>
+          <button type="button" data-blatt="1">Zifferblatt</button>
+        </div>
+        <span class="einheit">Einblenden</span>
+        <div class="presets">
+          <button type="button" class="preset" data-zeige="sekunden">Sekunden</button>
+          <button type="button" class="preset" data-zeige="datum">Datum</button>
+        </div>
+        <span class="einheit">Banner</span>
+        <div class="zeile">
+          <input type="text" id="u-text" maxlength="30" placeholder="Pause" aria-label="Text im Banner">
+          <span class="einheit">bis</span>
+          <input type="text" inputmode="numeric" id="u-bis" maxlength="5" placeholder="10:15" aria-label="Uhrzeit">
+        </div>
+        <label for="uhr-ton">Signal</label>
+        <div class="ton-wahl"><select id="uhr-ton"></select></div>
+      </div>
+
+      <div class="zeile z-aktionen">
+        <button class="btn btn-sec auf-beamer" data-ansicht="timer" title="Auf dem Beamer zeigen"><span data-ic="beamer"></span>Beamer</button>
+        <button class="btn btn-sec flyover-btn" data-fly="timer" title="Kleines schwebendes Fenster öffnen, bleibt beim Wechsel zu anderen Tabs und Programmen sichtbar"><span data-ic="pip"></span>Flyover</button>
+      </div>
+      <div class="hint m-timer m-stoppuhr-auch">Leertaste: Start und Pause.</div>
     </div>
 
     <div class="glass beamer-teil" id="klingel-box">
@@ -261,7 +306,7 @@
     <button data-ansicht="plan">Sitzplan</button>
     <button data-ansicht="ziehen">Ziehen</button>
     <button data-ansicht="gruppen">Gruppen</button>
-    <button data-ansicht="timer">Timer</button>
+    <button data-ansicht="timer">Zeit</button>
   </div>
   <button class="btn nur-plan" id="zoom-minus" title="Kleiner (Taste −)">−</button>
   <span id="zoom-wert" class="nur-plan">100 %</span>
@@ -273,6 +318,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="index.js"></script>
+<script src="zeit.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="zimmer.js"></script>
 </body>

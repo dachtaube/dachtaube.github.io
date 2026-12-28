@@ -229,8 +229,7 @@ body.beamer .kopf,body.beamer #einstellungen,body.beamer .nur-editor,body.beamer
 body.beamer .beamer-teil{display:none!important}
 body.beamer[data-beamer=plan] [data-teil~=plan],body.beamer[data-beamer=ziehen] [data-teil~=ziehen],body.beamer[data-beamer=gruppen] [data-teil~=gruppen],
 body.beamer[data-beamer=timer] [data-teil~=timer]{display:block!important}
-body.beamer #timer-box{border-top:0;padding-top:0;counter-increment:none;max-width:min(52rem,66vw);margin:0 auto}
-body.beamer #timer-box .karten-titel,body.beamer #timer-box .hint,body.beamer .auf-beamer,body.beamer .ton-wahl{display:none}
+body.beamer .auf-beamer,body.beamer .ton-wahl{display:none}
 body.beamer:not([data-beamer=plan]) .nur-plan{display:none!important}
 body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
 body.beamer #los-box .karten-titel,body.beamer #los-box .hint,body.beamer #los-box .auf-beamer,body.beamer #los-box label{display:none}
@@ -264,16 +263,10 @@ body.flyover #fly-inhalt{display:flex;align-items:center;justify-content:center}
 .ton-wahl{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:.8rem}
 .ton-wahl label{margin:0;min-width:3.6rem}
 .ton-wahl select{width:auto;min-width:min(13rem,100%);padding:.55em 2.4em .55em .85em}
-body.beamer #timer-box .zeile{justify-content:center;margin-right:0}
-body.beamer #timer-box .presets{justify-content:center}
-body.beamer #timer-box .timer-zeile{flex-direction:column;gap:1.2rem}
-body.beamer .timer-anzeige{display:flex;width:100%;font-size:clamp(3rem,12vw,15rem);padding:.15em .2em;margin-top:1rem;border-width:.2rem}
-body.beamer .timer-balken{display:none}
 /* Zeit mit Rahmen, der mit der ablaufenden Zeit verschwindet (Beamer und Flyover) */
 .timer-rahmen{position:relative;display:inline-flex}
 .timer-ring{display:none}
 body.beamer .timer-rahmen,body.flyover .timer-rahmen{display:flex;width:100%}
-body.beamer .timer-rahmen{margin-top:1rem}
 body.beamer .timer-anzeige,body.flyover .timer-anzeige{border-color:transparent;margin:0}
 body.beamer .timer-ring,body.flyover .timer-ring{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none;overflow:visible;z-index:1}
 .timer-ring .spur{stroke:var(--fg);opacity:.18}
@@ -332,8 +325,7 @@ body.beamer .gp-spalten.zwei-reihen .gp-spalte{gap:.3rem}
 body.beamer .gp-spalten.zwei-reihen .gp-kopf{font-size:clamp(1rem,1.7vw,1.8rem)}
 body.beamer .gp-spalten.zwei-reihen .gruppe span{font-size:clamp(1rem,1.8vw,1.9rem)}
 /* Im Beamer-Fenster wird nur angezeigt, bedient wird im Hauptfenster */
-body.beamer-fenster #timer-box .presets,body.beamer-fenster #timer-box > .zeile:not(.timer-zeile),body.beamer-fenster .timer-zeile > .zeile:not(:has(.timer-anzeige)),body.beamer-fenster #los-box .zeile{display:none!important}
-body.beamer-fenster .timer-rahmen{margin-top:3rem}
+body.beamer-fenster #los-box .zeile{display:none!important}
 #zoom-wert{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;font-size:var(--fs-mittel)}
 
 @media (max-width:960px){main{grid-template-columns:1fr}}

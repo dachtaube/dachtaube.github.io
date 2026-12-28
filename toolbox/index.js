@@ -882,7 +882,7 @@ function oeffneBeamerFenster(ansicht) {
     kanal && kanal.postMessage({ typ: 'ansicht', ansicht });
     sendeZustand();
     try { beamerFenster.focus(); } catch (e) {}
-    return toast('Das Beamer-Fenster zeigt jetzt: ' + { plan: 'Sitzplan', ziehen: 'Ziehen', gruppen: 'Gruppen', timer: 'Timer' }[ansicht] + '.');
+    return toast('Das Beamer-Fenster zeigt jetzt: ' + { plan: 'Sitzplan', ziehen: 'Ziehen', gruppen: 'Gruppen', timer: 'Zeit' }[ansicht] + '.');
   }
   const w = kanal && window.open(location.pathname + '?beamer=' + ansicht, 'toolbox-beamer', 'popup,width=1280,height=800');
   if (!w) return oeffneBeamer(ansicht);    // Pop-up blockiert: Vollbild in diesem Fenster
@@ -902,7 +902,7 @@ if (kanal) kanal.onmessage = ev => {
   } else {
     if (m.typ === 'stand') zeigeFernGroesse(m);
     if (m.typ === 'hallo') sendeZustand();
-    if (m.typ === 'befehl' && m.was === 'timer') timerStartPause();
+    if (m.typ === 'befehl' && m.was === 'timer') leertaste();
     if (m.typ === 'befehl' && m.was === 'klingeln') glocke();
   }
 };
@@ -995,7 +995,7 @@ document.addEventListener('keydown', e => {
     if (e.key === ' ' && imBeamer() && document.body.dataset.beamer === 'timer') {
       e.preventDefault();
       if (BEAMER_FENSTER) return kanal.postMessage({ typ: 'befehl', was: 'timer' });
-      return timerStartPause();
+      return leertaste();
     }
     if (BEAMER_FENSTER && (e.key === 'f' || e.key === 'F')) return $('beamer-vollbild').click();
   }
@@ -1711,6 +1711,7 @@ const FLY_QUELLE = {
   klingel: () => '<div class="fly-klingel">' + ic('glocke') + 'Klingel</div>'
 };
 function flyTimerAktualisieren(d) {
+  if (flyZeit(d)) return;
   const a = d.querySelector('.timer-anzeige');
   if (!a) return;
   a.textContent = $('timer-anzeige').textContent;
@@ -1775,7 +1776,10 @@ function vpZeichne() {
     return;
   }
   g.fillStyle = BG; g.fillRect(0, 0, W, H);
-  if (flyAnsicht === 'timer') {
+  if (flyAnsicht === 'timer' && zeitModus() !== 'timer') {
+    g.fillStyle = FG; g.font = '800 ' + Math.round(Math.min(W * .2, H * .38)) + 'px ' + schrift;
+    g.fillText(zeitKurz(), W / 2, H / 2);
+  } else if (flyAnsicht === 'timer') {
     // wie im Beamer: Zeit in einem Feld, dessen Rahmen mit der Zeit verschwindet; am Ende invertiert und blinkend
     const rand = Math.round(Math.min(W, H) * .07), s = Math.round(Math.min(W, H) * .045);
     const w = W - 2 * rand, h = H - 2 * rand, o = s / 2, r = Math.min(w, h) * .22;
@@ -1865,14 +1869,22 @@ async function oeffneFlyover(ansicht) {
   }
   const d = w.document;
   d.title = 'Toolbox';
-  document.querySelectorAll('style').forEach(st => d.head.appendChild(d.importNode(st, true)));
+  // Stile als Text übernehmen: Verlinkte Dateien lädt das kleine Fenster nicht zuverlässig
+  const stil = d.createElement('style');
+  stil.textContent = [...document.styleSheets].map(blatt => {
+    try {
+      return [...blatt.cssRules].map(r => r.cssText).join('\n')
+        .replace(/url\("(?!data:)([^"]+)"\)/g, (_, pfad) => `url("${new URL(pfad, blatt.href || location.href).href}")`);
+    } catch (e) { return ''; }
+  }).join('\n');
+  d.head.appendChild(stil);
   d.body.className = 'flyover';
   d.body.innerHTML = '<div id="fly-inhalt"></div><div id="fly-dingdong" hidden>Ding-Dong!</div>';
   d.addEventListener('keydown', e => {
     if (e.key === '§' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) klingeln(); }
-    if (e.key === ' ' && flyAnsicht === 'timer') { e.preventDefault(); if (!e.repeat) $('timer-start').click(); }
+    if (e.key === ' ' && flyAnsicht === 'timer') { e.preventDefault(); if (!e.repeat) leertaste(); }
   });
-  d.addEventListener('click', e => { if (flyAnsicht === 'timer' && e.target.closest('.timer-rahmen')) $('timer-start').click(); });
+  d.addEventListener('click', e => { if (flyAnsicht === 'timer' && e.target.closest('.timer-rahmen, .fly-zeit')) leertaste(); });
   w.addEventListener('resize', () => flyZeichne());
   w.addEventListener('pagehide', () => { if (flyFenster === w) flyFenster = null; });
   flyFenster = w;
