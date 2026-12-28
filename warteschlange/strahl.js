@@ -1,6 +1,6 @@
 /* Warteschlange – der Zeitstrahl
    Wird von der Kontrollzentrum-, Teilnahme- und Beamer-Ansicht gleich gezeichnet.
-   zeichneStrahl(box, liste, {richtung, ich, abnehmen(id), knopf, klickbar, leer, still})
+   zeichneStrahl(box, liste, {richtung, ich, abnehmen(id), knopf, klickbar, leer, still, notiz})
    liste: [[id, meldung], …] nach Zeit geordnet; die erste ist als Nächstes dran.
    richtung 'quer': Punkte nebeneinander, bei Platzmangel in mehreren Zeilen (Beamer).
    richtung 'hoch': Punkte untereinander mit Name (und Wartezeit, ausser mit zeit:false) daneben (Handy, Kontrollzentrum). */
@@ -44,7 +44,7 @@ function zeichneStrahl(box, liste, opt) {
     const neu = !li;
     if (neu) {
       li = document.createElement('li');
-      li.innerHTML = '<span class="kreis"></span><span class="text"><span class="name"></span><span class="zeit"></span></span>';
+      li.innerHTML = '<span class="kreis"></span><span class="text"><span class="name"></span><span class="notiz" hidden></span><span class="zeit"></span></span>';
       li.addEventListener('click', e => {
         const o = box._strahl.opt;
         if (!o.abnehmen) return;
@@ -64,6 +64,10 @@ function zeichneStrahl(box, liste, opt) {
       kreis.innerHTML = /^\d+$/.test(inhalt) ? inhalt : '<span class="ic ' + ART[art].ic + '" aria-hidden="true"></span>';
     }
     li.querySelector('.name').textContent = k.name;
+    /* «Worum geht's?» zeigt nur das Kontrollzentrum */
+    const notiz = opt.notiz && typeof k.notiz === 'string' ? k.notiz : '';
+    li.querySelector('.notiz').textContent = notiz;
+    li.querySelector('.notiz').hidden = !notiz;
     /* Wartezeit nur, wenn gewünscht (Kontrollzentrum); Beamer und Handy zeigen sie nicht */
     const mitZeit = opt.zeit !== false;
     const teile = [art !== 'frage' && opt.richtung !== 'quer' ? ART[art].name : '', mitZeit ? wartezeit(k.t, jetzt).replace('seit ', '') : ''].filter(Boolean);

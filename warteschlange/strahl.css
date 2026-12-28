@@ -52,3 +52,6 @@
 .strahl-leer{font-family:var(--sans,sans-serif);opacity:.8}
 .strahl-leer[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.strahl .kreis,.strahl .erledigt{transition:none}}
+/* «Worum geht's?» neben dem Namen (Kontrollzentrum) */
+.strahl .notiz{font-weight:700;font-size:.85em;border:.12em solid currentColor;border-radius:.3em;padding:0 .5em;overflow-wrap:anywhere}
+.strahl .notiz[hidden]{display:none}

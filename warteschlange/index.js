@@ -157,6 +157,8 @@ addEventListener('storage', e => { if (e.key === KLASSEN) ausToolbox(); });
 addEventListener('focus', ausToolbox);
 $('fertig-ja').addEventListener('click', () => setze({ fertig: true }));
 $('fertig-nein').addEventListener('click', () => setze({ fertig: false }));
+$('notiz-ja').addEventListener('click', () => setze({ notiz: true }));
+$('notiz-nein').addEventListener('click', () => setze({ notiz: null }));
 $('dringend-ja').addEventListener('click', () => setze({ dringend: true }));
 $('dringend-nein').addEventListener('click', () => setze({ dringend: false }));
 $('erstellen-btn').addEventListener('click', erstelle);
@@ -332,6 +334,8 @@ function zeichneEinstellungen() {
   $('fertig-nein').setAttribute('aria-pressed', m.fertig !== true);
   $('dringend-ja').setAttribute('aria-pressed', m.dringend === true);
   $('dringend-nein').setAttribute('aria-pressed', m.dringend !== true);
+  $('notiz-ja').setAttribute('aria-pressed', m.notiz === true);
+  $('notiz-nein').setAttribute('aria-pressed', m.notiz !== true);
   zeichneNamenHinweis();
   zeichneWortSchalter();
   if (!schlangeId) return;
@@ -372,13 +376,14 @@ function zeichneStrahlHier() {
   if (erste) {
     $('jetzt-name').textContent = erste[1].name;
     const w = wartezeit(erste[1].t);
-    $('jetzt-info').textContent = ART[artVon(erste[1])].name + ' · ' + (w === 'jetzt' ? 'gerade gemeldet' : 'wartet ' + w.replace('seit ', ''));
+    $('jetzt-info').textContent = [erste[1].notiz, ART[artVon(erste[1])].name, w === 'jetzt' ? 'gerade gemeldet' : 'wartet ' + w.replace('seit ', '')].filter(Boolean).join(' · ');
   }
   /* Die erste steht oben gross, im Zeitstrahl darunter alle mit Erledigt-Knopf */
   zeichneStrahl($('strahl-box'), liste, {
     richtung: 'hoch',
     abnehmen: erledigt,
     knopf: true,
+    notiz: true,
     leer: 'Niemand wartet. Sobald sich jemand meldet, erscheint die Person hier.'
   });
   const zahl = { frage: 0, dringend: 0, fertig: 0 };
@@ -405,6 +410,7 @@ async function erstelle() {
     titel, owner: ich, t: jetzt, gesperrt: false, namen: nummernListe(namenListe(entwurf.namen).length),
     fertig: entwurf.fertig !== false, dringend: entwurf.dringend !== false, schutz: true, darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
+  if (entwurf.notiz === true) m.notiz = true;
   const k = neueId(24);
   const aenderungen = { ['schlangen/' + id + '/meta']: m, ['schlange-ablauf/' + id]: m.ablauf, ['schlange-geheim/' + id]: k };
   try {

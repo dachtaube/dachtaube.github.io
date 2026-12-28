@@ -55,6 +55,10 @@
   #wort-form{display:flex;flex-direction:column;gap:.7rem}
   #wort-nr{flex:0 0 5rem!important}
   #name-form input,.wort-felder input{flex:1;min-width:0;height:3rem;font-size:1rem;border:.14em solid var(--fg);border-radius:.45em;padding:0 .9rem;background:var(--feld);outline:none}
+  #notiz-teil{margin-bottom:.9rem}
+  #notiz-teil .kicker{display:block;margin-bottom:.4rem}
+  #notiz-teil input{width:100%;height:3rem;font-size:1rem;border:.14em solid var(--fg);border-radius:.45em;padding:0 .9rem;background:var(--feld);outline:none}
+  #notiz:focus{outline:3px solid var(--akzent);outline-offset:1px}
   #name-form input:focus,.wort-felder input:focus{outline:3px solid var(--akzent);outline-offset:1px}
   #name-form input::placeholder,.wort-felder input::placeholder{color:var(--fg);opacity:.5}
   .hallo{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;font-size:1.1rem}
@@ -201,6 +205,10 @@
   <!-- Melden -->
   <section id="melden" hidden>
     <div class="hallo"><span>Hallo <strong id="mein-name"></strong></span><button class="link-knopf" id="name-aendern">Name ändern</button></div>
+    <div id="notiz-teil" hidden>
+      <label class="kicker" for="notiz">Worum geht's? (freiwillig)</label>
+      <input type="text" id="notiz" maxlength="60" autocomplete="off" enterkeyhint="done">
+    </div>
     <div id="wahl">
       <button class="melden" id="melde-frage"><span class="ic ic-frage" aria-hidden="true"></span><span><b>Ich habe eine Frage</b><small>Der Reihe nach.</small></span></button>
       <button class="melden" id="melde-dringend"><span class="ic ic-warnung" aria-hidden="true"></span><span><b>Dringende Frage</b><small>Ich komme nicht weiter.</small></span></button>
@@ -381,6 +389,7 @@ function zeichne() {
     $('mein-name').textContent = anzeigeName(meinName);
     $('melde-dringend').hidden = m.dringend !== true;
     $('melde-fertig').hidden = m.fertig !== true;
+    $('notiz-teil').hidden = m.notiz !== true || $('wahl').hidden || geschlossen();
     $('wahl').querySelectorAll('.melden').forEach(b => { b.disabled = geschlossen() || !ich; });
     if (meine) {
       const vor = liste.findIndex(([id]) => id === ich);
@@ -552,7 +561,11 @@ async function melde(art, dringend) {
     bindung = { n: nr };
     merkeBindung(bindung);
   }
-  const ok = await verbindung.schreibe('meldungen/' + ich, { name: meinName, art, dringend: !!dringend, t: SERVERZEIT });
+  const notiz = daten.meta.notiz === true ? $('notiz').value.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  const meldung = { name: meinName, art, dringend: !!dringend, t: SERVERZEIT };
+  if (notiz) meldung.notiz = notiz;
+  const ok = await verbindung.schreibe('meldungen/' + ich, meldung);
+  if (ok) $('notiz').value = '';
   if (!ok) toast('Das ging nicht – vielleicht ist die Warteschlange geschlossen.');
 }
 
