@@ -147,10 +147,10 @@ async function starte() {
     const teile = [];
     const reihe = schrittListe(raum);
     if (raum.meta.wand) reihe.push({ typ: 'fragenwand', id: raum.meta.wand, titel: 'Fragen zwischendurch' });
-    for (const [i, s] of reihe.entries()) {
+    for (const [i, s] of reihe.filter(s => s.art !== 'pause').entries()) {
       const box = el('section'), art = ARTEN[s.typ];
       const h = el('h2');
-      h.append(el('small', (i + 1) + ' · ' + art.name), s.typ === 'checkin' ? s.frage : s.titel);
+      h.append(el('small', (i + 1) + ' · ' + art.name), s.id ? s.titel : s.frage || s.titel);
       box.append(h);
       if (s.id) {
         const baum = await lade(art.sammlung + '/' + s.id + (art.zweig || ''), art.test(s.id));

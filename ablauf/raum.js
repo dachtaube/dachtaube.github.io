@@ -170,9 +170,9 @@ function zeichne() {
 
   const w = $('weiter-btn');
   w.hidden = pos >= n;
-  w.textContent = meta.pause && jetzt ? 'Fortsetzen: ' + ARTEN[jetzt.typ].name + ' →'
-    : pos < 0 ? 'Starten: ' + (schritte[0] ? ARTEN[schritte[0].typ].name : '') + ' →'
-    : pos >= n - 1 ? 'Ablauf beenden' : 'Weiter: ' + ARTEN[schritte[pos + 1].typ].name + ' →';
+  w.textContent = meta.pause && jetzt ? 'Fortsetzen: ' + schrittName(jetzt) + ' →'
+    : pos < 0 ? 'Starten: ' + (schritte[0] ? schrittName(schritte[0]) : '') + ' →'
+    : pos >= n - 1 ? 'Ablauf beenden' : 'Weiter: ' + schrittName(schritte[pos + 1]) + ' →';
   $('zurueck-btn').disabled = pos < 0;
   $('pause-btn').hidden = !laeuft();
   $('ende-btn').hidden = pos >= n - 1;   // beim letzten Schritt übernimmt «Weiter»
@@ -184,12 +184,13 @@ function zeichne() {
 
   /* Nach dem Ende erst auf Wunsch, sonst sieht es aus, als liefe es weiter */
   const zeigeToolbox = meta.toolbox && (toolboxAuf || (!laeuft() && !beendet));
-  $('lage').textContent = laeuft() ? 'Jetzt: ' + ARTEN[jetzt.typ].name
+  $('lage').textContent = laeuft() ? 'Jetzt: ' + schrittName(jetzt)
     : (pos < 0 ? 'Noch nicht gestartet' : 'Pause') + (meta.toolbox ? ' · Toolbox' : '');
 
-  const checkin = laeuft() && jetzt.typ === 'checkin';
-  $('checkin').hidden = !checkin;
-  if (checkin) $('checkin-frage').textContent = jetzt.frage;
+  const text = laeuft() && !jetzt.id;   // Check-in und Auftrag
+  $('checkin').hidden = !text;
+  $('checkin-andere').hidden = !text || jetzt.typ !== 'checkin';
+  if (text) $('checkin-frage').textContent = jetzt.frage || jetzt.titel;
 
   $('uhr').hidden = !laeuft();
   $('uhr-start').hidden = !!meta.uhr;
@@ -200,7 +201,7 @@ function zeichne() {
 
   /* Aktivität: die Vorbereitungsseite des Tools, auf die Steuerung reduziert */
   const art = jetzt && ARTEN[jetzt.typ];
-  let mitSeite = laeuft() && jetzt.typ !== 'checkin';
+  let mitSeite = laeuft() && !!jetzt.id;
   /* Auf einem anderen Gerät angelegt: zuerst die Leitung der Sitzung übernehmen */
   const offen = fehlendeSitzungen(sitzungen(meta, schritte));
   if (offen.length && versucht !== offen.map(s => s.id).join()) {
@@ -231,7 +232,7 @@ function zeichneChips() {
     b.dataset.nr = i;
     b.style.setProperty('--c', ARTEN[s.typ].farbe);
     b.style.setProperty('--cf', schriftAuf(s.typ));
-    b.textContent = (i < meta.pos ? '✓ ' : '') + ARTEN[s.typ].name;
+    b.textContent = (i < meta.pos ? '✓ ' : '') + schrittName(s);
     b.title = s.titel || '';
     b.addEventListener('click', () => gehe(i));
     box.appendChild(b);
@@ -333,7 +334,7 @@ $('neu-ok').addEventListener('click', async () => {
     schliesseNeu();
     $('chips').dataset.stand = '';
     zeichne();
-    toast(ARTEN[t.schritt.typ].name + ' ergänzt.');
+    toast(schrittName(t.schritt) + ' ergänzt.');
   } catch (e) { toast('Nicht gespeichert (' + e.message + ').', 4000); }
   $('neu-ok').disabled = false;
 });

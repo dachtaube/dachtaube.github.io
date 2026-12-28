@@ -14,6 +14,8 @@ const RAUM_FRIST = 30 * 864e5;   // wie die Sitzungen der Tools: 1 Monat
 const art = (name, farbe, praefix, rest) => Object.assign({ name, farbe, praefix, geheim: praefix + '-geheim', frist: praefix + '-ablauf', leiter: praefix + '-leiter', geraet: praefix + '-geraet', meine: praefix + '-meine', test: id => praefix + '-test-' + id }, rest);
 const ARTEN = {
   checkin: { name: 'Check-in', farbe: '#ef6f53' },
+  /* wie der Check-in ohne eigene Sitzung: Text und Zeit */
+  auftrag: { name: 'Auftrag', farbe: '#9db4c6' },
   wortwolke: art('Wortwolke', '#e66fa5', 'wolke', { seite: '../wortwolke/', teil: 'wolke.html?w=', hash: 'w', sammlung: 'wolken' }),
   umfrage: art('Umfrage', '#63b85c', 'umfrage', { seite: '../umfrage/', teil: 'umfrage.html?u=', hash: 'u', sammlung: 'umfragen' }),
   exitticket: art('Exit-Ticket', '#a99bf0', 'ticket', { seite: '../exitticket/', teil: 'ticket.html?t=', hash: 't', sammlung: 'tickets' }),
@@ -52,6 +54,9 @@ function uhrText(ende) {
   const s = Math.max(0, Math.ceil((ende < 0 ? -ende : ende - Date.now()) / 1000));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
+
+/* Name eines Schritts: die Pause ist ein Auftrag mit eigenem Namen */
+const schrittName = s => s.art === 'pause' ? 'Pause' : ARTEN[s.typ].name;
 
 /* Schritte als Liste (die Datenbank liefert Feld oder Objekt) */
 const schriftAuf = typ => (ARTEN[typ] && ARTEN[typ].schrift) || '#1c1c1c';
@@ -252,6 +257,10 @@ const mitUhr = (schritt, s) => s.min > 0 ? Object.assign(schritt, { min: s.min }
 function neueSitzung(s, ich, jetzt, aenderungen) {
   if (s.typ === 'checkin') {
     return { schritt: mitUhr({ typ: 'checkin', titel: s.art === 'out' ? 'Check-out' : 'Check-in', art: s.art, fokus: s.fokus, eigene: String(s.eigene || '').slice(0, 2000), frage: s.frage }, s), merke: () => {} };
+  }
+  if (s.typ === 'auftrag') {
+    const pause = s.art === 'pause';
+    return { schritt: mitUhr({ typ: 'auftrag', titel: pause ? 'Pause' : 'Auftrag', art: pause ? 'pause' : 'arbeit', frage: zeilen(s.frage).join('\n').slice(0, 300) }, s), merke: () => {} };
   }
   const art = ARTEN[s.typ], id = neueId(12), k = neueId(24), titel = sauber(s.frage, s.typ === 'wortwolke' || s.typ === 'umfrage' || s.typ === 'exitticket' ? 200 : 120);
   const owner = toolKennung(art, ich);

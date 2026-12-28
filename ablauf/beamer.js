@@ -25,6 +25,8 @@ function zeichne() {
   document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
   document.body.style.color = laeuft && ARTEN[s.typ].schrift ? ARTEN[s.typ].schrift : '';
   document.body.classList.toggle('ruht', !laeuft);
+  const auftrag = laeuft && s.typ === 'auftrag', pause = auftrag && s.art === 'pause';
+  document.body.classList.toggle('auftrag', auftrag);
 
   /* Nichts läuft: grosser Beitritt */
   const da = Object.keys(daten.da || {}).length;
@@ -34,18 +36,24 @@ function zeichne() {
   const f = $('fortschritt');
   f.hidden = !laeuft;
   f.replaceChildren(...schritte.map((_, i) => Object.assign(document.createElement('i'), { className: i <= meta.pos ? 'an' : '' })),
-    Object.assign(document.createElement('span'), { textContent: laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : '' }));
+    Object.assign(document.createElement('span'), { textContent: laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + schrittName(s) : '' }));
   zeichneUhr();
 
   const frage = $('frage');
-  frage.hidden = !((laeuft && s.typ === 'checkin') || (!laeuft && (!qr || meta.pos >= n)));
-  frage.textContent = laeuft ? s.frage : titel;
+  frage.hidden = !((laeuft && (s.typ === 'checkin' || auftrag)) || (!laeuft && (!qr || meta.pos >= n)));
+  frage.textContent = !laeuft ? titel : pause ? 'Pause' : s.frage;
+  frage.classList.toggle('lang', auftrag && !pause && s.frage.length > 90);
+  if (pause) {   // Uhrzeit, damit man auch draussen weiss, wann es weitergeht
+    const um = meta.uhr > 0 ? 'Weiter um ' + new Date(meta.uhr).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '';
+    const zusatz = [um, s.frage].filter(Boolean).join('\n');
+    if (zusatz) frage.append(Object.assign(document.createElement('small'), { textContent: zusatz }));
+  }
 
   /* Was nebenbei läuft, kann anstelle der Aktivität gezeigt werden */
   const extra = NEBEN.find(x => meta[x.id] && meta[x.zeigen]);
   if (extra) { frage.hidden = true; beitrittsBuehne(false, {}); f.hidden = true; }
   const rahmen = $('aktivitaet');
-  const seite = !!extra || (laeuft && s.typ !== 'checkin');
+  const seite = !!extra || (laeuft && !!s.id);
   rahmen.hidden = !seite;
   if (seite) {
     const art = ARTEN[extra ? extra.typ : s.typ];
@@ -55,7 +63,7 @@ function zeichne() {
 
   /* Die Tools zeigen ihren QR-Code selbst; beim Check-in zeigt ihn diese Seite */
   const ecke = $('qr-ecke');
-  ecke.hidden = !(laeuft && s.typ === 'checkin' && qr && !extra);
+  ecke.hidden = !(laeuft && !s.id && qr && !extra);
   if (!ecke.hidden && ecke.dataset.code !== (meta.code || '-')) {
     ecke.dataset.code = meta.code || '-';
     const bild = qrBildFuer(mitLink(), 'zum Ablauf');
