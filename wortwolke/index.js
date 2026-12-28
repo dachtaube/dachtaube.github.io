@@ -277,6 +277,7 @@ function zeichneBeitraege() {
     );
   });
   zeichneWahl(zeilen);
+  $('wahl-hint').hidden = einst().modus === 'karten' || !liste.length;
   $('beitraege-zahl').textContent = liste.length ? '· ' + liste.length : '';
   $('beitraege-leer').hidden = liste.length > 0;
   $('alle-weg').hidden = liste.length === 0;
