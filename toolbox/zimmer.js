@@ -19,7 +19,7 @@
   try { kuerzel = localStorage.getItem(KUERZEL) || ''; } catch (e) {}
   let admin = false, zimmer = {}, plaene = {}, schulen = {};
   /* '' ist die erste Schule; ihre Daten liegen direkt an der Wurzel */
-  const SCHULE = 'zimmer-schule', ERSTE = 'Unsere Schule';
+  const SCHULE = 'zimmer-schule', ERSTE = 'PMS';
   let schule = '';
   try { schule = localStorage.getItem(SCHULE) || ''; } catch (e) {}
   function waehle(s) { schule = s; try { localStorage.setItem(SCHULE, s); } catch (e) {} }
