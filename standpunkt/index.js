@@ -21,6 +21,7 @@ const L = leitung({
     $('zeigen-btn').textContent = m.zeigen ? 'Ergebnis verbergen' : 'Ergebnis zeigen';
     $('runde-btn').hidden = zwei;
     $('runde-btn').disabled = !ersteRunde(liste).length;
+    zeichneBegruendungen(m, baum);
     $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === m.frist));
     $('frist-info').textContent = 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht.';
   },
@@ -57,13 +58,47 @@ $('frage').addEventListener('input', () => {
   }, 500);
 });
 
-$('zeigen-btn').addEventListener('click', () => L.setze({ zeigen: !L.meta.zeigen }));
-$('runde-btn').addEventListener('click', () => L.setze({ runde: 2, zeigen: false }));
+/* Liste der Begründungen: ein Klick zeigt eine am Beamer, ein zweiter blendet sie aus */
+function zeichneBegruendungen(m, baum) {
+  const an = m.begruendung === true;
+  $('warum-ja').setAttribute('aria-pressed', an);
+  $('warum-nein').setAttribute('aria-pressed', !an);
+  const liste = an && m.zeigen ? begruendungen(baum.punkte, m.runde) : [];
+  const n = an ? begruendungen(baum.punkte, m.runde).length : 0;
+  $('warum-hint').textContent = !an ? 'Freiwillig und anonym, höchstens 80 Zeichen.'
+    : liste.length ? 'Antippen zeigt sie am Beamer.'
+    : m.zeigen ? 'Noch keine Begründung.'
+    : n + (n === 1 ? ' Begründung' : ' Begründungen') + ', nach «Ergebnis zeigen» wählbar.';
+  const box = $('warum-liste');
+  box.hidden = !liste.length;
+  const fokus = document.activeElement?.dataset?.uid;
+  box.replaceChildren(...liste.map(x => {
+    const k = document.createElement('button');
+    k.type = 'button';
+    k.className = 'warum-zeile';
+    k.dataset.uid = x.uid;
+    k.setAttribute('aria-pressed', m.blase === x.uid);
+    const wo = document.createElement('small'), t = document.createElement('span');
+    wo.textContent = STAND_NAME(x.v);
+    t.textContent = x.text;
+    k.append(wo, t);
+    k.addEventListener('click', () => L.setze({ blase: L.meta.blase === x.uid ? null : x.uid }));
+    return k;
+  }));
+  if (fokus) box.querySelector('[data-uid="' + CSS.escape(fokus) + '"]')?.focus();
+}
+/* «blase» nur anfassen, wenn eine offen ist */
+const ohneBlase = werte => (L.meta.blase ? Object.assign(werte, { blase: null }) : werte);
+$('warum-ja').addEventListener('click', () => L.meta && L.setze({ begruendung: true }));
+$('warum-nein').addEventListener('click', () => L.meta && L.setze(ohneBlase({ begruendung: null })));
+
+$('zeigen-btn').addEventListener('click', () => L.setze(ohneBlase({ zeigen: !L.meta.zeigen })));
+$('runde-btn').addEventListener('click', () => L.setze(ohneBlase({ runde: 2, zeigen: false })));
 $('neu-btn').addEventListener('click', () => {
   if (!confirm('Alle Punkte löschen und mit der 1. Runde beginnen?')) return;
   const weg = {};
   for (const uid in L.baum.punkte || {}) weg['standpunkte/' + L.id + '/punkte/' + uid] = null;
-  L.setze({ runde: 1, zeigen: false }, weg);
+  L.setze(ohneBlase({ runde: 1, zeigen: false }), weg);
 });
 FRISTEN.forEach(([kurz, name, tage]) => {
   const b = document.createElement('button');

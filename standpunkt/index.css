@@ -147,3 +147,12 @@ body.beamer .lizenz{display:none}
 #titel,#frage{min-height:4.6rem}
 .enden-felder{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
 input[type=date]{font:700 var(--fs-text) var(--sans);color:var(--fg);background:var(--soft);min-height:2.8rem;width:100%;border:.14em solid var(--fg);border-radius:.45em;padding:0 .85em;color-scheme:dark}
+
+/* Begründungen: Auswahl mit Rahmen und Haken */
+#warum-liste{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem;max-height:18rem;overflow:auto}
+#warum-liste[hidden]{display:none}
+.warum-zeile{display:flex;align-items:center;gap:.7rem;text-align:left;font:inherit;color:inherit;background:transparent;border:2px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;cursor:pointer}
+.warum-zeile small{flex:none;width:5.4rem;font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.warum-zeile span{flex:1;min-width:0;overflow-wrap:anywhere}
+.warum-zeile[aria-pressed="true"]{border-color:var(--fg)}
+.warum-zeile[aria-pressed="true"]::after{content:'✓';flex:none;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:.8rem}

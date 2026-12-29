@@ -657,6 +657,12 @@
           "darstellung": {
             ".validate": "newData.val() === 'farbe' || newData.val() === 'dunkel' || newData.val() === 'weiss'"
           },
+          "begruendung": {
+            ".validate": "newData.isBoolean()"
+          },
+          "blase": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
           "qr": {
             ".validate": "newData.isBoolean()"
           },
@@ -685,6 +691,9 @@
             },
             "b": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 === 0 && (newData.val() === data.val() || root.child('standpunkte').child($w).child('meta').child('runde').val() === 2)"
+            },
+            "w": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
             },
             "$andere": {
               ".validate": false
