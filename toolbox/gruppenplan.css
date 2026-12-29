@@ -6,7 +6,7 @@
 #raster{position:relative}
 .tg-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* Besetzte Plätze werden durchsichtig: Fläche und Rahmen kommen aus der Zeichnung dahinter */
-body.tg:not(.bearbeiten) .zelle.platz.besetzt{background:transparent;color:var(--fg);border-color:transparent;margin:0;padding:.2em}
+body.tg:not(.bearbeiten) .zelle.platz.besetzt{background:transparent;color:var(--fg);border-color:transparent}
 body.tg:not(.bearbeiten) .zelle.platz.frei::after{opacity:.3}
 body.tg .zelle.platz{cursor:default}
 body.tg-malen .zelle.platz{cursor:crosshair}

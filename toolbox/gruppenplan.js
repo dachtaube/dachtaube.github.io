@@ -123,9 +123,9 @@ function tgRahmen() {
   const NS = 'http://www.w3.org/2000/svg';
   if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.classList.add('tg-svg'); svg.setAttribute('aria-hidden', 'true'); huelle.prepend(svg); }
   const t = k.tischgruppen, lp = document.body.classList.contains('sicht-lp');
-  const luecke = parseFloat(getComputedStyle(raster).columnGap) || 6;
-  const b = (raster.clientWidth - (k.spalten - 1) * luecke) / k.spalten, h = b * 2 / 3;
-  const rand = luecke * .35 + 1.5, innen = 2;
+  const b = raster.clientWidth / k.spalten, h = b * 2 / 3;
+  // Rahmen bleibt innerhalb der eigenen Plätze, damit sich Nachbargruppen nicht berühren
+  const rand = Math.max(2, Math.min(5, b * .045)), innen = rand + 1.5;
   // viewBox statt fester Grösse: die Zeichnung schrumpft beim Einpassen mit und hält den Plan nicht breit
   svg.setAttribute('viewBox', '0 0 ' + raster.clientWidth + ' ' + raster.clientHeight);
   svg.replaceChildren();
@@ -138,7 +138,7 @@ function tgRahmen() {
     if (!orte.length) return;
     const hat = new Set(orte.map(o => o.join()));
     const flaechen = [];
-    const flaeche = (r, c, nr, nc) => flaechen.push({ x: c * (b + luecke) + innen, y: r * (h + luecke) + innen, width: nc * b + (nc - 1) * luecke - 2 * innen, height: nr * h + (nr - 1) * luecke - 2 * innen });
+    const flaeche = (r, c, nr, nc) => flaechen.push({ x: c * b + innen, y: r * h + innen, width: nc * b - 2 * innen, height: nr * h - 2 * innen });
     orte.forEach(([r, c]) => {
       flaeche(r, c, 1, 1);
       const re = hat.has([r, c + 1].join()), un = hat.has([r + 1, c].join());
@@ -155,7 +155,7 @@ function tgRahmen() {
     const offen = new Set(hat);
     orte.forEach(([r, c]) => {
       if (!offen.has([r, c].join())) return;
-      marken.push({ i, x: c * (b + luecke), y: r * (h + luecke) });
+      marken.push({ i, x: c * b, y: r * h });
       const stapel = [[r, c]];
       offen.delete([r, c].join());
       while (stapel.length) {
