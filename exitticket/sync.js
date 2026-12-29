@@ -399,3 +399,17 @@ const teilnehmende = liste => new Set(liste.map(([, o]) => o.von)).size;
 /* Mindestzahl an Antworten, bevor Ergebnisse sichtbar werden (Schutz vor Rückschlüssen auf Einzelne) */
 const MINDEST_ANTWORTEN = [1, 3, 5];
 const STANDARD_MINDEST = 3;
+
+/* ── Antwort der Leitung («meta/antwort») ─────────────────── */
+const MAX_GESAGT = 200, MAX_DAMIT = 300;
+/* Alle Punkte in der Reihenfolge, in der sie angelegt wurden: [[key, {g, a, q, t}], …] */
+function antwortPunkte(meta) {
+  const p = (meta && meta.antwort && meta.antwort.paare) || {};
+  return Object.entries(p).filter(([, x]) => x && typeof x === 'object').sort((a, b) => (a[1].t || 0) - (b[1].t || 0) || (a[0] < b[0] ? -1 : 1));
+}
+/* Was der Beamer zeigt: Punkte mit Text, und welcher gerade dran ist */
+function antwortStand(meta) {
+  const punkte = antwortPunkte(meta).map(([, x]) => ({ g: bereinigeText(x.g), a: bereinigeText(x.a) })).filter(x => x.g || x.a);
+  const nr = Math.max(0, Math.min(punkte.length - 1, Math.floor(Number(meta && meta.antwort && meta.antwort.nr) || 0)));
+  return { punkte, nr, an: !!(meta && meta.antwort && meta.antwort.an) && punkte.length > 0 };
+}

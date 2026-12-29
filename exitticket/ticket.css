@@ -159,3 +159,22 @@ body.m-dunkel .frage-nr,body.m-dunkel .gruppe-kopf b{background:var(--akzent);co
 .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
 body.beamer .lizenz{display:none}
+
+/* Antwort der Leitung: Aussage oben, Antwort im dunklen Band */
+#antwort-buehne{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--grund);color:var(--fg);font-weight:700;overflow:hidden}
+.ab-kopf{display:flex;align-items:center;gap:.5rem;padding:clamp(1rem,4vh,2rem) clamp(1.2rem,4.4vw,4rem) 0;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(.8rem,1.4vw,1.4rem)}
+.ab-kopf i{width:2.6rem;height:.45rem;border-radius:9px;background:currentColor;opacity:.25}
+.ab-kopf i.an{opacity:1}
+.ab-kopf span{margin-left:.6rem}
+.ab-gesagt,.ab-damit{display:flex;flex-direction:column;justify-content:center;gap:1.6vh;padding:3vh clamp(1.2rem,4.4vw,4rem);min-height:0}
+.ab-gesagt{flex:1}
+.ab-damit{flex:1.15;background:#1c1c1c;color:#fff;padding-bottom:6vh}
+.ab-titel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(.8rem,1.4vw,1.4rem)}
+.ab-damit .ab-titel{color:#c4bbf6}
+#antwort-buehne p{margin:0;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.ab-gesagt p{font-size:clamp(1.6rem,4.2vw,4.6rem)}
+.ab-damit p{font-size:clamp(1.8rem,4.8vw,5.2rem)}
+.ab-gesagt p.lang{font-size:clamp(1.3rem,3vw,3.2rem)}
+.ab-damit p.lang{font-size:clamp(1.4rem,3.4vw,3.6rem)}
+body.m-dunkel .ab-damit{background:var(--akzent);color:#1c1c1c}
+body.m-dunkel .ab-damit .ab-titel{color:#1c1c1c}

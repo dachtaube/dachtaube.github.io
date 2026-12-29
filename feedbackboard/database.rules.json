@@ -304,6 +304,21 @@
           "texte": { ".validate": "newData.val() === 'zeigen' || newData.val() === 'stichwoerter' || newData.val() === 'aus'" },
           "qr": { ".validate": "newData.isBoolean()" },
           "darstellung": { ".validate": "newData.val() === 'lila' || newData.val() === 'dunkel' || newData.val() === 'weiss'" },
+          "antwort": {
+            "an": { ".validate": "newData.isBoolean()" },
+            "nr": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20" },
+            "paare": {
+              "$p": {
+                ".validate": "$p.matches(/^p[a-z0-9]{8}$/) && newData.hasChildren(['t'])",
+                "g": { ".validate": "newData.isString() && newData.val().length <= 200" },
+                "a": { ".validate": "newData.isString() && newData.val().length <= 300" },
+                "q": { ".validate": "newData.isString() && newData.val().length <= 40" },
+                "t": { ".validate": "newData.isNumber()" },
+                "$andere": { ".validate": false }
+              }
+            },
+            "$andere": { ".validate": false }
+          },
           "frist": { ".validate": "newData.isString() && newData.val().length <= 10" },
           "ablauf": { ".validate": "newData.isNumber()" },
           "code": { ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)" },

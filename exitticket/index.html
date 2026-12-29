@@ -160,6 +160,29 @@
         <div class="hint">PDF: Verteilung je Frage und alle sichtbaren Freitexte nach Stichwort. CSV: eine Zeile pro Antwort, ohne Kennung.</div>
       </div>
     </div>
+
+    <div class="glass" id="antwort-box" hidden>
+      <div class="karten-titel">Deine Antwort</div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Aus den Antworten wählen</span>
+        <div id="antwort-wahl"></div>
+        <button class="btn btn-sec btn-klein" id="antwort-eigen">＋ Eigener Punkt</button>
+      </div>
+      <div id="antwort-punkte"></div>
+      <div class="steuer-teil">
+        <span class="steuer-label">Auf dem Beamer</span>
+        <div class="presets">
+          <button class="preset" id="antwort-aus">Aus</button>
+          <button class="preset" id="antwort-an">Antwort zeigen</button>
+        </div>
+        <div class="zeile antwort-blaettern" id="antwort-blaettern">
+          <button class="btn btn-sec btn-klein" id="antwort-zurueck">← Zurück</button>
+          <button class="btn btn-sec btn-klein" id="antwort-weiter">Nächste Antwort →</button>
+          <b id="antwort-zahl"></b>
+        </div>
+        <div class="hint">Pfeiltasten blättern auch. Nur auf dem Beamer sichtbar.</div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -179,6 +202,7 @@
 <script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script src="../vorlage-teilen.js"></script>
+<script src="antwort.js"></script>
 <script src="index.js"></script>
 </body>
 </html>

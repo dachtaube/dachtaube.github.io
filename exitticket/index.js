@@ -338,6 +338,7 @@ function balkenZeile(name, n, nmax, farbe) {
 }
 
 function zeichneAuswertung() {
+  zeichneAntwort();
   $('auswertung-box').hidden = !ticketId;
   const box = $('auswertung');
   box.innerHTML = '';

@@ -200,6 +200,7 @@ function zeichneBeamer() {
   $('fuss').hidden = verborgen() || liste.length < mindest;
   flaeche.innerHTML = '';
   $('info').hidden = true;
+  if (zeichneAntwortBuehne()) { beitrittsBuehne(false, {}); zeigeQrEcke(false); qrEcke = m.qr !== false; return; }
   beitrittsBuehne(!liste.length && m.qr !== false && !beendet(), { titel: m.frage || 'Exit-Ticket', link: teilnahmeLink(), code: m.code, beschreibung: 'zum Exit-Ticket' });
   zeigeQrEcke(qrEcke);
   /* Warten: eine grosse Zahl und ein kurzer Satz, auch von hinten im Raum lesbar */
@@ -225,6 +226,33 @@ function zeichneBeamer() {
   /* Texte zuschneiden, bis alles auf die Fläche passt */
   flaeche.querySelectorAll('.gruppen').forEach(passeEin);
 }
+
+/* Antwort der Leitung: ein Punkt füllt die ganze Fläche */
+function zeichneAntwortBuehne() {
+  const s = antwortStand(daten.meta);
+  let b = $('antwort-buehne');
+  if (!s.an) { if (b) b.remove(); return false; }
+  if (!b) { b = el('div'); b.id = 'antwort-buehne'; document.body.appendChild(b); }
+  const p = s.punkte[s.nr];
+  const kopf = el('div', 'ab-kopf');
+  if (s.punkte.length > 1) s.punkte.forEach((_, i) => kopf.appendChild(el('i', i <= s.nr ? 'an' : '')));
+  kopf.appendChild(el('span', null, (daten.meta.frage || 'Exit-Ticket') + (s.punkte.length > 1 ? ' · ' + (s.nr + 1) + ' / ' + s.punkte.length : '')));
+  const teil = (klasse, titel, text) => {
+    const d = el('div', klasse);
+    d.append(el('span', 'ab-titel', titel), el('p', text.length > 110 ? 'lang' : '', klasse === 'ab-gesagt' ? '«' + text + '»' : text));
+    return d;
+  };
+  b.replaceChildren(kopf, p.g ? teil('ab-gesagt', 'Das habt ihr gesagt', p.g) : el('div', 'ab-gesagt'));
+  if (p.a) b.appendChild(teil('ab-damit', 'Das mache ich damit', p.a));
+  return true;
+}
+if (beamer) document.addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !$('antwort-buehne')) return;
+  e.preventDefault();
+  const k = new BroadcastChannel('ticket-antwort');
+  k.postMessage({ id: ticketId, schritt: e.key === 'ArrowRight' ? 1 : -1 });
+  k.close();
+});
 
 function zeichneAmpel(tafel, v) {
   tafel.appendChild(el('div', 'tafel-info', mz(v.anzahl, 'Antwort', 'Antworten')));

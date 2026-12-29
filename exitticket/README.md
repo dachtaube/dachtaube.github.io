@@ -1,5 +1,7 @@
 # Exit-Ticket
 
+**Deine Antwort** (`antwort.js`, `meta/antwort`): Freitexte auswählen und anpassen, je eine Antwort dazu schreiben; der Beamer zeigt Punkt für Punkt (Knöpfe oder Pfeiltasten).
+
 Zum Schluss der Lektion beantwortet die Klasse 2 bis 4 kurze Fragen auf dem eigenen Gerät. Die Leitung sieht die Auswertung im Kontrollzentrum und zeigt sie anonym und gruppiert auf dem Beamer.
 
 - `index.html` – Vorbereitung und Kontrollzentrum: Vorlage wählen, Thema und Fragen (Ampel, Skala 1–5, Freitext) bearbeiten, Exit-Ticket erstellen, QR-Code, Link, Beamer, Antworten abschliessen, Auswertung mit Moderation, Hell/Dunkel, automatisch löschen, Export (PDF, CSV), Steuerungs-Link, «Meine Exit-Tickets»
