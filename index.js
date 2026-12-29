@@ -55,11 +55,19 @@ function filtere() {
   raster.style.gridAutoRows = hoehe + 'px';
   kacheln.forEach(k => { k.hidden = !(k.dataset.gruppe || '').split(' ').includes(gruppe); });
 }
+function zeigeReiter(wahl) {
+  reiter.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === wahl)));
+  filtere();
+}
+/* Beim Zusammenstellen eines Ablaufs stehen zuerst wieder alle Kacheln da */
+document.getElementById('ablauf-knopf').addEventListener('click', () => {
+  zeigeReiter(reiter.querySelector('[data-zeige=""]'));
+  reiter.scrollLeft = 0;
+});
 reiter.addEventListener('click', e => {
   const wahl = e.target.closest('button');
   if (!wahl) return;
-  reiter.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === wahl)));
-  filtere();
+  zeigeReiter(wahl);
   wahl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 });
 reiter.addEventListener('scroll', mehrRechts, { passive: true });
