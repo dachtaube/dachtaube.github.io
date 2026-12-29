@@ -93,7 +93,26 @@ $('neue-runde').addEventListener('click', () => {
   if (!n) return toast('Es hat noch niemand eine Karte.');
   if (!confirm('Alle ' + n + ' Karten mit den Bestätigungen entfernen und neu beginnen?')) return;
   live.schreibe('spieler', null);
+  if (stand.meta.finale) setze({ finale: null });
 });
+$('schluss-ja').addEventListener('click', () => setze({ schlussrunde: true }));
+$('schluss-nein').addEventListener('click', () => setze({ schlussrunde: null, finale: null }));
+let schlussFolge = [];          // noch nicht gezeigte Treffer
+function zeigeTreffer(nr) {
+  if (!schlussFolge.length) {
+    const alle = schlussTreffer(stand);
+    const jetzt = stand.meta.finale;
+    schlussFolge = jetzt ? alle.filter(t => t.a !== jetzt.a) : alle;
+    nr = 1;
+    if (!schlussFolge.length) return toast('Noch keine Treffer.');
+  }
+  const von = nr + schlussFolge.length - 1;
+  setze({ finale: Object.assign(schlussFolge.shift(), { nr, von, auf: false }) });
+}
+$('schluss-start').addEventListener('click', () => { schlussFolge = []; zeigeTreffer(1); });
+$('schluss-weiter').addEventListener('click', () => stand.meta.finale && zeigeTreffer(stand.meta.finale.nr + 1));
+$('schluss-auf').addEventListener('click', () => stand.meta.finale && setze({ finale: Object.assign({}, stand.meta.finale, { auf: true }) }));
+$('schluss-ende').addEventListener('click', () => { schlussFolge = []; setze({ finale: null }); });
 BINGO_VORLAGEN.forEach(v => {
   const b = document.createElement('button');
   b.className = 'vorlage';
@@ -255,6 +274,8 @@ function zeichneEinstellungen() {
   $('qr-beamer-btn').querySelector('.ic').className = 'ic ' + (qrAn ? 'ic-auge-zu' : 'ic-auge');
   $('hell-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel');
   $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
+  $('schluss-ja').setAttribute('aria-pressed', m.schlussrunde === true);
+  $('schluss-nein').setAttribute('aria-pressed', m.schlussrunde !== true);
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   const f = FRISTEN.find(x => x.id === m.frist);
   $('frist-info').textContent = m.ablauf && f
@@ -302,6 +323,20 @@ function zeichneLive() {
     box.appendChild(r);
   });
   $('neue-runde').disabled = !w.personen;
+  const meta = stand.meta || {}, fi = meta.schlussrunde === true ? meta.finale : null;
+  $('schluss-teil').hidden = meta.schlussrunde !== true;
+  $('schluss-start').hidden = !!fi;
+  $('schluss-start').disabled = !w.summe;
+  $('schluss-auf').hidden = !fi;
+  $('schluss-auf').disabled = !!(fi && fi.auf);
+  $('schluss-weiter').hidden = !fi;
+  $('schluss-weiter').disabled = !!(fi && fi.nr >= fi.von);
+  $('schluss-ende').hidden = !fi;
+  $('schluss-stand').hidden = !fi;
+  if (fi) {
+    const text = (aussagenListe(meta).find(([i]) => i === fi.a) || [0, ''])[1];
+    $('schluss-stand').textContent = fi.nr + ' von ' + fi.von + ' · ' + aussageSatz(text) + (fi.auf ? ' · ' + fi.wer : '');
+  }
 }
 
 /* ── Erstellen und Teilen ─────────────────────────────────── */

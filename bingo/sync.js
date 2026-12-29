@@ -336,6 +336,18 @@ function kartenStand(s, groesse) {
   return { bestaetigt: feld.filter(Boolean).length, reihen, voll: feld.length > 0 && feld.every(Boolean) };
 }
 
+/* Schlussrunde: je bestätigter Aussage ein zufälliger Treffer, in zufälliger Reihenfolge */
+function schlussTreffer(baum) {
+  const nach = new Map();
+  spielerListe(baum).forEach(s => {
+    for (const a in s.treffer) {
+      if (!nach.has(a)) nach.set(a, []);
+      nach.get(a).push({ a: Number(a), wer: s.treffer[a], finder: s.kz });
+    }
+  });
+  return mischen(Array.from(nach.values(), l => l[zufall(l.length)]));
+}
+
 /* Zahlen für den Beamer und das Kontrollzentrum */
 function auswerten(baum) {
   const meta = (baum && baum.meta) || {};
