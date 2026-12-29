@@ -97,6 +97,10 @@ main{
 .reiter button{flex:none;min-height:2.8rem;padding:0 .1em;cursor:pointer;font:800 .85rem var(--sans);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;color:var(--fg);background:none;border:0;border-bottom:4px solid transparent}
 .reiter button:hover{border-bottom-color:color-mix(in srgb,var(--fg) 30%,transparent)}
 .reiter button[aria-pressed=true]{border-bottom-color:var(--fg)}
+/* «Alle» trägt einen Streifen in Kachelfarben, gedämpft, wenn eine andere Gruppe gewählt ist */
+.reiter button[data-zeige=""]{position:relative}
+.reiter button[data-zeige=""]::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,#23b2c6 0 20%,#f2b705 0 40%,#ef6f53 0 60%,#63b85c 0 80%,#a99bf0 0)}
+.reiter button[data-zeige=""][aria-pressed=false]::after{opacity:.55}
 .reiter button:focus-visible{outline:.15em solid var(--fg);outline-offset:-.15em}
 
 footer{width:100%;max-width:84rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7}
