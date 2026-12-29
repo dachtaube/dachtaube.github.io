@@ -191,7 +191,7 @@
         <div class="hint">Jede Person einmal, bis zum Zurücksetzen.</div>
       </div>
       <div class="unterteil" id="teil-gruppen">
-        <label for="gruppengroesse">Gruppen bilden</label>
+        <label>Gruppen</label>
         <div class="umschalter gp-nur-editor" role="group" aria-label="Art der Gruppen" style="margin-bottom:.8rem">
           <button data-art="zufall" class="aktiv">Zufallsgruppen</button>
           <button data-art="puzzle">Gruppenpuzzle</button>
@@ -201,24 +201,25 @@
           <label for="themen">Teilthemen · eines pro Zeile</label>
           <textarea id="themen" class="klein" placeholder="Verdunstung&#10;Wolken&#10;Niederschlag&#10;Abfluss" style="margin-bottom:.8rem;min-height:8rem"></textarea>
         </div>
-        <div class="umschalter gp-nur-editor" id="sn-wahl" role="group" aria-label="Wer kommt zusammen">
-          <button type="button" data-sn="0" class="aktiv">Ganz neu mischen</button>
-          <button type="button" data-sn="1">Sitznachbarn</button>
-        </div>
-        <div class="zeile" id="gruppen-zeile">
-          <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld nur-zufall" value="3">
-          <span class="einheit nur-zufall">pro Gruppe</span>
-          <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
-          <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
-          <button class="btn btn-sec btn-icon gruppen-druck" title="Gruppen drucken" aria-label="Gruppen drucken"><span data-ic="drucker"></span></button>
-        </div>
-        <div class="gm-kopf gp-nur-editor" id="gm-kopf">
-          <div class="umschalter" role="group" aria-label="Wie gemischt wird">
-            <button type="button" data-gm="frei">Frei mischen</button>
-            <button type="button" data-gm="neu">Neue Partner</button>
+        <div class="gr-raster gp-nur-editor" id="gruppen-zeile">
+          <span class="einheit nur-zufall">Wer mit wem</span>
+          <div class="nur-zufall">
+            <div class="umschalter" id="wer-wahl" role="group" aria-label="Wer mit wem">
+              <button type="button" data-wer="frei">Beliebig</button>
+              <button type="button" data-wer="neu">Neue Partner</button>
+              <button type="button" data-wer="sn">Sitznachbarn</button>
+            </div>
+            <div class="hint" id="sn-hint" hidden>Niemand wechselt den Platz. Die Gruppen erscheinen im Sitzplan.</div>
+            <div class="gm-kopf" id="gm-kopf">
+              <div class="hint"><span id="gm-stand"></span> <button type="button" class="gm-weg" id="gm-weg" hidden>Vergessen</button></div>
+              <div class="hint gm-fazit" id="gm-fazit" hidden></div>
+            </div>
           </div>
-          <div class="hint"><span id="gm-stand"></span> <button type="button" class="gm-weg" id="gm-weg" hidden>Vergessen</button></div>
-          <div class="hint gm-fazit" id="gm-fazit" hidden></div>
+          <label class="einheit nur-zufall" for="gruppengroesse">Pro Gruppe</label>
+          <div class="gr-los">
+            <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld nur-zufall" value="3">
+            <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
+          </div>
         </div>
         <div id="gp-ansicht" hidden>
           <div class="gp-karte" data-gp="experten">
@@ -243,10 +244,14 @@
         <div class="zeile gp-nur-editor" id="eigen-zeile" hidden>
           <button class="btn btn-sec" id="eigen-rest"><span data-ic="gruppe"></span>Rest zufällig verteilen</button>
           <button class="btn btn-sec btn-icon" id="eigen-leeren" title="Gruppen leeren" aria-label="Gruppen leeren"><span data-ic="zurueck"></span></button>
-          <button class="btn btn-sec btn-icon gruppen-druck" title="Gruppen drucken" aria-label="Gruppen drucken"><span data-ic="drucker"></span></button>
-          <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
         </div>
-        <div class="zeile gp-nur-editor"><button type="button" class="btn btn-sec" id="tg-verteilen"><span data-ic="tisch-h"></span>Im Sitzplan verteilen</button></div>
+        <div class="zeile gp-nur-editor" id="ergebnis-zeile">
+          <button type="button" class="btn btn-sec" id="tg-verteilen"><span data-ic="tisch-h"></span>Im Sitzplan verteilen</button>
+          <span class="gr-zeigen">
+            <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Gruppen auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
+            <button class="btn btn-sec btn-icon gruppen-druck" title="Gruppen drucken" aria-label="Gruppen drucken"><span data-ic="drucker"></span></button>
+          </span>
+        </div>
         <div class="hint" id="gruppen-hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
       </div>
     </div>

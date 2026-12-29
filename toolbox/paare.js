@@ -86,9 +86,10 @@ function merkeRunde() {
 }
 function zeigeGedaechtnis() {
   const k = kl(), m = k.gedaechtnis, zufall = k.gruppenArt === 'zufall';
-  $('gm-kopf').hidden = !zufall;
-  document.querySelectorAll('[data-gm]').forEach(b => {
-    const an = (b.dataset.gm === 'neu') === m.neu;
+  $('gm-kopf').hidden = !zufall || k.sitznachbarn || !m.neu;
+  const wer = k.sitznachbarn ? 'sn' : m.neu ? 'neu' : 'frei';
+  document.querySelectorAll('[data-wer]').forEach(b => {
+    const an = b.dataset.wer === wer;
     b.classList.toggle('aktiv', an);
     b.setAttribute('aria-pressed', an);
   });
@@ -105,10 +106,6 @@ function zeigeGedaechtnis() {
 }
 // Erst nach index.js (dort stehen $ und die Daten)
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('[data-gm]').forEach(b => b.addEventListener('click', () => {
-    kl().gedaechtnis.neu = b.dataset.gm === 'neu';
-    speichere(); zeigeGedaechtnis();
-  }));
   $('gm-weg').addEventListener('click', () => {
     if (!confirm('Alle gemerkten Runden dieser Liste vergessen?')) return;
     kl().gedaechtnis.runden = [];

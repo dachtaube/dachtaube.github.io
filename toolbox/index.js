@@ -1475,13 +1475,11 @@ function zeigeGruppenArt() {
   $('zeit-stamm').value = k.zeitStamm;
   $('gruppen-hint').textContent = eigen ? 'Gruppe antippen, dann Namen antippen. Ziehen geht auch.' : puzzle ? '«Nicht nebeneinander» gilt für Stamm- und Expertengruppen, «Am selben Tisch» für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
   const sn = k.gruppenArt === 'zufall' && k.sitznachbarn;
-  $('sn-wahl').hidden = k.gruppenArt !== 'zufall';
-  $('sn-wahl').querySelectorAll('[data-sn]').forEach(b => b.classList.toggle('aktiv', (b.dataset.sn === '1') === sn));
+  $('sn-hint').hidden = !sn;
   $('tg-verteilen').hidden = puzzle || sn;
   if (sn) $('gruppen-hint').textContent = 'Wer nah beieinander sitzt, kommt zusammen. Niemand muss den Platz wechseln.';
   gmRunde = null;
   zeigeGedaechtnis();
-  $('gm-kopf').classList.toggle('tg-aus', sn);
   zeigePuzzle();
 }
 function zeigePuzzle() {

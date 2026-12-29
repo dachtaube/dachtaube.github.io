@@ -214,10 +214,11 @@ $('tg-fertig').addEventListener('click', () => { tgMalen = false; zeichne(); });
 $('tg-aendern').addEventListener('click', () => { tgMalen = true; tgGruppe = tgNaechste(kl().tischgruppen, 0); zeichne(); });
 $('tg-leeren').addEventListener('click', () => { kl().tischgruppen.sitz = {}; tgGruppe = 0; speichere(); zeichne(); });
 $('tg-verteilen').addEventListener('click', tgStarte);
-$('sn-wahl').addEventListener('click', e => {
-  const b = e.target.closest('[data-sn]');
+$('wer-wahl').addEventListener('click', e => {
+  const b = e.target.closest('[data-wer]');
   if (!b) return;
-  kl().sitznachbarn = b.dataset.sn === '1';
+  kl().sitznachbarn = b.dataset.wer === 'sn';
+  if (!kl().sitznachbarn) kl().gedaechtnis.neu = b.dataset.wer === 'neu';
   speichere(); zeigeGruppenArt();
 });
 new ResizeObserver(tgRahmen).observe($('raster'));

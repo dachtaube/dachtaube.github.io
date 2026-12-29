@@ -1,7 +1,16 @@
 /* Gruppen im Sitzplan */
-#sn-wahl{margin-bottom:.8rem}
-#gm-kopf.tg-aus{display:none}
-#tg-verteilen{margin-top:.8rem}
+/* Gruppen bilden: Beschriftung links, Wahl rechts */
+.gr-raster{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem 1rem;align-items:start}
+.gr-raster > .einheit{margin:0;line-height:2.8rem}
+.gr-raster .gm-kopf{margin-top:0}
+.gr-raster .hint{margin-top:.4rem}
+#wer-wahl{flex-wrap:wrap;max-width:100%}
+.gr-los{display:flex;flex-wrap:wrap;gap:.6rem}
+.gr-zeigen{display:flex;gap:.4rem}
+#ergebnis-zeile{margin-top:.9rem;gap:.4rem}
+/* Beamer, Drucken und Verteilen erst, wenn es Gruppen gibt */
+#gruppen:empty ~ #ergebnis-zeile{display:none}
+@media (max-width:30rem){.gr-raster{grid-template-columns:1fr;gap:.3rem}.gr-raster > .einheit{line-height:1.6}.gr-raster > .einheit:not(:first-child){margin-top:.6rem}}
 #raster-huelle{position:relative}
 #raster{position:relative}
 .tg-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
