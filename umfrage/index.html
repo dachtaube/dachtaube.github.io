@@ -25,6 +25,12 @@
 
 <main>
   <div class="spalte">
+    <div class="glass" id="fragen-box" hidden>
+      <div class="karten-titel">Fragen <span id="fragen-zahl"></span></div>
+      <div id="fragen"></div>
+      <div class="hint" id="fragen-hint"></div>
+    </div>
+
     <div class="glass">
       <div class="karten-titel">Art der Frage</div>
       <div class="presets">
@@ -38,6 +44,7 @@
     <div class="glass">
       <div class="karten-titel">Frage</div>
       <textarea id="frage" rows="2" maxlength="200" placeholder="z. B. Wohin geht der Ausflug?"></textarea>
+      <div class="zeile" id="frage-neu-teil" style="margin-top:.8rem"><button class="btn btn-sec btn-klein" id="frage-neu">＋ Weitere Frage</button></div>
     </div>
 
     <div class="glass" id="skala-box" hidden>
@@ -138,6 +145,14 @@
 
     <div class="glass" id="steuerung" hidden>
       <div class="karten-titel">Live-Steuerung</div>
+      <div class="steuer-teil" id="weiter-teil" hidden>
+        <span class="steuer-label" id="weiter-stand"></span>
+        <div class="zeile">
+          <button class="btn btn-sec" id="frage-zurueck">Zurück</button>
+          <button class="btn btn-link" id="frage-weiter">Nächste Frage</button>
+        </div>
+        <div class="hint">Beamer und Geräte wechseln von selbst. Code und QR-Code bleiben gleich.</div>
+      </div>
       <div class="steuer-teil">
         <span class="steuer-label">Abstimmung</span>
         <div class="presets">
