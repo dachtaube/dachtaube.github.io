@@ -236,12 +236,12 @@ function einpassen() {
 /* ── QR-Code und Kurzcode ─────────────────────────────────── */
 const teilnahmeLink = () => raumLink(new URL('frage.html?w=' + wandId, location.href).href);
 
-function qrBild(px) { return qrBildFuer(teilnahmeLink(), 'zur Fragenwand'); }
+function qrBild() { return qrBildFuer(teilnahmeLink(), 'zur Fragenwand'); }
 
 function zeigeQrEcke(an) {
   qrEcke = an;
   const e = $('qr-ecke');
-  if (an && !e.firstChild) { const img = qrBild(480); img.addEventListener('load', () => zeigeQrEcke(qrEcke)); e.appendChild(img); }
+  if (an && !e.firstChild) { const img = qrBild(); img.addEventListener('load', () => zeigeQrEcke(qrEcke)); e.appendChild(img); }
   /* Kurzcode unter dem QR-Code, für den Beitritt am Laptop */
   const code = daten.meta && daten.meta.code;
   let el = e.querySelector('.eck-code');
@@ -260,7 +260,7 @@ function zeigeQrEcke(an) {
 function zeigeGross() {
   $('overlay-titel').textContent = (daten.meta && daten.meta.titel) || 'Fragenwand';
   $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(800));
+  $('overlay-bild').appendChild(qrBild());
   $('overlay-link').textContent = teilnahmeLink();
   const code = daten.meta && daten.meta.code;
   $('overlay').classList.toggle('mit-code', !!code);

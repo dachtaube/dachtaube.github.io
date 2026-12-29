@@ -16,7 +16,7 @@ $('titel').addEventListener('input', titelGeaendert);
 $('karten').addEventListener('input', kartenGeaendert);
 $('karten').addEventListener('blur', () => { if (duellId && stand.meta && !$('karten').readOnly) $('karten').value = kartenAlsText(kartenListe(stand.meta).map(([, c]) => c)); });
 $('erstellen-btn').addEventListener('click', erstelle);
-$('kopieren-btn').addEventListener('click', kopiere);
+$('kopieren-btn').addEventListener('click', () => kopiereLink(duellLink(duellId)));
 $('ueben-btn').addEventListener('click', kopiereUeben);
 $('gross-btn').addEventListener('click', zeigeGross);
 $('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
@@ -303,6 +303,7 @@ function kartenGeaendert() {
 
 function zeichneEinstellungen() {
   const m = einst();
+  if (!m) return;   // laufendes Duell, das noch lädt
   const modus = MODI[m.modus] ? m.modus : STANDARD_MODUS;
   const teams = m.teams >= 2 && m.teams <= 6 ? m.teams : STANDARD_TEAMS;
   const anzahl = ANZAHLEN.includes(m.anzahl) ? m.anzahl : STANDARD_ANZAHL;
@@ -681,45 +682,23 @@ function zeigeTeilen() {
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
-  $('qr-bild').appendChild(qrBild(link));
+  $('qr-bild').appendChild(qrBildFuer(link, 'zum Lernkarten-Duell'));
   zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
 function zeigeCode() {
   const code = duellId && stand.meta && stand.meta.code;
-  $('code-feld').hidden = !code;
-  if (!code) return;
-  $('code-wert').textContent = code;
-  $('code-adresse').textContent = kurzcodeAdresse();
-  merkeDuellCode(duellId, code);
+  if (zeigeKurzcode(code)) merkeDuellCode(duellId, code);
 }
-
-function zeigeOverlayCode(code) {
-  const e = $('overlay-code');
-  e.hidden = !code;
-  $('overlay').classList.toggle('mit-code', !!code);
-  if (!code) return;
-  e.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = code;
-  e.append('Code auf ' + kurzcodeAdresse(), b);
-}
-
-function qrBild(link) { return qrBildFuer(link, 'zum Lernkarten-Duell'); }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('titel').value.trim() || 'Lernkarten-Duell';
-  $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(duellLink(duellId)));
-  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
-  $('overlay').classList.add('offen');
+  zeigeOverlay({
+    titel: $('titel').value.trim() || 'Lernkarten-Duell', link: duellLink(duellId),
+    code: stand.meta && stand.meta.code, beschreibung: 'zum Lernkarten-Duell'
+  });
 }
 
-async function kopiere() {
-  try { await navigator.clipboard.writeText(duellLink(duellId)); toast('Link kopiert.'); }
-  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
-}
 async function kopiereUeben() {
   try { await navigator.clipboard.writeText(uebenLink(duellId)); toast('Übungslink kopiert.'); }
   catch (e) { prompt('Übungslink:', uebenLink(duellId)); }
@@ -733,12 +712,9 @@ function oeffneBeamer() {
 }
 
 /* Frist ab jetzt neu setzen */
-async function setzeFrist(f, still) {
+function setzeFrist(f, still) {
   if (!duellId) return;
-  const ablauf = f.ms ? Date.now() + f.ms : null;
-  try {
-    await schreibeWurzel({ ['duelle/' + duellId + '/meta/frist']: f.id, ['duelle/' + duellId + '/meta/ablauf']: ablauf, ['duell-ablauf/' + duellId]: ablauf });
-  } catch (e) { if (!still) toast('Nicht gespeichert (' + e.message + ').'); }
+  return speichereFrist(f, 'duelle/' + duellId, 'duell-ablauf/' + duellId, still);
 }
 
 /* Beim Öffnen im Kontrollzentrum beginnt die Frist neu (höchstens einmal am Tag) */
@@ -748,17 +724,11 @@ function verlaengere() {
   if (f && f.ms && m.ablauf && Date.now() + f.ms - m.ablauf > 864e5) setzeFrist(f, true);
 }
 
-async function kopiereLeitungsLink() {
-  let k = schluesselVon(duellId);
-  if (!k) {
-    k = neueId(24);
-    try { await schreibeWurzel({ ['duell-geheim/' + duellId]: k }); }
-    catch (e) { return toast('Für dieses Duell lässt sich hier kein Steuerungs-Link erstellen.'); }
-    merkeDuell(duellId, stand.meta && stand.meta.titel, k);
-  }
-  const link = new URL('./#d=' + duellId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+function kopiereLeitungsLink() {
+  return kopiereSteuerung({
+    schluessel: schluesselVon(duellId), geheim: 'duell-geheim/' + duellId,
+    merke: k => merkeDuell(duellId, stand.meta && stand.meta.titel, k), anker: 'd=' + duellId, sache: 'dieses Duell'
+  });
 }
 
 /* ── Export ────────────────────────────────────────────────── */

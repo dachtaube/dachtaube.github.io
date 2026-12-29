@@ -24,7 +24,7 @@ ANZAHLEN.forEach(n => {
   $('anzahl').appendChild(b);
 });
 $('erstellen-btn').addEventListener('click', erstelle);
-$('kopieren-btn').addEventListener('click', kopiere);
+$('kopieren-btn').addEventListener('click', () => kopiereLink(wolkeLink(wolkeId)));
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
@@ -362,49 +362,21 @@ function zeigeTeilen() {
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
-  $('qr-bild').appendChild(qrBild(link, 300));
+  $('qr-bild').appendChild(qrBildFuer(link, 'zur Wortwolke'));
   zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
 function zeigeCode() {
   const code = wolkeId && stand.meta && stand.meta.code;
-  $('code-feld').hidden = !code;
-  if (!code) return;
-  $('code-wert').textContent = code;
-  $('code-adresse').textContent = kurzcodeAdresse();
-  merkeWolkeCode(wolkeId, code);
-}
-
-function zeigeOverlayCode(code) {
-  const el = $('overlay-code');
-  el.hidden = !code;
-  $('overlay').classList.toggle('mit-code', !!code);
-  if (!code) return;
-  el.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = code;
-  el.append('Code auf ' + kurzcodeAdresse(), b);
-}
-
-function qrBild(link, px) {
-  const img = new Image();
-  img.alt = 'QR-Code zur Wortwolke';
-  img.src = qrDatenUrl(link);
-  return img;
+  if (zeigeKurzcode(code)) merkeWolkeCode(wolkeId, code);
 }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('frage').value.trim() || 'Wortwolke';
-  $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(wolkeLink(wolkeId), 800));
-  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
-  $('overlay').classList.add('offen');
-}
-
-async function kopiere() {
-  try { await navigator.clipboard.writeText(wolkeLink(wolkeId)); toast('Link kopiert.'); }
-  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+  zeigeOverlay({
+    titel: $('frage').value.trim() || 'Wortwolke', link: wolkeLink(wolkeId),
+    code: stand.meta && stand.meta.code, beschreibung: 'zur Wortwolke'
+  });
 }
 
 function oeffneBeamer() {
@@ -413,25 +385,16 @@ function oeffneBeamer() {
   else w.focus();
 }
 
-async function setzeFrist(f) {
+function setzeFrist(f) {
   if (!wolkeId) return;
-  const ablauf = f.ms ? Date.now() + f.ms : null;
-  try {
-    await schreibeWurzel({ ['wolken/' + wolkeId + '/meta/frist']: f.id, ['wolken/' + wolkeId + '/meta/ablauf']: ablauf, ['wolke-ablauf/' + wolkeId]: ablauf });
-  } catch (e) { toast('Nicht gespeichert (' + e.message + ').'); }
+  return speichereFrist(f, 'wolken/' + wolkeId, 'wolke-ablauf/' + wolkeId);
 }
 
-async function kopiereLeitungsLink() {
-  let k = schluesselVon(wolkeId);
-  if (!k) {
-    k = neueId(24);
-    try { await schreibeWurzel({ ['wolke-geheim/' + wolkeId]: k }); }
-    catch (e) { return toast('Für diese Wortwolke lässt sich hier kein Steuerungs-Link erstellen.'); }
-    merkeWolke(wolkeId, stand.meta && stand.meta.frage, k);
-  }
-  const link = new URL('./#w=' + wolkeId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+function kopiereLeitungsLink() {
+  return kopiereSteuerung({
+    schluessel: schluesselVon(wolkeId), geheim: 'wolke-geheim/' + wolkeId,
+    merke: k => merkeWolke(wolkeId, stand.meta && stand.meta.frage, k), anker: 'w=' + wolkeId, sache: 'diese Wortwolke'
+  });
 }
 
 /* ── Export ────────────────────────────────────────────────── */

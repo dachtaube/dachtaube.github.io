@@ -30,7 +30,7 @@ $('minus-nein').addEventListener('click', () => setze({ abstimmen: true, minus: 
 $('minus-ja').addEventListener('click', () => setze({ abstimmen: true, minus: true }));
 
 $('erstellen-btn').addEventListener('click', erstelle);
-$('kopieren-btn').addEventListener('click', kopiere);
+$('kopieren-btn').addEventListener('click', () => kopiereLink(wandLink(wandId)));
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
@@ -456,49 +456,21 @@ function zeigeTeilen() {
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
-  $('qr-bild').appendChild(qrBild(link, 300));
+  $('qr-bild').appendChild(qrBildFuer(link, 'zur Fragenwand'));
   zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
 function zeigeCode() {
   const code = wandId && stand.meta && stand.meta.code;
-  $('code-feld').hidden = !code;
-  if (!code) return;
-  $('code-wert').textContent = code;
-  $('code-adresse').textContent = kurzcodeAdresse();
-  merkeWandCode(wandId, code);
-}
-
-function zeigeOverlayCode(code) {
-  const el = $('overlay-code');
-  el.hidden = !code;
-  $('overlay').classList.toggle('mit-code', !!code);
-  if (!code) return;
-  el.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = code;
-  el.append('Code auf ' + kurzcodeAdresse(), b);
-}
-
-function qrBild(link, px) {
-  const img = new Image();
-  img.alt = 'QR-Code zur Fragenwand';
-  img.src = qrDatenUrl(link);
-  return img;
+  if (zeigeKurzcode(code)) merkeWandCode(wandId, code);
 }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('titel').value.trim() || 'Fragenwand';
-  $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(wandLink(wandId), 800));
-  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
-  $('overlay').classList.add('offen');
-}
-
-async function kopiere() {
-  try { await navigator.clipboard.writeText(wandLink(wandId)); toast('Link kopiert.'); }
-  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+  zeigeOverlay({
+    titel: $('titel').value.trim() || 'Fragenwand', link: wandLink(wandId),
+    code: stand.meta && stand.meta.code, beschreibung: 'zur Fragenwand'
+  });
 }
 
 function oeffneBeamer() {
@@ -509,12 +481,9 @@ function oeffneBeamer() {
 }
 
 /* Frist ab jetzt neu setzen */
-async function setzeFrist(f, still) {
+function setzeFrist(f, still) {
   if (!wandId) return;
-  const ablauf = f.ms ? Date.now() + f.ms : null;
-  try {
-    await schreibeWurzel({ ['waende/' + wandId + '/meta/frist']: f.id, ['waende/' + wandId + '/meta/ablauf']: ablauf, ['wand-ablauf/' + wandId]: ablauf });
-  } catch (e) { if (!still) toast('Nicht gespeichert (' + e.message + ').'); }
+  return speichereFrist(f, 'waende/' + wandId, 'wand-ablauf/' + wandId, still);
 }
 
 /* Beim Öffnen im Kontrollzentrum beginnt die Frist neu (höchstens einmal am Tag) */
@@ -524,17 +493,11 @@ function verlaengere() {
   if (f && f.ms && m.ablauf && Date.now() + f.ms - m.ablauf > 864e5) setzeFrist(f, true);
 }
 
-async function kopiereLeitungsLink() {
-  let k = schluesselVon(wandId);
-  if (!k) {
-    k = neueId(24);
-    try { await schreibeWurzel({ ['wand-geheim/' + wandId]: k }); }
-    catch (e) { return toast('Für diese Fragenwand lässt sich hier kein Steuerungs-Link erstellen.'); }
-    merkeWand(wandId, stand.meta && stand.meta.titel, k);
-  }
-  const link = new URL('./#w=' + wandId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+function kopiereLeitungsLink() {
+  return kopiereSteuerung({
+    schluessel: schluesselVon(wandId), geheim: 'wand-geheim/' + wandId,
+    merke: k => merkeWand(wandId, stand.meta && stand.meta.titel, k), anker: 'w=' + wandId, sache: 'diese Fragenwand'
+  });
 }
 
 /* ── Meine Fragenwände ────────────────────────────────────── */

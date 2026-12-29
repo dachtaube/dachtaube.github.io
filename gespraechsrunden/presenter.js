@@ -557,7 +557,7 @@ function b64u(bytes) {
 function zeigeGross() {
   if (!aktuellerLink) return toast('Es gibt noch keinen Link.');
   $('overlay-titel').textContent = lesen().titel || 'Partnerinterview';
-  $('overlay-bild').innerHTML = qrBild(aktuellerLink, 1000);
+  $('overlay-bild').innerHTML = qrBild(aktuellerLink);
   $('overlay').classList.add('offen');
 }
 

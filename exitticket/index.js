@@ -37,7 +37,7 @@ Object.entries(VORLAGEN).forEach(([id, v]) => {
   $('vorlagen').appendChild(b);
 });
 $('erstellen-btn').addEventListener('click', erstelle);
-$('kopieren-btn').addEventListener('click', kopiere);
+$('kopieren-btn').addEventListener('click', () => kopiereLink(ticketLink(ticketId)));
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
@@ -460,44 +460,21 @@ function zeigeTeilen() {
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
-  $('qr-bild').appendChild(qrBild(link));
+  $('qr-bild').appendChild(qrBildFuer(link, 'zum Exit-Ticket'));
   zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
 function zeigeCode() {
   const code = ticketId && stand.meta && stand.meta.code;
-  $('code-feld').hidden = !code;
-  if (!code) return;
-  $('code-wert').textContent = code;
-  $('code-adresse').textContent = kurzcodeAdresse();
-  merkeTicketCode(ticketId, code);
+  if (zeigeKurzcode(code)) merkeTicketCode(ticketId, code);
 }
-
-function zeigeOverlayCode(code) {
-  const el = $('overlay-code');
-  el.hidden = !code;
-  $('overlay').classList.toggle('mit-code', !!code);
-  if (!code) return;
-  el.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = code;
-  el.append('Code auf ' + kurzcodeAdresse(), b);
-}
-
-function qrBild(link) { return qrBildFuer(link, 'zum Exit-Ticket'); }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('titel').value.trim() || 'Exit-Ticket';
-  $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(ticketLink(ticketId)));
-  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
-  $('overlay').classList.add('offen');
-}
-
-async function kopiere() {
-  try { await navigator.clipboard.writeText(ticketLink(ticketId)); toast('Link kopiert.'); }
-  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+  zeigeOverlay({
+    titel: $('titel').value.trim() || 'Exit-Ticket', link: ticketLink(ticketId),
+    code: stand.meta && stand.meta.code, beschreibung: 'zum Exit-Ticket'
+  });
 }
 
 function oeffneBeamer() {
@@ -506,25 +483,16 @@ function oeffneBeamer() {
   else w.focus();
 }
 
-async function setzeFrist(f) {
+function setzeFrist(f) {
   if (!ticketId) return;
-  const ablauf = f.ms ? Date.now() + f.ms : null;
-  try {
-    await schreibeWurzel({ ['tickets/' + ticketId + '/meta/frist']: f.id, ['tickets/' + ticketId + '/meta/ablauf']: ablauf, ['ticket-ablauf/' + ticketId]: ablauf });
-  } catch (e) { toast('Nicht gespeichert (' + e.message + ').'); }
+  return speichereFrist(f, 'tickets/' + ticketId, 'ticket-ablauf/' + ticketId);
 }
 
-async function kopiereLeitungsLink() {
-  let k = schluesselVon(ticketId);
-  if (!k) {
-    k = neueId(24);
-    try { await schreibeWurzel({ ['ticket-geheim/' + ticketId]: k }); }
-    catch (e) { return toast('Für dieses Exit-Ticket lässt sich hier kein Steuerungs-Link erstellen.'); }
-    merkeTicket(ticketId, stand.meta && stand.meta.frage, k);
-  }
-  const link = new URL('./#t=' + ticketId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+function kopiereLeitungsLink() {
+  return kopiereSteuerung({
+    schluessel: schluesselVon(ticketId), geheim: 'ticket-geheim/' + ticketId,
+    merke: k => merkeTicket(ticketId, stand.meta && stand.meta.frage, k), anker: 't=' + ticketId, sache: 'dieses Exit-Ticket'
+  });
 }
 
 /* ── Export ────────────────────────────────────────────────── */

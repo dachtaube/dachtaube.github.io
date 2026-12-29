@@ -22,7 +22,7 @@ $('g16').addEventListener('click', () => entwurfSetze({ groesse: 16 }));
 $('mehrfach-ja').addEventListener('click', () => setze({ mehrfach: true }));
 $('mehrfach-nein').addEventListener('click', () => setze({ mehrfach: false }));
 $('erstellen-btn').addEventListener('click', erstelle);
-$('kopieren-btn').addEventListener('click', kopiere);
+$('kopieren-btn').addEventListener('click', () => kopiereLink(bingoLink(bingoId)));
 $('gross-btn').addEventListener('click', zeigeGross);
 $('bingo-neu').addEventListener('click', () => { if (!bingoId) { $('titel').focus(); return toast('Du bist schon bei einem neuen Bingo.'); } location.hash = ''; });
 $('auswahl').addEventListener('change', () => { location.hash = $('auswahl').value ? 'b=' + $('auswahl').value : ''; });
@@ -394,44 +394,21 @@ function zeigeTeilen() {
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
-  $('qr-bild').appendChild(qrBild(link));
+  $('qr-bild').appendChild(qrBildFuer(link, 'zum Bingo'));
   zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
 function zeigeCode() {
   const code = bingoId && stand.meta && stand.meta.code;
-  $('code-feld').hidden = !code;
-  if (!code) return;
-  $('code-wert').textContent = code;
-  $('code-adresse').textContent = kurzcodeAdresse();
-  merkeBingoCode(bingoId, code);
+  if (zeigeKurzcode(code)) merkeBingoCode(bingoId, code);
 }
-
-function zeigeOverlayCode(code) {
-  const el = $('overlay-code');
-  el.hidden = !code;
-  $('overlay').classList.toggle('mit-code', !!code);
-  if (!code) return;
-  el.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = code;
-  el.append('Code auf ' + kurzcodeAdresse(), b);
-}
-
-function qrBild(link) { return qrBildFuer(link, 'zum Bingo'); }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('titel').value.trim() || 'Eisbrecher-Bingo';
-  $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(bingoLink(bingoId)));
-  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
-  $('overlay').classList.add('offen');
-}
-
-async function kopiere() {
-  try { await navigator.clipboard.writeText(bingoLink(bingoId)); toast('Link kopiert.'); }
-  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+  zeigeOverlay({
+    titel: $('titel').value.trim() || 'Eisbrecher-Bingo', link: bingoLink(bingoId),
+    code: stand.meta && stand.meta.code, beschreibung: 'zum Bingo'
+  });
 }
 
 function oeffneBeamer() {
@@ -442,12 +419,9 @@ function oeffneBeamer() {
 }
 
 /* Frist ab jetzt neu setzen */
-async function setzeFrist(f, still) {
+function setzeFrist(f, still) {
   if (!bingoId) return;
-  const ablauf = f.ms ? Date.now() + f.ms : null;
-  try {
-    await schreibeWurzel({ ['bingos/' + bingoId + '/meta/frist']: f.id, ['bingos/' + bingoId + '/meta/ablauf']: ablauf, ['bingo-ablauf/' + bingoId]: ablauf });
-  } catch (e) { if (!still) toast('Nicht gespeichert (' + e.message + ').'); }
+  return speichereFrist(f, 'bingos/' + bingoId, 'bingo-ablauf/' + bingoId, still);
 }
 
 /* Beim Öffnen im Kontrollzentrum beginnt die Frist neu (höchstens einmal am Tag) */
@@ -457,17 +431,11 @@ function verlaengere() {
   if (f && f.ms && m.ablauf && Date.now() + f.ms - m.ablauf > 864e5) setzeFrist(f, true);
 }
 
-async function kopiereLeitungsLink() {
-  let k = schluesselVon(bingoId);
-  if (!k) {
-    k = neueId(24);
-    try { await schreibeWurzel({ ['bingo-geheim/' + bingoId]: k }); }
-    catch (e) { return toast('Für dieses Bingo lässt sich hier kein Steuerungs-Link erstellen.'); }
-    merkeBingo(bingoId, stand.meta && stand.meta.titel, k);
-  }
-  const link = new URL('./#b=' + bingoId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+function kopiereLeitungsLink() {
+  return kopiereSteuerung({
+    schluessel: schluesselVon(bingoId), geheim: 'bingo-geheim/' + bingoId,
+    merke: k => merkeBingo(bingoId, stand.meta && stand.meta.titel, k), anker: 'b=' + bingoId, sache: 'dieses Bingo'
+  });
 }
 
 /* ── Auswahl «Meine Bingos» ───────────────────────────────── */

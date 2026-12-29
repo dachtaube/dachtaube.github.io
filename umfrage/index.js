@@ -71,7 +71,7 @@ PUNKTE.forEach(n => {
   $('punkte').appendChild(b);
 });
 $('erstellen-btn').addEventListener('click', erstelle);
-$('kopieren-btn').addEventListener('click', kopiere);
+$('kopieren-btn').addEventListener('click', () => kopiereLink(umfrageLink(umfrageId)));
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
@@ -543,49 +543,21 @@ function zeigeTeilen() {
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
-  $('qr-bild').appendChild(qrBild(link, 300));
+  $('qr-bild').appendChild(qrBildFuer(link, 'zur Umfrage'));
   zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
 function zeigeCode() {
   const code = umfrageId && stand.meta && stand.meta.code;
-  $('code-feld').hidden = !code;
-  if (!code) return;
-  $('code-wert').textContent = code;
-  $('code-adresse').textContent = kurzcodeAdresse();
-  merkeUmfrageCode(umfrageId, code);
-}
-
-function zeigeOverlayCode(code) {
-  const el = $('overlay-code');
-  el.hidden = !code;
-  $('overlay').classList.toggle('mit-code', !!code);
-  if (!code) return;
-  el.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = code;
-  el.append('Code auf ' + kurzcodeAdresse(), b);
-}
-
-function qrBild(link, px) {
-  const img = new Image();
-  img.alt = 'QR-Code zur Umfrage';
-  img.src = qrDatenUrl(link);
-  return img;
+  if (zeigeKurzcode(code)) merkeUmfrageCode(umfrageId, code);
 }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('frage').value.trim() || 'Umfrage';
-  $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(umfrageLink(umfrageId), 800));
-  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
-  $('overlay').classList.add('offen');
-}
-
-async function kopiere() {
-  try { await navigator.clipboard.writeText(umfrageLink(umfrageId)); toast('Link kopiert.'); }
-  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+  zeigeOverlay({
+    titel: $('frage').value.trim() || 'Umfrage', link: umfrageLink(umfrageId),
+    code: stand.meta && stand.meta.code, beschreibung: 'zur Umfrage'
+  });
 }
 
 function oeffneBeamer() {
@@ -594,25 +566,16 @@ function oeffneBeamer() {
   else w.focus();
 }
 
-async function setzeFrist(f) {
+function setzeFrist(f) {
   if (!umfrageId) return;
-  const ablauf = f.ms ? Date.now() + f.ms : null;
-  try {
-    await schreibeWurzel({ ['umfragen/' + umfrageId + '/meta/frist']: f.id, ['umfragen/' + umfrageId + '/meta/ablauf']: ablauf, ['umfrage-ablauf/' + umfrageId]: ablauf });
-  } catch (e) { toast('Nicht gespeichert (' + e.message + ').'); }
+  return speichereFrist(f, 'umfragen/' + umfrageId, 'umfrage-ablauf/' + umfrageId);
 }
 
-async function kopiereLeitungsLink() {
-  let k = schluesselVon(umfrageId);
-  if (!k) {
-    k = neueId(24);
-    try { await schreibeWurzel({ ['umfrage-geheim/' + umfrageId]: k }); }
-    catch (e) { return toast('Für diese Umfrage lässt sich hier kein Steuerungs-Link erstellen.'); }
-    merkeUmfrage(umfrageId, stand.meta && stand.meta.frage, k);
-  }
-  const link = new URL('./#u=' + umfrageId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+function kopiereLeitungsLink() {
+  return kopiereSteuerung({
+    schluessel: schluesselVon(umfrageId), geheim: 'umfrage-geheim/' + umfrageId,
+    merke: k => merkeUmfrage(umfrageId, stand.meta && stand.meta.frage, k), anker: 'u=' + umfrageId, sache: 'diese Umfrage'
+  });
 }
 
 /* ── Export ────────────────────────────────────────────────── */

@@ -34,7 +34,7 @@ document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('clic
   markiereVorlage();
   geaendert();
 }));
-$('kopieren-btn').addEventListener('click', kopiere);
+$('kopieren-btn').addEventListener('click', () => kopiereLink(boardLink(boardId)));
 $('gross-btn').addEventListener('click', zeigeGross);
 $('neu-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
@@ -344,49 +344,21 @@ function zeigeTeilen() {
   $('link-feld').textContent = link;
   $('oeffnen-btn').href = link;
   $('qr-bild').innerHTML = '';
-  $('qr-bild').appendChild(qrBild(link, 300));
+  $('qr-bild').appendChild(qrBildFuer(link, 'zum Board'));
   zeigeCode();
 }
 
 /* Kurzcode für den Beitritt ohne QR-Code (z. B. am Laptop) */
 function zeigeCode() {
   const code = boardId && stand.meta && stand.meta.code;
-  $('code-feld').hidden = !code;
-  if (!code) return;
-  $('code-wert').textContent = code;
-  $('code-adresse').textContent = kurzcodeAdresse();
-  if (istMeinBoard(boardId)) merkeBoardCode(boardId, code);
-}
-
-function qrBild(link, px) {
-  const img = new Image();
-  img.alt = 'QR-Code zum Board';
-  img.src = qrDatenUrl(link);
-  return img;
+  if (zeigeKurzcode(code) && istMeinBoard(boardId)) merkeBoardCode(boardId, code);
 }
 
 function zeigeGross() {
-  $('overlay-titel').textContent = $('titel').value.trim() || 'Feedbackboard';
-  $('overlay-bild').innerHTML = '';
-  $('overlay-bild').appendChild(qrBild(boardLink(boardId), 800));
-  zeigeOverlayCode((stand.meta && stand.meta.code) || null);
-  $('overlay').classList.add('offen');
-}
-
-function zeigeOverlayCode(code) {
-  const el = $('overlay-code');
-  el.hidden = !code;
-  $('overlay').classList.toggle('mit-code', !!code);
-  if (!code) return;
-  el.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = code;
-  el.append('Code auf ' + kurzcodeAdresse(), b);
-}
-
-async function kopiere() {
-  try { await navigator.clipboard.writeText(boardLink(boardId)); toast('Link kopiert.'); }
-  catch (e) { toast('Kopieren nicht möglich – Link bitte markieren und kopieren.'); }
+  zeigeOverlay({
+    titel: $('titel').value.trim() || 'Feedbackboard', link: boardLink(boardId),
+    code: stand.meta && stand.meta.code, beschreibung: 'zum Board'
+  });
 }
 
 /* ── Kontrollzentrum ───────────────────────────────────────── */
@@ -463,26 +435,16 @@ function oeffneBeamer() {
 }
 
 /* Frist ab heute neu setzen */
-async function setzeFrist(f) {
+function setzeFrist(f) {
   if (!boardId) return;
-  const ablauf = f.ms ? Date.now() + f.ms : null;
-  try {
-    await schreibeWurzel({ ['boards/' + boardId + '/meta/frist']: f.id, ['boards/' + boardId + '/meta/ablauf']: ablauf, ['ablauf/' + boardId]: ablauf });
-  } catch (e) { toast('Nicht gespeichert (' + e.message + ').'); }
+  return speichereFrist(f, 'boards/' + boardId, 'ablauf/' + boardId);
 }
 
-async function kopiereLeitungsLink() {
-  let k = schluesselVon(boardId);
-  if (!k) {
-    /* Board von früher ohne Schlüssel: jetzt einen anlegen */
-    k = neueId(24);
-    try { await schreibeWurzel({ ['geheim/' + boardId]: k }); }
-    catch (e) { return toast('Für dieses Board lässt sich hier kein Steuerungs-Link erstellen.'); }
-    merkeBoard(boardId, stand.meta && stand.meta.titel, k);
-  }
-  const link = new URL('./#b=' + boardId + '&k=' + k, location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('Steuerungs-Link kopiert. Gut aufbewahren!'); }
-  catch (e) { prompt('Steuerungs-Link (gut aufbewahren):', link); }
+function kopiereLeitungsLink() {
+  return kopiereSteuerung({
+    schluessel: schluesselVon(boardId), geheim: 'geheim/' + boardId,
+    merke: k => merkeBoard(boardId, stand.meta && stand.meta.titel, k), anker: 'b=' + boardId, sache: 'dieses Board'
+  });
 }
 
 /* ── Export ────────────────────────────────────────────────── */

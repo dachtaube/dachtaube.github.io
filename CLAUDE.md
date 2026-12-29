@@ -56,6 +56,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - `echtzeit.js` (Wurzel): Abgleich einer Sitzung mit der Datenbank (und im Testmodus über `localStorage`). Wird vor dem `sync.js` des Tools geladen; dessen `verbinde` ruft `echtzeit(...)` auf.
 - Datenströme mit `datenstrom(url)` statt `new EventSource` öffnen. Neue Teilnahmeseiten bekommen `<body data-sparsam>`: Sie trennen nach einer Minute im Hintergrund.
 - `gemeinsam.js` (Wurzel): `toast`, `codeFett`, `qrBildFuer`. Braucht ein Element mit der Kennung `toast`.
+- `teilen.js` (Wurzel): «QR-Code gross», Kurzcode, Link und Steuerungs-Link kopieren, Löschfrist. Für die Vorbereitungsseiten.
 - `sitzung.js`, `leitung.js`, `teilnahme.js`: Sitzungen, Vorbereitungsseite und Teilnahmeseite für `standpunkt/` und `brief/`.
 - `vorlage-teilen.js`: Knopf «Vorlage weitergeben» (`vorlageKnopf`) und Empfang (`vorlageEmpfang`). Der Inhalt reist im Link; neue Tools mit aufwendiger Vorbereitung binden ihn vor ihrem Skript ein. Empfangenes immer prüfen wie eine fremde Datei.
 - `kurzcode.js`, `qr.js`, `statistik.js`: Kurzcode, QR-Code, Nutzungszähler.

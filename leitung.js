@@ -169,12 +169,10 @@ function leitung(cfg) {
   });
   $('qr-beamer-btn').addEventListener('click', () => L.meta && L.setze({ qr: L.meta.qr === false }));
   $('gross-btn').addEventListener('click', () => {
-    $('overlay-titel').textContent = (L.meta && L.meta.frage) || cfg.sache;
-    $('overlay-bild').replaceChildren(qrBildFuer(link(L.id), 'zum Mitmachen'));
-    $('overlay-code').hidden = !(L.meta && L.meta.code);
-    $('overlay-code').textContent = '';
-    if (L.meta && L.meta.code) $('overlay-code').append('Code auf ' + kurzcodeAdresse(), codeFett(L.meta.code));
-    $('overlay').classList.add('offen');
+    zeigeOverlay({
+      titel: (L.meta && L.meta.frage) || cfg.sache, link: link(L.id),
+      code: L.meta && L.meta.code, beschreibung: 'zum Mitmachen'
+    });
   });
   $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
