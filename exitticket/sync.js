@@ -394,7 +394,6 @@ function gruppiere(eintraege) {
 }
 
 /* Anzahl Personen mit mindestens einer Antwort */
-const teilnehmende = liste => new Set(liste.map(([, o]) => o.von)).size;
 
 /* Mindestzahl an Antworten, bevor Ergebnisse sichtbar werden (Schutz vor Rückschlüssen auf Einzelne) */
 const MINDEST_ANTWORTEN = [1, 3, 5];

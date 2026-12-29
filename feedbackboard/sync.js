@@ -282,12 +282,6 @@ function spaltenAnzahl(meta, notes) {
   return Object.values(notes || {}).some(z => spalteVon(meta, z) === n) ? n + 1 : n;
 }
 
-function spaltenHoehe(notes) {
-  let h = SP_MIN_H;
-  Object.values(notes || {}).forEach(n => { h = Math.max(h, n.y + ZETTEL_H + 120); });
-  return h;
-}
-
 /* x/y so begrenzen, dass der Zettel in seiner Spalte bleibt */
 function inSpalte(spalte, x, y) {
   const links = spalte * SP_B + 12, rechts = (spalte + 1) * SP_B - ZETTEL_B - 12;

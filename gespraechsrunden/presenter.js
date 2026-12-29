@@ -329,7 +329,7 @@ function aktualisiere() {
 }
 
 /* ── Link und QR-Code ────────────────────────────────────── */
-function qrBild(link, pixel) {
+function qrBild(link) {
   return '<img src="' + qrDatenUrl(link, 4) + '" alt="QR-Code zum Fragensatz">';
 }
 
@@ -399,7 +399,7 @@ async function zeichneQR(s) {
   const link = await baueLink(s);
   if (lauf !== qrLauf) return;   // inzwischen weitergetippt
   aktuellerLink = link;
-  zeigeQrFeld(qrBild(aktuellerLink, 800));
+  zeigeQrFeld(qrBild(aktuellerLink));
   $('link-feld').textContent = aktuellerLink;
 
   st.hidden = kurzerLink && !(s.rl && sitzung);

@@ -142,7 +142,6 @@ async function sende(e) {
 /* ── Beamer ───────────────────────────────────────────────── */
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
 const wortEls = new Map();
-let zuletzt = '';
 
 let fussText = '';
 /* Zeigt unten, wenn nicht alles auf die Fläche passt */

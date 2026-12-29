@@ -18,7 +18,6 @@ const TOKEN_BASIS = 'https://securetoken.googleapis.com';
 
 const SITZUNG_ID = /^[a-z0-9]{12}$/;
 const SITZUNG_DAUER = 24 * 3600 * 1000;   // danach sind Sitzung und Code ungültig
-const MEINE = 'speeddating-meine';
 
 function wurzelUrl(pfad, token, query) {
   const [b, q] = DB_URL.split('?');
@@ -79,27 +78,6 @@ async function schreibeWurzel(aenderungen) {
   const r = await fetch(wurzelUrl('', await token()), { method: 'PATCH', body: JSON.stringify(aenderungen) });
   if (!r.ok) throw new Error(r.status === 401 ? 'keine Berechtigung' : 'Datenbank antwortet mit ' + r.status);
   return true;
-}
-
-/* Einmal lesen; null, wenn es die Sitzung nicht (mehr) gibt */
-async function leseSitzung(id) {
-  const r = await fetch(wurzelUrl('speeddating/' + id));
-  if (r.status === 401 || r.status === 404) return null;
-  if (!r.ok) throw new Error('Datenbank antwortet mit ' + r.status);
-  return r.json();
-}
-
-/* ── Sitzungen dieser Leitung (nur auf diesem Gerät) ─── */
-function meineSitzungen() {
-  try { return JSON.parse(localStorage.getItem(MEINE)) || []; } catch (e) { return []; }
-}
-function merkeSitzung(id, code) {
-  const l = meineSitzungen().filter(s => s.id !== id);
-  l.unshift({ id, code, t: Date.now() });
-  try { localStorage.setItem(MEINE, JSON.stringify(l.slice(0, 20))); } catch (e) {}
-}
-function vergissSitzung(id) {
-  try { localStorage.setItem(MEINE, JSON.stringify(meineSitzungen().filter(s => s.id !== id))); } catch (e) {}
 }
 
 /* Metadaten der Sitzung aus den Einstellungen der Vorbereitung */

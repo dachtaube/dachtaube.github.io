@@ -1,6 +1,5 @@
 'use strict';
 const W = ZETTEL_B, H = ZETTEL_H;      // Zettelgrösse in Board-Einheiten
-const HEIM = { x: 0, y: 0, w: 1600, h: 1000 };
 const $ = id => document.getElementById(id);
 
 const param = new URLSearchParams(location.search);
@@ -57,7 +56,7 @@ function beiStatus(text, ok) {
   $('status').classList.toggle('aus', !ok);
 }
 
-function beiAenderung(baum, pfad) {
+function beiAenderung(baum) {
   raumMeta(baum.meta);
   daten = { meta: baum.meta || null, notes: baum.notes || {} };
   if (!daten.meta) {
@@ -266,7 +265,7 @@ function zeichneZettel() {
 /* ── Gruppen ──────────────────────────────────────────────
    Die Leitung zieht einen Zettel auf einen anderen; Titel, Verschieben und Auflösen am Rahmen. */
 const rahmen = new Map();             // Gruppen-Id → Element
-let titelOffen = null, gruppeGezogen = null;
+let titelOffen = null;
 function zeichneGruppen() {
   const liste = gruppenRahmen(daten.meta, Object.entries(daten.notes).filter(([, n]) => sichtbar(n)));
   for (const [g, el] of rahmen) if (!liste.some(r => r.g === g)) { rahmen.delete(g); el.remove(); }
@@ -352,7 +351,6 @@ function gruppeDruck(e, g) {
   const bewege = ev => {
     const w = zuWelt(ev.clientX, ev.clientY);
     if (!ziele && Math.hypot(w.x - start.x, w.y - start.y) * ansicht.z < 4) return;
-    gruppeGezogen = g;
     const b = brett();
     /* Alle um gleich viel, am Rand der Fläche bleibt die Gruppe als Ganzes hängen */
     const dx = Math.max(-Math.min(...alle.map(a => a[1])), Math.min(b.w - W - Math.max(...alle.map(a => a[1])), w.x - start.x));
@@ -366,7 +364,6 @@ function gruppeDruck(e, g) {
     window.removeEventListener('pointermove', bewege);
     window.removeEventListener('pointerup', los);
     window.removeEventListener('pointercancel', los);
-    gruppeGezogen = null;
     if (!ziele) return oeffneTitel(g);
     ziele.forEach(([id, x, y]) => daten.notes[id] && verbindung.ergaenze('notes/' + id, { x, y }));
   };

@@ -5,7 +5,7 @@
 'use strict';
 
 const SP = sitzungsArt('standpunkt', 'standpunkte');
-const MAX_FRAGE = 160, MAX_ENDE = 30, MAX_WARUM = 80;
+const MAX_FRAGE = 160, MAX_WARUM = 80;
 const ANSICHT_NAMEN = { huegel: 'Hügel', stroemung: 'Strömung', wege: 'Wege', kometen: 'Kometen' };
 const ansichtVon = m => (m && ANSICHT_NAMEN[m.ansicht] ? m.ansicht : 'huegel');
 const FRISTEN = [['1t', '1 Tag', 1], ['1w', '1 Woche', 7], ['1m', '1 Monat', 30], ['3m', '3 Monate', 91]];

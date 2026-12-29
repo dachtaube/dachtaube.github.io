@@ -380,7 +380,7 @@ function zeichneAuswertung() {
       bl.appendChild(bauEl('div', 'auswert-info', mzahl(alle.length, 'Antwort', 'Antworten')));
       if (!alle.length) { bl.appendChild(bauEl('div', 'fehlt', 'Noch keine Antworten.')); box.appendChild(bl); return; }
       const g = gruppiere(alle.filter(e => !e.aus));
-      const zettel = (e, ausserhalb) => {
+      const zettel = e => {
         const z = bauEl('div', 'zettel' + (e.aus ? ' aus' : ''));
         z.appendChild(bauEl('span', 'txt', e.text));
         const ak = bauEl('div', 'aktionen');

@@ -4,7 +4,6 @@
 'use strict';
 
 const MAX_BILDER = 20, MAX_BILD_LAENGE = 82000;   // rund 60 KB
-const BILD_ID = /^(1?[0-9])\.[a-z0-9]{6}$/;
 const BILD_TYPEN = 'image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif';
 const gueltigesBild = d => typeof d === 'string' && d.length <= MAX_BILD_LAENGE && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(d);
 const bildPlatz = b => b.split('.')[0];

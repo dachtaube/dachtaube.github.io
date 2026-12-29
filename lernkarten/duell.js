@@ -55,7 +55,6 @@ function melde(text) {
   $('meldung').firstElementChild.textContent = text;
 }
 
-const meta = () => daten.meta;
 const anzahlTeams = () => Math.min(6, Math.max(2, Number(daten.meta && daten.meta.teams) || STANDARD_TEAMS));
 const meinTeam = () => { const s = daten.spieler && daten.spieler[ich]; return s && Number.isInteger(s.team) && s.team >= 1 && s.team <= anzahlTeams() ? s.team : null; };
 const kartenMapNeu = () => new Map(kartenListe(daten.meta));
@@ -136,7 +135,7 @@ function zeichneHandy() {
   }
   if (l.phase === 'ende') {
     box.append(el('div', 'kicker', 'Runde beendet'));
-    box.appendChild(rangliste(w, team, false));
+    box.appendChild(rangliste(w, team));
     const p = meinePunkte(daten, ich);
     box.append(el('div', 'punkte-zeile', 'Du hast ' + mz(p, 'Punkt', 'Punkte') + ' geholt.'));
     box.append(el('p', 'hinweis', 'Danke fürs Mitspielen! Gleich geht es vielleicht noch einmal los.'));
@@ -286,7 +285,7 @@ async function antworte(wert) {
   if (!ok) toast('Das ging nicht – die Zeit ist vielleicht abgelaufen.');
 }
 
-function rangliste(w, meins, klein) {
+function rangliste(w, meins) {
   const box = el('div', 'rang-liste');
   const maxS = Math.max(1, ...w.rang.map(t => t.schnitt));
   w.rang.forEach(t => {
@@ -336,7 +335,7 @@ function zeichneBeamer() {
     const z = el('div', 'b-zwei');
     const a = el('div'), b = el('div');
     a.append(el('div', 'kicker', 'Teamwertung · Punkte je Person'));
-    const r = rangliste(w, null, false);
+    const r = rangliste(w, null);
     r.className = 'b-rang gross';
     a.appendChild(r);
     b.append(el('div', 'kicker', 'Diese Karten üben wir noch'));
@@ -386,7 +385,7 @@ function zeichneBeamer() {
         }
         const wert = l.m === 'selbst' ? fs.gewusst : fs.richtig;
         box.append(el('div', 'b-hinweis', mz(wert, 'Person', 'Personen') + ' von ' + fs.personen + (l.m === 'selbst' ? (wert === 1 ? ' hat es gewusst.' : ' haben es gewusst.') : (wert === 1 ? ' lag richtig.' : ' lagen richtig.'))));
-        const r = rangliste(w, null, true);
+        const r = rangliste(w, null);
         r.className = 'b-rang';
         box.appendChild(r);
       }

@@ -10,7 +10,7 @@
 'use strict';
 
 const SCHLANGE_ID = /^[a-z0-9]{12}$/;
-const MAX_TITEL = 120, MAX_NAME = 30, MAX_NAMEN = 4000;
+const MAX_TITEL = 120, MAX_NAME = 30;
 
 const schlangeUrl = (id, pfad, token) => wurzelUrl('schlangen/' + id + (pfad ? '/' + pfad : ''), token);
 
