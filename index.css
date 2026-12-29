@@ -10,7 +10,7 @@ body{
   font-family:var(--sans);background:var(--bg);color:var(--fg);
   display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
 }
-.kopf{width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+.kopf{position:relative;width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
 .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.85}
 .title{
   font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
@@ -149,5 +149,7 @@ body.waehlen .kachel:not([data-ablauf]){opacity:.3;pointer-events:none}
 .kachel[aria-pressed=true] .wahl-nr{background:#1c1c1c;border:.16em solid #1c1c1c;color:#fff}
 .ablauf-knopf:focus-visible,.ablauf-leiste button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
 /* Nur für die Betreiberin oder den Betreiber sichtbar (wunsch-neu.js) */
-.wunsch-neu{align-self:flex-start;display:inline-flex;align-items:center;gap:.6em;border:.14em solid currentColor;border-radius:99px;padding:.35em 1em;color:inherit;text-decoration:none;font-weight:700;font-size:.875rem;text-transform:uppercase;letter-spacing:.08em}
+.wunsch-reihe{position:absolute;top:1.8rem;left:1.2rem;right:1.2rem;display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));column-gap:1.8rem;pointer-events:none}
+.wunsch-neu{grid-column:-2/-1;justify-self:end;pointer-events:auto;display:inline-flex;align-items:center;gap:.6em;border:.14em solid currentColor;border-radius:99px;padding:.35em 1em;color:inherit;text-decoration:none;font-weight:700;font-size:.875rem;text-transform:uppercase;letter-spacing:.08em}
 .wunsch-neu::before{content:"";width:.7em;height:.7em;border-radius:50%;background:#ef6f53}
+@media (max-width:50.24rem){.wunsch-reihe{position:static;display:flex;justify-content:flex-end}}

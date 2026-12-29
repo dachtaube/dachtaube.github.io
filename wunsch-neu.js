@@ -23,7 +23,11 @@
     a.className = 'wunsch-neu';
     a.href = 'wunschbox.html';
     a.textContent = n === 1 ? '1 neue Meldung' : n + ' neue Meldungen';
-    kopf.appendChild(a);
+    /* Eigene Reihe mit den Spalten der Kacheln: rechtsbündig mit «Anleitung» und der letzten Kachel */
+    const reihe = document.createElement('div');
+    reihe.className = 'wunsch-reihe';
+    reihe.appendChild(a);
+    kopf.prepend(reihe);
   }
 
   const kern = document.createElement('script');
