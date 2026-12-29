@@ -5,6 +5,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
+html{scrollbar-gutter:stable} /* Seite springt nicht seitlich, wenn der Rollbalken wegfällt */
 body{
   font-family:var(--sans);background:var(--bg);color:var(--fg);
   display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
@@ -117,7 +118,7 @@ footer a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
 .tri{width:.6rem;height:.6rem;margin-left:.6em;fill:currentColor;transition:transform .35s ease}
 .offen .tri{transform:rotate(180deg)}
 /* Unter zwei Kachelspalten steht «Anleitung» auf einer eigenen Zeile */
-@media (max-width:49.19rem){
+@media (max-width:50.24rem){ /* inkl. Platz für den Rollbalken */
   .ablauf-gruppe{padding-right:0}
   .anleitung{grid-row:2;grid-column:1/-1;justify-self:start}
   .ablauf-gruppe.mit-liste:not(.offen) .ablauf-aus{display:none}

@@ -43,16 +43,25 @@ if (istKurzcode(ausAdresse)) { eingabe.value = ausAdresse; tritBei(); }
 /* Reiter: zeigt nur die Kacheln einer Gruppe; «Alle» zeigt alle */
 const reiter = document.getElementById('reiter');
 const mehrRechts = () => reiter.classList.toggle('mehr', reiter.scrollLeft + reiter.clientWidth < reiter.scrollWidth - 1);
+/* Die Kacheln sind in jeder Gruppe so hoch wie unter «Alle»: zuerst alle zeigen, messen, dann filtern */
+function filtere() {
+  const raster = document.querySelector('main');
+  const kacheln = [...raster.querySelectorAll('.kachel')];
+  const gruppe = reiter.querySelector('[aria-pressed=true]').dataset.zeige;
+  raster.style.gridAutoRows = '';
+  kacheln.forEach(k => { k.hidden = false; });
+  if (!gruppe) return;
+  const hoehe = kacheln[0].getBoundingClientRect().height;
+  raster.style.gridAutoRows = hoehe + 'px';
+  kacheln.forEach(k => { k.hidden = !(k.dataset.gruppe || '').split(' ').includes(gruppe); });
+}
 reiter.addEventListener('click', e => {
   const wahl = e.target.closest('button');
   if (!wahl) return;
   reiter.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === wahl)));
-  const gruppe = wahl.dataset.zeige;
-  document.querySelectorAll('main .kachel').forEach(k => {
-    k.hidden = !!gruppe && !(k.dataset.gruppe || '').split(' ').includes(gruppe);
-  });
+  filtere();
   wahl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 });
 reiter.addEventListener('scroll', mehrRechts, { passive: true });
-addEventListener('resize', mehrRechts);
-document.fonts.ready.then(mehrRechts);
+addEventListener('resize', () => { mehrRechts(); filtere(); });
+document.fonts.ready.then(() => { mehrRechts(); filtere(); });
