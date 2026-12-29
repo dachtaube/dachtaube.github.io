@@ -15,6 +15,8 @@ Alle wählen auf dem Handy ein Team (2 bis 6, keine Namen). Die Leitung startet 
 
 Die Frage wird automatisch aufgelöst, wenn die Zeit abläuft oder alle geantwortet haben. Dafür muss das Kontrollzentrum offen bleiben. Gewertet werden die Punkte je Person (Durchschnitt im Team), damit ungleich grosse Teams fair verglichen werden. Es gibt keine Einzelrangliste.
 
+**Bilder:** höchstens 20 pro Duell, eines je Frage. Der Browser verkleinert sie auf höchstens 800 Pixel und 60 KB; sie liegen unter `duell-bilder/<id>` und werden erst geladen, wenn sie gezeigt werden. Export-Datei und Druck enthalten sie, CSV nicht; «Vorlage weitergeben» ist dann gesperrt.
+
 **Vorlage weitergeben:** Titel, Karten und Einstellungen als Link teilen.
 
 **Auf Papier:** Anleitung, Fragen, Antwortkarten und Punktetabelle drucken, ohne Geräte.

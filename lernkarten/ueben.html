@@ -45,6 +45,7 @@
   .modus[aria-pressed=true]{background:var(--fg);color:var(--grund)}
   .frage-karte{background:var(--karte);border:2px solid var(--linie);border-radius:.8rem;padding:1rem}
   .frage-karte .nr{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;opacity:.8;margin-bottom:.4rem;font-variant-numeric:tabular-nums}
+  .karten-bild{display:block;width:100%;height:min(30vh,14rem);object-fit:contain;margin:.2rem 0 .8rem}
   .frage-karte .text{font-weight:800;font-size:clamp(1.25rem,5.5vw,1.6rem);line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
   .fortschritt{height:.5rem;border-radius:99px;background:var(--feld);border:2px solid var(--fg);overflow:hidden}
   .fortschritt i{display:block;height:100%;background:var(--fg);width:0;transition:width .3s ease}
@@ -111,6 +112,7 @@
 
 <script src="../firebase-kern.js"></script>
 <script src="karten.js"></script>
+<script src="bilder.js"></script>
 <script src="vorlagen.js"></script>
 <script src="sync.js"></script>
 <script>
@@ -180,7 +182,9 @@ function zeigeFrage() {
   fi.style.width = Math.round(pos / folge.length * 100) + '%';
   fort.appendChild(fi);
   const fk = el('div', 'frage-karte');
-  fk.append(el('div', 'nr', 'Karte ' + (pos + 1) + ' von ' + folge.length), el('div', 'text', karte.f));
+  fk.append(el('div', 'nr', 'Karte ' + (pos + 1) + ' von ' + folge.length));
+  if (karte.b) fk.append(bildElement(duellId, karte.b, 'karten-bild'));
+  fk.append(el('div', 'text', karte.f));
   box.append(fort, fk);
   const lieferung = ok => { beantwortet = true; if (ok) richtig++; else falsch.push([kNr, karte]); };
   const weiter = () => {

@@ -57,5 +57,6 @@ const kartenAlsText = liste => liste.map(c => {
 const kartenObjekt = liste => Object.assign({}, liste.slice(0, MAX_KARTEN).map(c => {
   const o = { f: c.f, a: c.a };
   (c.w || []).slice(0, MAX_FALSCH).forEach((x, i) => { if (x) o[FALSCH_FELDER[i]] = x; });
+  if (c.b) o.b = c.b;
   return o;
 }));

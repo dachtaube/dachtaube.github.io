@@ -81,6 +81,13 @@
       <textarea class="aussagen" id="karten" maxlength="20000" placeholder="Eine Karte pro Zeile: Frage; richtige Antwort; falsch 1; falsch 2; falsch 3&#10;Hauptstadt von Frankreich; Paris; Lyon; Brüssel; Genf&#10;6 × 7; 42; 36; 48; 49&#10;…"></textarea>
       <div class="hint" id="karten-hint"></div>
       <div class="hint">Frage; richtig; bis zu 3 falsche (nur für Mehrfachauswahl). Mehrere richtige: «Wien | Vienna». <button class="link-knopf" id="vorlage-csv" type="button">CSV-Vorlage</button></div>
+      <div id="bilder-teil" hidden>
+        <span class="steuer-label" style="margin-top:1.1rem">Bilder zu den Fragen · <span id="bilder-zahl">0</span></span>
+        <div id="bilder-liste"></div>
+        <div class="hint">JPG, PNG, WebP oder GIF. Wird verkleinert. Höchstens 20 Bilder.</div>
+        <div class="hint" id="teilen-hinweis" hidden>Mit Bildern ist «Vorlage weitergeben» gesperrt: Exportiere das Duell und teile die Datei.</div>
+        <input type="file" id="bild-datei" hidden>
+      </div>
     </div>
 
     <div class="glass">
@@ -203,6 +210,7 @@
 
 <script src="../firebase-kern.js"></script>
 <script src="karten.js"></script>
+<script src="bilder.js"></script>
 <script src="vorlagen.js"></script>
 <script src="sync.js"></script>
 <script src="../qr.js"></script>
