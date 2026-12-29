@@ -123,11 +123,11 @@ body.beamer .tafel button{cursor:default}
 #raster{--gap:clamp(.25rem,.7vw,.55rem);--cols:9;display:grid;gap:var(--gap);
   grid-template-columns:repeat(var(--cols),minmax(0,1fr));
   grid-auto-rows:calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 2 / 3)}
-/* Zweiertisch: zwei Plätze als ein Tisch mit Trennlinie */
-.zelle.platz.links{margin-right:calc(var(--gap) / -2);border-right:0;border-radius:.45em 0 0 .45em}
-.zelle.platz.rechts{margin-left:calc(var(--gap) / -2);border-left:.1em dashed currentColor;border-radius:0 .45em .45em 0}
-.zelle.platz.oben{margin-bottom:calc(var(--gap) / -2);border-bottom:0;border-radius:.45em .45em 0 0}
-.zelle.platz.unten{margin-top:calc(var(--gap) / -2);border-top:.1em dashed currentColor;border-radius:0 0 .45em .45em}
+/* Zweiertisch: zwei Plätze als ein Tisch mit Trennlinie. Jede Hälfte ist genau so gross wie ein Einzelplatz. */
+.zelle.platz.links{margin:0 calc(var(--gap) / -2) 0 calc(var(--gap) / 2);border-right:0;border-radius:.45em 0 0 .45em}
+.zelle.platz.rechts{margin:0 calc(var(--gap) / 2) 0 calc(var(--gap) / -2);border-left:.1em dashed currentColor;border-radius:0 .45em .45em 0}
+.zelle.platz.oben{margin:calc(var(--gap) / 2) 0 calc(var(--gap) / -2);border-bottom:0;border-radius:.45em .45em 0 0}
+.zelle.platz.unten{margin:calc(var(--gap) / -2) 0 calc(var(--gap) / 2);border-top:.1em dashed currentColor;border-radius:0 0 .45em .45em}
 body.bearbeiten .zelle.platz.rechts{border-left-color:var(--line)}
 body.bearbeiten .zelle.platz.unten{border-top-color:var(--line)}
 .werkzeuge{margin-bottom:1rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
@@ -381,9 +381,9 @@ body.beamer-fenster #los-box .zeile{display:none!important}
   .zelle.platz,.zelle.platz.besetzt{background:#fff!important;color:#000!important;border:.14em solid #000;box-shadow:none}
   .zelle.platz.frei::after{opacity:.35}
   .zelle.platz.links.besetzt,.zelle.platz.links{border-right:0}
-  .zelle.platz.rechts.besetzt,.zelle.platz.rechts{margin-left:calc(var(--gap) / -2);border-left:.1em dashed #000}
+  .zelle.platz.rechts.besetzt,.zelle.platz.rechts{margin:0 calc(var(--gap) / 2) 0 calc(var(--gap) / -2);border-left:.1em dashed #000}
   .zelle.platz.oben.besetzt,.zelle.platz.oben{border-bottom:0}
-  .zelle.platz.unten.besetzt,.zelle.platz.unten{margin-top:calc(var(--gap) / -2);border-top:.1em dashed #000}
+  .zelle.platz.unten.besetzt,.zelle.platz.unten{margin:calc(var(--gap) / -2) 0 calc(var(--gap) / 2);border-top:.1em dashed #000}
   .zelle{font-size:11pt}
   .tafel{background:#eee;color:#000;border-color:#000}
   .zimmer{border-color:#000;padding:.6rem}
