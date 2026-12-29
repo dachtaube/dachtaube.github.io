@@ -54,6 +54,8 @@
           "darstellung": { ".validate": "newData.val() === 'hell' || newData.val() === 'dunkel'" },
           "code": { ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)" },
           "verdeckt": { ".validate": "newData.isBoolean()" },
+          "mit": { ".validate": "newData.isString() && newData.val().length <= 100" },
+          "mitZeigen": { ".validate": "newData.isBoolean()" },
           "gruppen": {
             "$g": { ".validate": "$g.matches(/^[a-z0-9]{6,16}$/) && newData.isString() && newData.val().length <= 40" }
           },

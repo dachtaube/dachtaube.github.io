@@ -56,6 +56,29 @@ function beiStatus(text, ok) {
   $('status').classList.toggle('aus', !ok);
 }
 
+/* Beamer: die gewählten Zettel gross, solange die Leitung das will */
+function zeichneMit() {
+  const m = daten.meta;
+  const wahl = m.mitZeigen ? String(m.mit || '').split(',').map(id => daten.notes[id]).filter(n => n && !n.aus) : [];
+  let box = document.getElementById('mit');
+  if (!wahl.length) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'mit'; document.body.appendChild(box); }
+  const titel = document.createElement('h2'), reihe = document.createElement('div');
+  titel.textContent = 'Das nehmen wir mit';
+  reihe.className = 'mit-reihe';
+  wahl.forEach(n => {
+    const z = document.createElement('div'), t = document.createElement('span');
+    z.style.background = farbe(n.farbe);
+    t.textContent = n.text || '';
+    if (t.textContent.length > 90) z.classList.add('lang');
+    z.appendChild(t);
+    const p = Object.keys(n.stimmen || {}).length;
+    if (p) z.appendChild(Object.assign(document.createElement('small'), { textContent: '● ' + p }));
+    reihe.appendChild(z);
+  });
+  box.replaceChildren(titel, reihe);
+}
+
 function beiAenderung(baum) {
   raumMeta(baum.meta);
   daten = { meta: baum.meta || null, notes: baum.notes || {} };
@@ -72,6 +95,7 @@ function beiAenderung(baum) {
       beiAenderung({ meta: daten.meta, notes: daten.notes }, '/');
     });
   }
+  if (beamer) zeichneMit();
   const sig = JSON.stringify(daten.meta) + kursleitung();
   if (sig !== metaSig) { metaSig = sig; zeichneMeta(); }
   zeichneZettel();

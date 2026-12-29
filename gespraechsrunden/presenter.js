@@ -66,6 +66,14 @@ $('qr-beamer-btn').addEventListener('click', () => {
   localStorage.setItem(SITZUNG, JSON.stringify(sitzung));
   aktualisiere();
 });
+/* Fragenblatt für das Partnerinterview ohne Geräte, über ../drucken/ */
+$('papier-btn').addEventListener('click', () => {
+  const fragen = $('fragen').value.split('\n').map(z => z.trim()).filter(Boolean);
+  if (!fragen.length) { $('fragen').focus(); return alert('Trag zuerst Fragen ein.'); }
+  try { localStorage.setItem('druck-interview', JSON.stringify({ titel: $('titel').value.trim(), minuten: parseInt($('dauer').value, 10) || 5, fragen })); }
+  catch (e) { return alert('Der Browser lässt das Speichern nicht zu.'); }
+  if (!window.open('../drucken/#interview', 'druck-interview')) alert('Das Fenster wurde blockiert. Bitte Pop-ups erlauben.');
+});
 $('karten-btn').addEventListener('click', () => window.open(basis() + 'speeddating-karten.html?n=' + (lesen().rl ? lesen().rl.n : 12), '_blank', 'noopener'));
 $('sitzung-start').addEventListener('click', starteSitzung);
 $('st-los').addEventListener('click', () => setzeLauf(Date.now()));
@@ -314,6 +322,7 @@ function aktualisiere() {
   $('qr-beamer-btn').textContent = qrAn ? 'QR-Code auf Beamer ausblenden' : 'QR-Code auf Beamer einblenden';
   $('dauer-hint').textContent = $('rl-an').checked ? 'Du startest den Timer für alle.' : 'Die Teilnehmenden starten den Timer selbst.';
   $('karten-btn').hidden = !$('rl-an').checked;
+  $('papier-btn').hidden = $('rl-an').checked;
   if (s.rl) {
     const gesamt = s.rl.r * s.sekunden + (s.rl.r - 1) * s.rl.w;
     $('rl-plan').innerHTML = 'Es entstehen <b>' + Math.ceil(s.rl.n / 2) + ' Plätze pro Reihe</b>'

@@ -260,6 +260,15 @@ function gruppen(d) {
   });
 }
 
+/* ── Partnerinterview: 2 Fragenblätter (A5) ───────────────── */
+function interview(d) {
+  const zettel = '<div class="interview"><div class="innen"><h2><span>' + esc(d.titel || 'Partnerinterview') + '</span><small>Partnerinterview · ' + esc(d.minuten) + ' Min</small></h2>'
+    + '<p>Streiche, was du nicht gefragt werden möchtest. Dann gib das Blatt deinem Gegenüber.</p>'
+    + d.fragen.map(f => '<div class="f"><i></i><span>' + esc(f) + '</span></div>').join('')
+    + '<div class="eigene"><span>Eigene Frage:</span><span></span></div></div></div>';
+  blatt(zettel + zettel).querySelectorAll('.innen').forEach(i => einpassen(i));
+}
+
 /* ── Start ────────────────────────────────────────────────── */
 const VORLAGEN_DRUCK = {
   bingo: { name: 'Eisbrecher-Bingo', farbe: '#d9c28f', auf: '#1c1c1c', baue: bingo, gut: d => Array.isArray(d.aussagen) && d.aussagen.length },
@@ -268,6 +277,7 @@ const VORLAGEN_DRUCK = {
   brief: { name: 'Brief an mich', farbe: '#9b2c43', auf: '#ffffff', baue: brief, gut: d => d.frage },
   schlange: { name: 'Warteschlange', farbe: '#0027a9', auf: '#ffffff', baue: schlange, gut: d => Array.isArray(d.liste) && d.liste.length },
   gruppen: { name: 'Gruppen', farbe: '#23b2c6', auf: '#1c1c1c', baue: gruppen, gut: d => Array.isArray(d.teile) && d.teile.length },
+  interview: { name: 'Partnerinterview', farbe: '#844c82', auf: '#ffffff', baue: interview, gut: d => Array.isArray(d.fragen) && d.fragen.length },
   exitticket: { name: 'Exit-Ticket', farbe: '#a99bf0', auf: '#1c1c1c', baue: exitticket, gut: d => Array.isArray(d.fragen) && d.fragen.length }
 };
 async function start() {

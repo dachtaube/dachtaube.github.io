@@ -191,3 +191,12 @@ body.dunkel .gruppe-kopf{background:#eee;color:#1c1c1c}
 /* Schreibphase: verdeckte Zettel zeigen nur Striche */
 .zettel.verdeckt .text:empty::before{content:'';display:block;height:38px;opacity:1;
   background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) 50% 6px/70% 12px no-repeat,linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) 50% 26px/50% 12px no-repeat}
+
+/* «Das nehmen wir mit» auf dem Beamer */
+#mit{position:fixed;inset:0;z-index:60;background:#fff;color:#1c1c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6vh;padding:4vh 4vw;overflow:auto}
+body.dunkel #mit{background:#26282b;color:#f2f2f2}
+#mit h2{font-size:clamp(1.6rem,4vw,3.6rem);text-transform:uppercase;letter-spacing:.04em;text-align:center;border-bottom:.08em solid currentColor}
+#mit .mit-reihe{display:flex;flex-wrap:wrap;justify-content:center;gap:3vw;width:100%}
+#mit .mit-reihe>div{color:#1c1c1c;width:min(27vw,30rem);min-width:15rem;min-height:min(27vw,42vh);padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;box-shadow:0 8px 24px #0003;font-weight:700;font-size:clamp(1.3rem,2.8vw,2.6rem);line-height:1.2;overflow-wrap:anywhere}
+#mit .mit-reihe>div.lang{font-size:clamp(1.1rem,1.9vw,1.8rem)}
+#mit small{align-self:flex-end;font-size:.65em}

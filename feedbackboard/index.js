@@ -60,6 +60,7 @@ $('qr-beamer-btn').addEventListener('click', () => live && live.ergaenze('meta',
 $('sofort-btn').addEventListener('click', () => live && live.ergaenze('meta', { verdeckt: null }));
 $('verdeckt-btn').addEventListener('click', () => live && live.ergaenze('meta', { verdeckt: true }));
 $('aufdecken-btn').addEventListener('click', () => live && live.ergaenze('meta', { verdeckt: null }));
+$('mit-zeigen-btn').addEventListener('click', () => setzeMit({ mitZeigen: !(stand.meta && stand.meta.mitZeigen) || null }));
 $('offen-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: false }));
 $('frieren-btn').addEventListener('click', () => live && live.ergaenze('meta', { gesperrt: true }));
 document.querySelectorAll('#verschieben [data-v]').forEach(b => b.addEventListener('click', () => live && live.ergaenze('meta', { verschieben: b.dataset.v })));
@@ -369,6 +370,28 @@ function blockVon(n) {
   return liste.find(b => b.id && b.id === n.block) || (typeof n.block === 'number' ? liste[n.block] : null) || null;
 }
 
+/* «Das nehmen wir mit»: bis zu drei Zettel, meta/mit = Kennungen mit Komma */
+const MIT_MAX = 3;
+const mitWahl = () => String((stand.meta && stand.meta.mit) || '').split(',').filter(id => stand.notes[id] && !stand.notes[id].aus);
+async function setzeMit(werte) {
+  if (!live || !stand.meta) return;
+  if (!(await live.ergaenze('meta', werte))) toast('Nicht gespeichert.');
+}
+function waehleMit(id) {
+  const wahl = mitWahl();
+  if (!wahl.includes(id) && wahl.length >= MIT_MAX) return toast('Höchstens ' + MIT_MAX + ' Zettel. Zuerst einen abwählen.');
+  const neu = wahl.includes(id) ? wahl.filter(x => x !== id) : [...wahl, id];
+  setzeMit(neu.length ? { mit: neu.join(',') } : { mit: null, mitZeigen: null });
+}
+function zeichneMit(anzahl) {
+  const wahl = mitWahl(), an = !!stand.meta.mitZeigen && wahl.length > 0;
+  $('mit-kopf').hidden = !anzahl;
+  $('mit-stand').textContent = wahl.length + ' von ' + MIT_MAX + ' gewählt. Unten bei den Zetteln «Mitnehmen» antippen.';
+  $('mit-zeigen-btn').textContent = an ? 'Wieder das Board zeigen' : 'Gross auf dem Beamer zeigen';
+  $('mit-zeigen-btn').disabled = !wahl.length;
+  $('mit-zeigen-btn').classList.toggle('an', an);
+}
+
 function zeichneSteuerung() {
   const m = stand.meta;
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
@@ -391,7 +414,8 @@ function zeichneSteuerung() {
   const notes = Object.entries(stand.notes)
     .sort((a, b) => stimmen(b[1]) - stimmen(a[1]) || (a[1].z || 0) - (b[1].z || 0));
   /* Nur neu zeichnen, wenn sich etwas Sichtbares geändert hat (nicht beim Verschieben) */
-  const sig = JSON.stringify(notes.map(([id, n]) => [id, n.text, n.aus, stimmen(n), n.farbe]));
+  zeichneMit(notes.length);
+  const sig = JSON.stringify([m.mit, notes.map(([id, n]) => [id, n.text, n.aus, stimmen(n), n.farbe])]);
   if (sig === zeichneSteuerung.sig) return;
   zeichneSteuerung.sig = sig;
   $('zettel-anzahl').textContent = notes.length;
@@ -422,7 +446,16 @@ function zeichneSteuerung() {
     weg.title = 'Zettel löschen';
     weg.setAttribute('aria-label', 'Zettel löschen');
     weg.onclick = () => { if (confirm('Diesen Zettel löschen?')) live.schreibe('notes/' + id, null); };
-    el.append(chip, tx, pk, aus, weg);
+    const mit = document.createElement('button'), an = mitWahl().includes(id);
+    mit.className = 'btn btn-sec z-mit' + (an ? ' an' : '');
+    mit.textContent = an ? '✓ Gewählt' : '＋ Mitnehmen';
+    mit.setAttribute('aria-pressed', an);
+    mit.hidden = !!n.aus;
+    mit.onclick = () => waehleMit(id);
+    const knoepfe = document.createElement('div');
+    knoepfe.className = 'z-knoepfe';
+    knoepfe.append(mit, aus, weg);
+    el.append(chip, tx, pk, knoepfe);
     box.appendChild(el);
   });
 }

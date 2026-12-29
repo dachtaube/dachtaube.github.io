@@ -131,3 +131,15 @@ dialog .btn{border-color:#1c1c1c;color:#1c1c1c}
 .gruppen-blatt .kaesten>div{border:.3mm solid #1c1c1c;padding:.7em;break-inside:avoid;overflow-wrap:anywhere}
 .gruppen-blatt b{display:block;margin-bottom:.4em}
 .gruppen-blatt p{line-height:1.6}
+
+/* Partnerinterview: zwei A5-Blätter, Farbe nur als Linie */
+.interview{height:148.4mm;padding:9mm 14mm}
+.interview + .interview{border-top:.2mm solid #000}
+.interview .innen{height:100%;overflow:hidden;display:flex;flex-direction:column;font-size:3.8mm}
+.interview h2{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;border-bottom:1mm solid #844c82;padding-bottom:2mm;font-size:1.6em}
+.interview h2 small{font-size:.65em;font-weight:400;white-space:nowrap}
+.interview p{font-size:.95em;margin:3mm 0 1mm}
+.interview .f{display:flex;gap:3mm;align-items:center;border-bottom:.2mm solid #bbb;flex:1 0 auto;padding:.25em 0}
+.interview .f i{width:.9em;height:.9em;border:.3mm solid #1c1c1c;border-radius:50%;flex:none}
+.interview .eigene{display:flex;gap:3mm;align-items:flex-end;height:10mm;flex:none}
+.interview .eigene span:last-child{flex:1;border-bottom:.2mm solid #999}

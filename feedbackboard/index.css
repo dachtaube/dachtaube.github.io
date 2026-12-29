@@ -33,10 +33,10 @@ input::placeholder{color:var(--fg);opacity:.5}
 .gefroren-info{margin-top:.6rem;font-size:var(--fs-mittel);font-weight:700}
 
 #zettel-liste{display:flex;flex-direction:column;gap:.5rem}
-.z-eintrag{display:flex;align-items:center;gap:.6rem;padding:.45rem .55rem .45rem .45rem;border:2px solid var(--line);border-radius:.45em;background:var(--soft)}
+.z-eintrag{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.45rem .55rem .45rem .45rem;border:2px solid var(--line);border-radius:.45em;background:var(--soft)}
 .z-eintrag.aus{opacity:.5}
 .z-farbe{flex:0 0 2.2rem;height:1.7rem;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.2)}
-.z-text{flex:1;min-width:0;font-size:var(--fs-mittel);line-height:1.3;overflow-wrap:anywhere;white-space:pre-wrap}
+.z-text{flex:1 1 9rem;min-width:0;font-size:var(--fs-mittel);line-height:1.3;overflow-wrap:anywhere;white-space:pre-wrap}
 .z-text.leer{font-family:var(--sans);opacity:.7}
 .z-punkte{font-weight:800;font-size:var(--fs-mittel);white-space:nowrap;font-variant-numeric:tabular-nums}
 .z-eintrag .btn{min-height:2.2rem;padding:.2em .6em;font-size:var(--fs-klein)}
@@ -55,3 +55,9 @@ input::placeholder{color:var(--fg);opacity:.5}
 
 /* Die Felder hier brauchen keine Mindesthöhe */
 input[type=text],textarea{min-height:auto}
+/* «Das nehmen wir mit»: auf schmalen Bildschirmen rutschen die Knöpfe in eine eigene Zeile */
+.z-knoepfe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem;margin-left:auto}
+.z-eintrag .z-mit{min-width:9.5em}
+.z-eintrag .z-mit.an,#mit-zeigen-btn.an{background:var(--fg,#1c1c1c);color:var(--bg,#fff)}
+.mit-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;border:2px solid currentColor;border-radius:.6rem;padding:.7rem .8rem;margin-bottom:.7rem}
+.mit-kopf[hidden]{display:none}
