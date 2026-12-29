@@ -1,0 +1,22 @@
+/* Gruppen im Sitzplan */
+#sn-wahl{margin-bottom:.8rem}
+#gm-kopf.tg-aus{display:none}
+#tg-verteilen{margin-top:.8rem}
+#raster-huelle{position:relative}
+#raster{position:relative}
+.tg-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* Besetzte Plätze werden durchsichtig: Fläche und Rahmen kommen aus der Zeichnung dahinter */
+body.tg:not(.bearbeiten) .zelle.platz.besetzt{background:transparent;color:var(--fg);border-color:transparent;margin:0;padding:.2em}
+body.tg:not(.bearbeiten) .zelle.platz.frei::after{opacity:.3}
+body.tg .zelle.platz{cursor:default}
+body.tg-malen .zelle.platz{cursor:crosshair}
+body.tg-malen #raster{touch-action:none}
+body.tg #mischen-btn,body.tg #leeren-btn,body.tg #plan-box > .hint{display:none}
+.tg-box{margin-top:1.1rem;border:.14em solid var(--fg);border-radius:.45em;background:var(--soft);padding:.85em}
+.tg-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.7rem}
+.tg-chip{display:inline-flex;align-items:center;gap:.5em;min-height:2.6rem;padding:.25em .9em .25em .35em;border:.14em solid var(--fg);border-radius:99px;background:transparent;font-weight:800;font-size:var(--fs-mittel);cursor:pointer;font-variant-numeric:tabular-nums}
+.tg-chip .tg-nr{display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--dunkel);color:#fff}
+.tg-chip.aktiv{background:var(--hell);box-shadow:0 0 0 .2em var(--fg)}
+.tg-namen{font-weight:700;margin-bottom:.8rem}
+/* Drucken und Beamer nebeneinander, wenn Mischen und Leeren wegfallen */
+body.tg #plan-box > .aktionen{display:inline-flex;margin:1.2rem .6rem 0 0;vertical-align:top}

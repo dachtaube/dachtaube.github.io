@@ -39,6 +39,14 @@ let daten;                   // { aktiv, klassen: { id: Klasse } }
 let auswahl = null;          // { art:'platz', key } | { art:'pool', name }
 let bearbeiten = false;
 
+/* Zeigt der Sitzplan gerade die Gruppen? (siehe gruppenplan.js) */
+const gpAktiv = k => !!(k.tischgruppen && k.tischgruppen.an);
+function normiereTisch(t) {
+  if (!t || !Array.isArray(t.gruppen) || !t.sitz || typeof t.sitz !== 'object') return null;
+  const gruppen = t.gruppen.filter(Array.isArray).map(g => g.map(String));
+  return gruppen.length ? { gruppen, sitz: t.sitz, an: !!t.an } : null;
+}
+
 /* ── Speicher ────────────────────────────────────────────── */
 function neueKlasse(name) {
   const k = { name, namen: [], reihen: 7, spalten: 9, plaetze: [], paare: [], plan: {}, fix: [], getrennt: '', zusammen: '', vorne: '', vorneArt: 'vorne', pult: 'mitte', datum: '', raum: '', abwesend: [], ziehAuswahl: [], gruppenArt: 'zufall', eigen: { gruppen: [[]], aktiv: 0 }, themen: '', puzzle: null, zeitExperten: 15, zeitStamm: 20, gedaechtnis: normiereGedaechtnis() };
@@ -55,6 +63,8 @@ function normiereKlasse(x) {
   if (!['puzzle', 'eigen'].includes(k.gruppenArt)) k.gruppenArt = 'zufall';
   k.eigen = normiereEigen(k.eigen);
   k.puzzle = normierePuzzle(k.puzzle);
+  k.tischgruppen = normiereTisch(k.tischgruppen);
+  k.sitznachbarn = !!k.sitznachbarn;
   k.gedaechtnis = normiereGedaechtnis(k.gedaechtnis);
   k.zeitExperten = zahl(k.zeitExperten, 1, 99, 15); k.zeitStamm = zahl(k.zeitStamm, 1, 99, 20);
   k.reihen = zahl(k.reihen, 1, 15, 7); k.spalten = zahl(k.spalten, 1, 15, 9);
@@ -356,6 +366,7 @@ function mischeJetzt() {
   if (!anwesend().length) return toast('Alle sind als abwesend markiert.');
   if (!k.plaetze.length) return toast('Setz zuerst Tische im Raum.');
   const ergebnis = berechne();
+  if (k.tischgruppen) k.tischgruppen.an = false;
   auswahl = null;
 
   const fertig = () => {
@@ -403,11 +414,12 @@ function partnerVon(k) {
 
 function zeichne(vorschauPlan) {
   const k = kl();
-  const plan = vorschauPlan || k.plan;
+  const gp = !vorschauPlan && !bearbeiten && gpAktiv(k);
+  const plan = vorschauPlan || (gp ? k.tischgruppen.sitz : k.plan);
   const plaetzeSet = new Set(k.plaetze);
   const lp = document.body.classList.contains('sicht-lp');
   const r = regeln();
-  const konflikte = vorschauPlan ? new Set() : verstoesse(plan, plaetzeSet, r).plaetze;
+  const konflikte = vorschauPlan || gp ? new Set() : verstoesse(plan, plaetzeSet, r).plaetze;
   const fixSet = new Set(k.fix);
   const abw = abwesendSet();
   const partner = partnerVon(k);
@@ -440,7 +452,7 @@ function zeichne(vorschauPlan) {
         if (name) {
           z.classList.add('besetzt');
           if (abw.has(name)) { z.classList.add('abwesend'); z.title = name + ' ist abwesend'; }
-          z.draggable = !bearbeiten;
+          z.draggable = !bearbeiten && !gp;
           const s = document.createElement('span');
           s.className = 'name';
           s.textContent = name;
@@ -454,8 +466,8 @@ function zeichne(vorschauPlan) {
         pin.innerHTML = ic('pin');
         pin.title = fixSet.has(kk) ? (name ? 'Fester Platz – lösen' : 'Bleibt frei – lösen') : (name ? 'Platz fixieren' : 'Freien Platz fixieren');
         pin.setAttribute('aria-label', pin.title);
-        z.appendChild(pin);
-        if (fixSet.has(kk)) z.classList.add('fix');
+        if (!gp) z.appendChild(pin);
+        if (fixSet.has(kk) && !gp) z.classList.add('fix');
         if (auswahl && auswahl.art === 'platz' && auswahl.key === kk) z.classList.add('gewaehlt');
       } else {
         z.classList.add('leer');
@@ -467,7 +479,7 @@ function zeichne(vorschauPlan) {
   // Personen ohne Platz
   const gesetzt = new Set(Object.values(k.plan));
   const ohne = anwesend().filter(n => !gesetzt.has(n));
-  $('pool').hidden = !ohne.length || !Object.keys(k.plan).length;
+  $('pool').hidden = gp || !ohne.length || !Object.keys(k.plan).length;
   $('pool-liste').innerHTML = '';
   ohne.forEach(n => {
     const b = document.createElement('button');
@@ -491,6 +503,7 @@ function zeichne(vorschauPlan) {
   $('zaehler').textContent = '· ' + (nA < new Set(namenListe()).size ? nA + ' anwesend' : nN + (nN === 1 ? ' Person' : ' Personen')) + ' · ' + nP + (nP === 1 ? ' Platz' : ' Plätze');
   $('anzahl').textContent = nN;
   zeigeAnwesenheit();
+  if (typeof tgBedienung === 'function') { tgBedienung(); tgRahmen(); }
 }
 
 /* ── Eingaben ⇄ Klasse ───────────────────────────────────── */
@@ -652,7 +665,7 @@ $('raster').addEventListener('click', e => {
     speichere(); zeichne();
     return;
   }
-  if (!z.classList.contains('platz')) return;
+  if (!z.classList.contains('platz') || gpAktiv(k)) return;   // Gruppen: siehe gruppenplan.js
 
   if (e.target.closest('.pin')) {
     k.fix = k.fix.includes(p) ? k.fix.filter(f => f !== p) : k.fix.concat(p);
@@ -686,7 +699,7 @@ $('pool-liste').addEventListener('click', e => {
 let gezogen = null;
 document.addEventListener('dragstart', e => {
   const z = e.target.closest && e.target.closest('.zelle.besetzt, .pool-name');
-  if (!z || bearbeiten) return;
+  if (!z || bearbeiten || gpAktiv(kl())) return;
   gezogen = z.classList.contains('pool-name') ? { art: 'pool', name: z.dataset.name } : { art: 'platz', key: z.dataset.key };
   e.dataTransfer.effectAllowed = 'move';
   e.dataTransfer.setData('text/plain', z.textContent);
@@ -1356,6 +1369,7 @@ function bildeGruppen(namen, g, konflikt, zusammen) {
   return { gruppen: beste.map(gr => mische(gr)), fehler: besteN };
 }
 $('gruppen-btn').addEventListener('click', () => {
+  if (kl().gruppenArt === 'zufall' && kl().sitznachbarn) return tgSitznachbarn();
   const namen = anwesend();
   if (!namenListe().length) return toast('Trag zuerst Namen ein.');
   if (!namen.length) return toast('Niemand ist anwesend.');
@@ -1460,8 +1474,14 @@ function zeigeGruppenArt() {
   $('zeit-experten').value = k.zeitExperten;
   $('zeit-stamm').value = k.zeitStamm;
   $('gruppen-hint').textContent = eigen ? 'Gruppe antippen, dann Namen antippen. Ziehen geht auch.' : puzzle ? '«Nicht nebeneinander» gilt für Stamm- und Expertengruppen, «Am selben Tisch» für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
+  const sn = k.gruppenArt === 'zufall' && k.sitznachbarn;
+  $('sn-wahl').hidden = k.gruppenArt !== 'zufall';
+  $('sn-wahl').querySelectorAll('[data-sn]').forEach(b => b.classList.toggle('aktiv', (b.dataset.sn === '1') === sn));
+  $('tg-verteilen').hidden = puzzle || sn;
+  if (sn) $('gruppen-hint').textContent = 'Wer nah beieinander sitzt, kommt zusammen. Niemand muss den Platz wechseln.';
   gmRunde = null;
   zeigeGedaechtnis();
+  $('gm-kopf').classList.toggle('tg-aus', sn);
   zeigePuzzle();
 }
 function zeigePuzzle() {

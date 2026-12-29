@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../schriften/schrift.css">
 <link rel="stylesheet" href="index.css">
 <link rel="stylesheet" href="zimmer.css">
+<link rel="stylesheet" href="gruppenplan.css">
 <link rel="stylesheet" href="zeit.css">
 <script src="../gemeinsam.js"></script>
 <script src="../statistik.js" data-tool="toolbox" defer></script>
@@ -103,6 +104,10 @@
           <button id="sicht-klasse" class="aktiv" title="Wandtafel oben: so sieht es das Plenum">Sicht Plenum</button>
           <button id="sicht-lp" title="Wandtafel unten: so sieht es die Leitung vom Pult aus">Sicht Leitung</button>
         </div>
+        <div class="umschalter nur-editor" id="tg-wahl" role="group" aria-label="Was der Plan zeigt" hidden>
+          <button type="button" data-tg="0" class="aktiv">Sitzordnung</button>
+          <button type="button" data-tg="1">Gruppen</button>
+        </div>
       </div>
 
       <div class="werkzeuge" id="werkzeuge">
@@ -124,6 +129,18 @@
       <div class="tafel oben" id="tafel-oben"></div>
       <div id="raster-huelle"><div id="raster"></div></div>
       <div class="tafel unten" id="tafel-unten" hidden></div>
+      </div>
+
+      <div class="tg-box nur-editor" id="tg-box" hidden>
+        <label>Gruppen im Raum</label>
+        <div class="tg-chips" id="tg-chips"></div>
+        <div class="tg-namen" id="tg-namen"></div>
+        <div class="zeile">
+          <button type="button" class="btn btn-voll" id="tg-fertig"><span data-ic="haken"></span>Fertig</button>
+          <button type="button" class="btn btn-sec" id="tg-aendern"><span data-ic="tisch-h"></span>Plätze ändern</button>
+          <button type="button" class="btn btn-sec btn-icon" id="tg-leeren" title="Gruppen vom Plan nehmen" aria-label="Gruppen vom Plan nehmen"><span data-ic="zurueck"></span></button>
+        </div>
+        <div class="hint" id="tg-hinweis"></div>
       </div>
 
       <div class="pool nur-editor" id="pool" hidden>
@@ -184,6 +201,10 @@
           <label for="themen">Teilthemen · eines pro Zeile</label>
           <textarea id="themen" class="klein" placeholder="Verdunstung&#10;Wolken&#10;Niederschlag&#10;Abfluss" style="margin-bottom:.8rem;min-height:8rem"></textarea>
         </div>
+        <div class="umschalter gp-nur-editor" id="sn-wahl" role="group" aria-label="Wer kommt zusammen">
+          <button type="button" data-sn="0" class="aktiv">Ganz neu mischen</button>
+          <button type="button" data-sn="1">Sitznachbarn</button>
+        </div>
         <div class="zeile" id="gruppen-zeile">
           <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld nur-zufall" value="3">
           <span class="einheit nur-zufall">pro Gruppe</span>
@@ -225,6 +246,7 @@
           <button class="btn btn-sec btn-icon gruppen-druck" title="Gruppen drucken" aria-label="Gruppen drucken"><span data-ic="drucker"></span></button>
           <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="gruppen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
         </div>
+        <div class="zeile gp-nur-editor"><button type="button" class="btn btn-sec" id="tg-verteilen"><span data-ic="tisch-h"></span>Im Sitzplan verteilen</button></div>
         <div class="hint" id="gruppen-hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
       </div>
     </div>
@@ -337,6 +359,7 @@
 
 <script src="paare.js"></script>
 <script src="index.js"></script>
+<script src="gruppenplan.js"></script>
 <script src="zeit.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="zimmer.js"></script>
