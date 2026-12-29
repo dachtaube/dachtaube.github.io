@@ -153,3 +153,7 @@ input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5;font-weight:
 .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
 body.beamer .lizenz{display:none}
+
+/* Fragearten: Die Art steht nach dem Erstellen fest; Schätzungen haben keine Reihenfolge */
+.preset:disabled{opacity:.4;cursor:default}
+#antworten.schaetz .aktionen button:nth-child(-n+2),#antworten.schaetz .zahl,#antworten.schaetz .balken{display:none}
