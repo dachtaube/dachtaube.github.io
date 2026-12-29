@@ -162,6 +162,10 @@
             ".validate": "newData.isNumber()"
           },
           "qr": { ".validate": "newData.isBoolean()" },
+          "art": { ".validate": "newData.val() === 'skala' || newData.val() === 'schaetz'" },
+          "links": { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "rechts": { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "loesung": { ".validate": "newData.isNumber()" },
           "code": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
           },

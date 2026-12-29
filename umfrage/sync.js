@@ -283,3 +283,22 @@ function teilnehmende(liste) {
   liste.forEach(([, o]) => Object.keys(o.stimmen || {}).forEach(u => s.add(u)));
   return s.size;
 }
+
+/* ── Fragearten ───────────────────────────────────────────────
+   meta/art fehlt: Auswahl. 'skala': die Stufen sind gewöhnliche Antworten «1» … «n».
+   'schaetz': jede Schätzung ist eine Antwort des Geräts (von), Text = Zahl. */
+const MAX_ENDE_SKALA = 30, STUFEN_MIN = 3, STUFEN_MAX = 10;
+const artVon = m => (m && (m.art === 'skala' || m.art === 'schaetz') ? m.art : 'auswahl');
+/* «1'000», «3,5», «-4» → Zahl, sonst null */
+function zahlAus(text) {
+  const t = String(text ?? '').replace(/['’\s]/g, '').replace(',', '.');
+  if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(t)) return null;
+  const n = Number(t);
+  return Number.isFinite(n) && Math.abs(n) < 1e12 ? n : null;
+}
+const zahlText = n => n.toLocaleString('de-CH', { maximumFractionDigits: 2 });
+const schaetzungen = liste => liste.map(([, o]) => zahlAus(o.text)).filter(n => n !== null).sort((a, b) => a - b);
+function mitteVon(werte) {
+  const h = werte.length >> 1;
+  return werte.length % 2 ? werte[h] : (werte[h - 1] + werte[h]) / 2;
+}

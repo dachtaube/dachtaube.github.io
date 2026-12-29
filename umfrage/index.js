@@ -11,6 +11,46 @@ let speicherTimer = null;
 
 $('testmodus').hidden = !!DB_URL;
 $('frage').addEventListener('input', frageGeaendert);
+/* ── Art der Frage ── */
+const loesungSchluessel = id => 'umfrage-loesung-' + (id || 'entwurf');
+const leseLoesung = () => { try { return localStorage.getItem(loesungSchluessel(umfrageId)) || ''; } catch (e) { return ''; } };
+['auswahl', 'skala', 'schaetz'].forEach(a => $('art-' + a).addEventListener('click', () => {
+  if (umfrageId || artVon(entwurf) === a) return;
+  if (a === 'auswahl') delete entwurf.art; else entwurf.art = a;
+  /* Schätzungen sollen sich nicht gegenseitig beeinflussen */
+  entwurf.ergebnisse = a === 'schaetz' ? 'verborgen' : 'live';
+  speichereEntwurf(); zeichneEinstellungen(); zeichneAntworten();
+}));
+for (let n = STUFEN_MIN; n <= STUFEN_MAX; n++) {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.stufen = n;
+  b.textContent = n;
+  b.addEventListener('click', () => { if (umfrageId) return; entwurf.stufen = n; speichereEntwurf(); zeichneEinstellungen(); });
+  $('stufen-wahl').appendChild(b);
+}
+for (const [feld, name] of [['skala-links', 'links'], ['skala-rechts', 'rechts']]) {
+  let t = null;
+  $(feld).addEventListener('input', () => {
+    if (!umfrageId) { entwurf[name] = $(feld).value; return speichereEntwurf(); }
+    clearTimeout(t);
+    const id = umfrageId;
+    t = setTimeout(() => { if (umfrageId === id) setze({ [name]: $(feld).value.trim().slice(0, MAX_ENDE_SKALA) }); }, 500);
+  });
+}
+$('loesung').addEventListener('input', () => {
+  try { localStorage.setItem(loesungSchluessel(umfrageId), $('loesung').value); } catch (e) {}
+  if (umfrageId && typeof (stand.meta || {}).loesung === 'number') {
+    const n = zahlAus($('loesung').value);
+    if (n !== null) setze({ loesung: n });
+  }
+});
+$('aufloesen-btn').addEventListener('click', () => {
+  if (typeof stand.meta.loesung === 'number') return setze({ loesung: null });
+  const n = zahlAus($('loesung').value);
+  if (n === null) { $('loesung').focus(); return toast('Bitte zuerst die richtige Zahl eingeben.'); }
+  setze({ loesung: n, gesperrt: true });
+});
 $('neu-btn').addEventListener('click', neueAntwort);
 $('neu-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); neueAntwort(); } });
 $('vorschlag-ja').addEventListener('click', () => setze({ vorschlaege: true }));
@@ -31,11 +71,16 @@ $('gross-btn').addEventListener('click', zeigeGross);
 $('neue-btn').addEventListener('click', () => { location.hash = ''; });
 $('beamer-btn').addEventListener('click', oeffneBeamer);
 $('qr-beamer-btn').addEventListener('click', () => setze({ qr: !(stand.meta && stand.meta.qr !== false) }));
-$('offen-btn').addEventListener('click', () => setze({ gesperrt: false }));
+$('offen-btn').addEventListener('click', () => setze(typeof (stand.meta || {}).loesung === 'number' ? { gesperrt: false, loesung: null } : { gesperrt: false }));
 $('beendet-btn').addEventListener('click', () => setze({ gesperrt: true }));
 $('hell-btn').addEventListener('click', () => setze({ darstellung: 'hell' }));
 $('dunkel-btn').addEventListener('click', () => setze({ darstellung: 'dunkel' }));
 $('stimmen-weg').addEventListener('click', () => {
+  if (artVon(stand.meta) === 'schaetz') {
+    if (!Object.keys(stand.antworten).length) return toast('Es sind keine Schätzungen abgegeben.');
+    if (confirm('Alle Schätzungen löschen?')) live.schreibe('antworten', null).then(ok => { if (!ok) Object.keys(stand.antworten).forEach(id => live.schreibe('antworten/' + id, null)); });
+    return;
+  }
   const mit = Object.entries(stand.antworten).filter(([, o]) => o.stimmen);
   if (!mit.length) return toast('Es sind keine Stimmen abgegeben.');
   if (!confirm('Alle Stimmen bei allen Antworten zurücksetzen?')) return;
@@ -155,8 +200,29 @@ function frageGeaendert() {
 }
 
 function zeichneEinstellungen() {
-  const m = einst();
+  const m = einst(), art = artVon(m);
   zeichneQrSchalter(m.qr !== false);
+  for (const a of ['auswahl', 'skala', 'schaetz']) {
+    $('art-' + a).setAttribute('aria-pressed', art === a);
+    $('art-' + a).disabled = !!umfrageId && art !== a;
+  }
+  $('art-hint').hidden = !umfrageId;
+  $('skala-box').hidden = art !== 'skala';
+  $('loesung-box').hidden = art !== 'schaetz';
+  $('antworten-box').hidden = art === 'skala' || (art === 'schaetz' && !umfrageId);
+  $('antworten-titel').textContent = art === 'schaetz' ? 'Schätzungen' : 'Antworten';
+  $('antworten').classList.toggle('schaetz', art === 'schaetz');
+  document.querySelectorAll('.nur-auswahl').forEach(e => { e.hidden = art !== 'auswahl'; });
+  const stufen = umfrageId ? Object.keys(stand.antworten).length : entwurf.stufen || 5;
+  $('stufen-wahl').querySelectorAll('.preset').forEach(b => {
+    b.setAttribute('aria-pressed', Number(b.dataset.stufen) === stufen);
+    b.disabled = !!umfrageId && Number(b.dataset.stufen) !== stufen;
+  });
+  for (const [feld, name] of [['skala-links', 'links'], ['skala-rechts', 'rechts']]) if (document.activeElement !== $(feld)) $(feld).value = m[name] || '';
+  if (document.activeElement !== $('loesung')) $('loesung').value = typeof m.loesung === 'number' ? String(m.loesung) : leseLoesung();
+  $('aufloesen-teil').hidden = !umfrageId || art !== 'schaetz';
+  $('aufloesen-btn').textContent = typeof m.loesung === 'number' ? 'Auflösung verbergen' : 'Auflösen';
+  $('stimmen-weg').textContent = art === 'schaetz' ? 'Alle Schätzungen löschen' : 'Alle Stimmen zurücksetzen';
   $('vorschlag-ja').setAttribute('aria-pressed', m.vorschlaege === true);
   $('vorschlag-nein').setAttribute('aria-pressed', m.vorschlaege !== true);
   $('ergebnis-live').setAttribute('aria-pressed', m.ergebnisse !== 'verborgen');
@@ -302,9 +368,13 @@ function zeichneAntworten() {
   });
   const vorschlaege = liste.filter(([, o]) => o.von && o.von !== owner).length;
   $('antworten-zahl').textContent = liste.length ? '· ' + liste.length : '';
-  $('antworten-hint').hidden = liste.length > 0;
+  $('antworten-hint').hidden = liste.length > 0 || artVon(stand.meta) !== 'auswahl';
   $('neu-btn').disabled = liste.length >= MAX_ANTWORTEN;
   const personen = teilnehmende(sichtbare);
+  if (artVon(stand.meta) === 'schaetz') {
+    $('summe').textContent = sichtbare.length + (sichtbare.length === 1 ? ' Schätzung' : ' Schätzungen');
+    return;
+  }
   $('summe').textContent = summe + (summe === 1 ? ' Stimme' : ' Stimmen') + ' von ' + personen + (personen === 1 ? ' Person' : ' Personen')
     + (vorschlaege ? ' · ' + vorschlaege + (vorschlaege === 1 ? ' Vorschlag' : ' Vorschläge') : '');
 }
@@ -313,8 +383,11 @@ function zeichneAntworten() {
 async function erstelle() {
   const frage = $('frage').value.replace(/\s+/g, ' ').trim().slice(0, MAX_FRAGE);
   if (!frage) { $('frage').focus(); return toast('Bitte zuerst eine Frage eingeben.'); }
-  const texte = entwurf.antworten.map(a => a.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT)).filter(Boolean);
-  if (!texte.length && !entwurf.vorschlaege) return toast('Gib Antworten vor oder erlaube eigene Vorschläge.');
+  const art = artVon(entwurf);
+  const texte = art === 'skala' ? Array.from({ length: entwurf.stufen || 5 }, (_, i) => String(i + 1))
+    : art === 'schaetz' ? []
+    : entwurf.antworten.map(a => a.replace(/\s+/g, ' ').trim().slice(0, MAX_ANTWORT)).filter(Boolean);
+  if (art === 'auswahl' && !texte.length && !entwurf.vorschlaege) return toast('Gib Antworten vor oder erlaube eigene Vorschläge.');
   if ($('erstellen-btn').disabled) return;   // Doppelklick: nur eine Umfrage anlegen
   $('erstellen-btn').disabled = true;
   let ich;
@@ -326,6 +399,8 @@ async function erstelle() {
     frage, owner: ich, t: jetzt, gesperrt: false, punkte: entwurf.punkte || 1, vorschlaege: !!entwurf.vorschlaege,
     ergebnisse: entwurf.ergebnisse === 'verborgen' ? 'verborgen' : 'live', darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
+  if (art === 'skala') Object.assign(m, { art, punkte: 1, vorschlaege: false, links: String(entwurf.links || '').trim().slice(0, MAX_ENDE_SKALA), rechts: String(entwurf.rechts || '').trim().slice(0, MAX_ENDE_SKALA) });
+  if (art === 'schaetz') Object.assign(m, { art, punkte: 1, vorschlaege: true });
   const k = neueId(24);
   const aenderungen = { ['umfragen/' + id + '/meta']: m, ['umfrage-ablauf/' + id]: m.ablauf, ['umfrage-geheim/' + id]: k };
   texte.forEach((text, i) => { aenderungen['umfragen/' + id + '/antworten/' + neueId(10)] = { text, von: ich, t: jetzt + i, aus: false }; });
@@ -341,6 +416,9 @@ async function erstelle() {
     merkeUmfrage(id, frage, k);
     merkeUmfrageCode(id, m.code);
     localStorage.removeItem(ENTWURF);
+    const geheim = localStorage.getItem(loesungSchluessel(null));
+    if (art === 'schaetz' && geheim) localStorage.setItem(loesungSchluessel(id), geheim);
+    localStorage.removeItem(loesungSchluessel(null));
     location.hash = 'u=' + id;
   } catch (e) {
     toast('Umfrage konnte nicht erstellt werden (' + e.message + ').');
@@ -438,6 +516,7 @@ async function kopiereLeitungsLink() {
 function ergebnis() {
   const liste = antwortListe(stand, false).map(([, o]) => ({ text: o.text, stimmen: stimmenVon(o), vorschlag: !!(o.von && o.von !== stand.meta.owner) }))
     .sort((a, b) => b.stimmen - a.stimmen);
+  if (artVon(stand.meta) === 'skala') liste.sort((a, b) => a.text - b.text);
   const summe = liste.reduce((s, a) => s + a.stimmen, 0);
   liste.forEach(a => { a.prozent = summe ? Math.round(a.stimmen / summe * 100) : 0; });
   return { liste, summe, personen: teilnehmende(antwortListe(stand, false)) };
@@ -447,12 +526,22 @@ const dateiname = endung => ((stand.meta && stand.meta.frage) || 'Umfrage').slic
 
 function exportiereCsv() {
   if (!stand.meta) return;
+  if (artVon(stand.meta) === 'schaetz') {
+    const werte = schaetzungen(antwortListe(stand, false));
+    if (!werte.length) return toast('Es gibt noch keine Schätzungen.');
+    const f = t => '"' + String(t).replace(/^(?=[=+\-@\t\r\n])/, "'").replace(/"/g, '""') + '"';
+    return ladeHerunter(f(stand.meta.frage) + '\r\nSchätzung\r\n' + werte.join('\r\n') + '\r\n');
+  }
   const { liste } = ergebnis();
   if (!liste.length) return toast('Es gibt noch keine Antworten.');
   const feld = t => '"' + String(t).replace(/"/g, '""') + '"';
   const zeilen = [['Antwort', 'Stimmen', 'Prozent', 'Vorschlag von Teilnehmenden'].map(feld).join(';')]
     .concat(liste.map(a => [feld(a.text), a.stimmen, a.prozent, a.vorschlag ? 'ja' : 'nein'].join(';')));
-  const blob = new Blob(['﻿' + feld(stand.meta.frage) + '\r\n' + zeilen.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  ladeHerunter(feld(stand.meta.frage) + '\r\n' + zeilen.join('\r\n') + '\r\n');
+}
+
+function ladeHerunter(text) {
+  const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = dateiname('csv');
@@ -466,9 +555,11 @@ function exportierePdf() {
   if (!stand.meta) return;
   const { liste, summe, personen } = ergebnis();
   if (!liste.length) return toast('Es gibt noch keine Antworten.');
+  if (artVon(stand.meta) === 'schaetz') liste.sort((a, b) => zahlAus(a.text) - zahlAus(b.text));
   const esc = t => String(t).replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
   const max = Math.max(1, ...liste.map(a => a.stimmen));
-  const zeilen = liste.map(a => '<tr><td class="text">' + esc(a.text) + (a.vorschlag ? ' <small>(Vorschlag)</small>' : '') + '</td>'
+  const schaetz = artVon(stand.meta) === 'schaetz';
+  const zeilen = schaetz ? liste.map(a => '<tr><td>' + esc(a.text) + '</td></tr>').join('') : liste.map(a => '<tr><td class="text">' + esc(a.text) + (a.vorschlag ? ' <small>(Vorschlag)</small>' : '') + '</td>'
     + '<td class="bar"><span style="width:' + (a.stimmen / max * 100) + '%"></span></td>'
     + '<td class="z">' + a.stimmen + '</td><td class="z">' + a.prozent + '&nbsp;%</td></tr>').join('');
   const w = window.open('', '_blank');
@@ -482,7 +573,7 @@ function exportierePdf() {
     + 'td.bar span{display:block;height:.35cm;min-width:1px;background:#63b85c;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
     + 'tr{break-inside:avoid}@page{size:A4;margin:1.5cm 1.8cm}@media screen{body{max-width:19cm;margin:1.5cm auto;padding:0 1cm}}'
     + '</style></head><body><h1>' + titel + '</h1><p>' + esc(new Date().toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' }))
-    + ' · ' + summe + (summe === 1 ? ' Stimme' : ' Stimmen') + ' von ' + personen + (personen === 1 ? ' Person' : ' Personen') + '</p>'
+    + ' · ' + (schaetz ? liste.length + (liste.length === 1 ? ' Schätzung' : ' Schätzungen') : summe + (summe === 1 ? ' Stimme' : ' Stimmen') + ' von ' + personen + (personen === 1 ? ' Person' : ' Personen')) + '</p>'
     + '<table>' + zeilen + '</table></body></html>');
   w.document.close();
   setTimeout(() => w.document.fonts.ready.then(() => { try { w.focus(); w.print(); } catch (e) {} }), 500);
@@ -543,9 +634,11 @@ vorlageKnopf({
     const antworten = (umfrageId
       ? antwortListe(stand, false).map(([, o]) => o).filter(o => !o.von || o.von === m.owner).map(o => o.text)
       : entwurf.antworten).map(a => a.trim()).filter(Boolean);
-    return frage || antworten.length ? { frage, antworten, punkte: m.punkte, vorschlaege: m.vorschlaege, ergebnisse: m.ergebnisse } : null;
+    const art = artVon(m), d = { frage, antworten: art === 'auswahl' ? antworten : [], punkte: m.punkte, vorschlaege: m.vorschlaege, ergebnisse: m.ergebnisse };
+    if (art !== 'auswahl') Object.assign(d, { art, links: m.links || '', rechts: m.rechts || '', stufen: umfrageId ? antworten.length || 5 : entwurf.stufen || 5 });
+    return frage || d.antworten.length ? d : null;
   },
-  dabei: d => 'Frage, ' + antwortZahl(d.antworten.length) + ', Einstellungen'
+  dabei: d => 'Frage, ' + (d.art ? '' : antwortZahl(d.antworten.length) + ', ') + 'Einstellungen'
 });
 vorlageEmpfang('umfrage', d => {
   const sauber = (t, n) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, n);
@@ -556,6 +649,7 @@ vorlageEmpfang('umfrage', d => {
     vorschlaege: d.vorschlaege === true,
     ergebnisse: d.ergebnisse === 'verborgen' ? 'verborgen' : 'live'
   };
+  if (d.art === 'skala' || d.art === 'schaetz') Object.assign(inhalt, { art: d.art, links: sauber(d.links, MAX_ENDE_SKALA), rechts: sauber(d.rechts, MAX_ENDE_SKALA), stufen: Math.min(STUFEN_MAX, Math.max(STUFEN_MIN, Math.round(d.stufen) || 5)) });
   if (!inhalt.frage && !inhalt.antworten.length) return null;
   return { inhalt, titel: inhalt.frage || 'Umfrage', info: antwortZahl(inhalt.antworten.length) };
 }, inhalt => {

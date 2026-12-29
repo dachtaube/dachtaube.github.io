@@ -74,6 +74,31 @@
     text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer;white-space:nowrap}
   #vorschlag button:disabled{opacity:.4;cursor:default}
 
+  /* Skala */
+  .stufen{display:flex;gap:.4rem}
+  .stufen button{flex:1;min-width:0;height:3.6rem;border:2px solid var(--fg);border-radius:.6rem;background:var(--karte);font-weight:800;font-size:1.2rem;cursor:pointer}
+  .stufen button[aria-pressed="true"]{background:var(--fg);color:var(--grund)}
+  .stufen button:disabled{cursor:default}
+  .stufen button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+  .enden{display:flex;justify-content:space-between;gap:1rem;font-weight:700;margin-top:.5rem;font-size:calc(var(--s) * 1rem)}
+  .enden div:last-child{text-align:right}
+  .saeulen,.achse{display:flex;gap:calc(var(--s) * 1.1rem);padding:0 .5rem}
+  .saeulen{height:calc(var(--s) * 16rem);border-bottom:.3rem solid var(--fg)}
+  body:not(.beamer) .saeulen{height:9rem;gap:.5rem}
+  body:not(.beamer) .achse{gap:.5rem}
+  .saeule{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center;font-weight:800;font-size:calc(var(--s) * 1.5rem)}
+  .saeule .raum{flex:1;display:flex;align-items:flex-end}
+  .saeule i{display:block;width:100%;background:var(--fg);border-radius:.45rem .45rem 0 0;transition:height .6s}
+  .achse .stufe{flex:1;min-width:0;text-align:center;font-weight:800;font-size:calc(var(--s) * 1.4rem);padding-top:.35rem}
+  /* Schätzfrage */
+  #schaetz{display:flex;gap:.5rem}
+  #schaetz input{flex:1;min-width:0;height:3.6rem;font-size:1.4rem;font-weight:800;text-align:center;border:2px solid var(--fg);border-radius:.6rem;background:var(--feld);outline:none}
+  #schaetz input:focus{outline:3px solid var(--akzent);outline-offset:1px}
+  #schaetz input::placeholder{color:var(--fg);opacity:.5;font-size:1rem}
+  #schaetz button{padding:0 1.1rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer}
+  .strahl{display:block;width:100%;max-height:calc(var(--s) * 22rem);fill:var(--fg);font-family:var(--sans);font-weight:700;text-anchor:middle}
+  .strahl .marke{fill:#fff}
+  .strahl .auf-marke{fill:#1c1c1c;font-weight:800}
   .fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
   body.dunkel .fuss{opacity:.9}
 
@@ -135,6 +160,12 @@
   <div class="sperre" id="sperre" hidden><span class="ic ic-schloss" aria-hidden="true"></span> Die Abstimmung ist beendet.</div>
   <p class="info" id="info"></p>
   <div id="antworten"></div>
+  <div id="skala" hidden></div>
+  <form id="schaetz" hidden>
+    <input type="text" id="schaetz-zahl" inputmode="decimal" maxlength="16" placeholder="Deine Schätzung" autocomplete="off" aria-label="Deine Schätzung">
+    <button type="submit" id="schaetz-btn">Abschicken</button>
+  </form>
+  <div id="ergebnis-grafik" hidden></div>
   <form id="vorschlag" hidden>
     <input type="text" id="vorschlag-text" maxlength="140" placeholder="Eigene Antwort" autocomplete="off">
     <button type="submit" id="vorschlag-btn">Vorschlagen</button>
@@ -157,6 +188,7 @@
 <script src="../gemeinsam.js"></script>
 <script src="../firebase-kern.js"></script>
 <script src="sync.js"></script>
+<script src="arten.js"></script>
 <script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script>
@@ -179,6 +211,7 @@ $('qr-ecke').addEventListener('click', zeigeGross);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
 $('vorschlag').addEventListener('submit', schlageVor);
+$('schaetz').addEventListener('submit', schaetze);
 addEventListener('resize', () => beamer && einpassen());
 
 starte();
@@ -222,15 +255,88 @@ function beiAenderung(baum) {
   document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#63b85c';
   document.title = (m.frage || 'Umfrage') + ' · Umfrage';
   $('frage').textContent = m.frage || 'Umfrage';
-  $('sperre').hidden = !beendet();
-  $('vorschlag').hidden = beamer || beendet() || m.vorschlaege !== true;
+  $('sperre').hidden = !beendet() || (beamer && typeof m.loesung === 'number');   // nach dem Auflösen stört der Balken
+  const art = artVon(m);
+  $('vorschlag').hidden = art !== 'auswahl' || beamer || beendet() || m.vorschlaege !== true;
   $('vorschlag-btn').disabled = antwortListe(daten, true).length >= MAX_ANTWORTEN;
-  zeichneAntworten();
+  $('antworten').hidden = art !== 'auswahl';
+  $('skala').hidden = art !== 'skala' || beamer;
+  $('schaetz').hidden = art !== 'schaetz' || beamer || beendet();
+  $('ergebnis-grafik').hidden = art === 'auswahl';
+  if (art === 'auswahl') zeichneAntworten(); else zeichneArt(art);
   if (beamer) {
     qrEcke = m.qr !== false;
-    beitrittsBuehne(!teilnehmende(antwortListe(daten, false)) && qrEcke && !beendet(), { titel: m.frage || 'Umfrage', link: teilnahmeLink(), code: m.code, beschreibung: 'zur Umfrage' });
+    const niemand = art === 'schaetz' ? !antwortListe(daten, false).length : !teilnehmende(antwortListe(daten, false));
+    beitrittsBuehne(niemand && qrEcke && !beendet(), { titel: m.frage || 'Umfrage', link: teilnahmeLink(), code: m.code, beschreibung: 'zur Umfrage' });
     zeigeQrEcke(qrEcke);
+    einpassen();
   }
+}
+
+/* ── Skala und Schätzfrage ────────────────────────────────── */
+const meineSchaetzung = () => antwortListe(daten, true).find(([, o]) => o.von === ich);
+
+function zeichneArt(art) {
+  const m = daten.meta, liste = antwortListe(daten, false), grafik = $('ergebnis-grafik');
+  grafik.innerHTML = '';
+  let info = '', fuss = '';
+  if (art === 'skala') {
+    const meine = meineStimmen(), box = $('skala');
+    const reihe = document.createElement('div');
+    reihe.className = 'stufen';
+    liste.forEach(([id, o]) => {
+      const k = document.createElement('button');
+      k.type = 'button';
+      k.textContent = o.text;
+      k.setAttribute('aria-pressed', meine.includes(id));
+      k.disabled = beendet() || !ich;
+      k.addEventListener('click', () => stimme(id));
+      reihe.appendChild(k);
+    });
+    const enden = document.createElement('div');
+    enden.className = 'enden';
+    for (const t of [m.links, m.rechts]) { const d = document.createElement('div'); d.textContent = t || ''; enden.appendChild(d); }
+    box.replaceChildren(reihe, enden);
+    const n = teilnehmende(liste);
+    if (!verborgen()) {
+      zeichneSaeulen(grafik, liste, beamer ? m : {});
+      const d = durchschnitt(liste);
+      fuss = mz(n, 'Stimme', 'Stimmen') + (d ? ' · Durchschnitt ' + d : '');
+    } else fuss = mz(n, 'Person hat', 'Personen haben') + ' abgestimmt';
+    if (beamer) info = verborgen() ? 'Das Ergebnis wird später aufgedeckt.' : '';
+    else info = beendet() ? (meine.length ? 'Danke fürs Abstimmen!' : '') : meine.length ? 'Du kannst deine Wahl jederzeit ändern.' : 'Tippe auf eine Zahl.';
+  } else {
+    const werte = schaetzungen(liste), loesung = typeof m.loesung === 'number' ? m.loesung : null;
+    const offen = !verborgen() || loesung !== null;
+    if (offen && (werte.length || loesung !== null)) zeichnePunkte(grafik, werte, loesung);
+    fuss = mz(werte.length, 'Schätzung', 'Schätzungen') + (offen && werte.length ? ' · Mitte ' + zahlText(mitteVon(werte)) : '');
+    if (loesung !== null && werte.length) {
+      const nah = werte.reduce((a, b) => (Math.abs(b - loesung) < Math.abs(a - loesung) ? b : a));
+      fuss += ' · Am nächsten: ' + zahlText(nah);
+    }
+    const meine = meineSchaetzung();
+    if (beamer) info = offen ? '' : 'Das Ergebnis wird später aufgedeckt.';
+    else {
+      info = meine ? 'Deine Schätzung: ' + zahlText(zahlAus(meine[1].text) ?? 0) + (beendet() ? '' : '. Du kannst noch ändern.') : beendet() ? '' : 'Gib eine Zahl ein.';
+      $('schaetz-btn').disabled = !ich;
+    }
+  }
+  $('info').textContent = info;
+  $('info').hidden = !info;
+  $('fuss').textContent = fuss;
+}
+
+async function schaetze(e) {
+  e.preventDefault();
+  if (beamer || beendet() || !ich || !verbindung) return;
+  const n = zahlAus($('schaetz-zahl').value);
+  if (n === null) return toast('Bitte eine Zahl eingeben.');
+  const meine = meineSchaetzung();
+  const ok = meine ? await verbindung.ergaenze('antworten/' + meine[0], { text: String(n) })
+    : await verbindung.schreibe('antworten/' + neueId(10), { text: String(n), von: ich, t: Date.now(), aus: false });
+  if (!ok) return toast('Nicht gespeichert. Bitte nochmals versuchen.');
+  $('schaetz-zahl').value = '';
+  $('schaetz-zahl').blur();
 }
 
 function zeichneAntworten() {

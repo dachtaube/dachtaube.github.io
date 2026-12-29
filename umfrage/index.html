@@ -26,19 +26,45 @@
 <main>
   <div class="spalte">
     <div class="glass">
+      <div class="karten-titel">Art der Frage</div>
+      <div class="presets">
+        <button class="preset" id="art-auswahl">Auswahl</button>
+        <button class="preset" id="art-skala">Skala</button>
+        <button class="preset" id="art-schaetz">Schätzfrage</button>
+      </div>
+      <div class="hint" id="art-hint" hidden>Die Art steht nach dem Erstellen fest.</div>
+    </div>
+
+    <div class="glass">
       <div class="karten-titel">Frage</div>
       <textarea id="frage" rows="2" maxlength="200" placeholder="z. B. Wohin geht der Ausflug?"></textarea>
     </div>
 
-    <div class="glass">
-      <div class="karten-titel">Antworten <span id="antworten-zahl"></span></div>
+    <div class="glass" id="skala-box" hidden>
+      <div class="karten-titel">Skala</div>
+      <span class="steuer-label">Stufen</span>
+      <div class="presets" id="stufen-wahl"></div>
+      <div class="zeile" style="margin-top:.9rem">
+        <input type="text" id="skala-links" maxlength="30" placeholder="Beschriftung links" aria-label="Beschriftung bei 1" style="flex:1;min-width:8rem">
+        <input type="text" id="skala-rechts" maxlength="30" placeholder="Beschriftung rechts" aria-label="Beschriftung bei der höchsten Zahl" style="flex:1;min-width:8rem">
+      </div>
+    </div>
+
+    <div class="glass" id="loesung-box" hidden>
+      <div class="karten-titel">Richtige Zahl</div>
+      <input type="text" id="loesung" inputmode="decimal" maxlength="16" placeholder="z. B. 330" aria-label="Richtige Zahl" style="width:100%">
+      <div class="hint">Freiwillig. Bleibt bis zum Auflösen in diesem Browser.</div>
+    </div>
+
+    <div class="glass" id="antworten-box">
+      <div class="karten-titel"><span id="antworten-titel">Antworten</span> <span id="antworten-zahl"></span></div>
       <div id="antworten"></div>
-      <div class="zeile" style="margin-top:.8rem">
+      <div class="zeile nur-auswahl" style="margin-top:.8rem">
         <input type="text" id="neu-text" maxlength="140" placeholder="Neue Antwort" style="flex:1;min-width:10rem">
         <button class="btn btn-sec" id="neu-btn">＋ Antwort</button>
       </div>
       <div class="hint" id="antworten-hint">Ohne Antworten sammeln die Teilnehmenden zuerst Vorschläge.</div>
-      <div style="margin-top:1.3rem">
+      <div class="nur-auswahl" style="margin-top:1.3rem">
         <span class="steuer-label">Eigene Vorschläge der Teilnehmenden</span>
         <div class="presets">
           <button class="preset" id="vorschlag-ja">Erlaubt</button>
@@ -50,7 +76,7 @@
 
     <div class="glass">
       <div class="karten-titel">Abstimmung</div>
-      <div class="steuer-teil">
+      <div class="steuer-teil nur-auswahl">
         <span class="steuer-label">Stimmen pro Person</span>
         <div class="presets" id="punkte"></div>
         <div class="hint">Höchstens eine Stimme pro Antwort.</div>
@@ -119,6 +145,7 @@
           <button class="preset" id="beendet-btn"><span class="ic ic-schloss" aria-hidden="true"></span> Beendet</button>
         </div>
         <div class="summe" id="summe"></div>
+        <div class="zeile" id="aufloesen-teil" style="margin-top:.7rem" hidden><button class="btn btn-link btn-klein" id="aufloesen-btn">Auflösen</button></div>
         <div class="zeile" style="margin-top:.7rem"><button class="btn btn-sec btn-klein" id="stimmen-weg">Alle Stimmen zurücksetzen</button></div>
         <div class="hint">Beendet: Alle sehen das Ergebnis weiterhin, können aber nicht mehr abstimmen oder vorschlagen.</div>
       </div>
