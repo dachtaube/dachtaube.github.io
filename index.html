@@ -38,6 +38,16 @@
   </div>
   <a class="ablauf-knopf anleitung" href="anleitung.html">Neu hier? → Anleitung</a>
 </div>
+<nav class="reiter" aria-label="Tools nach Zweck">
+<div class="reiter-zeile" id="reiter">
+  <button type="button" data-zeige="" aria-pressed="true">Alle</button>
+  <button type="button" data-zeige="nebenbei" aria-pressed="false">Nebenbei</button>
+  <button type="button" data-zeige="kennen" aria-pressed="false">Kennenlernen</button>
+  <button type="button" data-zeige="diskutieren" aria-pressed="false">Diskutieren</button>
+  <button type="button" data-zeige="feedback" aria-pressed="false">Feedback</button>
+  <button type="button" data-zeige="spielen" aria-pressed="false">Spielen und üben</button>
+</div>
+</nav>
 <main>
   <div class="ablauf-leiste" id="ablauf-leiste" hidden>
     <div>
@@ -46,7 +56,7 @@
       <button type="button" id="ablauf-los" disabled>Los →</button>
     </div>
   </div>
-  <a class="kachel tuerkis" data-ablauf="toolbox" href="toolbox/">
+  <a class="kachel tuerkis" data-ablauf="toolbox" data-gruppe="nebenbei" href="toolbox/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg></span>
     <span class="kicker">Organisation im Raum</span>
     <h2>Toolbox</h2>
@@ -56,14 +66,14 @@
 
 
 
-  <a class="kachel gelb" data-ablauf="board" href="feedbackboard/">
+  <a class="kachel gelb" data-ablauf="board" data-gruppe="feedback" href="feedbackboard/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9l7-7V5a2 2 0 0 0-2-2z"/><path d="M14 21v-5a2 2 0 0 1 2-2h5"/><path d="M7 8h8"/><path d="M7 12h5"/></svg></span>
     <span class="kicker">Rückmeldung</span>
     <h2>Feedbackboard</h2>
     <p>Alle kleben gleichzeitig Zettel aufs Board.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel koralle" data-ablauf="checkin" href="checkin/">
+  <a class="kachel koralle" data-ablauf="checkin" data-gruppe="kennen feedback" href="checkin/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
     <span class="kicker">Ankommen und Abschliessen</span>
     <h2>Check-in</h2>
@@ -71,28 +81,28 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel gruen" data-ablauf="umfrage" href="umfrage/">
+  <a class="kachel gruen" data-ablauf="umfrage" data-gruppe="diskutieren" href="umfrage/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6"/><path d="M3 12h14"/><path d="M3 19h10"/></svg></span>
     <span class="kicker">Abstimmung</span>
     <h2>Umfrage</h2>
     <p>Abstimmen, Ergebnis live auf dem Beamer.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel blau" data-ablauf="schlange" href="warteschlange/">
+  <a class="kachel blau" data-ablauf="schlange" data-gruppe="nebenbei" href="warteschlange/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19.5" cy="12" r="2.5"/><path d="M7 12h2.5"/><path d="M14.5 12H17"/></svg></span>
     <span class="kicker">Organisation im Raum</span>
     <h2>Warteschlange</h2>
     <p>Fragen anmelden, der Beamer zeigt, wer dran ist.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel orange" data-ablauf="fragenwand" href="fragenwand/">
+  <a class="kachel orange" data-ablauf="fragenwand" data-gruppe="nebenbei" href="fragenwand/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></span>
     <span class="kicker">Rückfragen</span>
     <h2>Fragenwand</h2>
     <p>Fragen stellen und bewerten, die wichtigsten stehen oben.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel rosa" data-ablauf="wortwolke" href="wortwolke/">
+  <a class="kachel rosa" data-ablauf="wortwolke" data-gruppe="diskutieren" href="wortwolke/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>
     <span class="kicker">Sammeln und zeigen</span>
     <h2>Wortwolke</h2>
@@ -100,7 +110,7 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel lavendel" data-ablauf="exitticket" href="exitticket/">
+  <a class="kachel lavendel" data-ablauf="exitticket" data-gruppe="feedback" href="exitticket/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
     <span class="kicker">Zum Abschluss</span>
     <h2>Exit-Ticket</h2>
@@ -108,7 +118,7 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel sand" data-ablauf="bingo" href="bingo/">
+  <a class="kachel sand" data-ablauf="bingo" data-gruppe="kennen" href="bingo/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg></span>
     <span class="kicker">Kennenlernen</span>
     <h2>Eisbrecher-Bingo</h2>
@@ -116,7 +126,7 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel himmel" data-ablauf="duell" href="lernkarten/">
+  <a class="kachel himmel" data-ablauf="duell" data-gruppe="spielen" href="lernkarten/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/><path d="M7.5 12.5h4M7.5 16h2.5"/></svg></span>
     <span class="kicker">Üben und wiederholen</span>
     <h2>Lernkarten-Duell</h2>
@@ -124,21 +134,21 @@
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
 
-  <a class="kachel petrol" data-ablauf="standpunkt" href="standpunkt/">
+  <a class="kachel petrol" data-ablauf="standpunkt" data-gruppe="diskutieren" href="standpunkt/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18"/><circle cx="6" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="13" cy="7" r="2"/><circle cx="18" cy="13" r="2"/></svg></span>
     <span class="kicker">Position beziehen</span>
     <h2>Standpunkt-Linie</h2>
     <p>Zwischen Nein und Ja: setzen, diskutieren, neu setzen.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel bordeaux" data-ablauf="brief" href="brief/">
+  <a class="kachel bordeaux" data-ablauf="brief" data-gruppe="feedback" href="brief/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
     <span class="kicker">Vorsatz</span>
     <h2>Brief an mich</h2>
     <p>Heute schreiben, Wochen später mit eigenem Code lesen.</p>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel violett" href="gespraechsrunden/">
+  <a class="kachel violett" data-gruppe="kennen" href="gespraechsrunden/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg></span>
     <span class="kicker">Gespräch</span>
     <h2>Gesprächsrunden</h2>
@@ -146,7 +156,7 @@
     <span class="von">Partnerinterview nach David Halser · CC BY-SA 4.0</span>
     <span class="oeffnen">Öffnen <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </a>
-  <a class="kachel limette" href="eilemitweile/">
+  <a class="kachel limette" data-gruppe="spielen" href="eilemitweile/">
     <span class="kachel-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg></span>
     <span class="kicker">Spiel für Begegnungen</span>
     <h2>Eile mit Weile</h2>

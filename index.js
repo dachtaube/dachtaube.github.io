@@ -39,3 +39,20 @@ let hash = location.hash.slice(1);
 try { hash = decodeURIComponent(hash); } catch (e) { /* ungültige Kodierung: so lassen */ }
 const ausAdresse = kurzcodeNormal(hash);
 if (istKurzcode(ausAdresse)) { eingabe.value = ausAdresse; tritBei(); }
+
+/* Reiter: zeigt nur die Kacheln einer Gruppe; «Alle» zeigt alle */
+const reiter = document.getElementById('reiter');
+const mehrRechts = () => reiter.classList.toggle('mehr', reiter.scrollLeft + reiter.clientWidth < reiter.scrollWidth - 1);
+reiter.addEventListener('click', e => {
+  const wahl = e.target.closest('button');
+  if (!wahl) return;
+  reiter.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === wahl)));
+  const gruppe = wahl.dataset.zeige;
+  document.querySelectorAll('main .kachel').forEach(k => {
+    k.hidden = !!gruppe && !(k.dataset.gruppe || '').split(' ').includes(gruppe);
+  });
+  wahl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+});
+reiter.addEventListener('scroll', mehrRechts, { passive: true });
+addEventListener('resize', mehrRechts);
+document.fonts.ready.then(mehrRechts);
