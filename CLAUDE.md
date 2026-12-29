@@ -52,6 +52,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 ## Aufbau und gemeinsamer Code
 
 - Grössere Seiten haben ihre Teile in eigenen Dateien: `<seite>.html` (Struktur), `<seite>.css`, `<seite>.js`. Die Vorbereitungsseite eines Tools heisst `index`, die Seite für Teilnehmende z. B. `wolke`, `ticket`, `duell`.
+- `gemeinsam.css` (Wurzel): gemeinsames Aussehen der Vorbereitungsseiten. Wird vor dem `index.css` des Tools geladen; dort steht nur, was abweicht. Neue Symbole, die viele Seiten brauchen, kommen hierher.
 - `firebase-kern.js` (Wurzel): Adresse und Schlüssel der Datenbank, anonyme Anmeldung, Zeitstempel, Datenbaum-Hilfen. Wird vor dem `sync.js` des Tools geladen. `DB_URL` leer = Testmodus ohne Datenbank.
 - `echtzeit.js` (Wurzel): Abgleich einer Sitzung mit der Datenbank (und im Testmodus über `localStorage`). Wird vor dem `sync.js` des Tools geladen; dessen `verbinde` ruft `echtzeit(...)` auf.
 - Datenströme mit `datenstrom(url)` statt `new EventSource` öffnen. Neue Teilnahmeseiten bekommen `<body data-sparsam>`: Sie trennen nach einer Minute im Hintergrund.
