@@ -55,6 +55,7 @@ FRISTEN.forEach(f => {
 });
 $('pdf-btn').addEventListener('click', exportierePdf);
 $('csv-btn').addEventListener('click', exportiereCsv);
+$('png-btn').addEventListener('click', exportiereBild);
 $('overlay').addEventListener('click', () => $('overlay').classList.remove('offen'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('offen'); });
 window.addEventListener('hashchange', start);
@@ -174,6 +175,7 @@ function zeichneEinstellungen() {
   $('stat-klein').setAttribute('aria-pressed', st === 'klein');
   $('stat-aus').setAttribute('aria-pressed', st === 'aus');
   $('stat-teil').hidden = m.modus === 'karten';
+  $('png-btn').hidden = m.modus === 'karten';
   $('fristen').querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', b.dataset.frist === (m.frist || 'nie')));
   $('frist-info').textContent = m.ablauf
     ? 'Wird am ' + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' gelöscht. Vorher exportieren, falls nötig.'
@@ -423,6 +425,46 @@ function exportiereCsv() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* Wolke als Bild (1600 × 900) in der gewählten Darstellung */
+async function exportiereBild() {
+  if (!stand.meta) return;
+  const liste = beitragListe(stand, false);
+  if (!liste.length) return toast('Es gibt noch keine Beiträge.');
+  await document.fonts.load('700 40px "IBM Plex Sans"');
+  const B = 1600, H = 900, rand = 60, oben = 150;
+  const d = stand.meta.darstellung;
+  const [grund, schrift, palette] = d === 'dunkel' ? ['#26282b', '#f2f2f2', FARBEN_DUNKEL] : d === 'weiss' ? ['#ffffff', '#1c1c1c', FARBEN_WEISS] : ['#e66fa5', '#1c1c1c', FARBEN_ROSA];
+  const c = document.createElement('canvas');
+  c.width = B; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = grund; x.fillRect(0, 0, B, H);
+  x.textBaseline = 'middle';
+  x.fillStyle = schrift;
+  const familie = getComputedStyle(document.body).fontFamily;
+  x.font = '700 52px ' + familie;
+  x.fillText(stand.meta.frage || 'Wortwolke', rand, 80, B - 2 * rand);
+  x.textAlign = 'center';
+  (berechneWolke(woerter(liste).slice(0, MAX_WOERTER), B - 2 * rand, H - oben - rand) || []).forEach(p => {
+    x.save();
+    x.translate(rand + p.x, oben + p.y);
+    if (p.dreh) x.rotate(-Math.PI / 2);
+    x.font = '700 ' + p.fs + 'px ' + familie;
+    x.fillStyle = palette[hash(p.w.schluessel) % palette.length];
+    x.fillText(p.w.text, 0, 0);
+    x.restore();
+  });
+  c.toBlob(blob => {
+    if (!blob) return toast('Das Bild konnte nicht erstellt werden.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = dateiname('png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, 'image/png');
 }
 
 function exportierePdf() {
