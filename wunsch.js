@@ -158,7 +158,7 @@ html.imraum .wunsch-fenster{display:none}
   const geraetZeile = fenster.querySelector('.wunsch-geraet');
   const geraetHaken = geraetZeile.querySelector('input');
   const geraet = geraetName();
-  geraetZeile.querySelector('span').textContent = 'Mitschicken: ' + geraet;
+  geraetZeile.querySelector('span').textContent = 'Mein Gerät angeben: ' + geraet;
   const meldung = form.querySelector('.wunsch-meldung');
   const senden = form.querySelector('.wunsch-senden');
   const reiter = fenster.querySelector('.wunsch-reiter');
