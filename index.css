@@ -148,3 +148,6 @@ body.waehlen .kachel:not([data-ablauf]){opacity:.3;pointer-events:none}
 .wahl-nr{position:absolute;top:1.4rem;right:1.4rem;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.3rem;border:.16em dashed currentColor}
 .kachel[aria-pressed=true] .wahl-nr{background:#1c1c1c;border:.16em solid #1c1c1c;color:#fff}
 .ablauf-knopf:focus-visible,.ablauf-leiste button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+/* Nur für die Betreiberin oder den Betreiber sichtbar (wunsch-neu.js) */
+.wunsch-neu{align-self:flex-start;display:inline-flex;align-items:center;gap:.6em;border:.14em solid currentColor;border-radius:99px;padding:.35em 1em;color:inherit;text-decoration:none;font-weight:700;font-size:.875rem;text-transform:uppercase;letter-spacing:.08em}
+.wunsch-neu::before{content:"";width:.7em;height:.7em;border-radius:50%;background:#ef6f53}

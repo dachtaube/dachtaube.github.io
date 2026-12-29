@@ -7,8 +7,9 @@ const TOOLS = [
   ['feedbackboard', 'Feedbackboard'], ['checkin', 'Check-in'], ['umfrage', 'Umfrage'],
   ['warteschlange', 'Warteschlange'], ['eilemitweile', 'Eile mit Weile'],
   ['fragenwand', 'Fragenwand'], ['wortwolke', 'Wortwolke'], ['exitticket', 'Exit-Ticket'], ['bingo', 'Eisbrecher-Bingo'], ['lernkarten', 'Lernkarten-Duell'],
-  ['standpunkt', 'Standpunkt-Linie'], ['brief', 'Brief an mich']
+  ['standpunkt', 'Standpunkt-Linie'], ['brief', 'Brief an mich'], ['ablauf', 'Ablauf']
 ];
+const spalten = document.getElementById('spalten');
 const zeilen = document.getElementById('zeilen');
 const summe = document.getElementById('summe');
 const meldung = document.getElementById('nutzung-meldung');
@@ -49,31 +50,80 @@ try {
   });
 } catch (e) { nichtZaehlen.disabled = true; }
 
+const summeVon = werte => werte.reduce((a, b) => a + b, 0);
+let alleDaten = { statistik: {}, beitritte: {} }, nutzungDaten = {}, zeitraum = 'tage', was = 'statistik';
+
+/* Meistgenutzte zuoberst: nach den letzten 30 Tagen, bei Gleichstand nach dem Total */
+function sortiert() {
+  const tage = letzteTage(60);
+  return TOOLS.map(([id, name]) => {
+    const d = nutzungDaten[id] || {};
+    const alle = tage.map(t => d[t] || 0), werte = alle.slice(30);
+    return { id, name, d, werte, heute: werte[29], w7: summeVon(werte.slice(23)), w30: summeVon(werte), davor: summeVon(alle.slice(0, 30)),
+      total: summeVon(Object.values(d).filter(w => typeof w === 'number')) };
+  }).sort((a, b) => b.w30 - a.w30 || b.total - a.total);
+}
+/* Alle Monate mit Zahlen, ältester zuerst */
+function monate() {
+  return [...new Set(TOOLS.flatMap(([id]) => Object.keys(nutzungDaten[id] || {}).map(t => t.slice(0, 7))))].sort();
+}
+const imMonat = (d, m) => summeVon(Object.entries(d).filter(([t, w]) => t.startsWith(m) && typeof w === 'number').map(([, w]) => w));
+const monatsName = m => new Date(m + '-15T12:00:00Z').toLocaleDateString('de-CH', { month: 'short', year: '2-digit' });
+const vergleich = n => n > 0 ? '+' + zahl(n) : n < 0 ? '−' + zahl(-n) : '±0';
+
+function reihe(werte, kopf) {
+  const tr = document.createElement('tr');
+  werte.forEach((w, i) => {
+    if (w instanceof Node) return tr.appendChild(w);
+    const e = zelle(w, i ? 'z' : '');
+    if (kopf) { const th = document.createElement('th'); th.textContent = w; th.className = e.className; return tr.appendChild(th); }
+    tr.appendChild(e);
+  });
+  return tr;
+}
+
+function zeichneNutzung() {
+  nutzungDaten = alleDaten[was];
+  document.querySelectorAll('[data-was]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.was === was)));
+  document.getElementById('nutzung-was').textContent = was === 'statistik' ? 'Aufrufe der Vorbereitungsseiten, pro Browser-Tab und Tag, anonym.' : 'Beitritte über Teilnahmeseiten, pro Browser-Tab und Tag, anonym.';
+  const tools = sortiert();
+  document.querySelectorAll('[data-zeitraum]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zeitraum === zeitraum)));
+  if (zeitraum === 'monate') {
+    const m = monate().slice(-12);
+    spalten.replaceChildren(reihe(['Tool', ...m.map(monatsName), 'Total'], true));
+    zeilen.replaceChildren(...tools.map(t => reihe([t.name, ...m.map(x => zahl(imMonat(t.d, x))), zahl(t.total)])));
+    summe.replaceChildren(reihe(['Alle', ...m.map(x => zahl(summeVon(tools.map(t => imMonat(t.d, x))))), zahl(summeVon(tools.map(t => t.total)))]));
+    return;
+  }
+  const s = k => summeVon(tools.map(t => t[k]));
+  spalten.replaceChildren(reihe(['Tool', 'Heute', '7 Tage', '30 Tage', 'zu davor', 'Total', 'Letzte 30 Tage'], true));
+  spalten.querySelector('th:last-child').className = '';
+  spalten.querySelector('th:nth-child(5)').title = 'Unterschied zu den 30 Tagen davor';
+  zeilen.replaceChildren(...tools.map(t => reihe([t.name, zahl(t.heute), zahl(t.w7), zahl(t.w30), vergleich(t.w30 - t.davor), zahl(t.total), verlauf(t.werte)])));
+  summe.replaceChildren(reihe(['Alle', zahl(s('heute')), zahl(s('w7')), zahl(s('w30')), vergleich(s('w30') - s('davor')), zahl(s('total')), zelle('')]));
+}
+
+/* Für den CSV-Export: eine Zeile pro Tool, eine Spalte pro Monat */
+function nutzungTabelle() {
+  const m = monate();
+  return [['Tool', ...m, 'Total']].concat(sortiert().map(t => [t.name, ...m.map(x => imMonat(t.d, x)), t.total]));
+}
+
+document.querySelectorAll('[data-zeitraum]').forEach(b => b.addEventListener('click', () => { zeitraum = b.dataset.zeitraum; zeichneNutzung(); }));
+
+document.querySelectorAll('[data-was]').forEach(b => b.addEventListener('click', () => { was = b.dataset.was; zeichneNutzung(); }));
+
 async function ladeNutzung() {
   meldung.textContent = 'Lade …';
-  try {
-    const r = await fetch(wurzelUrl('statistik'), { cache: 'no-store', credentials: 'omit' });
+  const hole = async zweig => {
+    const r = await fetch(wurzelUrl(zweig), { cache: 'no-store', credentials: 'omit' });
     if (!r.ok) throw new Error(r.status);
-    const daten = (await r.json()) || {};
-    const tage = letzteTage(30);
-    const gesamt = { heute: 0, w7: 0, w30: 0, total: 0 };
-    zeilen.textContent = '';
-    for (const [id, name] of TOOLS) {
-      const d = daten[id] || {};
-      const werte = tage.map(t => d[t] || 0);
-      const heute = werte[29];
-      const w7 = werte.slice(23).reduce((a, b) => a + b, 0);
-      const w30 = werte.reduce((a, b) => a + b, 0);
-      const total = Object.values(d).reduce((a, b) => a + (typeof b === 'number' ? b : 0), 0);
-      gesamt.heute += heute; gesamt.w7 += w7; gesamt.w30 += w30; gesamt.total += total;
-      const tr = document.createElement('tr');
-      tr.append(zelle(name), zelle(zahl(heute), 'z'), zelle(zahl(w7), 'z'), zelle(zahl(w30), 'z'), zelle(zahl(total), 'z'), verlauf(werte));
-      zeilen.appendChild(tr);
-    }
-    summe.textContent = '';
-    const tr = document.createElement('tr');
-    tr.append(zelle('Alle'), zelle(zahl(gesamt.heute), 'z'), zelle(zahl(gesamt.w7), 'z'), zelle(zahl(gesamt.w30), 'z'), zelle(zahl(gesamt.total), 'z'), zelle(''));
-    summe.appendChild(tr);
+    return (await r.json()) || {};
+  };
+  try {
+    alleDaten.statistik = await hole('statistik');
+    alleDaten.beitritte = await hole('beitritte').catch(() => ({}));   // bis die neuen Regeln veröffentlicht sind
+    zeichneNutzung();
     meldung.textContent = 'Stand: ' + new Date().toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }) + '.';
   } catch (e) {
     meldung.textContent = 'Die Zahlen konnten nicht geladen werden. Sind die Datenbankregeln für «statistik» veröffentlicht?';

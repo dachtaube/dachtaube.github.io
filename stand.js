@@ -22,7 +22,13 @@
     $('tool').textContent = e.tool;
     $('wann').textContent = new Date(e.t).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' });
     $('text').textContent = e.text;
-    const stufe = STUFEN.indexOf(e.status);
+    /* «Nicht geplant» ersetzt die beiden letzten Schritte */
+    const nein = e.status === 'abgelehnt';
+    const ende = $('weg').children;
+    ende[1].textContent = nein ? 'Nicht geplant' : 'Geplant';
+    ende[2].hidden = nein;
+    $('weg').style.gridTemplateColumns = 'repeat(' + (nein ? 2 : 3) + ',1fr)';
+    const stufe = nein ? 1 : STUFEN.indexOf(e.status);
     [...$('weg').children].forEach((li, i) => {
       li.classList.toggle('an', i <= stufe);
       if (i === stufe) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');

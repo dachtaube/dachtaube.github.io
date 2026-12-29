@@ -26,13 +26,26 @@
       <button type="button" id="csv"><span class="ic ic-download" aria-hidden="true"></span> Tabelle (CSV)</button>
     </span>
   </div>
+  <div class="wahlen" id="wahlen">
+    <input type="search" id="suche" placeholder="Suchen" aria-label="Meldungen durchsuchen">
+    <span class="segment" id="arten" role="group" aria-label="Art"></span>
+    <select id="tool-wahl" aria-label="Tool"></select>
+  </div>
   <div id="liste"></div>
   <section id="nutzung" hidden>
-    <p>Aufrufe pro Browser-Tab und Tag, anonym. Ohne Teilnahmeseiten.</p>
+    <p id="nutzung-was"></p>
     <label class="wahl"><input type="checkbox" id="nicht-zaehlen"> Besuche von diesem Browser nicht mitzählen</label>
+    <div class="segment zeitraum" role="group" aria-label="Was gezählt wird">
+      <button type="button" data-was="statistik" aria-pressed="true">Aufrufe</button>
+      <button type="button" data-was="beitritte" aria-pressed="false">Beigetreten</button>
+    </div>
+    <div class="segment zeitraum" role="group" aria-label="Zeitraum">
+      <button type="button" data-zeitraum="tage" aria-pressed="true">30 Tage</button>
+      <button type="button" data-zeitraum="monate" aria-pressed="false">Monate</button>
+    </div>
     <div class="tabelle">
     <table>
-      <thead><tr><th>Tool</th><th class="z">Heute</th><th class="z">7 Tage</th><th class="z">30 Tage</th><th class="z">Total</th><th>Letzte 30 Tage</th></tr></thead>
+      <thead id="spalten"></thead>
       <tbody id="zeilen"></tbody>
       <tfoot id="summe"></tfoot>
     </table>

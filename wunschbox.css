@@ -53,3 +53,17 @@ td.verlauf{width:30%;min-width:9rem}
 .ic-neu-laden{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5'/%3E%3C/svg%3E")}
 .ic-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
 footer{max-width:60rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7}
+/* Suche, Art und Tool */
+.wahlen{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch;margin:-.6rem 0 1.4rem}
+.wahlen input,.wahlen select{font:400 1rem var(--sans);color:var(--fg);background:transparent;border:2px solid var(--fg);border-radius:.45em;height:2.4rem;padding:0 .8em}
+.wahlen input{flex:1;min-width:10rem}
+.wahlen select{font-weight:700;cursor:pointer}
+.wahlen select option{color:#000}
+.wahlen input:focus-visible,.wahlen select:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+.segment{display:flex}
+.segment button{border-width:2px;margin-left:-2px;min-height:2.4rem}
+.segment button:first-child{border-radius:.45em 0 0 .45em;margin:0}
+.segment button:last-child{border-radius:0 .45em .45em 0}
+.zeitraum{margin:1rem 1rem 0 0;display:inline-flex}
+.antwort.notiz textarea,.antwort.notiz button{border-style:dashed}
+@media (max-width:40rem){.status button{padding:0 .6em}.status{flex-wrap:wrap}}

@@ -55,7 +55,7 @@ Diese Regeln gelten für alle bestehenden und alle neuen Webtools in diesem Repo
 - `gemeinsam.css` (Wurzel): gemeinsames Aussehen der Vorbereitungsseiten. Wird vor dem `index.css` des Tools geladen; dort steht nur, was abweicht. Neue Symbole, die viele Seiten brauchen, kommen hierher.
 - `firebase-kern.js` (Wurzel): Adresse und Schlüssel der Datenbank, anonyme Anmeldung, Zeitstempel, Datenbaum-Hilfen. Wird vor dem `sync.js` des Tools geladen. `DB_URL` leer = Testmodus ohne Datenbank.
 - `echtzeit.js` (Wurzel): Abgleich einer Sitzung mit der Datenbank (und im Testmodus über `localStorage`). Wird vor dem `sync.js` des Tools geladen; dessen `verbinde` ruft `echtzeit(...)` auf.
-- Datenströme mit `datenstrom(url)` statt `new EventSource` öffnen. Neue Teilnahmeseiten bekommen `<body data-sparsam>`: Sie trennen nach einer Minute im Hintergrund.
+- Datenströme mit `datenstrom(url)` statt `new EventSource` öffnen. Neue Teilnahmeseiten bekommen `<body data-sparsam>`: Sie trennen nach einer Minute im Hintergrund. Sie binden `statistik.js` mit `data-beitritt` ein (Zählung der Beitritte; Tool-Name auch in den Datenbankregeln unter `statistik` und `beitritte` und in `nutzung.js`).
 - `gemeinsam.js` (Wurzel): `toast`, `codeFett`, `qrBildFuer`. Braucht ein Element mit der Kennung `toast`.
 - `teilen.js` (Wurzel): «QR-Code gross», Kurzcode, Link und Steuerungs-Link kopieren, Löschfrist. Für die Vorbereitungsseiten.
 - `sitzung.js`, `leitung.js`, `teilnahme.js`: Sitzungen, Vorbereitungsseite und Teilnahmeseite für `standpunkt/` und `brief/`.

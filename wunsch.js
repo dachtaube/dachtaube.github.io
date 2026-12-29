@@ -27,7 +27,7 @@
   if (!tool || !(kachel || (kopf && start))) return;
   const STAND_SEITE = new URL('stand.html', document.currentScript.src).href;
   const MEINE = 'wunsch-meine';
-  const STATUS = { neu: 'Eingegangen', geplant: 'Geplant', erledigt: 'Erledigt' };
+  const STATUS = { neu: 'Eingegangen', geplant: 'Geplant', erledigt: 'Erledigt', abgelehnt: 'Nicht geplant' };
   const anker = kachel || start;
 
   const ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v3.5M12 13.5v.1"/></svg>';

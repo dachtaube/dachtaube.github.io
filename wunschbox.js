@@ -5,9 +5,11 @@
 
 const $ = id => document.getElementById(id);
 const MERKEN = 'wunschbox-schluessel';
-const STATUS = [['neu', 'Neu'], ['geplant', 'Geplant'], ['erledigt', 'Erledigt']];
+const STATUS = [['neu', 'Neu'], ['geplant', 'Geplant'], ['erledigt', 'Erledigt'], ['abgelehnt', 'Nicht geplant']];
 const ART = { idee: 'Idee', fehler: 'Fehler' };
-let eintraege = [], filter = 'neu', reiter = 'wuensche';
+/* Für die Startseite: bis wann die Meldungen gesehen sind (wunsch-neu.js) */
+const GESEHEN = 'wunschbox-gesehen';
+let eintraege = [], filter = 'neu', reiter = 'wuensche', artFilter = 'alle', toolFilter = '', suche = '';
 
 const datum = t => new Date(t).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -32,12 +34,31 @@ function knopf(text, gedrueckt, klick) {
   return b;
 }
 
+/* Art, Tool und Suchwort; die Zahlen auf den Status-Knöpfen rechnen damit */
+function passend() {
+  const wort = suche.trim().toLowerCase();
+  return eintraege.filter(e => (artFilter === 'alle' || e.art === artFilter) && (!toolFilter || e.tool === toolFilter) &&
+    (!wort || [e.text, e.name, e.antwort, e.notiz, e.tool].join(' ').toLowerCase().includes(wort)));
+}
+
+function zeichneWahl() {
+  $('arten').replaceChildren(...[['alle', 'Alle Arten'], ['idee', 'Ideen'], ['fehler', 'Fehler']].map(([wert, name]) =>
+    knopf(name, artFilter === wert, () => { artFilter = wert; zeichne(); })));
+  const tools = [...new Set(eintraege.map(e => e.tool))].sort((a, b) => a.localeCompare(b, 'de'));
+  if (!tools.includes(toolFilter)) toolFilter = '';
+  const option = (wert, name) => { const o = element('option', '', name); o.value = wert; return o; };
+  $('tool-wahl').replaceChildren(option('', 'Alle Tools'), ...tools.map(t => option(t, t)));
+  $('tool-wahl').value = toolFilter;
+}
+
 function zeichne() {
+  zeichneWahl();
+  const auswahl = passend();
   $('filter').replaceChildren(...STATUS.concat([['alle', 'Alle']]).map(([wert, name]) => {
-    const n = eintraege.filter(e => wert === 'alle' || e.status === wert).length;
+    const n = auswahl.filter(e => wert === 'alle' || e.status === wert).length;
     return knopf(name + ' · ' + n, filter === wert, () => { filter = wert; zeichne(); });
   }));
-  const sichtbar = eintraege.filter(e => filter === 'alle' || e.status === filter);
+  const sichtbar = auswahl.filter(e => filter === 'alle' || e.status === filter);
   $('liste').replaceChildren(...sichtbar.map(e => {
     const karte = element('article');
     const meta = element('div', 'meta');
@@ -50,36 +71,40 @@ function zeichne() {
     weg.addEventListener('click', () => loesche(e));
     const fuss = element('div', 'fuss');
     fuss.append(status, weg);
-    karte.append(meta, element('p', '', e.text), antwortFeld(e), fuss);
+    karte.append(meta, element('p', '', e.text),
+      textFeld(e, 'antwort', 'Antwort an die Person (freiwillig)', 'wunschbox/' + e.id + '/antwort'),
+      textFeld(e, 'notiz', 'Notiz, nur für dich', 'wunsch-notiz/' + e.id),
+      fuss);
     return karte;
   }));
   $('meldung').textContent = sichtbar.length ? '' : 'Keine Einträge.';
 }
 
-/* Antwort an die Person: sichtbar über ihren Link. Der Entwurf übersteht das Neuzeichnen. */
-function antwortFeld(e) {
-  const huelle = element('form', 'antwort');
-  const beschriftung = element('label', '', 'Antwort an die Person (freiwillig)');
+/* Antwort (sichtbar über den Link der Person) oder private Notiz. Der Entwurf übersteht das Neuzeichnen. */
+function textFeld(e, art, titel, pfad) {
+  const huelle = element('form', 'antwort ' + art);
+  const beschriftung = element('label', '', titel);
   const feld = element('textarea');
-  feld.id = 'antwort-' + e.id;
+  feld.id = art + '-' + e.id;
   feld.rows = 1;
   feld.maxLength = 500;
-  feld.value = e.entwurf !== undefined ? e.entwurf : e.antwort || '';
+  const entwurf = art + 'Entwurf';
+  feld.value = e[entwurf] !== undefined ? e[entwurf] : e[art] || '';
   beschriftung.htmlFor = feld.id;
   const ok = element('button', '', 'Speichern');
   ok.type = 'submit';
-  feld.addEventListener('input', () => { e.entwurf = feld.value; ok.textContent = 'Speichern'; });
+  feld.addEventListener('input', () => { e[entwurf] = feld.value; ok.textContent = 'Speichern'; });
   huelle.addEventListener('submit', async ereignis => {
     ereignis.preventDefault();
     const wert = feld.value.trim();
     try {
-      await db('wunschbox/' + e.id + '/antwort', wert ? 'PUT' : 'DELETE', wert || undefined);
-      e.antwort = wert;
-      delete e.entwurf;
+      await db(pfad, wert ? 'PUT' : 'DELETE', wert || undefined);
+      e[art] = wert;
+      delete e[entwurf];
       ok.textContent = 'Gespeichert';
       $('meldung').textContent = '';
     } catch (f) {
-      $('meldung').textContent = 'Nicht gespeichert. Bitte nochmals versuchen.';
+      $('meldung').textContent = 'Nicht gespeichert. Sind die neuen Datenbankregeln veröffentlicht?';
     }
   });
   const zeile = element('div');
@@ -103,6 +128,7 @@ async function loesche(e) {
   if (!confirm('Diesen Eintrag endgültig löschen?')) return;
   try {
     await db('wunschbox/' + e.id, 'DELETE');
+    if (e.notiz) await db('wunsch-notiz/' + e.id, 'DELETE').catch(() => {});
     eintraege = eintraege.filter(x => x !== e);
     zeichne();
   } catch (f) {
@@ -113,24 +139,30 @@ async function loesche(e) {
 async function lade() {
   $('meldung').textContent = 'Lade …';
   const daten = await db('wunschbox') || {};
-  eintraege = Object.entries(daten).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.t - a.t);
+  const notizen = await db('wunsch-notiz').catch(() => null) || {};
+  eintraege = Object.entries(daten).map(([id, e]) => ({ id, ...e, notiz: notizen[id] || '' })).sort((a, b) => b.t - a.t);
+  try { localStorage.setItem(GESEHEN, String(eintraege.length ? eintraege[0].t : 0)); } catch (e) {}
   $('inhalt').hidden = false;
   zeichne();
 }
 
-function csv() {
+function speichereCsv(reihen, name) {
   /* Fremde Eingaben: Excel soll nichts davon als Formel ausführen */
   const feld = t => '"' + String(t || '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
-  const zeilen = [['Datum', 'Art', 'Tool', 'Status', 'Name', 'Text', 'Antwort']]
-    .concat(eintraege.map(e => [datum(e.t), ART[e.art] || e.art, e.tool, e.status, e.name, e.text, e.antwort]))
-    .map(z => z.map(feld).join(';'));
+  const zeilen = reihen.map(z => z.map(feld).join(';'));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + zeilen.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'wunschbox.csv';
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function csv() {
+  if (reiter === 'nutzung') return speichereCsv(nutzungTabelle(), was === 'statistik' ? 'aufrufe.csv' : 'beitritte.csv');
+  speichereCsv([['Datum', 'Art', 'Tool', 'Status', 'Name', 'Text', 'Antwort', 'Notiz']]
+    .concat(eintraege.map(e => [datum(e.t), ART[e.art] || e.art, e.tool, (STATUS.find(x => x[0] === e.status) || [e.status, e.status])[1], e.name, e.text, e.antwort, e.notiz])), 'wunschbox.csv');
 }
 
 async function start() {
@@ -154,7 +186,7 @@ function zeige(neu) {
   const nutzung = reiter === 'nutzung';
   $('reiter-wuensche').setAttribute('aria-pressed', String(!nutzung));
   $('reiter-nutzung').setAttribute('aria-pressed', String(nutzung));
-  for (const id of ['filter', 'csv', 'liste', 'meldung']) $(id).hidden = nutzung;
+  for (const id of ['filter', 'wahlen', 'liste', 'meldung']) $(id).hidden = nutzung;
   $('filter').style.display = nutzung ? 'none' : 'contents';
   $('nutzung').hidden = !nutzung;
   if (nutzung) ladeNutzung();
@@ -167,5 +199,7 @@ $('neu').addEventListener('click', () => {
   else lade().catch(() => { $('meldung').textContent = 'Keine Verbindung.'; });
 });
 $('csv').addEventListener('click', csv);
+$('tool-wahl').addEventListener('change', () => { toolFilter = $('tool-wahl').value; zeichne(); });
+$('suche').addEventListener('input', () => { suche = $('suche').value; zeichne(); });
 addEventListener('hashchange', start);
 start();

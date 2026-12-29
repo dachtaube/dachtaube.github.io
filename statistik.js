@@ -7,6 +7,9 @@
    Ein Browser lässt sich ausnehmen (Häkchen im Reiter «Nutzung», gemerkt im
    localStorage unter «statistik-nicht-zaehlen»).
 
+   Teilnahmeseiten binden es mit data-beitritt ein: Dann zählt beitritte/<tool>/<Tag>,
+   wie oft jemand beitritt. Auch das ist nur eine Zahl.
+
    Einbinden (Tool-Name wie in den Datenbankregeln unter «statistik»):
    <script src="../statistik.js" data-tool="toolbox" defer></script>
 
@@ -28,7 +31,11 @@
       if (localStorage.getItem('statistik-nicht-zaehlen')) return;
     } catch (e) { /* localStorage gesperrt: normal zählen */ }
 
-    const merker = 'statistik-' + tool;
+    /* Teilnahmeseiten (data-beitritt) zählen getrennt und nur mit Sitzung, nie auf dem Beamer */
+    const beitritt = 'beitritt' in skript.dataset;
+    if (beitritt && (!(location.search || location.hash) || /[?&]beamer/.test(location.search))) return;
+    const zweig = beitritt ? 'beitritte' : 'statistik';
+    const merker = zweig + '-' + tool;
     try {
       if (sessionStorage.getItem(merker)) return;
       sessionStorage.setItem(merker, '1');
@@ -38,7 +45,7 @@
     const tag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' }).format(new Date());
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tag)) return;
 
-    fetch(DB + 'statistik/' + tool + '/' + tag + '.json', {
+    fetch(DB + zweig + '/' + tool + '/' + tag + '.json', {
       method: 'PUT',
       body: JSON.stringify({ '.sv': { increment: 1 } }),
       keepalive: true,
