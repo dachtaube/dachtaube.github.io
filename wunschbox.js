@@ -38,7 +38,7 @@ function knopf(text, gedrueckt, klick) {
 function passend() {
   const wort = suche.trim().toLowerCase();
   return eintraege.filter(e => (artFilter === 'alle' || e.art === artFilter) && (!toolFilter || e.tool === toolFilter) &&
-    (!wort || [e.text, e.name, e.antwort, e.notiz, e.tool].join(' ').toLowerCase().includes(wort)));
+    (!wort || [e.text, e.name, e.antwort, e.notiz, e.tool, e.geraet].join(' ').toLowerCase().includes(wort)));
 }
 
 function zeichneWahl() {
@@ -63,7 +63,7 @@ function zeichne() {
     const karte = element('article');
     const meta = element('div', 'meta');
     meta.append(element('span', 'art ' + e.art, ART[e.art] || e.art), element('strong', '', e.tool),
-      element('span', 'wann', datum(e.t) + (e.name ? ' · ' + e.name : '')));
+      element('span', 'wann', datum(e.t) + (e.name ? ' · ' + e.name : '') + (e.geraet ? ' · ' + e.geraet : '')));
     const status = element('div', 'status');
     status.append(...STATUS.map(([wert, name]) => knopf(name, e.status === wert, () => setze(e, wert))));
     const weg = element('button', 'loeschen', 'Löschen');
@@ -161,8 +161,8 @@ function speichereCsv(reihen, name) {
 
 function csv() {
   if (reiter === 'nutzung') return speichereCsv(nutzungTabelle(), was === 'statistik' ? 'aufrufe.csv' : 'beitritte.csv');
-  speichereCsv([['Datum', 'Art', 'Tool', 'Status', 'Name', 'Text', 'Antwort', 'Notiz']]
-    .concat(eintraege.map(e => [datum(e.t), ART[e.art] || e.art, e.tool, (STATUS.find(x => x[0] === e.status) || [e.status, e.status])[1], e.name, e.text, e.antwort, e.notiz])), 'wunschbox.csv');
+  speichereCsv([['Datum', 'Art', 'Tool', 'Status', 'Name', 'Text', 'Antwort', 'Notiz', 'Gerät']]
+    .concat(eintraege.map(e => [datum(e.t), ART[e.art] || e.art, e.tool, (STATUS.find(x => x[0] === e.status) || [e.status, e.status])[1], e.name, e.text, e.antwort, e.notiz, e.geraet])), 'wunschbox.csv');
 }
 
 async function start() {

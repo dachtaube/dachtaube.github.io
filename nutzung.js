@@ -95,6 +95,19 @@ function zeichneNutzung() {
     summe.replaceChildren(reihe(['Alle', ...m.map(x => zahl(summeVon(tools.map(t => imMonat(t.d, x))))), zahl(summeVon(tools.map(t => t.total)))]));
     return;
   }
+  if (zeitraum === 'wochentage') {
+    const namen = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const jeTag = d => namen.map((_, i) => summeVon(Object.entries(d).filter(([t, w]) => (new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7 === i && typeof w === 'number').map(([, w]) => w)));
+    const alle = namen.map((_, i) => summeVon(tools.map(t => jeTag(t.d)[i])));
+    spalten.replaceChildren(reihe(['Tool', ...namen, 'Total'], true));
+    zeilen.replaceChildren(...tools.map(t => reihe([t.name, ...jeTag(t.d).map(zahl), zahl(t.total)])));
+    summe.replaceChildren(reihe(['Alle', ...alle.map(zahl), zahl(summeVon(alle))]), reihe(['Verteilung', verlauf(alle), ...Array(7).fill('')]));
+    const zelleBalken = summe.lastChild.children[1];
+    zelleBalken.colSpan = 7;
+    while (summe.lastChild.children.length > 2) summe.lastChild.lastChild.remove();
+    summe.lastChild.appendChild(zelle(''));
+    return;
+  }
   const s = k => summeVon(tools.map(t => t[k]));
   spalten.replaceChildren(reihe(['Tool', 'Heute', '7 Tage', '30 Tage', 'zu davor', 'Total', 'Letzte 30 Tage'], true));
   spalten.querySelector('th:last-child').className = '';

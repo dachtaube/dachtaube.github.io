@@ -56,6 +56,8 @@
   background:color-mix(in srgb,var(--wf) 7%,transparent);border:.14em solid var(--wf);border-radius:.45em;padding:.65em .85em;margin:0 0 .7rem}
 .wunsch-fenster textarea{min-height:7rem;resize:vertical}
 .wunsch-fenster ::placeholder{color:var(--wf);opacity:.55}
+.wunsch-fenster .wunsch-geraet{display:flex;align-items:center;gap:.55em;font-size:.9rem;margin:0 0 .5rem;cursor:pointer}
+.wunsch-fenster .wunsch-geraet input{display:inline-block;width:1.1rem;height:1.1rem;flex:none;margin:0;padding:0;accent-color:var(--wf)}
 .wunsch-meldung{min-height:1.3em;font-weight:700}
 .wunsch-fuss{display:flex;justify-content:flex-end;gap:.6rem;margin-top:.6rem}
 .wunsch-fuss button{border-radius:.45em;text-transform:uppercase;letter-spacing:.08em}
@@ -133,6 +135,7 @@ html.imraum .wunsch-fenster{display:none}
 <div class="wunsch-art"><button type="button" data-art="idee" aria-pressed="true">Idee</button><button type="button" data-art="fehler" aria-pressed="false">Fehler</button></div>
 <textarea maxlength="1000" aria-label="Meldung"></textarea>
 <input type="text" maxlength="60" placeholder="Name (freiwillig)" aria-label="Name (freiwillig)">
+<label class="wunsch-geraet" hidden><input type="checkbox" checked> <span></span></label>
 <p class="wunsch-meldung" aria-live="polite"></p>
 <div class="wunsch-fuss"><button type="button" class="wunsch-zu">Abbrechen</button><button type="submit" class="wunsch-senden">Senden</button></div>
 </form>
@@ -150,7 +153,12 @@ html.imraum .wunsch-fenster{display:none}
   document.body.appendChild(fenster);
   const form = fenster.querySelector('form');
   const text = fenster.querySelector('textarea');
-  const name = fenster.querySelector('input');
+  const name = fenster.querySelector('input[type=text]');
+  /* Bei Fehlern: Gerät und Browser, grob und ohne Kennung, abwählbar */
+  const geraetZeile = fenster.querySelector('.wunsch-geraet');
+  const geraetHaken = geraetZeile.querySelector('input');
+  const geraet = geraetName();
+  geraetZeile.querySelector('span').textContent = 'Mitschicken: ' + geraet;
   const meldung = form.querySelector('.wunsch-meldung');
   const senden = form.querySelector('.wunsch-senden');
   const reiter = fenster.querySelector('.wunsch-reiter');
@@ -164,10 +172,19 @@ html.imraum .wunsch-fenster{display:none}
   fenster.querySelector('p').textContent = 'Tool: ' + tool;
   let art = 'idee', link = '';
 
+  function geraetName() {
+    const a = navigator.userAgent;
+    const g = /iPhone/.test(a) ? 'iPhone' : /iPad/.test(a) || (/Macintosh/.test(a) && navigator.maxTouchPoints > 1) ? 'iPad'
+      : /Android/.test(a) ? 'Android' : /Windows/.test(a) ? 'Windows' : /Macintosh/.test(a) ? 'Mac' : /CrOS/.test(a) ? 'Chromebook' : /Linux/.test(a) ? 'Linux' : 'Unbekanntes Gerät';
+    const b = /Edg(A|iOS)?\//.test(a) ? 'Edge' : /Firefox|FxiOS/.test(a) ? 'Firefox' : /SamsungBrowser/.test(a) ? 'Samsung Internet'
+      : /Chrome|CriOS/.test(a) ? 'Chrome' : /Safari/.test(a) ? 'Safari' : 'anderer Browser';
+    return g + ', ' + b;
+  }
   function waehle(neu) {
     art = neu;
     for (const b of arten) b.setAttribute('aria-pressed', String(b.dataset.art === art));
     text.placeholder = art === 'idee' ? 'Was wünschst du dir?' : 'Was ist passiert?';
+    geraetZeile.hidden = art !== 'fehler';
   }
   waehle(art);
   for (const b of arten) b.addEventListener('click', () => waehle(b.dataset.art));
@@ -312,11 +329,16 @@ html.imraum .wunsch-fenster{display:none}
     if (!text.value.trim()) { meldung.textContent = 'Bitte Text eingeben.'; text.focus(); return; }
     const eintrag = { art, tool, text: text.value.trim(), t: { '.sv': 'timestamp' }, status: 'neu' };
     if (name.value.trim()) eintrag.name = name.value.trim();
+    const mitGeraet = art === 'fehler' && geraetHaken.checked;
+    if (mitGeraet) eintrag.geraet = geraet;
     senden.disabled = true;
     meldung.textContent = 'Wird gesendet …';
     try {
       const id = zufall();
-      const r = await fetch(DB + 'wunschbox/' + id + '.json', { method: 'PUT', body: JSON.stringify(eintrag) });
+      const sende = () => fetch(DB + 'wunschbox/' + id + '.json', { method: 'PUT', body: JSON.stringify(eintrag) });
+      let r = await sende();
+      /* Solange die neuen Datenbankregeln fehlen, wird «geraet» abgelehnt: dann ohne */
+      if (!r.ok && mitGeraet) { delete eintrag.geraet; r = await sende(); }
       if (!r.ok) throw new Error(r.status);
       text.value = '';
       meldung.textContent = '';
