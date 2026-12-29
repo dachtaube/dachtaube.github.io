@@ -43,6 +43,7 @@ dialog .btn{border-color:#1c1c1c;color:#1c1c1c}
 .duell th{font-size:3mm;padding:2mm 0}
 .duell th.frage{text-align:left;padding-left:2mm}
 .duell td.nr{text-align:center}
+.duell .frage-bild{float:right;width:24mm;height:17mm;object-fit:contain;margin-left:2mm}
 .duell td.f{padding:1mm 2mm;overflow-wrap:anywhere}
 .duell tr.karte{height:17.5mm}
 .duell tr.total{height:14mm;font-weight:700}

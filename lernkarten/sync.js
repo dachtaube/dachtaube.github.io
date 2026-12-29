@@ -218,6 +218,8 @@ async function schreibeWurzel(aenderungen) {
 
 async function loescheDuell(id) {
   const code = (meineDuelle().find(u => u.id === id) || {}).c;
+  /* Bilder zuerst: Danach gäbe es keine Leitung mehr, die sie löschen darf */
+  await schreibeWurzel({ ['duell-bilder/' + id]: null }).catch(() => {});
   await schreibeWurzel({ ['duelle/' + id]: null, ['duell-ablauf/' + id]: null, ['duell-geheim/' + id]: null, ['duell-leiter/' + id]: null });
   /* Kurzcode erst danach freigeben: Schlägt das fehl, bleibt das Löschen gültig */
   if (code && typeof gibKurzcodeFrei === 'function') await gibKurzcodeFrei(code, schreibeWurzel);
@@ -304,7 +306,8 @@ function kartenListe(meta) {
     .filter(([k, c]) => /^\d+$/.test(k) && c && typeof c.f === 'string' && typeof c.a === 'string' && c.f.trim() && c.a.trim())
     .map(([k, c]) => [Number(k), {
       f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT),
-      w: FALSCH_FELDER.map(n => typeof c[n] === 'string' ? bereinigeText(c[n]).slice(0, MAX_ANTWORT) : '')
+      w: FALSCH_FELDER.map(n => typeof c[n] === 'string' ? bereinigeText(c[n]).slice(0, MAX_ANTWORT) : ''),
+      ...(typeof c.b === 'string' && /^(1?[0-9])\.[a-z0-9]{6}$/.test(c.b) ? { b: c.b } : {})
     }])
     .sort((x, y) => x[0] - y[0]);
 }

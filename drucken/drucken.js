@@ -101,14 +101,15 @@ function lernkarten(d) {
       const andere = mischen([...new Set(d.karten.filter((_, j) => j !== i).map(c => erste(c.a)))].filter(x => x !== richtig && !falsch.includes(x)));
       falsch = falsch.concat(andere.slice(0, 3 - falsch.length));
     }
-    return { f: k.f, alle: k.a.split('|').map(x => x.trim()).filter(Boolean).join(' / '), richtig, optionen: falsch.length ? mischen([richtig, ...falsch.slice(0, 3)]) : null };
+    return { f: k.f, bild: typeof k.b === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(k.b) ? k.b : null, alle: k.a.split('|').map(x => x.trim()).filter(Boolean).join(' / '), richtig, optionen: falsch.length ? mischen([richtig, ...falsch.slice(0, 3)]) : null };
   });
   let art = 'wahl', teams = grenzen(d.teams, 2, 6, 4);
 
   const zeile = (q, nr) => {
-    const inhalt = art === 'wahl' && q.optionen
+    const bild = q.bild ? '<img class="frage-bild" alt="" src="' + q.bild + '">' : '';
+    const inhalt = bild + (art === 'wahl' && q.optionen
       ? '<b>' + esc(q.f) + '</b><div class="optionen">' + q.optionen.map((o, i) => '<span' + (o === q.richtig ? ' class="loesung"' : '') + '>' + 'ABCD'[i] + ' ' + esc(o) + '</span>').join('') + '</div>'
-      : '<div class="ohne"><b>' + esc(q.f) + '</b><span class="loesung">' + esc(q.alle) + '</span></div>';
+      : '<div class="ohne"><b>' + esc(q.f) + '</b><span class="loesung">' + esc(q.alle) + '</span></div>');
     return '<tr class="karte"><td class="nr">' + nr + '</td><td class="f">' + inhalt + '</td>' + '<td></td>'.repeat(6) + '</tr>';
   };
   function neuesBlatt(erstes) {

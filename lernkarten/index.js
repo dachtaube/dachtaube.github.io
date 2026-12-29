@@ -29,17 +29,24 @@ $('duell-umbenennen').addEventListener('click', () => {
   $('titel').value = titel;
   titelGeaendert();
 });
-$('duell-export').addEventListener('click', () => {
+$('duell-export').addEventListener('click', async () => {
   const m = einst();
-  const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
+  const karten = await Promise.all(aktuelleKarten().map(async c => {
+    const { b, ...o } = c;
+    const bild = b && (duellId ? await ladeBild(duellId, b) : b);
+    if (b && !bild) toast('Ein Bild liess sich nicht laden und fehlt in der Datei.', 5000);
+    return bild ? { ...o, bild } : o;
+  }));
   const obj = { format: 'lernkarten-v1', titel: $('titel').value.trim(), modus: MODI[m.modus] ? m.modus : STANDARD_MODUS, teams: m.teams || STANDARD_TEAMS, anzahl: ANZAHLEN.includes(m.anzahl) ? m.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(m.zeit) ? m.zeit : STANDARD_ZEIT, fuellen: !!m.fuellen, karten };
   lade('lernkarten-' + (obj.titel.toLowerCase().replace(/[^a-z0-9äöü]+/gi, '-').replace(/^-|-$/g, '') || 'export') + '.json', JSON.stringify(obj, null, 2), 'application/json');
 });
 /* Fremde Daten (Datei oder Vorlagen-Link) prüfen → Entwurf oder null */
 function entwurfAusObjekt(x, ersatzTitel) {
   if (!x || !Array.isArray(x.karten)) return null;
-  const liste = x.karten.map(c => c && typeof c === 'object' ? c : {}).map(c => ({ f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT), w: (Array.isArray(c.w) ? c.w : []).slice(0, MAX_FALSCH).map(t => bereinigeText(t).slice(0, MAX_ANTWORT)) })).filter(c => c.f && c.a);
-  return { titel: String(x.titel || ersatzTitel).slice(0, MAX_TITEL), vorlage: 'eigene', karten: kartenAlsText(liste.slice(0, MAX_KARTEN)), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT, fuellen: !!x.fuellen };
+  const liste = x.karten.map(c => c && typeof c === 'object' ? c : {}).map(c => ({ f: bereinigeText(c.f).slice(0, MAX_FRAGE), a: bereinigeText(c.a).slice(0, MAX_ANTWORT), w: (Array.isArray(c.w) ? c.w : []).slice(0, MAX_FALSCH).map(t => bereinigeText(t).slice(0, MAX_ANTWORT)), bild: gueltigesBild(c.bild) ? c.bild : null })).filter(c => c.f && c.a).slice(0, MAX_KARTEN);
+  let n = 0;
+  const bilder = liste.map((c, i) => c.bild && n++ < MAX_BILDER ? { f: c.f, i, b: c.bild, aktiv: true } : null).filter(Boolean);
+  return { ...(bilder.length ? { bilder: { n: liste.length, liste: bilder } } : {}), titel: String(x.titel || ersatzTitel).slice(0, MAX_TITEL), vorlage: 'eigene', karten: kartenAlsText(liste), modus: MODI[x.modus] ? x.modus : STANDARD_MODUS, teams: x.teams >= 2 && x.teams <= 6 ? x.teams : STANDARD_TEAMS, anzahl: ANZAHLEN.includes(x.anzahl) ? x.anzahl : STANDARD_ANZAHL, zeit: ZEITEN.includes(x.zeit) ? x.zeit : STANDARD_ZEIT, fuellen: !!x.fuellen };
 }
 $('duell-import').addEventListener('click', () => $('import-datei').click());
 $('import-datei').addEventListener('change', ev => {
@@ -147,6 +154,7 @@ DUELL_VORLAGEN.forEach(v => {
     if (entwurf.karten.trim() && entwurf.vorlage === 'eigene' && v.karten && !confirm('Die eigenen Karten durch die Vorlage «' + v.name + '» ersetzen?')) return;
     entwurf.vorlage = v.id;
     entwurf.karten = v.karten;
+    delete entwurf.bilder;
     /* Titel folgt der Vorlage, ausser er wurde selbst geschrieben */
     if (!entwurf.titel.trim() || DUELL_VORLAGEN.some(x => x.name === entwurf.titel.trim())) { entwurf.titel = v.karten ? v.name : ''; $('titel').value = entwurf.titel; }
     speichereEntwurf();
@@ -187,6 +195,7 @@ function ladeEntwurf() {
   trenneLive();
   $('erstellen-btn').disabled = false;
   duellId = null;
+  gedaechtnis = null;
   try { entwurf = JSON.parse(localStorage.getItem(ENTWURF)); } catch (x) {}
   if (!entwurf || typeof entwurf !== 'object' || typeof entwurf.karten !== 'string') {
     const v = DUELL_VORLAGEN[1];
@@ -201,6 +210,7 @@ function ladeEntwurf() {
 const speichereEntwurf = () => { try { localStorage.setItem(ENTWURF, JSON.stringify(entwurf)); } catch (e) {} };
 
 function trenneLive() {
+  gedaechtnis = null;
   if (live) live.trenne();
   live = null;
   istLeitung = false;
@@ -231,6 +241,7 @@ function ladeDuell(id) {
           if (ok && stand.meta && !stand.meta.code) vergebeKurzcode('duell', id, 'duelle/' + id, schreibeWurzel).catch(() => {});
         }).catch(() => {});
       }
+      merkeBilder();
       if (document.activeElement !== $('titel')) $('titel').value = stand.meta.titel || '';
       if (document.activeElement !== $('karten')) $('karten').value = kartenAlsText(kartenListe(stand.meta).map(([, c]) => c));
       zeigeCode();
@@ -284,7 +295,7 @@ function kartenGeaendert() {
     const k = kartenAusText($('karten').value);
     if (!k.karten.length) return zeichneEinstellungen();
     /* ersetzt den ganzen Zweig, damit gelöschte Karten verschwinden */
-    const ok = await live.schreibe('meta/karten', kartenObjekt(k.karten));
+    const ok = await live.schreibe('meta/karten', kartenObjekt(mitBildern(k.karten)));
     $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
     zeichneEinstellungen();
   }, 800);
@@ -329,6 +340,7 @@ function zeichneEinstellungen() {
   if (gelesen.uebersprungen) teile.push(mz(gelesen.uebersprungen, 'Zeile ohne', 'Zeilen ohne') + ' Antwort oder Frage wird übersprungen.');
   if (text.length > MAX_KARTEN) teile.push('Nur die ersten ' + MAX_KARTEN + ' Karten werden verwendet.');
   $('karten-hint').textContent = teile.join(' ');
+  zeichneBilder();
   if (!duellId) return;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('zu-btn').setAttribute('aria-pressed', !!m.gesperrt);
@@ -340,6 +352,105 @@ function zeichneEinstellungen() {
     ? 'Wird nach ' + f.name.replace('Monate', 'Monaten') + ' ohne Öffnen gelöscht (zurzeit am '
       + new Date(m.ablauf).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) + ').'
     : 'Bleibt, bis du es löschst.';
+}
+
+/* ── Bilder zu den Fragen ─────────────────────────────────── */
+let gedaechtnis = null;      // Zuordnung im geladenen Duell, auch für kurz verschwundene Zeilen
+const bekannteBilder = () => duellId ? gedaechtnis : entwurf.bilder;
+function merkeBilder() {
+  const karten = kartenListe(stand.meta).map(([, c]) => c);
+  const neu = karten.map((c, i) => c.b ? { f: c.f, i, b: c.b, aktiv: true } : null).filter(Boolean);
+  const alt = ((gedaechtnis && gedaechtnis.liste) || []).filter(x => !neu.some(y => bildPlatz(y.b) === bildPlatz(x.b))).map(x => ({ ...x, aktiv: false }));
+  gedaechtnis = { n: karten.length, liste: neu.concat(alt) };
+}
+/* Karten aus dem Text mit ihren Bildern; merkt sich die neue Zuordnung */
+function mitBildern(karten) {
+  const o = ordneBilder(karten, bekannteBilder());
+  karten.forEach((c, i) => { if (o.werte[i]) c.b = o.werte[i]; });
+  if (duellId) gedaechtnis = o.bekannt;
+  else if (entwurf.bilder) { entwurf.bilder = o.bekannt; speichereEntwurf(); }
+  return karten;
+}
+/* b ist im Entwurf das Bild selbst, im Duell dessen Kennung */
+function aktuelleKarten() {
+  if (duellId) return kartenListe(stand.meta).map(([, c]) => c);
+  return mitBildern(kartenAusText(entwurf.karten).karten);
+}
+
+let bilderSig = null, bildZiel = null;
+function zeichneBilder() {
+  const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : aktuelleKarten();
+  const anzahl = karten.filter(c => c.b).length;
+  const teilen = document.querySelector('.vt-knopf');
+  if (teilen) teilen.disabled = anzahl > 0;
+  $('teilen-hinweis').hidden = !anzahl;
+  $('bilder-teil').hidden = !karten.length;
+  $('bilder-zahl').textContent = anzahl;
+  const sig = JSON.stringify([duellId, kartenGesperrt(), karten.map(c => [c.f, c.b && c.b.slice(-40), c.b && c.b.length])]);
+  if (sig === bilderSig) return;
+  bilderSig = sig;
+  $('bilder-liste').replaceChildren(...karten.map((c, i) => {
+    const z = el('div', 'bild-zeile');
+    z.append(el('b', null, i + 1), el('span', null, c.f));
+    const knopf = el('button', 'btn btn-sec btn-klein', c.b ? '✕' : '＋ Bild');
+    knopf.type = 'button';
+    knopf.disabled = kartenGesperrt() || (!c.b && anzahl >= MAX_BILDER);
+    if (c.b) {
+      const img = duellId ? bildElement(duellId, c.b, 'bild-klein') : Object.assign(el('img', 'bild-klein'), { src: c.b, alt: 'Bild zur Frage' });
+      z.append(img);
+      knopf.title = 'Bild entfernen';
+      knopf.setAttribute('aria-label', 'Bild zu Frage ' + (i + 1) + ' entfernen');
+      knopf.addEventListener('click', () => entferneBild(c.b));
+    } else knopf.addEventListener('click', () => { bildZiel = { id: duellId, i, f: c.f }; $('bild-datei').click(); });
+    z.append(knopf);
+    return z;
+  }));
+}
+$('bild-datei').accept = BILD_TYPEN;
+$('bild-datei').addEventListener('change', async ev => {
+  const datei = ev.target.files && ev.target.files[0], ziel = bildZiel;
+  ev.target.value = '';
+  if (!datei || !ziel) return;
+  let daten;
+  try { daten = await verkleinereBild(datei); }
+  catch (e) { return toast(/hei[cf]$/i.test(datei.name) ? 'HEIC kann dieser Browser nicht lesen. Bitte als JPG speichern.' : 'Dieses Bild lässt sich nicht lesen. Erlaubt: JPG, PNG, WebP, GIF.', 6000); }
+  if (duellId !== ziel.id) return;
+  const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : aktuelleKarten();
+  const i = karten[ziel.i] && karten[ziel.i].f === ziel.f ? ziel.i : karten.findIndex(c => c.f === ziel.f);
+  if (i < 0 || kartenGesperrt()) return toast('Die Karte hat sich geändert. Bitte nochmals versuchen.');
+  if (!duellId) {
+    const alle = (entwurf.bilder && entwurf.bilder.liste || []).filter(x => x.i !== i || x.f !== ziel.f);
+    entwurf.bilder = { n: karten.length, liste: alle.concat({ f: ziel.f, i, b: daten, aktiv: true }) };
+    try { localStorage.setItem(ENTWURF, JSON.stringify(entwurf)); }
+    catch (e) { entwurf.bilder.liste.pop(); toast('Kein Platz mehr im Browser für dieses Bild.'); }
+    return zeichneEinstellungen();
+  }
+  const belegt = new Set(karten.filter(c => c.b).map(c => bildPlatz(c.b)));
+  const platz = [...Array(MAX_BILDER).keys()].find(n => !belegt.has(String(n)));
+  if (platz === undefined) return toast('Höchstens ' + MAX_BILDER + ' Bilder pro Duell.');
+  const b = platz + '.' + neueId(6), id = duellId;
+  $('gespeichert').textContent = '…';
+  try { await schreibeWurzel({ [bildPfad(id, b)]: daten }); }
+  catch (e) { $('gespeichert').textContent = ''; return toast('Bild nicht gespeichert (' + e.message + ').', 5000); }
+  if (duellId !== id) return;
+  bildSpeicher.set(id + '/' + b, Promise.resolve(daten));
+  karten[i].b = b;
+  await speichereKarten(karten);
+});
+async function speichereKarten(karten) {
+  const ok = await live.schreibe('meta/karten', kartenObjekt(karten));
+  $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
+  zeichneEinstellungen();
+}
+async function entferneBild(b) {
+  if (kartenGesperrt()) return;
+  const ohne = bekannt => bekannt && { n: bekannt.n, liste: bekannt.liste.filter(x => x.b !== b) };
+  if (!duellId) { entwurf.bilder = ohne(entwurf.bilder); speichereEntwurf(); return zeichneEinstellungen(); }
+  gedaechtnis = ohne(gedaechtnis);
+  const karten = kartenListe(stand.meta).map(([, c]) => { if (c.b === b) delete c.b; return c; });
+  const id = duellId;
+  await speichereKarten(karten);
+  schreibeWurzel({ [bildPfad(id, b)]: null }).catch(() => {});
 }
 
 /* ── Spiel steuern ────────────────────────────────────────── */
@@ -388,6 +499,12 @@ function zeichneSpiel() {
   $('aktuelle').hidden = !zeigeFrage;
   if (zeigeFrage) {
     $('aktuelle-f').textContent = karte.f;
+    const alt = $('aktuelle').querySelector('.bild-aktuell');
+    const sig = karte.b || '';
+    if ((alt ? alt.dataset.b : '') !== sig) {
+      if (alt) alt.remove();
+      if (sig) { const img = bildElement(duellId, sig, 'bild-aktuell'); img.dataset.b = sig; $('aktuelle-f').after(img); }
+    }
     $('aktuelle-a').hidden = false;
     $('aktuelle-a').innerHTML = '';
     $('aktuelle-a').append('Antwort: ', el('b', null, loesungAnzeige(karte.a)));
@@ -510,6 +627,15 @@ async function erstelle() {
   const id = neueId(12);
   const frist = FRISTEN.find(f => f.id === STANDARD_FRIST);
   const jetzt = Date.now();
+  /* Bilder auf die Plätze 0–19 verteilen; die Karte merkt sich Platz und Version */
+  const bilder = {};
+  let platz = 0;
+  const mitBild = ordneBilder(liste, entwurf.bilder).werte;
+  liste.forEach((c, i) => {
+    if (!mitBild[i] || platz >= MAX_BILDER) return;
+    c.b = platz + '.' + neueId(6);
+    bilder['duell-bilder/' + id + '/' + platz++] = mitBild[i];
+  });
   const m = {
     titel, owner: ich, t: jetzt, gesperrt: false, karten: kartenObjekt(liste),
     modus: MODI[entwurf.modus] ? entwurf.modus : STANDARD_MODUS,
@@ -520,7 +646,7 @@ async function erstelle() {
     darstellung: 'hell', frist: frist.id, ablauf: jetzt + frist.ms
   };
   const k = neueId(24);
-  const aenderungen = { ['duelle/' + id + '/meta']: m, ['duell-ablauf/' + id]: m.ablauf, ['duell-geheim/' + id]: k };
+  const aenderungen = { ...bilder, ['duelle/' + id + '/meta']: m, ['duell-ablauf/' + id]: m.ablauf, ['duell-geheim/' + id]: k };
   try {
     /* Mit Kurzcode; ist der Code schon vergeben, lehnt die Datenbank ab und es gibt einen neuen */
     for (let versuch = 0; ; versuch++) {
@@ -699,10 +825,11 @@ start();
 raeumeAuf().then(ids => { ids.forEach(vergissDuell); if (ids.length) zeichneListe(); }).catch(() => {});
 
 /* ── Auf Papier ───────────────────────────────────────────── */
-$('druck-btn').addEventListener('click', () => {
+$('druck-btn').addEventListener('click', async () => {
   const m = einst() || {};
-  const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
-  if (!karten.length) return toast('Es gibt noch keine Karten.');
+  const liste = aktuelleKarten();
+  if (!liste.length) return toast('Es gibt noch keine Karten.');
+  const karten = await Promise.all(liste.map(async c => c.b && duellId ? { ...c, b: await ladeBild(duellId, c.b) } : c));
   druckVorlage('lernkarten', { titel: $('titel').value.trim(), karten, fuellen: !!m.fuellen, teams: m.teams || STANDARD_TEAMS });
 });
 
@@ -711,11 +838,13 @@ vorlageKnopf({
   tool: 'lernkarten', karte: $('karten').closest('.glass'), nicht: 'Teams, Antworten, Steuerung',
   holen: () => {
     const m = einst();
-    const karten = duellId ? kartenListe(stand.meta).map(([, c]) => c) : kartenAusText(entwurf.karten).karten;
+    const karten = aktuelleKarten();
+    if (karten.some(c => c.b)) return null;
     return karten.length ? { titel: $('titel').value.trim(), modus: m.modus, teams: m.teams, anzahl: m.anzahl, zeit: m.zeit, fuellen: !!m.fuellen, karten } : null;
   },
   dabei: d => 'Titel, ' + mz(d.karten.length, 'Karte', 'Karten') + ', Einstellungen'
 });
+zeichneEinstellungen();   // der Knopf ist erst jetzt da: mit Bildern sperren
 vorlageEmpfang('lernkarten', d => {
   const inhalt = entwurfAusObjekt(d, 'Lernkarten');
   const n = inhalt ? kartenAusText(inhalt.karten).karten.length : 0;

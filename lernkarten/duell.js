@@ -124,7 +124,7 @@ function zeichneHandy() {
   if (wahl && (!m.gesperrt || team)) zeichneTeamwahl(w);
   if (team) zeichneMeinTeam(team, l, w);
   if (!team) return;
-  const sig = l.runde + ':' + l.phase + ':' + l.q + ':' + (l.opt.join(',')) + ':' + l.m + ':' + (daten.antw && daten.antw[l.q] && daten.antw[l.q][ich] || '') + ':' + w.fertig + ':' + w.teams.map(t => t.punkte + '/' + t.personen).join(',');
+  const sig = ((karteVon(l.k) || {}).b || '') + ':' + l.runde + ':' + l.phase + ':' + l.q + ':' + (l.opt.join(',')) + ':' + l.m + ':' + (daten.antw && daten.antw[l.q] && daten.antw[l.q][ich] || '') + ':' + w.fertig + ':' + w.teams.map(t => t.punkte + '/' + t.personen).join(',');
   if (sig === zeichneSig) return;
   zeichneSig = sig;
   const box = $('spiel');
@@ -147,7 +147,9 @@ function zeichneHandy() {
   const meine = (daten.antw && daten.antw[l.q] && daten.antw[l.q][ich]) || null;
   const mein = typeof meine === 'string' && /^(w\d{1,3}|s[01]|e.{1,100})$/.test(meine) ? meine : null;
   const fk = el('div', 'frage-karte');
-  fk.append(el('div', 'nr', 'Frage ' + (l.nr + 1) + ' von ' + l.n), el('div', 'text', karte.f));
+  fk.append(el('div', 'nr', 'Frage ' + (l.nr + 1) + ' von ' + l.n));
+  if (karte.b) fk.append(bildElement(duellId, karte.b, 'karten-bild'));
+  fk.append(el('div', 'text', karte.f));
   box.appendChild(fk);
   if (l.phase === 'frage') {
     if (l.m !== 'selbst' && l.dauer) {
@@ -354,6 +356,7 @@ function zeichneBeamer() {
     if (!karte) { box.append(el('div', 'b-hinweis', 'Die Frage wird geladen …')); }
     else {
       box.append(el('div', 'b-frage', karte.f));
+      if (karte.b) box.append(bildElement(duellId, karte.b, 'b-bild'));
       if (l.m === 'wahl') {
         const op = el('div', 'b-optionen');
         const gesamt = Math.max(1, fs.geantwortet);
