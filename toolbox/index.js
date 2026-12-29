@@ -1391,6 +1391,26 @@ $('gruppen-btn').addEventListener('click', () => {
   });
   nachMischen(gruppen);
 });
+/* Drucken: was gerade an Gruppen da ist, über ../drucken/ */
+function druckGruppen() {
+  const k = kl(), block = (kopf, namen) => ({ kopf, namen });
+  if (k.gruppenArt === 'puzzle' && k.puzzle) {
+    const p = k.puzzle;
+    return [
+      { titel: 'Expertengruppen', gruppen: p.themen.map((t, i) => block(BUCHSTABEN[i] + ' · ' + t, p.gruppen.flatMap(g => g.filter(x => x.t === i).map(x => x.n)))) },
+      { titel: 'Stammgruppen', gruppen: p.gruppen.map((g, i) => block('Stammgruppe ' + (i + 1), g.map(x => BUCHSTABEN[x.t] + ' · ' + x.n))) }
+    ];
+  }
+  const gruppen = [...$('gruppen').querySelectorAll('.gruppe:not(.eigen-neu)')]
+    .map(g => block(g.querySelector('b') ? g.querySelector('b').textContent : '', [...g.querySelectorAll('span:not(.gp-punkt)')].map(s => (s.querySelector('em') || s).textContent)))
+    .filter(g => g.namen.length);
+  return gruppen.length ? [{ titel: 'Gruppen', gruppen }] : [];
+}
+document.querySelectorAll('.gruppen-druck').forEach(b => b.addEventListener('click', () => {
+  const teile = druckGruppen();
+  if (!teile.length) return toast('Zuerst Gruppen bilden.');
+  druckVorlage('gruppen', { liste: kl().name, teile });
+}));
 $('namen').addEventListener('input', zeigeRest);   // Zähler beim Ziehen
 
 /* ── Gruppenpuzzle ─────────────────────────────────────── */

@@ -125,9 +125,28 @@ $('bild-btn').addEventListener('click', () => {
   a.click();
   a.remove();
 });
+/* Ganztägiger Termin am Abholtag; der Code gehört bewusst nicht hinein */
+$('kalender-btn').addEventListener('click', () => {
+  const tag = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const von = new Date(meta.ab), bis = new Date(von.getFullYear(), von.getMonth(), von.getDate() + 1);
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Holodeck//Brief an mich//DE', 'BEGIN:VEVENT',
+    'UID:' + neueId(16) + '@holodeck', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''),
+    'DTSTART;VALUE=DATE:' + tag(von), 'DTEND;VALUE=DATE:' + tag(bis), 'SUMMARY:Brief an mich abholen',
+    'DESCRIPTION:Mit deinem Code öffnen: ' + eigenerLink, 'URL:' + eigenerLink,
+    'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'brief-abholen.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('kalender-hinweis').hidden = false;
+});
 $('fertig-btn').addEventListener('click', () => {
   if (!confirm('Hast du deinen Code gesichert?')) return;
   $('code').replaceChildren();
+  $('kalender-hinweis').hidden = true;
   delete document.body.dataset.halten;
   zeige('schreiben');
   if (parent !== window) parent.postMessage('frei', location.origin);

@@ -62,6 +62,7 @@ function beiAenderung(baum) {
   document.title = (m.frage || 'Wortwolke') + ' · Wortwolke';
   $('frage').textContent = m.frage || 'Wortwolke';
   $('sperre').hidden = !beendet();
+  countdownZeige(beendet() ? null : m.ende);
   if (beamer) { qrEcke = m.qr !== false; $('eingabe').hidden = true; $('zaehler').hidden = true; $('meine').hidden = true; $('flaeche').hidden = false; zeigeQrEcke(qrEcke); planeBeamer(); }
   else zeichneTeilnahme();
 }

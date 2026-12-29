@@ -122,3 +122,12 @@ dialog .btn{border-color:#1c1c1c;color:#1c1c1c}
   .blatt.auswertung{width:297mm;height:209.8mm}
   .auswertung .poster{width:210mm;height:296.8mm;transform-origin:0 0;transform:translate(296.8mm,0) rotate(90deg)}
 }
+
+/* Gruppen aus der Toolbox */
+.gruppen-blatt{height:100%;overflow:hidden;padding:12mm;font-size:4.6mm}
+.gruppen-blatt h2{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.4mm solid #1c1c1c;padding-bottom:.4em;margin-bottom:1.2em;font-size:1.4em}
+.gruppen-blatt small{font-size:.65em;font-weight:400}
+.gruppen-blatt .kaesten{display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
+.gruppen-blatt .kaesten>div{border:.3mm solid #1c1c1c;padding:.7em;break-inside:avoid;overflow-wrap:anywhere}
+.gruppen-blatt b{display:block;margin-bottom:.4em}
+.gruppen-blatt p{line-height:1.6}

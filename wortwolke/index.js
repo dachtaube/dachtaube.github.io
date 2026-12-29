@@ -138,6 +138,8 @@ const einst = () => wolkeId ? (stand.meta || {}) : entwurf;
 async function setze(werte) {
   if (!wolkeId) { Object.assign(entwurf, werte); speichereEntwurf(); zeichneEinstellungen(); return; }
   if (!live || !stand.meta) return;
+  /* Von Hand geschaltet oder andere Frage: Countdown beenden */
+  if (stand.meta.ende && ('gesperrt' in werte || 'fid' in werte) && !('ende' in werte)) werte.ende = null;
   const ok = await live.ergaenze('meta', werte);
   $('gespeichert').innerHTML = ok ? '<span class="ic ic-haken" aria-hidden="true"></span> Gespeichert' : '<span class="ic ic-warnung" aria-hidden="true"></span> Nicht gespeichert';
 }
@@ -167,6 +169,7 @@ function zeichneEinstellungen() {
   if (!wolkeId) return;
   $('offen-btn').setAttribute('aria-pressed', !m.gesperrt);
   $('beendet-btn').setAttribute('aria-pressed', !!m.gesperrt);
+  if (wolkeId) countdownSteuerung(m.ende, m.gesperrt, setze);
   $('rosa-btn').setAttribute('aria-pressed', m.darstellung !== 'dunkel' && m.darstellung !== 'weiss');
   $('dunkel-btn').setAttribute('aria-pressed', m.darstellung === 'dunkel');
   $('weiss-btn').setAttribute('aria-pressed', m.darstellung === 'weiss');

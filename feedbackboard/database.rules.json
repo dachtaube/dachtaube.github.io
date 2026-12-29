@@ -161,6 +161,7 @@
           "ablauf": {
             ".validate": "newData.isNumber()"
           },
+          "ende": { ".validate": "newData.isNumber()" },
           "qr": { ".validate": "newData.isBoolean()" },
           "art": { ".validate": "newData.val() === 'skala' || newData.val() === 'schaetz'" },
           "links": { ".validate": "newData.isString() && newData.val().length <= 30" },
@@ -255,6 +256,7 @@
           "owner": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
           "frage": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "t": { ".validate": "newData.isNumber()" },
+          "ende": { ".validate": "newData.isNumber()" },
           "qr": { ".validate": "newData.isBoolean()" },
           "gesperrt": { ".validate": "newData.isBoolean()" },
           "modus": { ".validate": "newData.val() === 'wolke' || newData.val() === 'karten'" },

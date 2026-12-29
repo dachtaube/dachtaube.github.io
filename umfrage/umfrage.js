@@ -67,6 +67,7 @@ function beiAenderung(baum) {
   $('frage-nr').textContent = 'Frage ' + (fragen.findIndex(([fid]) => fid === fidVon(m)) + 1) + ' von ' + fragen.length;
   if (fidVon(m) !== fidZuletzt) { fidZuletzt = fidVon(m); $('schaetz-zahl').value = ''; $('vorschlag-text').value = ''; }
   $('sperre').hidden = !beendet() || (beamer && typeof m.loesung === 'number');   // nach dem Auflösen stört der Balken
+  countdownZeige(beendet() ? null : m.ende);
   const art = artVon(m);
   $('vorschlag').hidden = art !== 'auswahl' || beamer || beendet() || m.vorschlaege !== true;
   $('vorschlag-btn').disabled = antwortListe(daten, true).length >= MAX_ANTWORTEN;

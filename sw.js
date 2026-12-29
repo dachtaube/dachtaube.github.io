@@ -7,6 +7,7 @@ const KOPIE = 'holodeck-1';
 const DATEIEN = ['./', 'index.html', 'index.css', 'index.js', 'favicon.svg', 'gemeinsam.js', 'gemeinsam.css', 'statistik.js', 'wunsch.js', 'wach.js', 'offline.js',
   'beamer-vollbild.js', 'vorlage-teilen.js', 'firebase-kern.js', 'qr.js', 'kurzcode.js', 'ablauf/auswahl.js', 'schriften/schrift.css',
   'toolbox/', 'toolbox/index.css', 'toolbox/index.js', 'toolbox/paare.js', 'toolbox/zeit.css', 'toolbox/zeit.js', 'toolbox/zimmer.css', 'toolbox/zimmer.js',
+  'drucken/', 'drucken/drucken.css', 'drucken/drucken.js',
   'checkin/', 'checkin/index.css', 'checkin/index.js', 'checkin/fragen.js',
   'eilemitweile/', 'eilemitweile/index.css', 'eilemitweile/index.js', 'eilemitweile/szenarien.js', 'eilemitweile/eigene.js',
   'eilemitweile/spielfeld.html', 'eilemitweile/spielfeld.css', 'eilemitweile/spielfeld.js'];

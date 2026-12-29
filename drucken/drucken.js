@@ -250,6 +250,16 @@ function schlange(d) {
   $('hinweis').textContent = 'An den schwarzen Linien schneiden.';
 }
 
+/* ── Gruppen aus der Toolbox: ein Blatt je Teil ───────────── */
+function gruppen(d) {
+  const datum = new Date().toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+  d.teile.forEach(t => {
+    const b = blatt('<div class="gruppen-blatt"><h2><span>' + esc(t.titel) + (d.liste ? ' · ' + esc(d.liste) : '') + '</span><small>' + datum + '</small></h2><div class="kaesten">'
+      + t.gruppen.map(g => '<div><b>' + esc(g.kopf) + '</b>' + g.namen.map(n => '<p>' + esc(n) + '</p>').join('') + '</div>').join('') + '</div></div>');
+    einpassen(b.firstElementChild);
+  });
+}
+
 /* ── Start ────────────────────────────────────────────────── */
 const VORLAGEN_DRUCK = {
   bingo: { name: 'Eisbrecher-Bingo', farbe: '#d9c28f', auf: '#1c1c1c', baue: bingo, gut: d => Array.isArray(d.aussagen) && d.aussagen.length },
@@ -257,6 +267,7 @@ const VORLAGEN_DRUCK = {
   standpunkt: { name: 'Standpunkt-Linie', farbe: '#146c68', auf: '#ffffff', baue: standpunkt, gut: d => d.these },
   brief: { name: 'Brief an mich', farbe: '#9b2c43', auf: '#ffffff', baue: brief, gut: d => d.frage },
   schlange: { name: 'Warteschlange', farbe: '#0027a9', auf: '#ffffff', baue: schlange, gut: d => Array.isArray(d.liste) && d.liste.length },
+  gruppen: { name: 'Gruppen', farbe: '#23b2c6', auf: '#1c1c1c', baue: gruppen, gut: d => Array.isArray(d.teile) && d.teile.length },
   exitticket: { name: 'Exit-Ticket', farbe: '#a99bf0', auf: '#1c1c1c', baue: exitticket, gut: d => Array.isArray(d.fragen) && d.fragen.length }
 };
 async function start() {

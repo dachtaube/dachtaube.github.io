@@ -122,6 +122,17 @@
         <div class="hint">Beendet: Niemand kann mehr etwas einsenden, das Ergebnis bleibt auf dem Beamer sichtbar.</div>
       </div>
       <div class="steuer-teil">
+        <span class="steuer-label">Countdown</span>
+        <div class="presets" id="countdown-wahl">
+          <button class="preset" data-s="0">Aus</button>
+          <button class="preset" data-s="30">30 s</button>
+          <button class="preset" data-s="60">1 Min</button>
+          <button class="preset" data-s="120">2 Min</button>
+        </div>
+        <div class="summe" id="countdown-rest"></div>
+        <div class="hint">Am Ende schliesst die Eingabe. Diese Seite offen lassen.</div>
+      </div>
+      <div class="steuer-teil">
         <span class="steuer-label">Darstellung</span>
         <div class="presets">
           <button class="preset" id="rosa-btn">Rosa</button>
@@ -174,6 +185,7 @@
 <script src="../kurzcode.js"></script>
 <script src="../teilen.js"></script>
 <script src="anordnung.js"></script>
+<script src="../countdown.js"></script>
 <script src="index.js"></script>
 </body>
 </html>
