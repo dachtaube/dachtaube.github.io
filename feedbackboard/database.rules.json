@@ -166,6 +166,23 @@
           "links": { ".validate": "newData.isString() && newData.val().length <= 30" },
           "rechts": { ".validate": "newData.isString() && newData.val().length <= 30" },
           "loesung": { ".validate": "newData.isNumber()" },
+          "fid": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "fragen": {
+            "$f": {
+              ".validate": "$f.matches(/^[a-z0-9]{1,10}$/) && newData.hasChildren(['nr', 'frage'])",
+              "nr": { ".validate": "newData.isNumber()" },
+              "frage": { ".validate": "newData.isString() && newData.val().length <= 200" },
+              "art": { ".validate": "newData.val() === 'skala' || newData.val() === 'schaetz'" },
+              "punkte": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+              "vorschlaege": { ".validate": "newData.isBoolean()" },
+              "ergebnisse": { ".validate": "newData.val() === 'live' || newData.val() === 'verborgen'" },
+              "links": { ".validate": "newData.isString() && newData.val().length <= 30" },
+              "rechts": { ".validate": "newData.isString() && newData.val().length <= 30" },
+              "loesung": { ".validate": "newData.isNumber()" },
+              "gesperrt": { ".validate": "newData.isBoolean()" },
+              "$andere": { ".validate": false }
+            }
+          },
           "code": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{5}$/)"
           },
@@ -185,6 +202,9 @@
             },
             "t": {
               ".validate": "newData.isNumber()"
+            },
+            "f": {
+              ".validate": "newData.isString() && newData.val().length <= 10 && (!data.exists() || data.val() === newData.val())"
             },
             "aus": {
               ".validate": "newData.isBoolean() && (newData.val() === data.val() || (!data.exists() && newData.val() === false) || (root.child('umfragen').child($u).child('meta/owner').val() === auth.uid || root.child('umfrage-leiter').child($u).child(auth.uid).exists()))"

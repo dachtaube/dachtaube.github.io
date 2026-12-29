@@ -99,6 +99,7 @@
   .strahl{display:block;width:100%;max-height:calc(var(--s) * 22rem);fill:var(--fg);font-family:var(--sans);font-weight:700;text-anchor:middle}
   .strahl .marke{fill:#fff}
   .strahl .auf-marke{fill:#1c1c1c;font-weight:800}
+  .frage-nr{font-weight:800;font-size:calc(var(--s) * .8rem);letter-spacing:.12em;text-transform:uppercase;margin-bottom:-.5rem}
   .fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
   body.dunkel .fuss{opacity:.9}
 
@@ -156,6 +157,7 @@
 <div id="meldung"><p>Umfrage wird geladen …</p></div>
 
 <main id="inhalt" hidden>
+  <div class="frage-nr" id="frage-nr" hidden></div>
   <h1 id="frage"></h1>
   <div class="sperre" id="sperre" hidden><span class="ic ic-schloss" aria-hidden="true"></span> Die Abstimmung ist beendet.</div>
   <p class="info" id="info"></p>
@@ -201,6 +203,7 @@ document.body.classList.toggle('beamer', beamer);
 
 let ich = null, verbindung = null;
 let daten = { meta: null, antworten: {} };
+let fidZuletzt = 'a';
 const elemente = new Map();   // Antwort-Id → Knopf
 let qrEcke = beamer;            // auf dem Beamer steuert die Kontrollseite (meta/qr), Standard: an
 
@@ -255,6 +258,10 @@ function beiAenderung(baum) {
   document.querySelector('meta[name=theme-color]').content = m.darstellung === 'dunkel' ? '#36383d' : '#63b85c';
   document.title = (m.frage || 'Umfrage') + ' · Umfrage';
   $('frage').textContent = m.frage || 'Umfrage';
+  const fragen = fragenListe(m);
+  $('frage-nr').hidden = fragen.length < 2;
+  $('frage-nr').textContent = 'Frage ' + (fragen.findIndex(([fid]) => fid === fidVon(m)) + 1) + ' von ' + fragen.length;
+  if (fidVon(m) !== fidZuletzt) { fidZuletzt = fidVon(m); $('schaetz-zahl').value = ''; $('vorschlag-text').value = ''; }
   $('sperre').hidden = !beendet() || (beamer && typeof m.loesung === 'number');   // nach dem Auflösen stört der Balken
   const art = artVon(m);
   $('vorschlag').hidden = art !== 'auswahl' || beamer || beendet() || m.vorschlaege !== true;
@@ -266,7 +273,8 @@ function beiAenderung(baum) {
   if (art === 'auswahl') zeichneAntworten(); else zeichneArt(art);
   if (beamer) {
     qrEcke = m.qr !== false;
-    const niemand = art === 'schaetz' ? !antwortListe(daten, false).length : !teilnehmende(antwortListe(daten, false));
+    /* Der grosse Beitritts-Code nur, solange noch bei keiner Frage jemand mitgemacht hat */
+    const niemand = !Object.values(daten.antworten).some(o => o && (o.stimmen || o.von !== m.owner));
     beitrittsBuehne(niemand && qrEcke && !beendet(), { titel: m.frage || 'Umfrage', link: teilnahmeLink(), code: m.code, beschreibung: 'zur Umfrage' });
     zeigeQrEcke(qrEcke);
     einpassen();
@@ -333,7 +341,7 @@ async function schaetze(e) {
   if (n === null) return toast('Bitte eine Zahl eingeben.');
   const meine = meineSchaetzung();
   const ok = meine ? await verbindung.ergaenze('antworten/' + meine[0], { text: String(n) })
-    : await verbindung.schreibe('antworten/' + neueId(10), { text: String(n), von: ich, t: Date.now(), aus: false });
+    : await verbindung.schreibe('antworten/' + neueId(10), zurFrage(daten.meta, { text: String(n), von: ich, t: Date.now(), aus: false }));
   if (!ok) return toast('Nicht gespeichert. Bitte nochmals versuchen.');
   $('schaetz-zahl').value = '';
   $('schaetz-zahl').blur();
@@ -456,7 +464,7 @@ async function schlageVor(e) {
     return;
   }
   $('vorschlag-text').value = '';
-  const ok = await verbindung.schreibe('antworten/' + neueId(10), { text, von: ich, t: Date.now(), aus: false });
+  const ok = await verbindung.schreibe('antworten/' + neueId(10), zurFrage(daten.meta, { text, von: ich, t: Date.now(), aus: false }));
   if (!ok) toast('Das ging nicht – vielleicht ist die Abstimmung beendet.');
 }
 

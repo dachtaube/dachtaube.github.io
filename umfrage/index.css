@@ -157,3 +157,13 @@ body.beamer .lizenz{display:none}
 /* Fragearten: Die Art steht nach dem Erstellen fest; Schätzungen haben keine Reihenfolge */
 .preset:disabled{opacity:.4;cursor:default}
 #antworten.schaetz .aktionen button:nth-child(-n+2),#antworten.schaetz .zahl,#antworten.schaetz .balken{display:none}
+
+/* Mehrere Fragen: Die markierte hat Rahmen und Haken */
+#fragen{display:flex;flex-direction:column;gap:.4rem}
+.frage-zeile{display:flex;align-items:center;gap:.5rem;border:2px solid var(--line);border-radius:.6rem;background:var(--soft);padding-right:.4rem}
+.frage-zeile.aktiv{border-color:var(--fg)}
+.frage-zeile button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;text-align:left;background:transparent;border:0;color:inherit;font:700 .95rem var(--sans);padding:.65rem .7rem;cursor:pointer}
+.frage-zeile span{flex:1;min-width:0;overflow-wrap:anywhere}
+.frage-zeile small{flex:none;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.frage-zeile.aktiv button:first-child::after{content:'✓';flex:none;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:.8rem}
+.frage-zeile .weg{flex:none;width:2rem;height:2rem;border:0;background:transparent;color:inherit;cursor:pointer;font-weight:700;border-radius:.4rem}

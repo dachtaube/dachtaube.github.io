@@ -273,9 +273,25 @@ const stimmenVon = o => o && o.stimmen ? Object.keys(o.stimmen).length : 0;
 /* Antworten in fester Reihenfolge (Erstellungszeit) */
 function antwortListe(baum, mitAusgeblendeten) {
   return Object.entries((baum && baum.antworten) || {})
-    .filter(([, o]) => o && typeof o.text === 'string' && (mitAusgeblendeten || !o.aus))
+    .filter(([, o]) => o && typeof o.text === 'string' && (mitAusgeblendeten || !o.aus) && (o.f || 'a') === fidVon(baum.meta))
     .sort((a, b) => (a[1].t || 0) - (b[1].t || 0) || (a[0] < b[0] ? -1 : 1));
 }
+
+/* ── Mehrere Fragen mit einem Code ────────────────────────────
+   Die Felder der Frage am Beamer stehen direkt in meta, so bleibt alles Übrige gleich.
+   meta/fid: ihre Kennung (fehlt = 'a', die erste); meta/fragen/<fid>: {nr, …} alle Fragen.
+   Antworten einer weiteren Frage tragen «f». Mit nur einer Frage gibt es nichts davon. */
+const FRAGE_FELDER = ['frage', 'art', 'punkte', 'vorschlaege', 'ergebnisse', 'links', 'rechts', 'loesung', 'gesperrt'];
+const fidVon = m => (m && m.fid) || 'a';
+const frageFelder = q => Object.fromEntries(FRAGE_FELDER.filter(k => q[k] !== undefined && q[k] !== null).map(k => [k, q[k]]));
+/* [fid, Frage] in der Reihenfolge; leer, wenn es nur eine gibt */
+function fragenListe(meta) {
+  return Object.entries((meta && meta.fragen) || {}).filter(([, q]) => q)
+    .sort((a, b) => a[1].nr - b[1].nr)
+    .map(([fid, q]) => [fid, fid === fidVon(meta) ? Object.assign({ nr: q.nr }, frageFelder(meta)) : q]);
+}
+/* Neue Antwort zur Frage am Beamer */
+const zurFrage = (meta, antwort) => (fidVon(meta) === 'a' ? antwort : Object.assign(antwort, { f: fidVon(meta) }));
 
 /* Anzahl Personen, die mindestens eine Stimme abgegeben haben */
 function teilnehmende(liste) {
