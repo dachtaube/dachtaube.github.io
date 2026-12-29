@@ -108,3 +108,16 @@ body.beamer h1{font-size:clamp(2rem,4.4vw,4.4rem)}
 .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 .lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
 body.beamer .lizenz{display:none}
+
+/* Rückblick «Geschafft, teilweise, nicht» */
+.rueck-kopf{display:flex;justify-content:space-between;gap:1rem;font-weight:700;font-variant-numeric:tabular-nums}
+.rueck-balken{background:currentColor;border-radius:.4em}
+#rueck-frage{width:100%;margin:.4rem 0 1.2rem;padding-top:1rem;border-top:3px solid currentColor}
+.rueck-titel{font-weight:700;font-size:1.2rem;margin:0 0 .8rem}
+#rueck-wahl{margin-bottom:.5rem}
+#flaeche .rueck{width:min(70rem,100%);margin:3vh 0;text-align:left}
+#flaeche .rueck-kopf{font-size:clamp(1.3rem,2.8vw,2.8rem)}
+#flaeche .rueck-balken{height:clamp(1rem,4vh,2.6rem)}
+#flaeche .rueck-zeile{margin-bottom:3vh}
+#flaeche .rueck-leer{font-weight:700;text-align:center;font-size:clamp(1.4rem,3vw,3rem)}
+.rueck-unten{font-size:clamp(1rem,1.6vw,1.6rem)!important;text-align:center}

@@ -2,7 +2,7 @@
 const sitzungId = (param.get('b') || '').toLowerCase();
 const basis = 'briefe/' + sitzungId;
 const eigenerLink = new URL('brief.html?b=' + sitzungId, location.href).href;   // zum Abholen, auch im Ablauf
-let meta = null, marken = {};
+let meta = null, marken = {}, stand = {};
 let ansicht = null;          // 'schreiben' | 'abholen' | 'code' | 'lesen'
 let offen = null;            // Ablageort des gerade gelesenen Briefs
 
@@ -40,6 +40,7 @@ function zeigeAnfaenge() {
 (async () => {
   if (!SITZUNG_ID.test(sitzungId)) return melde('Dieser Link ist unvollständig. Bitte den Link oder QR-Code der Leitung verwenden.');
   verfolge(basis + '/stand', { beiStatus, beiAenderung: baum => {
+    stand = baum;
     meta = baum.meta || null;
     marken = baum.marken || {};
     if (!meta || meta.ablauf < Date.now()) return melde('Diese Briefrunde gibt es nicht (mehr).');
@@ -63,6 +64,14 @@ function zeichneBeamer() {
   const f = $('flaeche'), n = Object.keys(marken).length, qrAn = meta.qr !== false;
   f.hidden = false;
   einzeilig($('titel'), .5);
+  if (meta.zeigeRueckblick) {
+    const z = rueckblickZahlen(stand);
+    beitrittsBuehne(false, {});
+    zeigeQrEcke(qrAn);
+    const titel = Object.assign(document.createElement('div'), { className: 'warte-einheit rueck-unten', textContent: rueckblickTitel(z.n) });
+    f.replaceChildren(rueckblickBalken(z), titel);
+    return;
+  }
   beitrittsBuehne(!n && qrAn, { titel: meta.frage, link: qr.link, code: meta.code, beschreibung: qr.beschreibung });
   zeigeQrEcke(qrAn && (n > 0 || imRaum));
   const zahl = document.createElement('div');
@@ -141,10 +150,33 @@ $('abholen').addEventListener('submit', async e => {
       offen = schluessel;
       $('eingabe').value = '';
       zeige('lesen');
+      await zeigeRueckFrage();
     }
   } catch (err) { toast('Das ging nicht. Bitte nochmals versuchen.'); }
   $('oeffnen-btn').disabled = false;
 });
+/* Rückblick: pro Brief einmal, gespeichert wird nur die Wahl */
+let rueckKennung = null;
+async function zeigeRueckFrage() {
+  $('rueck-frage').hidden = true;
+  rueckKennung = await rueckblickKennung(offen);
+  rueckStand(!!(stand.rueckblick && stand.rueckblick[rueckKennung]));
+  $('rueck-frage').hidden = false;
+}
+function rueckStand(fertig) {
+  $('rueck-wahl').hidden = fertig;
+  $('rueck-hinweis').textContent = fertig ? 'Danke, deine Antwort ist gezählt.' : 'Anonym gezählt. Freiwillig.';
+}
+$('rueck-wahl').replaceChildren(...RUECK.map(([wert, knopf]) => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn sec', textContent: knopf });
+  b.addEventListener('click', async () => {
+    const id = rueckKennung;
+    if (!(await speichere({ [basis + '/stand/rueckblick/' + id]: wert }))) return toast('Nicht gespeichert. Bitte nochmals versuchen.');
+    if (id === rueckKennung) rueckStand(true);
+  });
+  return b;
+}));
+
 $('loeschen-btn').addEventListener('click', async () => {
   if (!confirm('Brief endgültig löschen?')) return;
   if (!(await speichere({ [basis + '/post/' + offen]: null }))) return toast('Löschen fehlgeschlagen.');

@@ -773,6 +773,9 @@
             "qr": {
               ".validate": "newData.isBoolean()"
             },
+            "zeigeRueckblick": {
+              ".validate": "newData.isBoolean()"
+            },
             "ab": {
               ".validate": "newData.isNumber()"
             },
@@ -784,6 +787,12 @@
             },
             "$andere": {
               ".validate": false
+            }
+          },
+          "rueckblick": {
+            "$r": {
+              ".write": "auth != null && $r.matches(/^[a-f0-9]{32}$/) && !data.exists() && root.child('briefe').child($w).child('stand/meta/ab').val() <= now && (!root.child('brief-ablauf').child($w).exists() || root.child('brief-ablauf').child($w).val() > now)",
+              ".validate": "newData.val() === 'g' || newData.val() === 't' || newData.val() === 'n'"
             }
           },
           "marken": {

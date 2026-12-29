@@ -113,6 +113,15 @@
       </div>
       <div class="summe" id="summe"></div>
       <div class="hint">Die Briefe sind verschlüsselt. Auch die Leitung kann sie nicht lesen.</div>
+      <div class="steuer-teil" id="rueck-teil" hidden>
+        <span class="steuer-label" id="rueck-zahl"></span>
+        <div id="rueck-balken"></div>
+        <span class="steuer-label" style="margin-top:.9rem">Auf dem Beamer</span>
+        <div class="presets">
+          <button type="button" class="preset" id="rueck-aus" aria-pressed="true">Briefzahl</button>
+          <button type="button" class="preset" id="rueck-an" aria-pressed="false">Rückblick</button>
+        </div>
+      </div>
       <div class="zeile" style="margin-top:.8rem"><button class="btn btn-sec btn-klein" id="abhol-link-btn"><span class="ic ic-link" aria-hidden="true"></span> Link zum Abholen kopieren</button></div>
     </div>
 
@@ -134,6 +143,7 @@
 <script src="../qr.js"></script>
 <script src="../kurzcode.js"></script>
 <script src="../leitung.js"></script>
+<script src="rueckblick.js"></script>
 <script src="index.js"></script>
 </body>
 </html>

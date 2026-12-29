@@ -42,6 +42,13 @@ const L = leitung({
     zeigeAnfaenge(!!m.anfaengeAn);
     const n = Object.keys(baum.marken || {}).length;
     $('summe').textContent = n + (n === 1 ? ' Brief versiegelt' : ' Briefe versiegelt');
+    // Rückblick erst zeigen, wenn abgeholt werden kann
+    const z = rueckblickZahlen(baum);
+    $('rueck-teil').hidden = !(m.ab <= Date.now() || z.n || m.zeigeRueckblick);
+    $('rueck-zahl').textContent = rueckblickTitel(z.n);
+    $('rueck-balken').replaceChildren(rueckblickBalken(z));
+    $('rueck-an').setAttribute('aria-pressed', !!m.zeigeRueckblick);
+    $('rueck-aus').setAttribute('aria-pressed', !m.zeigeRueckblick);
   },
   neu(owner) {
     const frage = bereinigeText($('frage').value).slice(0, 160);
@@ -57,6 +64,10 @@ const L = leitung({
       weitere: (id, k) => ({ ['brief-ablauf/' + id]: t.ablauf, ['brief-geheim/' + id]: k })
     };
   }
+});
+
+for (const an of [false, true]) $(an ? 'rueck-an' : 'rueck-aus').addEventListener('click', () => {
+  if (L.id && L.meta) L.setze({ zeigeRueckblick: an });
 });
 
 for (const an of [false, true]) $(an ? 'anfaenge-an' : 'anfaenge-aus').addEventListener('click', () => {
