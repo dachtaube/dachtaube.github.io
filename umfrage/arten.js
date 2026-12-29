@@ -21,7 +21,7 @@ function zeichneSaeulen(box, liste, meta) {
 function durchschnitt(liste) {
   let n = 0, summe = 0;
   liste.forEach(([, o]) => { const z = stimmenVon(o); n += z; summe += z * (Number(o.text) || 0); });
-  return n ? (summe / n).toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
+  return n ? (summe / n).toFixed(1).replace('.', ',') : null;
 }
 
 /* Schätzungen als Punkte auf dem Zahlenstrahl, mit Auflösung als Marke */

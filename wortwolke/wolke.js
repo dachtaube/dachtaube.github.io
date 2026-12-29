@@ -86,7 +86,7 @@ function zeichneTeilnahme() {
   text.hidden = !kart;
   wort.maxLength = MAX_WORT;
   text.maxLength = MAX_TEXT;
-  wort.placeholder = 'Ein Wort oder kurzer Ausdruck';
+  wort.placeholder = 'Wort oder Ausdruck';
   text.placeholder = 'Deine Antwort';
   $('eingabe').classList.toggle('karten', kart);
   const darf = !beendet() && rest > 0 && !!ich;
@@ -153,7 +153,7 @@ function zeigeHinweis(n, was) {
 const STAT_ZEILEN = 8;
 function zeichneStatistik(liste, zeigen) {
   const art = daten.meta.statistik === 'aus' || daten.meta.statistik === 'klein' ? daten.meta.statistik : 'gross';
-  const an = beamer && zeigen && !kartenModus() && art !== 'aus';
+  const an = beamer && zeigen && !kartenModus() && art !== 'aus' && woerter(liste).length > 0;
   $('stat').hidden = !an;
   document.body.style.setProperty('--stat-platz', an ? ($('stat').offsetWidth + 16) + 'px' : '0px');
   if (!an) return;

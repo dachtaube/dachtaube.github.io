@@ -211,7 +211,7 @@ function zeichneBeamer() {
     flaeche.appendChild(w);
   };
   if (verborgen()) return warte(liste.length, liste.length === 1 ? 'Antwort bisher' : 'Antworten bisher', 'Das Ergebnis wird später aufgedeckt.');
-  if (liste.length < mindest) return warte(liste.length + ' von ' + mindest, liste.length === 1 ? 'Antwort' : 'Antworten', 'Die Auswertung erscheint ab ' + mz(mindest, 'Antwort', 'Antworten') + ', damit niemand erkennbar ist.');
+  if (liste.length < mindest) return warte(liste.length + ' von ' + mindest, 'Antworten', 'Die Auswertung erscheint ab ' + mz(mindest, 'Antwort', 'Antworten') + ', damit niemand erkennbar ist.');
   flaeche.style.setProperty('--spalten', fragen.length <= 3 ? Math.max(1, fragen.length) : 2);
   fragen.forEach(([key, q], i) => {
     const tafel = el('section', 'tafel');

@@ -31,7 +31,7 @@
     <div class="glass">
       <div class="karten-titel">Liste</div>
       <div class="zeile">
-        <select id="klasse" style="flex:1;min-width:7rem;padding-left:.7em;padding-right:2em" aria-label="Liste"></select>
+        <select id="klasse" aria-label="Liste"></select>
         <button class="btn btn-sec btn-icon" id="neu-btn" title="Neue Liste" aria-label="Neue Liste"><span data-ic="plus"></span></button>
         <button class="btn btn-sec btn-icon" id="umbenennen-btn" title="Liste umbenennen" aria-label="Liste umbenennen"><span data-ic="stift"></span></button>
         <button class="btn btn-sec btn-icon" id="loeschen-btn" title="Liste löschen" aria-label="Liste löschen"><span data-ic="papierkorb"></span></button>
@@ -41,7 +41,7 @@
       </div>
       <label class="mit-abstand" for="namen">Personen · <span id="anzahl">0</span></label>
       <textarea id="namen" placeholder="Ein Name pro Zeile&#10;Alessia&#10;Ben&#10;Chiara&#10;…"></textarea>
-      <div class="hint">Nur in diesem Browser gespeichert. <span data-ic="export"></span> sichern, <span data-ic="import"></span> laden.</div>
+      <div class="hint">Nur in diesem Browser gespeichert.</div>
       <div id="anwesenheit" hidden>
         <div class="chip-leiste">
           <label>Anwesend · <span id="anw-zahl"></span></label>
@@ -55,7 +55,7 @@
     <div class="glass nur-voll">
       <div class="karten-titel">Raum</div>
       <div class="zeile">
-        <select id="raum" style="flex:1;min-width:7rem;padding-left:.7em;padding-right:2em" aria-label="Raum"></select>
+        <select id="raum" aria-label="Raum"></select>
         <button class="btn btn-sec btn-icon" id="raum-neu-btn" title="Neuer, leerer Raum" aria-label="Neuer Raum"><span data-ic="plus"></span></button>
         <button class="btn btn-sec btn-icon" id="bearbeiten-btn" title="Tische setzen" aria-label="Tische setzen" aria-pressed="false"><span data-ic="stift"></span></button>
         <button class="btn btn-sec btn-icon" id="raum-speichern-btn" title="Raum duplizieren" aria-label="Raum duplizieren"><span data-ic="kopie"></span></button>
@@ -65,14 +65,14 @@
         <input type="file" id="raum-import-datei" accept=".json,application/json" hidden>
       </div>
       <div class="zeile zimmer-zeile"><button class="btn btn-sec" id="zimmer-btn"><span data-ic="haus"></span>Zimmervorlagen</button></div>
-      <div class="hint"><span data-ic="plus"></span> neuer Raum, <span data-ic="stift"></span> Tische setzen, <span data-ic="kopie"></span> Variante für eine Liste, <span data-ic="export"></span> sichern. Pult: Klick auf die Wandtafel. Änderungen gelten für alle Listen mit diesem Raum.</div>
+      <div class="hint">Pult setzen: Wandtafel anklicken. Änderungen gelten für alle Listen mit diesem Raum.</div>
     </div>
 
     <div class="glass nur-voll">
       <div class="karten-titel">Regeln</div>
       <label for="getrennt">Nicht nebeneinander</label>
       <textarea id="getrennt" class="klein" placeholder="Ben, Luca, Elif&#10;Nina: Fritz, Sofie"></textarea>
-      <div class="hint">«Ben, Luca, Elif»: alle drei getrennt. «Nina: Fritz, Sofie»: Nina weder neben Fritz noch Sofie. «Neben» heisst am selben Tisch, am Nachbartisch daneben oder direkt davor oder dahinter. Gilt auch für Gruppen.</div>
+      <div class="hint">«Ben, Luca, Elif»: alle getrennt. «Nina: Fritz, Sofie»: Nina nicht neben Fritz oder Sofie. «Neben»: gleicher Tisch, Nachbartisch, davor oder dahinter.</div>
       <label class="mit-abstand" for="zusammen">Am selben Tisch</label>
       <textarea id="zusammen" class="klein" placeholder="Mia, Noah&#10;Lina: Nina, Peter"></textarea>
       <div class="hint">«Mia, Noah»: zusammen. «Lina: Nina, Peter»: Lina mit Nina oder Peter.</div>
@@ -146,7 +146,7 @@
       </div>
 
       <div class="meldung nur-editor" id="misch-meldung" hidden></div>
-      <div class="hint nur-editor">Tauschen: zwei Plätze antippen oder Namen ziehen. Stecknadel <span data-ic="pin"></span>: Platz bleibt beim Mischen. <span data-ic="beamer"></span> öffnet ein zweites Fenster (mit Umschalttaste: Vollbild hier).</div>
+      <div class="hint nur-editor">Tauschen: Plätze antippen oder Namen ziehen. <span data-ic="pin"></span> hält einen Platz beim Mischen.</div>
     </div>
 
     <div class="glass beamer-teil" id="los-box" data-teil="ziehen gruppen">

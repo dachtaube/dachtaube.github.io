@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#23b2c6">
+<meta name="theme-color" content="#844c82">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <title>Gesprächsrunden · Speeddating</title>
 <link rel="stylesheet" href="../schriften/schrift.css">
 <style>
   :root{
     --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
-    --bg:#23b2c6;--fg:#1c1c1c;
+    --bg:#844c82;--fg:#ffffff;
     --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
     --line:color-mix(in srgb,var(--fg) 26%,transparent);
     --soft:color-mix(in srgb,var(--fg) 8%,transparent);
@@ -186,7 +186,7 @@ let verbindung = '';           // Hinweis zur Verbindung
 let geladen = false;
 const SPEICHER = 'speeddating-' + location.pathname + location.search.replace(/[&?]b=1/, '');
 
-const FARBEN = { bereit: ['#23b2c6', '#1c1c1c'], gespraech: ['#6169af', '#ffffff'], wechsel: ['#fbb900', '#1c1c1c'], ende: ['#23b2c6', '#1c1c1c'], fehler: ['#c6c6c6', '#1c1c1c'] };
+const FARBEN = { bereit: ['#844c82', '#ffffff'], gespraech: ['#6169af', '#ffffff'], wechsel: ['#fbb900', '#1c1c1c'], ende: ['#844c82', '#ffffff'], fehler: ['#c6c6c6', '#1c1c1c'] };
 function faerbe(name) {
   const [bg, fg] = FARBEN[name];
   document.documentElement.style.setProperty('--bg', bg);

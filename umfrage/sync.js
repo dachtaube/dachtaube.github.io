@@ -312,7 +312,7 @@ function zahlAus(text) {
   const n = Number(t);
   return Number.isFinite(n) && Math.abs(n) < 1e12 ? n : null;
 }
-const zahlText = n => n.toLocaleString('de-CH', { maximumFractionDigits: 2 });
+const zahlText = n => n.toLocaleString('de-CH', { maximumFractionDigits: 2 }).replace('.', ',');
 const schaetzungen = liste => liste.map(([, o]) => zahlAus(o.text)).filter(n => n !== null).sort((a, b) => a - b);
 function mitteVon(werte) {
   const h = werte.length >> 1;

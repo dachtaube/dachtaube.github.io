@@ -200,6 +200,7 @@ function zeichneBeamer() {
     ? w.summe + ' von ' + w.felder + ' Feldern bestätigt'
     : 'Noch niemand dabei. Scanne den QR-Code oder gib den Code ein.';
   $('b-personen').textContent = w.personen;
+  $('b-personen-wort').textContent = w.personen === 1 ? 'Person' : 'Personen';
   $('b-reihen').textContent = w.mitReihe;
   $('b-voll').textContent = w.voll;
 

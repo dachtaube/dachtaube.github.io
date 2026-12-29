@@ -18,7 +18,7 @@ const LOKAL = location.protocol === 'file:';
 
 /* Eingebaute Vorlagen: greifen, wenn saetze/ nicht lesbar ist (z. B. lokal per Doppelklick). */
 const EINGEBAUTE = [
-  {"slug": "demo-zum-ausprobieren", "titel": "Demo zum Ausprobieren", "timer_sekunden": 240, "fragen": ["Womit hast du dich heute Morgen als Erstes beschäftigt?", "Was gelingt dir gerade richtig gut?", "Worauf freust du dich in den nächsten Wochen?", "Was hast du zuletzt sein lassen – und war es eine Erleichterung?", "Welche Frage würdest du gern einmal gestellt bekommen?", "Wenn du eine Stunde geschenkt bekämst: wofür?", "Wobei vergisst du die Zeit?", "Diese Fragen sind nur ein Beispiel: In der Vorbereitung trägst du deine eigenen ein und legst sie als neuen Fragensatz ab."]},
+  {"slug": "demo-zum-ausprobieren", "titel": "Demo zum Ausprobieren", "timer_sekunden": 240, "fragen": ["Womit hast du dich heute Morgen als Erstes beschäftigt?", "Was gelingt dir gerade richtig gut?", "Worauf freust du dich in den nächsten Wochen?", "Was hast du zuletzt sein lassen – und war es eine Erleichterung?", "Welche Frage würdest du gern einmal gestellt bekommen?", "Wenn du eine Stunde geschenkt bekämst: wofür?", "Wobei vergisst du die Zeit?"]},
   {"slug": "interview-praktikum-1", "titel": "Interview Praktikum 1", "timer_sekunden": 300, "fragen": ["Welches Bild von der Klasse hattest du während der Tagespraxis, und wie hat es sich im Lauf des Praktikums verändert?", "Welche Lektion, die du selbst gehalten hast, ist dir besonders gelungen und woran machst du das fest?", "Welche Lektion lief nicht wie geplant? Was würdest du heute anders machen?", "Wie hast du mit Unterrichtsstörungen oder Unruhe in der Klasse umgehen können?", "Wie bist du mit den unterschiedlichen Lernständen der Kinder umgegangen?", "Gibt es ein Kind, das dir besonders in Erinnerung bleibt? Weshalb?", "Wie hast du deine Rolle zwischen Praktikant:in und Leitung erlebt?", "Welche Rückmeldungen hast du von den Kindern erhalten, ausgesprochen oder unausgesprochen?", "Was hast du bei deiner Praxislehrperson beobachtet, das du später selbst übernehmen möchtest?", "Gab es etwas, das du bewusst anders machen würdest als sie oder er?", "Welche Inhalte aus dem Unterricht an der PMS konntest du im Praktikum anwenden?", "Welche Rückmeldung deiner Praxislehrperson hat dich am meisten weitergebracht?", "Welche Stärke hast du im Praktikum an dir entdeckt?", "In welchem Bereich möchtest du dich im nächsten Praktikum weiterentwickeln?", "Hat das Praktikum deinen Berufswunsch bestärkt oder ins Wanken gebracht? Inwiefern?", "Welchen Tipp würdest du einer Mitschülerin oder einem Mitschüler vor dem ersten Praxistag geben?"]}
 ];
 const eingebaut = slug => EINGEBAUTE.find(s => s.slug === slug);
@@ -368,12 +368,18 @@ async function baueLink(s) {
   return basis() + 'join.html#d=' + await einpacken(s);
 }
 
+/* Ohne Link weder leeres QR-Feld noch Knopf */
+function zeigeQrFeld(bild) {
+  $('qr-bild').innerHTML = bild;
+  $('qr-bild').hidden = $('qr-gross').hidden = !bild;
+}
+
 async function zeichneQR(s) {
   const st = $('status');
   if (!s.fragen.length) {
     qrLauf++;
     aktuellerLink = '';
-    $('qr-bild').innerHTML = '';
+    zeigeQrFeld('');
     $('link-feld').textContent = 'Trag mindestens eine Frage ein, dann entsteht hier der Link.';
     st.hidden = true;
     return;
@@ -383,7 +389,7 @@ async function zeichneQR(s) {
     if (!sitzung) {
       qrLauf++;
       aktuellerLink = '';
-      $('qr-bild').innerHTML = '';
+      zeigeQrFeld('');
       $('link-feld').textContent = 'Starte die Sitzung (Abschnitt Speeddating), dann erscheint hier der QR-Code.';
       st.hidden = true;
       return;
@@ -393,18 +399,18 @@ async function zeichneQR(s) {
   const link = await baueLink(s);
   if (lauf !== qrLauf) return;   // inzwischen weitergetippt
   aktuellerLink = link;
-  $('qr-bild').innerHTML = qrBild(aktuellerLink, 800);
+  zeigeQrFeld(qrBild(aktuellerLink, 800));
   $('link-feld').textContent = aktuellerLink;
 
-  st.hidden = false;
+  st.hidden = kurzerLink && !(s.rl && sitzung);
   if (kurzerLink) {
     st.className = 'status kurz';
     st.textContent = s.rl && sitzung
       ? 'Kurzcode ' + sitzung.code + ' auf ' + kurzcodeAdresse() + ' – oder QR-Code scannen. Gestartet wird in der Vorbereitung.'
-      : 'Grob gerasterter QR-Code – der lässt sich auch vom Beamer aus mühelos scannen.';
+      : '';
   } else {
     st.className = 'status lang';
-    st.textContent = 'Feiner QR-Code: am besten mit «Gross zeigen» scannen.';
+    st.textContent = 'Feiner QR-Code: am besten mit «QR-Code gross» scannen.';
   }
   $('lokal').hidden = !LOKAL;
   if (LOKAL) {

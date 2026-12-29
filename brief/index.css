@@ -145,7 +145,7 @@ input::placeholder,textarea::placeholder{color:var(--fg);opacity:.5;font-weight:
 body.beamer .lizenz{display:none}
 
 #titel,#frage{min-height:4.6rem}
-.enden-felder{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
+.enden-felder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10.5rem,100%),1fr));gap:.6rem;margin-top:.8rem}
 input[type=date]{font:700 var(--fs-text) var(--sans);color:var(--fg);background:var(--soft);min-height:2.8rem;width:100%;border:.14em solid var(--fg);border-radius:.45em;padding:0 .85em;color-scheme:dark}
 
 /* Rückblick «Geschafft, teilweise, nicht» */

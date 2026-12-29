@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#23b2c6">
+<meta name="theme-color" content="#844c82">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <title>Partnerinterview</title>
 <link rel="stylesheet" href="../schriften/schrift.css">
 <style>
   :root{
     --fs-klein:.75rem;--fs-mittel:.875rem;--fs-text:1rem;--fs-gross:1.25rem;
-    --bg:#23b2c6;--fg:#1c1c1c;
+    --bg:#844c82;--fg:#ffffff;
     --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
     --line:color-mix(in srgb,var(--fg) 26%,transparent);
     --soft:color-mix(in srgb,var(--fg) 8%,transparent);
@@ -173,7 +173,7 @@
     <div class="eigene-zeile">
       <input type="text" id="eigene-text" maxlength="300" autocomplete="off"
              placeholder="Was möchtest du gefragt werden?">
-      <button class="btn btn-primary" id="eigene-btn" type="button">+ Hinzufügen</button>
+      <button class="btn btn-primary" id="eigene-btn" type="button">＋ Hinzufügen</button>
     </div>
   </div>
   <p class="herkunft">© dachtaube (ZoF) · teilweise nach Material von <a href="https://spechtur.github.io/tool-box/" rel="noopener" target="_blank">David Halser, PH Graubünden</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-SA 4.0</a></p>
@@ -210,8 +210,7 @@ const FALLBACK = {
     "Was hast du zuletzt sein lassen – und war es eine Erleichterung?",
     "Welche Frage würdest du gern einmal gestellt bekommen?",
     "Wenn du eine Stunde geschenkt bekämst: wofür?",
-    "Wobei vergisst du die Zeit?",
-    "Diese Fragen sind nur ein Beispiel: In der Vorbereitung trägst du deine eigenen ein und legst sie als neuen Fragensatz ab."
+    "Wobei vergisst du die Zeit?"
   ]
 };
 const DEFAULT_SEKUNDEN = 300;
@@ -233,7 +232,7 @@ const $ = id => document.getElementById(id);
 
 /* Ganzflächige Farbe je Phase: Auswahl Türkis, Interview Violett. */
 const FARBEN = {
-  auswahl:   ['#23b2c6', '#1c1c1c'],
+  auswahl:   ['#844c82', '#ffffff'],
   interview: ['#6169af', '#ffffff'],
   fehler:    ['#c6c6c6', '#1c1c1c']
 };
