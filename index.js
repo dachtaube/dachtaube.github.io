@@ -1,0 +1,41 @@
+'use strict';
+/* Beitritt mit Kurzcode: führt direkt zur Sitzung (Feedbackboard, Umfrage, …) */
+const eingabe = document.getElementById('code-eingabe');
+const meldung = document.getElementById('code-meldung');
+const knopf = document.getElementById('code-btn');
+
+async function tritBei() {
+  const code = kurzcodeNormal(eingabe.value);
+  meldung.textContent = '';
+  if (!code) { eingabe.focus(); meldung.textContent = 'Bitte Code eingeben.'; return; }
+  if (!istKurzcode(code)) {
+    eingabe.focus();
+    meldung.textContent = code.length !== KURZCODE_LAENGE
+      ? 'Der Code hat ' + KURZCODE_LAENGE + ' Zeichen.'
+      : 'Diesen Code gibt es nicht. Ein Code enthält kein 0, O, 1, I oder L.';
+    return;
+  }
+  knopf.disabled = true;
+  meldung.textContent = 'Suche …';
+  try {
+    const ziel = await loeseKurzcode(code);
+    if (ziel) { location.href = ziel; return; }
+    meldung.textContent = 'Diesen Code gibt es nicht (mehr). Bitte nochmals prüfen.';
+  } catch (e) {
+    meldung.textContent = 'Keine Verbindung. Bitte nochmals versuchen.';
+  }
+  knopf.disabled = false;
+  eingabe.focus();
+}
+
+document.getElementById('beitritt').addEventListener('submit', e => { e.preventDefault(); tritBei(); });
+eingabe.addEventListener('input', () => { meldung.textContent = ''; });
+
+/* Zurück-Taste nach dem Beitritt: Seite kommt aus dem Zwischenspeicher, Knopf wieder freigeben */
+addEventListener('pageshow', e => { if (e.persisted) { knopf.disabled = false; meldung.textContent = ''; } });
+
+/* Direkt mit Code in der Adresse, z. B. dachtaube.github.io/#K7M3P */
+let hash = location.hash.slice(1);
+try { hash = decodeURIComponent(hash); } catch (e) { /* ungültige Kodierung: so lassen */ }
+const ausAdresse = kurzcodeNormal(hash);
+if (istKurzcode(ausAdresse)) { eingabe.value = ausAdresse; tritBei(); }

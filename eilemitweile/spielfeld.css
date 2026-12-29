@@ -1,0 +1,31 @@
+:root{
+  --bg:#26282b;--fg:#f2f2f2;
+  --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--fg);min-height:100vh;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+.kopf{width:100%;max-width:70rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.85}
+.title{font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;font-size:clamp(1.8rem,7vw,3.4rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start}
+.lead{font-family:var(--sans);font-size:1.15rem;line-height:1.35;max-width:44rem}
+.zeile{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
+.btn{display:inline-flex;align-items:center;gap:.5em;text-decoration:none;font:800 .875rem var(--sans);text-transform:uppercase;letter-spacing:.08em;min-height:2.8rem;padding:.6em 1.1em;border:.14em solid var(--fg);border-radius:.45em;background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn-voll{background:var(--fg);color:var(--bg)}
+.btn:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+main{flex:1 0 auto;width:100%;max-width:70rem;margin:0 auto;padding:1.6rem 1.2rem 2rem}
+.blatt{background:#f3f5c7;border-radius:.4rem;box-shadow:0 .6rem 1.4rem rgba(0,0,0,.45);line-height:0}
+.blatt svg{display:block;width:100%;height:auto}
+.lizenz{width:100%;max-width:70rem;margin:0 auto;padding:0 1.2rem 1.4rem;font-size:.72rem;opacity:.7}
+.lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-drucker{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2'/%3E%3Crect x='7' y='13.5' width='10' height='6.5'/%3E%3C/svg%3E")}
+.ic-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
+@page{size:297mm 297mm;margin:0}
+@media print{
+  body{background:#f3f5c7;min-height:0;display:block}
+  .kopf,.lizenz,.keinedruck{display:none!important}
+  main{max-width:none;padding:0}
+  .blatt{border-radius:0;box-shadow:none;width:297mm;height:297mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

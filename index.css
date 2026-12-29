@@ -1,0 +1,133 @@
+:root{
+  --bg:#26282b;--fg:#f2f2f2;
+  --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+  --soft:color-mix(in srgb,var(--fg) 7%,transparent);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--fg);
+  display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%;
+}
+.kopf{width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 0;display:flex;flex-direction:column;gap:.7rem}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.85}
+.title{
+  font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;
+  font-size:clamp(1.8rem,7vw,4.2rem);border-bottom:.07em solid var(--fg);padding-bottom:.12em;align-self:flex-start;
+}
+.title .logo{height:1em;width:auto;vertical-align:-.1em;margin-right:.3em}
+.lead{font-family:var(--sans);font-size:1.25rem;line-height:1.3;max-width:46rem;text-wrap:balance}
+
+/* Gleiche Spalten wie die Kacheln, damit die Code-Box genau so breit ist wie diese */
+.beitritt-bereich{width:100%;max-width:84rem;margin:0 auto;padding:1.4rem 1.2rem 0;display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));column-gap:1.8rem}
+.beitritt{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.5rem;border:1px solid color-mix(in srgb,var(--fg) 40%,transparent);border-radius:.8rem;background:var(--soft);padding:.8rem .8rem .8rem 1.3rem}
+.beitritt-frage{font-size:1.05rem;line-height:1.3}
+.beitritt-zeile{display:flex;gap:.6rem;min-width:0;max-width:100%}
+.beitritt input{
+  width:9.5em;min-width:0;flex:1 1 auto;height:3rem;padding:0 .6em;font:800 1.35rem var(--sans);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg);background:var(--soft);border:.112rem solid var(--fg);border-radius:.36rem;outline:none;
+}
+.beitritt input::placeholder{color:var(--fg);opacity:.45;letter-spacing:.08em;text-transform:none;font-weight:700;font-size:1rem}
+.beitritt input:focus-visible,.beitritt button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}
+.beitritt button{
+  display:inline-flex;align-items:center;gap:.45em;height:3rem;padding:0 1.1em;cursor:pointer;
+  font:800 .8rem var(--sans);text-transform:uppercase;letter-spacing:.1em;
+  color:var(--bg);background:var(--fg);border:.14em solid var(--fg);border-radius:.45em;
+}
+.beitritt button:disabled{opacity:.6;cursor:default}
+.beitritt button .ic{width:1.1em;height:1.1em}
+.beitritt-meldung{flex-basis:100%;font-family:var(--sans);font-size:1rem;line-height:1.4}
+.beitritt-meldung:empty{display:none}
+@media (max-width:40rem){
+  .beitritt{padding:.8rem}
+  .beitritt-zeile{width:100%}
+  .beitritt input{width:0}
+  .beitritt input::placeholder{letter-spacing:0}
+}
+
+main{
+  flex:1 0 auto;
+  width:100%;max-width:84rem;margin:0 auto;padding:1.8rem 1.2rem 2.2rem;
+  display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));grid-auto-rows:1fr;gap:1.8rem;align-content:start;
+}
+.kachel{
+  display:flex;flex-direction:column;gap:.9rem;padding:1.4rem 1.4rem 1.2rem;
+  border:.14em solid var(--fg);border-radius:.8rem;background:var(--soft);
+  color:inherit;text-decoration:none;transition:transform .12s ease,background .2s,color .2s;
+}
+.kachel{background:var(--k-bg);color:var(--k-fg);border-color:var(--k-bg)}
+.kachel.violett{--k-bg:#844c82;--k-fg:#ffffff}
+.kachel.tuerkis{--k-bg:#23b2c6;--k-fg:#1c1c1c}
+.kachel.gelb{--k-bg:#f2b705;--k-fg:#1c1c1c}
+.kachel.koralle{--k-bg:#ef6f53;--k-fg:#1c1c1c}
+.kachel.gruen{--k-bg:#63b85c;--k-fg:#1c1c1c}
+.kachel.blau{--k-bg:#0027a9;--k-fg:#ffffff}
+.kachel.limette{--k-bg:#c7d200;--k-fg:#1c1c1c}
+.kachel.orange{--k-bg:#f08a24;--k-fg:#1c1c1c}
+.kachel.rosa{--k-bg:#e66fa5;--k-fg:#1c1c1c}
+.kachel.lavendel{--k-bg:#a99bf0;--k-fg:#1c1c1c}
+.kachel.sand{--k-bg:#d9c28f;--k-fg:#1c1c1c}
+.kachel.himmel{--k-bg:#8fc1ef;--k-fg:#1c1c1c}
+.kachel.petrol{--k-bg:#146c68;--k-fg:#ffffff}
+.kachel.bordeaux{--k-bg:#9b2c43;--k-fg:#ffffff}
+.kachel.frei{background:transparent;color:var(--fg);border:.16rem dashed color-mix(in srgb,var(--fg) 55%,transparent)}
+.kachel:hover{transform:translateY(-3px);box-shadow:0 .6rem 1.2rem rgba(0,0,0,.45)}
+.kachel:active{transform:translateY(1px)}
+.kachel:focus-visible{outline:.2em solid var(--fg);outline-offset:.2em}
+.kachel-ic{
+  width:3.2rem;height:3.2rem;display:grid;place-items:center;
+  border:.14em solid currentColor;border-radius:.6rem;
+}
+.ic{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kachel .kicker{margin-top:.3rem}
+.kachel h2{font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:1.4rem;line-height:1.1;margin-top:-.5rem;overflow-wrap:anywhere;hyphens:auto}
+.kachel p{font-family:var(--sans);font-size:1.05rem;line-height:1.4;flex:1}
+.oeffnen{display:inline-flex;align-items:center;gap:.45em;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.8rem}
+.oeffnen .ic{width:1.1em;height:1.1em;transition:transform .2s}
+.kachel:hover .oeffnen .ic{transform:translateX(.25em)}
+
+footer{width:100%;max-width:84rem;margin:0 auto;padding:0 1.2rem 1.6rem;font-size:.75rem;opacity:.7}
+footer a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+footer a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Tools mit eigener Herkunft: Vermerk auf der Kachel */
+.kachel .von{font-size:.75rem;font-weight:700;border-top:1.5px solid currentColor;padding-top:.5rem;line-height:1.35}
+
+/* Ablauf zusammenstellen: Kacheln in der gewünschten Reihenfolge antippen */
+/* Gleiche Spalten wie die Kacheln, damit «Anleitung» bündig mit der letzten Spalte steht */
+.ablauf-start{width:100%;max-width:84rem;margin:0 auto;padding:1.2rem 1.2rem 0;display:grid;grid-template-columns:repeat(auto-fill,min(100%,22.5rem));gap:.8rem 1.8rem;align-items:start}
+.ablauf-gruppe{grid-row:1;grid-column:1/-1;justify-self:start;display:flex;flex-wrap:wrap;gap:.6rem;padding-right:14rem} /* Platz für «Anleitung» */
+.anleitung{grid-row:1;grid-column:-2/-1;justify-self:end}
+.ablauf-aus{display:flex;flex-wrap:wrap;gap:.6rem}
+.ablauf-gruppe.mit-liste .ablauf-aus{visibility:hidden;clip-path:inset(0 100% 0 0);transform:translateX(-.8rem);transition:clip-path .35s ease,transform .35s ease,visibility 0s .35s}
+.ablauf-gruppe.mit-liste.offen .ablauf-aus{visibility:visible;clip-path:inset(0 0 0 0);transform:none;transition:clip-path .35s ease,transform .35s ease}
+.ablauf-gruppe.mit-liste .ablauf-aus .ablauf-knopf{background:var(--fg);color:var(--bg)}
+.tri{width:.6rem;height:.6rem;margin-left:.6em;fill:currentColor;transition:transform .35s ease}
+.offen .tri{transform:rotate(180deg)}
+/* Unter zwei Kachelspalten steht «Anleitung» auf einer eigenen Zeile */
+@media (max-width:49.19rem){
+  .ablauf-gruppe{padding-right:0}
+  .anleitung{grid-row:2;grid-column:1/-1;justify-self:start}
+  .ablauf-gruppe.mit-liste:not(.offen) .ablauf-aus{display:none}
+}
+.ablauf-knopf{display:inline-flex;align-items:center;min-height:3rem;padding:0 1.1em;cursor:pointer;font:800 .8rem var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--fg);background:transparent;border:.14em solid var(--fg);border-radius:.45em;text-decoration:none}
+/* Drei Mini-Kacheln mit Pfeilen: zeigt, was ein Ablauf ist */
+.minikette{width:8.75rem;height:2rem;flex:none}
+.ablauf-knopf:has(.minikette){gap:1em;padding-left:.5rem}
+@media (max-width:40rem){
+  .minikette{width:7.875rem;height:1.8rem}
+  .ablauf-knopf:has(.minikette){gap:.7em;padding-right:.7em;letter-spacing:.06em;text-align:left}
+}
+.ablauf-leiste{grid-column:1/-1}
+body.waehlen main{grid-template-rows:auto;}
+.ablauf-leiste > div{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem;background:var(--fg);color:var(--bg);border-radius:.8rem;padding:.7rem .7rem .7rem 1.3rem;font-weight:700;}
+.ablauf-leiste p{flex:1;min-width:14rem}
+.ablauf-leiste button{font:800 .8rem var(--sans);text-transform:uppercase;letter-spacing:.1em;border:0;border-radius:.5rem;min-height:2.8rem;padding:0 1.4rem;cursor:pointer;background:var(--bg);color:var(--fg)}
+.ablauf-leiste button.still{background:transparent;color:var(--bg);text-decoration:underline;padding:0 .4rem}
+.ablauf-leiste button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.kachel{position:relative}
+body.waehlen .kachel:not([data-ablauf]){opacity:.3;pointer-events:none}
+.wahl-nr{position:absolute;top:1.4rem;right:1.4rem;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.3rem;border:.16em dashed currentColor}
+.kachel[aria-pressed=true] .wahl-nr{background:#1c1c1c;border:.16em solid #1c1c1c;color:#fff}
+.ablauf-knopf:focus-visible,.ablauf-leiste button:focus-visible{outline:.2em solid var(--fg);outline-offset:.15em}

@@ -1,0 +1,135 @@
+:root{
+  --fg:#1c1c1c;--akzent:#63b85c;--linie:#e2e2dc;
+  --sans:'IBM Plex Sans','DejaVu Sans','Verdana','Tahoma',sans-serif;
+  /* Hell: Grün wie die Vorbereitung; Karten leicht abgedunkelt, Balken hell */
+  --grund:#63b85c;--karte:#5aad53;--feld:#6fc068;--balken:#c4e6c0;
+  --s:1;   /* Schriftmassstab (Beamer passt ihn an) */
+}
+/* Dunkelmodus (stellt die Leitung pro Umfrage ein) */
+body.dunkel{--fg:#fbfbf9;--linie:#3a3c40;--grund:#2b2d31;--karte:#36383d;--feld:#36383d;--balken:color-mix(in srgb,var(--akzent) 68%,var(--grund));color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{font-family:var(--sans);color:var(--fg);background:var(--grund);display:flex;flex-direction:column;min-height:100vh;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;color:inherit}
+
+/* Kopfzeile */
+.kopf{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;border-bottom:1px solid var(--linie);background:var(--karte);min-height:3.4rem}
+.kopf .marke{flex:1;min-width:0;font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:inline-flex;align-items:center;gap:.4em;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+body.dunkel .status{opacity:.9}
+.status::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#1e7a35;box-shadow:0 0 0 1.5px var(--fg)}
+.status.aus::before{background:#d33}
+.knopf{min-width:2.3rem;height:2.3rem;padding:0 .55rem;border:2px solid var(--fg);border-radius:.45em;background:var(--karte);cursor:pointer;
+  font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+.knopf:hover{background:var(--fg);color:var(--grund)}
+.knopf:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1.6rem 1rem 2.5rem;display:flex;flex-direction:column;gap:1rem}
+h1{font-weight:800;font-size:calc(var(--s) * clamp(1.5rem,5vw,2.3rem));line-height:1.15;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+.info{font-family:var(--sans);font-size:calc(var(--s) * 1.05rem);line-height:1.4;opacity:.9}
+body.dunkel .info{opacity:.9}
+.sperre{font-weight:800;font-size:.95rem;line-height:1.35;background:var(--fg);color:var(--grund);border-radius:.6rem;padding:.7rem .9rem}
+
+/* Antworten */
+#antworten{display:flex;flex-direction:column;gap:calc(var(--s) * .65rem);margin-top:.3rem}
+.wahl{position:relative;display:flex;align-items:center;gap:calc(var(--s) * .75rem);width:100%;text-align:left;
+  min-height:calc(var(--s) * 3.6rem);padding:calc(var(--s) * .6rem) calc(var(--s) * .9rem);border:2px solid var(--fg);border-radius:.7rem;background:var(--karte);
+  cursor:pointer;overflow:hidden;font-size:calc(var(--s) * 1.08rem);line-height:1.3;transition:transform .12s ease}
+.wahl:hover:not(:disabled){transform:translateY(-2px)}
+.wahl:active:not(:disabled){transform:translateY(1px)}
+.wahl:disabled{cursor:default}
+.wahl:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+.wahl .fuell{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--balken);transition:width .6s cubic-bezier(.3,.7,.3,1)}
+.wahl > *:not(.fuell){position:relative}
+.wahl .haken{flex:none;width:calc(var(--s) * 1.6rem);height:calc(var(--s) * 1.6rem);border:2px solid var(--fg);border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:calc(var(--s) * .95rem);background:var(--karte)}
+.wahl.mehrfach .haken{border-radius:.35rem}
+.wahl.meins{box-shadow:inset 0 0 0 2px var(--fg)}
+.wahl.meins .haken{background:var(--fg);color:var(--grund)}
+.wahl .text{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.wahl .zahl{flex:none;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wahl .zahl small{display:block;font-weight:700;font-size:.72em;opacity:.75}
+.wahl .weg{flex:none;width:2rem;height:2rem;border:0;background:transparent;cursor:pointer;font-weight:800;font-size:1rem;border-radius:.4rem;opacity:.6}
+.wahl .weg:hover{opacity:1;background:var(--feld)}
+body.beamer .wahl .haken,body.verborgen.beamer .wahl .zahl{display:none}
+.leer{font-family:var(--sans);font-size:calc(var(--s) * 1.1rem);opacity:.75;padding:1rem 0}
+
+/* Vorschlag */
+#vorschlag{display:flex;gap:.5rem;margin-top:.4rem}
+#vorschlag input{flex:1;min-width:0;height:3rem;font-size:1rem;border:2px solid var(--fg);border-radius:.55rem;padding:0 .9rem;background:var(--feld);outline:none}
+#vorschlag input:focus{outline:3px solid var(--akzent);outline-offset:1px}
+#vorschlag input::placeholder{color:var(--fg);opacity:.5}
+#vorschlag button{height:3rem;padding:0 1.1rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer;white-space:nowrap}
+#vorschlag button:disabled{opacity:.4;cursor:default}
+
+/* Skala */
+.stufen{display:flex;gap:.4rem}
+.stufen button{flex:1;min-width:0;height:3.6rem;border:2px solid var(--fg);border-radius:.6rem;background:var(--karte);font-weight:800;font-size:1.2rem;cursor:pointer}
+.stufen button[aria-pressed="true"]{background:var(--fg);color:var(--grund)}
+.stufen button:disabled{cursor:default}
+.stufen button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+.enden{display:flex;justify-content:space-between;gap:1rem;font-weight:700;margin-top:.5rem;font-size:calc(var(--s) * 1rem)}
+.enden div:last-child{text-align:right}
+.saeulen,.achse{display:flex;gap:calc(var(--s) * 1.1rem);padding:0 .5rem}
+.saeulen{height:calc(var(--s) * 16rem);border-bottom:.3rem solid var(--fg)}
+body:not(.beamer) .saeulen{height:9rem;gap:.5rem}
+body:not(.beamer) .achse{gap:.5rem}
+.saeule{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center;font-weight:800;font-size:calc(var(--s) * 1.5rem)}
+.saeule .raum{flex:1;display:flex;align-items:flex-end}
+.saeule i{display:block;width:100%;background:var(--fg);border-radius:.45rem .45rem 0 0;transition:height .6s}
+.achse .stufe{flex:1;min-width:0;text-align:center;font-weight:800;font-size:calc(var(--s) * 1.4rem);padding-top:.35rem}
+/* Schätzfrage */
+#schaetz{display:flex;gap:.5rem}
+#schaetz input{flex:1;min-width:0;height:3.6rem;font-size:1.4rem;font-weight:800;text-align:center;border:2px solid var(--fg);border-radius:.6rem;background:var(--feld);outline:none}
+#schaetz input:focus{outline:3px solid var(--akzent);outline-offset:1px}
+#schaetz input::placeholder{color:var(--fg);opacity:.5;font-size:1rem}
+#schaetz button{padding:0 1.1rem;border:2px solid var(--fg);border-radius:.55rem;background:var(--fg);color:var(--grund);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer}
+.strahl{display:block;width:100%;max-height:calc(var(--s) * 22rem);fill:var(--fg);font-family:var(--sans);font-weight:700;text-anchor:middle}
+.strahl .marke{fill:#fff}
+.strahl .auf-marke{fill:#1c1c1c;font-weight:800}
+.frage-nr{font-weight:800;font-size:calc(var(--s) * .8rem);letter-spacing:.12em;text-transform:uppercase;margin-bottom:-.5rem}
+.fuss{font-weight:800;font-size:calc(var(--s) * .85rem);letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums}
+body.dunkel .fuss{opacity:.9}
+
+/* Beamer */
+body.beamer main{max-width:none;padding:clamp(1rem,3vh,2.4rem) clamp(1.2rem,4vw,4rem);padding-right:calc(clamp(1.2rem,4vw,4rem) + var(--qr-platz,0px));justify-content:flex-start}
+body.beamer{height:100vh;overflow:hidden}
+body.beamer .kopf:not(:has(.status.aus)){display:none}
+body.beamer main{min-height:0;overflow:hidden}
+body.beamer h1{font-size:calc(var(--s) * clamp(1.8rem,4.2vw,3.6rem));margin-right:calc(-1 * var(--qr-platz,0px))}
+body.beamer .wahl{font-size:calc(var(--s) * clamp(1.1rem,2.3vw,2rem));min-height:0;cursor:default}
+body.beamer .wahl:hover{transform:none}
+body.beamer .fuss{font-size:calc(var(--s) * clamp(.85rem,1.4vw,1.2rem))}
+#qr-ecke{position:fixed;right:16px;bottom:16px;z-index:12;background:#fff;border:3px solid var(--fg);border-radius:.8rem;padding:10px;line-height:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+#qr-ecke img{width:clamp(120px,18vmin,240px);height:auto;aspect-ratio:1}
+.eck-code{width:clamp(120px,18vmin,240px);overflow-wrap:anywhere;margin-top:8px;line-height:1.15;color:#1c1c1c;text-align:center;font-weight:800;font-size:clamp(.55rem,1.4vmin,.85rem)}
+.eck-code b{display:block;font-size:2.3em;letter-spacing:.16em;padding-left:.16em;font-variant-numeric:tabular-nums}
+
+#meldung{flex:1;display:grid;place-items:center;padding:2rem;text-align:center}
+#meldung p{font-family:var(--sans);font-size:1.2rem;max-width:30rem;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--grund);font-weight:700;font-size:.85rem;
+  padding:.7em 1.1em;border-radius:99px;z-index:95;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#overlay{position:fixed;inset:0;z-index:90;display:none;background:var(--akzent);color:#1c1c1c;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;padding:1.5rem;cursor:pointer;text-align:center}
+#overlay.offen{display:flex}
+#overlay .karte{background:#fff;padding:clamp(.8rem,3vmin,2rem);border-radius:1.2rem;border:.3rem solid #1c1c1c;line-height:0}
+#overlay .karte img{display:block;width:min(64vh,84vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+#overlay .titel{font-weight:800;font-size:clamp(1.4rem,4.5vw,2.6rem);line-height:1.08;text-wrap:balance;max-width:90vw}
+#overlay.mit-code .karte img{width:min(54vh,84vw)}
+#overlay .code{font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.2}
+#overlay .code b{display:block;font-size:2.2em;letter-spacing:.2em;padding-left:.2em}
+#overlay .link{font-weight:700;font-size:clamp(.8rem,2vw,1.1rem);word-break:break-all;max-width:90vw}
+#overlay .schliessen{font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;opacity:.7}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:520px){.status span{display:none}}
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-schloss{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E")}
+.lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1rem 1.4rem;font-size:.72rem;opacity:.7}
+.lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.lizenz a:focus-visible{outline:.15em solid currentColor;outline-offset:.15em}
+body.beamer .lizenz{display:none}
