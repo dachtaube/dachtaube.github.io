@@ -25,7 +25,7 @@ function zeichne() {
   document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
   document.body.style.color = laeuft && ARTEN[s.typ].schrift ? ARTEN[s.typ].schrift : '';
   document.body.classList.toggle('ruht', !laeuft);
-  const auftrag = laeuft && s.typ === 'auftrag', pause = auftrag && s.art === 'pause';
+  const auftrag = laeuft && s.typ === 'auftrag';
   document.body.classList.toggle('auftrag', auftrag);
 
   /* Nichts läuft: grosser Beitritt */
@@ -36,18 +36,13 @@ function zeichne() {
   const f = $('fortschritt');
   f.hidden = !laeuft;
   f.replaceChildren(...schritte.map((_, i) => Object.assign(document.createElement('i'), { className: i <= meta.pos ? 'an' : '' })),
-    Object.assign(document.createElement('span'), { textContent: laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + schrittName(s) : '' }));
+    Object.assign(document.createElement('span'), { textContent: laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : '' }));
   zeichneUhr();
 
   const frage = $('frage');
   frage.hidden = !((laeuft && (s.typ === 'checkin' || auftrag)) || (!laeuft && (!qr || meta.pos >= n)));
-  frage.textContent = !laeuft ? titel : pause ? 'Pause' : s.frage;
-  frage.classList.toggle('lang', auftrag && !pause && s.frage.length > 90);
-  if (pause) {   // Uhrzeit, damit man auch draussen weiss, wann es weitergeht
-    const um = meta.uhr > 0 ? 'Weiter um ' + new Date(meta.uhr).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '';
-    const zusatz = [um, s.frage].filter(Boolean).join('\n');
-    if (zusatz) frage.append(Object.assign(document.createElement('small'), { textContent: zusatz }));
-  }
+  frage.textContent = laeuft ? s.frage : titel;
+  frage.classList.toggle('lang', auftrag && s.frage.length > 90);
 
   /* Was nebenbei läuft, kann anstelle der Aktivität gezeigt werden */
   const extra = NEBEN.find(x => meta[x.id] && meta[x.zeigen]);

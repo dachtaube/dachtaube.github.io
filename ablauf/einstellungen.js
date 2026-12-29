@@ -9,7 +9,7 @@ const ANSICHTEN = [['huegel', 'Hügel'], ['stroemung', 'Strömung'], ['wege', 'W
 const ABHOLEN = [[14, '2 Wochen'], [42, '6 Wochen'], [91, '3 Monaten'], [182, '6 Monaten']];
 
 function neuerSchritt(typ) {
-  if (typ === 'auftrag') return { typ, art: 'arbeit', frage: '', min: 10 };
+  if (typ === 'auftrag') return { typ, frage: '', min: 10 };
   if (typ === 'standpunkt') return { typ, frage: '', ansicht: 'huegel', min: 0 };
   if (typ === 'brief') return { typ, frage: 'Was nimmst du dir vor?', abTage: 42, min: 0 };
   if (typ === 'checkin') return { typ, art: 'in', fokus: 'alle', eigene: '', min: 0 };
@@ -26,7 +26,7 @@ function neuerSchritt(typ) {
 /* Fehlt etwas? Liefert die Meldung oder null */
 function mangelVon(s) {
   if (s.typ === 'checkin') return null;
-  if (s.typ === 'auftrag') return s.art === 'pause' || String(s.frage || '').trim() ? null : 'Auftrag: Bitte einen Text eingeben.';
+  if (s.typ === 'auftrag') return String(s.frage || '').trim() ? null : 'Auftrag: Bitte einen Text eingeben.';
   if (!String(s.frage || '').trim()) return ARTEN[s.typ].name + (s.typ === 'standpunkt' ? ': Bitte eine These eingeben.' : ['wortwolke', 'umfrage', 'exitticket', 'brief'].includes(s.typ) ? ': Bitte eine Frage eingeben.' : ': Bitte einen Titel eingeben.');
   if (s.typ === 'umfrage' && !zeilen(s.antworten).length && !s.vorschlaege) return 'Umfrage: Gib Antworten vor oder erlaube eigene Vorschläge.';
   if (s.typ === 'exitticket' && !s.fragen.some(q => q.text.trim())) return 'Exit-Ticket: Bitte mindestens eine Frage eingeben.';
@@ -105,12 +105,8 @@ function zeichneFelder(box, s, geaendert = () => {}) {
   const uhr = () => teil('Timer auf dem Beamer', auswahl('min', MINUTEN.map(n => [n, n ? n + ' Min' : 'Aus'])));
 
   if (s.typ === 'auftrag') {
-    const art = auswahl('art', [['arbeit', 'Auftrag'], ['pause', 'Pause']]);
-    art.addEventListener('click', e => { if (e.target.closest('.preset')) neu(); });
-    const pause = s.art === 'pause';
     box.append(
-      teil('Art', art),
-      teil(pause ? 'Hinweis · freiwillig' : 'Auftrag', feld('frage', { zeilen: 4, max: 300, hilfe: pause ? 'z. B. Kaffee steht im Gang' : 'z. B. Sammelt zu zweit drei Beispiele.' })),
+      teil('Auftrag', feld('frage', { zeilen: 4, max: 300, hilfe: 'z. B. Sammelt zu zweit drei Beispiele.' })),
       uhr());
   } else if (s.typ === 'checkin') {
     box.append(

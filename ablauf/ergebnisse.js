@@ -147,7 +147,7 @@ async function starte() {
     const teile = [];
     const reihe = schrittListe(raum);
     if (raum.meta.wand) reihe.push({ typ: 'fragenwand', id: raum.meta.wand, titel: 'Fragen zwischendurch' });
-    for (const [i, s] of reihe.filter(s => s.art !== 'pause').entries()) {
+    for (const [i, s] of reihe.entries()) {
       const box = el('section'), art = ARTEN[s.typ];
       const h = el('h2');
       h.append(el('small', (i + 1) + ' · ' + art.name), s.id ? s.titel : s.frage || s.titel);

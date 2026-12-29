@@ -31,6 +31,8 @@ siehe `gemeinsam.js`). Die Toolbox ist ebenso eingebettet und nutzt dieselben Li
 
 **Beenden und löschen:** in der Planung unter «Gestartet». Beenden stellt ans Ende, Löschen entfernt Raum und Sitzungen (nur auf dem Gerät, das gestartet hat). Versiegelte Briefe bleiben. Der Kurzcode des Raums verfällt erst mit der Zeit bzw. wird neu vergeben.
 
+**Auftrag:** Schritt nur in der Planung, ohne eigene Sitzung (wie Check-in): Text und Zeit auf Beamer und Geräten. Pausen: Toolbox.
+
 **Timer:** `min` am Schritt, im Raum `meta/uhr` (Ende in ms, negativ: angehalten).
 
 **Vorlage weitergeben:** Die Planung teilt den ganzen Ablauf als Link, ohne Ergebnisse und Steuerung (`../vorlage-teilen.js`).

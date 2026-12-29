@@ -32,10 +32,9 @@ body.beamer #frage{flex:1;display:flex;align-items:center;justify-content:center
 .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%);background:#1c1c1c;color:#fff;font-weight:700;padding:.7em 1.1em;border-radius:99px;z-index:95;opacity:0;pointer-events:none}
 .toast.show{opacity:1}
 #uhr{position:fixed;top:.6rem;right:clamp(1.2rem,4vw,4rem);z-index:20;background:#1c1c1c;color:#fff;border-radius:99px;padding:.1em .6em;font-weight:700;font-size:clamp(1.6rem,3.2vw,3.4rem);font-variant-numeric:tabular-nums}
-/* Auftrag und Pause: Text gross, die Zeit darunter */
-body.auftrag #frage{order:1;flex-direction:column;gap:3vh;white-space:pre-line;padding-bottom:1vh}
+/* Auftrag: Text und Zeit etwas grösser als sonst */
+body.auftrag #frage{white-space:pre-line;font-size:clamp(2rem,5.2vw,5.6rem);padding-bottom:4vh}
 body.auftrag #frage.lang{font-size:clamp(1.6rem,3.8vw,4.2rem)}
-#frage small{font-size:clamp(1.2rem,2.6vw,2.8rem);line-height:1.5}
-body.auftrag #uhr{position:static;order:2;align-self:center;margin-bottom:8vh;padding:0 .5em;font-size:clamp(3rem,11vw,11rem);line-height:1.25}
+body.auftrag #uhr{font-size:clamp(2rem,5.6vw,6rem);line-height:1.3}
 #warten p.zeit{font-size:2.6rem;font-weight:700;font-variant-numeric:tabular-nums}
 #uhr.um{background:#fff;color:#1c1c1c;outline:4px solid #1c1c1c}

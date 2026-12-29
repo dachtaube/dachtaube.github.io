@@ -55,9 +55,6 @@ function uhrText(ende) {
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 
-/* Name eines Schritts: die Pause ist ein Auftrag mit eigenem Namen */
-const schrittName = s => s.art === 'pause' ? 'Pause' : ARTEN[s.typ].name;
-
 /* Schritte als Liste (die Datenbank liefert Feld oder Objekt) */
 const schriftAuf = typ => (ARTEN[typ] && ARTEN[typ].schrift) || '#1c1c1c';
 
@@ -259,8 +256,7 @@ function neueSitzung(s, ich, jetzt, aenderungen) {
     return { schritt: mitUhr({ typ: 'checkin', titel: s.art === 'out' ? 'Check-out' : 'Check-in', art: s.art, fokus: s.fokus, eigene: String(s.eigene || '').slice(0, 2000), frage: s.frage }, s), merke: () => {} };
   }
   if (s.typ === 'auftrag') {
-    const pause = s.art === 'pause';
-    return { schritt: mitUhr({ typ: 'auftrag', titel: pause ? 'Pause' : 'Auftrag', art: pause ? 'pause' : 'arbeit', frage: zeilen(s.frage).join('\n').slice(0, 300) }, s), merke: () => {} };
+    return { schritt: mitUhr({ typ: 'auftrag', titel: 'Auftrag', frage: zeilen(s.frage).join('\n').slice(0, 300) }, s), merke: () => {} };
   }
   const art = ARTEN[s.typ], id = neueId(12), k = neueId(24), titel = sauber(s.frage, s.typ === 'wortwolke' || s.typ === 'umfrage' || s.typ === 'exitticket' ? 200 : 120);
   const owner = toolKennung(art, ich);

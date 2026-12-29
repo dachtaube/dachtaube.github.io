@@ -575,7 +575,7 @@
               ".validate": "newData.isString() && newData.val().length <= 300"
             },
             "art": {
-              ".validate": "newData.val() === 'in' || newData.val() === 'out' || newData.val() === 'arbeit' || newData.val() === 'pause'"
+              ".validate": "newData.val() === 'in' || newData.val() === 'out'"
             },
             "fokus": {
               ".validate": "newData.isString() && newData.val().length <= 10"

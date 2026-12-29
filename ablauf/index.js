@@ -33,7 +33,7 @@ function zeichneAlles() {
   zeichneEinstellungen();
 }
 
-const untertitel = s => s.typ === 'auftrag' ? (s.frage || (s.art === 'pause' ? 'Ohne Hinweis' : 'Noch ohne Text')) : s.typ === 'checkin' ? 'Zufallsfrage zum ' + (s.art === 'out' ? 'Abschliessen' : 'Ankommen') : (s.frage || (['wortwolke', 'umfrage', 'exitticket', 'brief'].includes(s.typ) ? 'Noch ohne Frage' : 'Noch ohne Titel'));
+const untertitel = s => s.typ === 'auftrag' ? (s.frage || 'Noch ohne Text') : s.typ === 'checkin' ? 'Zufallsfrage zum ' + (s.art === 'out' ? 'Abschliessen' : 'Ankommen') : (s.frage || (['wortwolke', 'umfrage', 'exitticket', 'brief'].includes(s.typ) ? 'Noch ohne Frage' : 'Noch ohne Titel'));
 
 function zeichneSchritte() {
   const box = $('schritte');
@@ -49,7 +49,7 @@ function zeichneSchritte() {
     griff.title = 'Ziehen (oder Alt + Pfeiltasten)';
     griff.innerHTML = '<span class="ic ic-griff" aria-hidden="true"></span>';
     const t = el('div', 'text');
-    t.append(el('span', 'typ', schrittName(s)), el('div', '', untertitel(s) + (s.min ? ' · ' + s.min + ' Min' : '')));
+    t.append(el('span', 'typ', ARTEN[s.typ].name), el('div', '', untertitel(s) + (s.min ? ' · ' + s.min + ' Min' : '')));
     const weg = knopf('weg', '✕', e => {
       e.stopPropagation();
       entwurf.schritte.splice(i, 1);
@@ -57,7 +57,7 @@ function zeichneSchritte() {
       speichere(); zeichneSchritte(); zeichneEinstellungen();
     });
     weg.title = 'Entfernen';
-    weg.setAttribute('aria-label', schrittName(s) + ' entfernen');
+    weg.setAttribute('aria-label', ARTEN[s.typ].name + ' entfernen');
     z.append(griff, t, weg);
     const waehle = () => { wahl = i; zeichneSchritte(); zeichneEinstellungen(); };
     z.addEventListener('click', waehle);
@@ -203,7 +203,6 @@ function sauberSchritt(roh) {
   for (const k in s) if (k !== 'fragen' && typeof roh[k] === typeof s[k]) s[k] = typeof s[k] === 'string' ? roh[k].slice(0, k === 'karten' ? 30000 : 4000) : roh[k];
   if (!MINUTEN.includes(s.min)) s.min = 0;
   if (s.typ === 'standpunkt' && !ANSICHTEN.some(([w]) => w === s.ansicht)) s.ansicht = 'huegel';
-  if (s.typ === 'auftrag' && s.art !== 'pause') s.art = 'arbeit';
   if (s.typ === 'brief' && !ABHOLEN.some(([w]) => w === s.abTage)) s.abTage = 42;
   if (roh.typ === 'exitticket' && Array.isArray(roh.fragen)) {
     s.fragen = roh.fragen.filter(q => q && FRAGETYPEN.some(([t]) => t === q.typ)).slice(0, 4).map(q => ({ typ: q.typ, text: String(q.text || '').slice(0, 160) }));

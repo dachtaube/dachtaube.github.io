@@ -56,7 +56,7 @@ function zeichne(baum) {
     const ziel = ARTEN[offen.typ].seite + ARTEN[offen.typ].teil + meta[offen.id] + '&ablauf=1';
     if (extra.dataset.ziel !== ziel) { extra.dataset.ziel = ziel; extra.src = ziel; }
   }
-  $('stelle').textContent = laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + schrittName(s) : 'Holodeck';
+  $('stelle').textContent = laeuft ? (meta.pos + 1) + ' / ' + n + ' · ' + ARTEN[s.typ].name : 'Holodeck';
   document.body.classList.toggle('ruht', !laeuft);
   document.body.style.setProperty('--grund', laeuft ? ARTEN[s.typ].farbe : '#26282b');
   document.body.style.color = laeuft && ARTEN[s.typ].schrift ? ARTEN[s.typ].schrift : '';
@@ -77,7 +77,7 @@ function zeichne(baum) {
   /* Kurzer Hinweis beim Wechsel zur nächsten Aktivität */
   const jetzt = laeuft ? (s.id || s.typ) : null;
   if (jetzt && zuletzt !== null && jetzt !== zuletzt) {
-    $('wechsel').querySelector('h2').textContent = 'Weiter: ' + schrittName(s);
+    $('wechsel').querySelector('h2').textContent = 'Weiter: ' + ARTEN[s.typ].name;
     $('wechsel').hidden = false;
     clearTimeout(wechselTimer);
     wechselTimer = setTimeout(() => { $('wechsel').hidden = true; }, 1400);

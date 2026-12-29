@@ -170,9 +170,9 @@ function zeichne() {
 
   const w = $('weiter-btn');
   w.hidden = pos >= n;
-  w.textContent = meta.pause && jetzt ? 'Fortsetzen: ' + schrittName(jetzt) + ' →'
-    : pos < 0 ? 'Starten: ' + (schritte[0] ? schrittName(schritte[0]) : '') + ' →'
-    : pos >= n - 1 ? 'Ablauf beenden' : 'Weiter: ' + schrittName(schritte[pos + 1]) + ' →';
+  w.textContent = meta.pause && jetzt ? 'Fortsetzen: ' + ARTEN[jetzt.typ].name + ' →'
+    : pos < 0 ? 'Starten: ' + (schritte[0] ? ARTEN[schritte[0].typ].name : '') + ' →'
+    : pos >= n - 1 ? 'Ablauf beenden' : 'Weiter: ' + ARTEN[schritte[pos + 1].typ].name + ' →';
   $('zurueck-btn').disabled = pos < 0;
   $('pause-btn').hidden = !laeuft();
   $('ende-btn').hidden = pos >= n - 1;   // beim letzten Schritt übernimmt «Weiter»
@@ -184,7 +184,7 @@ function zeichne() {
 
   /* Nach dem Ende erst auf Wunsch, sonst sieht es aus, als liefe es weiter */
   const zeigeToolbox = meta.toolbox && (toolboxAuf || (!laeuft() && !beendet));
-  $('lage').textContent = laeuft() ? 'Jetzt: ' + schrittName(jetzt)
+  $('lage').textContent = laeuft() ? 'Jetzt: ' + ARTEN[jetzt.typ].name
     : (pos < 0 ? 'Noch nicht gestartet' : 'Pause') + (meta.toolbox ? ' · Toolbox' : '');
 
   const text = laeuft() && !jetzt.id;   // Check-in und Auftrag
@@ -232,7 +232,7 @@ function zeichneChips() {
     b.dataset.nr = i;
     b.style.setProperty('--c', ARTEN[s.typ].farbe);
     b.style.setProperty('--cf', schriftAuf(s.typ));
-    b.textContent = (i < meta.pos ? '✓ ' : '') + schrittName(s);
+    b.textContent = (i < meta.pos ? '✓ ' : '') + ARTEN[s.typ].name;
     b.title = s.titel || '';
     b.addEventListener('click', () => gehe(i));
     box.appendChild(b);
@@ -334,7 +334,7 @@ $('neu-ok').addEventListener('click', async () => {
     schliesseNeu();
     $('chips').dataset.stand = '';
     zeichne();
-    toast(schrittName(t.schritt) + ' ergänzt.');
+    toast(ARTEN[t.schritt.typ].name + ' ergänzt.');
   } catch (e) { toast('Nicht gespeichert (' + e.message + ').', 4000); }
   $('neu-ok').disabled = false;
 });
