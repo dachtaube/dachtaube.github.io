@@ -18,14 +18,12 @@
   <nav class="reiter" aria-label="Bereich">
     <button type="button" id="reiter-wuensche" aria-pressed="true">Wünsche</button>
     <button type="button" id="reiter-nutzung" aria-pressed="false">Nutzung</button>
-  </nav>
-  <div class="leiste">
-    <span id="filter" style="display:contents"></span>
     <span class="rechts">
       <button type="button" id="neu"><span class="ic ic-neu-laden" aria-hidden="true"></span> Aktualisieren</button>
       <button type="button" id="csv"><span class="ic ic-download" aria-hidden="true"></span> Tabelle (CSV)</button>
     </span>
-  </div>
+  </nav>
+  <div class="leiste" id="filter"></div>
   <div class="wahlen" id="wahlen">
     <input type="search" id="suche" placeholder="Suchen" aria-label="Meldungen durchsuchen">
     <span class="segment" id="arten" role="group" aria-label="Art"></span>
@@ -34,14 +32,15 @@
   <div id="liste"></div>
   <section id="nutzung" hidden>
     <p id="nutzung-was"></p>
-    <label class="wahl"><input type="checkbox" id="nicht-zaehlen"> Besuche von diesem Browser nicht mitzählen</label>
-    <div class="segment zeitraum" role="group" aria-label="Was gezählt wird">
+    <div class="umschalten">
+    <div class="segment" role="group" aria-label="Was gezählt wird">
       <button type="button" data-was="statistik" aria-pressed="true">Aufrufe</button>
       <button type="button" data-was="beitritte" aria-pressed="false">Beigetreten</button>
     </div>
-    <div class="segment zeitraum" role="group" aria-label="Zeitraum">
+    <div class="segment" role="group" aria-label="Zeitraum">
       <button type="button" data-zeitraum="tage" aria-pressed="true">30 Tage</button>
       <button type="button" data-zeitraum="monate" aria-pressed="false">Monate</button>
+    </div>
     </div>
     <div class="tabelle">
     <table>
@@ -50,6 +49,7 @@
       <tfoot id="summe"></tfoot>
     </table>
     </div>
+    <label class="wahl"><input type="checkbox" id="nicht-zaehlen"> Besuche von diesem Browser nicht mitzählen</label>
     <p class="meldung" id="nutzung-meldung" aria-live="polite"></p>
   </section>
   </div>

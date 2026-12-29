@@ -187,8 +187,7 @@ function zeige(neu) {
   $('reiter-wuensche').setAttribute('aria-pressed', String(!nutzung));
   $('reiter-nutzung').setAttribute('aria-pressed', String(nutzung));
   for (const id of ['filter', 'wahlen', 'liste', 'meldung']) $(id).hidden = nutzung;
-  $('filter').style.display = nutzung ? 'none' : 'contents';
-  $('nutzung').hidden = !nutzung;
+    $('nutzung').hidden = !nutzung;
   if (nutzung) ladeNutzung();
 }
 
