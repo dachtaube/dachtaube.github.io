@@ -205,6 +205,7 @@
     const x = schulen[schule];
     if (!confirm('«' + x.name + '» mit allen Zimmern und Vorlagen löschen?')) return;
     const ok = await schreibe(async () => {
+      await db('szenarien/' + schule, 'DELETE').catch(() => {});   // Szenarien von Eile mit Weile
       await db('zimmer-set/' + schule, 'DELETE');
       if (x.code) await db('zimmer-codes/' + encodeURIComponent(x.code), 'DELETE');
       await db('zimmer-schulen/' + schule, 'DELETE');

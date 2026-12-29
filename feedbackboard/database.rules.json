@@ -384,6 +384,47 @@
         }
       }
     },
+    "szenarien": {
+      "$s": {
+        ".read": "(auth != null && ((auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || ($s === 'haupt' && root.child('zimmer-code').exists() && root.child('zimmer-zugang').child(auth.uid).val() === root.child('zimmer-code').val()) || ($s !== 'haupt' && root.child('zimmer-schulen').child($s).child('code').exists() && root.child('zimmer-set-zugang').child($s).child(auth.uid).val() === root.child('zimmer-schulen').child($s).child('code').val())))",
+        ".write": "(auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) && !newData.exists()",
+        "$id": {
+          ".read": "$id.matches(/^[a-z0-9]{12}$/)",
+          ".write": "(auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || ((auth != null && ((auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()) || ($s === 'haupt' && root.child('zimmer-code').exists() && root.child('zimmer-zugang').child(auth.uid).val() === root.child('zimmer-code').val()) || ($s !== 'haupt' && root.child('zimmer-schulen').child($s).child('code').exists() && root.child('zimmer-set-zugang').child($s).child(auth.uid).val() === root.child('zimmer-schulen').child($s).child('code').val()))) && $id.matches(/^[a-z0-9]{12}$/) && (data.exists() ? data.child('von').val() === auth.uid : newData.child('von').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['name', 'von', 'wahrheit', 'pflicht', 'begegnung', 'zone'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "kuerzel": {
+            ".validate": "newData.isString() && newData.val().length <= 3"
+          },
+          "von": {
+            ".validate": "newData.isString() && newData.val().length <= 128 && (!data.exists() || data.val() === newData.val())"
+          },
+          "label": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "basis": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "wahrheit": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 6000"
+          },
+          "pflicht": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 6000"
+          },
+          "begegnung": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 6000"
+          },
+          "zone": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 6000"
+          },
+          "$andere": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "zimmer-code": {
       ".read": "auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()",
       ".write": "auth != null && root.child('wunsch-geheim').exists() && root.child('wunsch-leiter').child(auth.uid).val() === root.child('wunsch-geheim').val()",

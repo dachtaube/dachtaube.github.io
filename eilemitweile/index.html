@@ -156,6 +156,18 @@
   .lizenz{width:100%;max-width:46rem;margin:0 auto;padding:0 1.2rem 1.4rem;font-size:.72rem;opacity:.7}
   .lizenz a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 
+  /* Eigene Szenarien */
+  .eingabe{display:block;width:100%;font:inherit;font-size:var(--fs-text);color:var(--fg);background:var(--soft);min-height:2.8rem;padding:.65rem .85rem;margin:.3rem 0 .7rem;border:.14em solid var(--fg);border-radius:.45em}
+  textarea.eingabe{resize:vertical;line-height:1.45}
+  .eingabe:focus{outline:.2em solid var(--fg);outline-offset:.1em}
+  .zeile.chips .btn-voll{flex:0 0 auto}
+  #tl-qr{background:#fff;border:3px solid var(--fg);border-radius:12px;padding:12px;width:min(17rem,100%);margin:0 auto}
+  #tl-qr>*{display:block;width:100%;height:auto}
+  #sz-fenster{margin:auto;width:min(26rem,calc(100vw - 2rem));padding:1.4rem;background:var(--bg);color:var(--fg);border:2px solid var(--fg);border-radius:14px}
+  #sz-fenster::backdrop{background:rgba(0,0,0,.55)}
+  .toast{position:fixed;left:50%;bottom:1.4rem;z-index:60;max-width:calc(100vw - 2rem);background:var(--fg);color:var(--bg);font-weight:700;padding:.7rem 1.1rem;border-radius:.5rem;opacity:0;pointer-events:none;transform:translateX(-50%) translateY(1rem);transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
   @media (max-width:20rem){.felder{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -191,6 +203,13 @@
     <h2 class="karten-titel" id="sz-titel">Szenario</h2>
     <div class="szenarien" id="szenarien" role="radiogroup" aria-labelledby="sz-titel"></div>
     <p class="hint" id="sz-intro" style="margin-top:.9rem"></p>
+    <div class="zeile" style="margin-top:.9rem">
+      <button type="button" class="btn" id="sz-neu">＋ Eigenes Szenario</button>
+      <button type="button" class="btn" id="sz-bearbeiten" hidden>Bearbeiten</button>
+      <button type="button" class="btn" id="sz-teilen" hidden>Für andere Tische</button>
+      <button type="button" class="btn" id="sz-loeschen" hidden>Löschen</button>
+      <button type="button" class="btn" id="sz-code" hidden>Szenarien der Schule</button>
+    </div>
   </section>
 
   <section class="glass" aria-labelledby="los-titel">
@@ -242,6 +261,72 @@
   <div class="fuss-links"><button class="btn btn-voll" id="regeln-zurueck-btn">← Zurück</button></div>
 </div>
 
+<!-- 4. Eigenes Szenario erfassen -->
+<div class="seite" id="editor" hidden>
+  <div class="leiste"><div class="links"><span class="was">Eigenes Szenario</span></div></div>
+  <section class="glass">
+    <h2 class="karten-titel"><label for="ed-name">Name</label></h2>
+    <input type="text" class="eingabe" id="ed-name" maxlength="40" autocomplete="off">
+    <div id="ed-vorlagen">
+      <p class="hint" style="margin-top:.8rem">Ausgehend von</p>
+      <div class="zeile chips" id="ed-basis" style="margin-top:.4rem"></div>
+    </div>
+  </section>
+  <section class="glass">
+    <h2 class="karten-titel"><label for="ed-wahrheit">Wahrheit</label></h2>
+    <textarea class="eingabe" id="ed-wahrheit" rows="6"></textarea>
+    <p class="hint">Eine Frage pro Zeile.</p>
+  </section>
+  <section class="glass">
+    <h2 class="karten-titel"><label for="ed-pflicht">Pflicht</label></h2>
+    <textarea class="eingabe" id="ed-pflicht" rows="6"></textarea>
+    <p class="hint">Eine Aufgabe pro Zeile.</p>
+  </section>
+  <section class="glass">
+    <h2 class="karten-titel"><label for="ed-begegnung">Begegnung</label></h2>
+    <label class="hint" for="ed-label">Name der Karte</label>
+    <input type="text" class="eingabe" id="ed-label" maxlength="24" autocomplete="off">
+    <textarea class="eingabe" id="ed-begegnung" rows="4"></textarea>
+    <p class="hint">Satzanfänge, wenn man auf einer Figur landet.</p>
+  </section>
+  <section class="glass">
+    <h2 class="karten-titel"><label for="ed-zone">Begegnungszone</label></h2>
+    <textarea class="eingabe" id="ed-zone" rows="3"></textarea>
+    <p class="hint">Satzanfänge an die ganze Gruppe.</p>
+  </section>
+  <p class="hint" id="ed-wo"></p>
+  <div class="zeile">
+    <button type="button" class="btn btn-voll btn-gross" id="ed-speichern">Speichern</button>
+    <button type="button" class="btn" id="ed-abbrechen">← Zurück</button>
+  </div>
+</div>
+
+<!-- 5. An die anderen Tische -->
+<div class="seite" id="teilen" hidden>
+  <div class="leiste"><div class="links"><span class="was">Für andere Tische</span></div></div>
+  <section class="glass" style="text-align:center">
+    <h2 class="karten-titel" id="tl-name" style="justify-content:center"></h2>
+    <div id="tl-qr"></div>
+    <p class="hint" style="margin-top:.8rem">Scannen und losspielen. Ohne Schulcode.</p>
+    <p class="hint" id="tl-link" style="margin-top:.6rem;overflow-wrap:anywhere;font-size:var(--fs-mittel)"></p>
+    <div class="zeile" style="justify-content:center;margin-top:.8rem"><button type="button" class="btn" id="tl-kopieren">Link kopieren</button></div>
+  </section>
+  <div class="fuss-links"><button type="button" class="btn" id="tl-zurueck">← Zurück</button></div>
+</div>
+
+<dialog id="sz-fenster" aria-labelledby="sz-fenster-titel">
+  <form id="sz-anmelden">
+    <h2 class="karten-titel" id="sz-fenster-titel">Szenarien der Schule</h2>
+    <label class="hint" for="sz-schulcode">Schulcode</label>
+    <input type="text" class="eingabe" id="sz-schulcode" maxlength="40" autocomplete="off" autocapitalize="off">
+    <label class="hint" for="sz-kuerzel">Dein Kürzel</label>
+    <input type="text" class="eingabe" id="sz-kuerzel" maxlength="3" autocomplete="off" placeholder="z. B. ZoF">
+    <p class="hint" id="sz-meldung" role="alert"></p>
+    <div class="zeile" style="margin-top:.6rem"><button class="btn btn-voll">Weiter</button><button type="button" class="btn" id="sz-abbrechen">Abbrechen</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <!-- Karte -->
 <div id="karte" role="dialog" aria-modal="true" aria-label="Karte">
   <div class="leiste">
@@ -259,6 +344,9 @@
 
 <footer class="lizenz">© dachtaube (ZoF) · Spielidee von <a href="https://spechtur.github.io/tool-box/" rel="noopener" target="_blank">David Halser</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener" target="_blank">CC BY-SA 4.0</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
 
+<script src="../gemeinsam.js"></script>
+<script src="../firebase-kern.js"></script>
+<script src="../qr.js"></script>
 <script src="szenarien.js"></script>
 <script>
 'use strict';
@@ -276,6 +364,7 @@ const FELDER = {
 };
 
 let szenario = SZENARIEN[0];
+let EIGENE = [];   // eigene Szenarien (eigene.js)
 try {
   const gemerkt = localStorage.getItem(SPEICHER);
   szenario = SZENARIEN.find(s => s.id === gemerkt) || SZENARIEN[0];
@@ -316,7 +405,7 @@ function ziehe(art) {
 
 /* Ansichten */
 function zeige(id) {
-  for (const v of ['start', 'zug', 'regeln']) $(v).hidden = v !== id;
+  for (const v of ['start', 'zug', 'regeln', 'editor', 'teilen']) $(v).hidden = v !== id;
   $('karte').classList.remove('offen');
   setzeFarbe();
   window.scrollTo(0, 0);
@@ -327,7 +416,7 @@ function setzeFarbe() { $('theme-color').content = '#c7d200'; }
 function baueAuswahl() {
   const box = $('szenarien');
   box.innerHTML = '';
-  SZENARIEN.forEach((s, i) => {
+  SZENARIEN.concat(EIGENE).forEach((s, i) => {
     const b = document.createElement('button');
     b.className = 'szenario';
     b.setAttribute('role', 'radio');
@@ -344,6 +433,8 @@ function baueAuswahl() {
     box.appendChild(b);
   });
   $('sz-intro').textContent = szenario.intro;
+  $('sz-intro').hidden = !szenario.intro;
+  if (window.zeichneEigeneKnoepfe) zeichneEigeneKnoepfe();
 }
 
 /* Spielfelder-Knöpfe (die Beschriftung der Begegnung hängt vom Szenario ab) */
@@ -522,5 +613,6 @@ document.addEventListener('keydown', e => {
 
 baueAuswahl();
 </script>
+<script src="eigene.js"></script>
 </body>
 </html>
