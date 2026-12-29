@@ -1,16 +1,18 @@
 /* Gruppen im Sitzplan */
-/* Gruppen bilden: Beschriftung links, Wahl rechts */
-.gr-raster{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem 1rem;align-items:start}
-.gr-raster > .einheit{margin:0;line-height:2.8rem}
+/* Gruppen bilden: Die Einstellungen stehen zusammen in einem Feld, darunter der Knopf */
+.gr-einst{border:.14em solid var(--line);border-radius:.45em;background:var(--soft);padding:.85em;margin-bottom:.8rem}
+.gr-einst:not(:has(> :not([hidden]))){display:none}
+.gr-raster{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.7rem 1rem;align-items:start}
+.gr-name{display:block;margin:0;font-weight:700;font-size:var(--fs-text);text-transform:none;letter-spacing:0;opacity:1;line-height:2.8rem}
+.gr-raster .umschalter{min-height:2.8rem;flex-wrap:wrap;max-width:100%}
+.gr-raster .zahl-feld{display:block}
 .gr-raster .gm-kopf{margin-top:0}
 .gr-raster .hint{margin-top:.4rem}
-#wer-wahl{flex-wrap:wrap;max-width:100%}
-.gr-los{display:flex;flex-wrap:wrap;gap:.6rem}
 .gr-zeigen{display:flex;gap:.4rem}
 #ergebnis-zeile{margin-top:.9rem;gap:.4rem}
 /* Beamer, Drucken und Verteilen erst, wenn es Gruppen gibt */
 #gruppen:empty ~ #ergebnis-zeile{display:none}
-@media (max-width:30rem){.gr-raster{grid-template-columns:1fr;gap:.3rem}.gr-raster > .einheit{line-height:1.6}.gr-raster > .einheit:not(:first-child){margin-top:.6rem}}
+@media (max-width:30rem){.gr-raster{grid-template-columns:1fr;gap:.2rem}.gr-name{line-height:1.6}.gr-raster > .gr-name:not(:first-child){margin-top:.6rem}}
 #raster-huelle{position:relative}
 #raster{position:relative}
 .tg-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}

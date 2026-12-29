@@ -234,7 +234,7 @@ body.beamer[data-beamer=plan] [data-teil~=plan],body.beamer[data-beamer=ziehen] 
 body.beamer[data-beamer=timer] [data-teil~=timer]{display:block!important}
 body.beamer .auf-beamer,body.beamer .ton-wahl{display:none}
 body.beamer:not([data-beamer=plan]) .nur-plan{display:none!important}
-body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
+body.beamer #los-box,body.beamer #zieh-box{border-top:0;padding-top:0;counter-increment:none}
 /* Eigene Gruppen */
 #eigen-pool label{margin:1rem 0 0}
 #eigen-pool .chip,.eigen-name{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -265,10 +265,9 @@ body.beamer #los-box{border-top:0;padding-top:0;counter-increment:none}
 body.beamer .gruppen.eigen .gruppe{min-height:0}
 body.beamer .gruppen.eigen .gruppe.aktiv b{background:none;color:inherit;opacity:.85}
 body.beamer .gruppen.eigen .eigen-neu,body.beamer .gruppen.eigen .weg,body.beamer .gruppen.eigen .gruppe.ohne{display:none}
-body.beamer #los-box .karten-titel,body.beamer #los-box .hint,body.beamer #los-box .auf-beamer,body.beamer #los-box label{display:none}
-body.beamer[data-beamer=ziehen] #teil-gruppen,body.beamer[data-beamer=gruppen] #teil-ziehen{display:none}
-body.beamer #los-box,body.beamer #timer-box{padding-top:3.6rem!important}
-body.beamer #los-box .zeile{min-height:3.2rem}
+body.beamer :is(#los-box,#zieh-box) :is(.karten-titel,.hint,.auf-beamer,.zeit-wahl,label){display:none}
+body.beamer #los-box,body.beamer #zieh-box,body.beamer #timer-box{padding-top:3.6rem!important}
+body.beamer #los-box .zeile,body.beamer #zieh-box .zeile{min-height:3.2rem}
 body.beamer .gezogen{border-radius:calc(.45 * clamp(1.4rem,3vw,2.6rem));font-size:clamp(3rem,11vw,12rem);min-height:calc(100vh - 11rem);margin-top:1.2rem;border-width:.2rem}
 body.beamer .gezogen.leer{font-size:clamp(1.4rem,3vw,2.6rem)}
 body.beamer .gruppen{grid-template-columns:repeat(auto-fill,minmax(clamp(12rem,22vw,24rem),1fr));gap:1rem;margin-top:1.4rem}
@@ -360,7 +359,7 @@ body.beamer .gp-spalten.zwei-reihen .gp-spalte{gap:.3rem}
 body.beamer .gp-spalten.zwei-reihen .gp-kopf{font-size:clamp(1rem,1.7vw,1.8rem)}
 body.beamer .gp-spalten.zwei-reihen .gruppe span{font-size:clamp(1rem,1.8vw,1.9rem)}
 /* Im Beamer-Fenster wird nur angezeigt, bedient wird im Hauptfenster */
-body.beamer-fenster #los-box .zeile{display:none!important}
+body.beamer-fenster #los-box .zeile,body.beamer-fenster #zieh-box .zeile{display:none!important}
 #zoom-wert{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;font-size:var(--fs-mittel)}
 
 @media (max-width:960px){main{grid-template-columns:1fr}}
@@ -377,7 +376,7 @@ body.beamer-fenster #los-box .zeile{display:none!important}
   #plan-box>*:last-child{margin-bottom:0}
   /* Raster so schmal, dass alle Reihen auf eine A4-Seite quer passen */
   #raster-huelle{width:min(100%,calc(135mm * var(--cols) * 1.5 / var(--rows)));margin:0 auto}
-  .kopf,#einstellungen,#los-box,#timer-box,#klingel-box,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
+  .kopf,#einstellungen,#los-box,#zieh-box,#timer-box,#klingel-box,.nur-editor,.toast,#beamer-leiste,.pin{display:none!important}
   main{display:block;padding:0;max-width:none}
   #plan-box{border:0;padding:0}
   #plan-box::before{display:none}

@@ -24,7 +24,8 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const anfrage = e.request;
   if (anfrage.method !== 'GET' || new URL(anfrage.url).origin !== location.origin) return;
-  e.respondWith(fetch(anfrage).then(antwort => {
+  /* «no-cache»: beim Server nachfragen, sonst mischen sich nach einer Änderung alte und neue Dateien */
+  e.respondWith(fetch(anfrage, { cache: 'no-cache' }).then(antwort => {
     if (antwort.status === 200) {
       const kopie = antwort.clone(), ziel = new URL(anfrage.url);
       ziel.search = '';

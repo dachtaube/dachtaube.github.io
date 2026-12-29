@@ -167,59 +167,39 @@
       <div class="hint nur-editor">Tauschen: Plätze antippen oder Namen ziehen. <span data-ic="pin"></span> hält einen Platz beim Mischen.</div>
     </div>
 
-    <div class="glass beamer-teil" id="los-box" data-teil="ziehen gruppen">
-      <div class="karten-titel">Auslosen</div>
-      <div class="unterteil" id="teil-ziehen">
-        <div class="zeile zieh-wahl" style="justify-content:space-between;margin-bottom:.5rem">
-          <label style="margin:0">Einzelne Person ziehen</label>
-          <div class="umschalter" role="group" aria-label="Aus wem ziehen?">
-            <button data-zieh="alle" class="aktiv">Aus allen</button>
-            <button data-zieh="auswahl">Aus Auswahl</button>
-          </div>
-        </div>
-        <div class="zieh-wahl" id="zieh-auswahl-box" hidden>
-          <div class="chips" id="zieh-auswahl"></div>
-          <div class="hint" style="margin-bottom:.9rem">Antippen, wer in die Auswahl kommt.</div>
-        </div>
-        <div class="zeile">
-          <button class="btn btn-voll" id="ziehen-btn"><span data-ic="wuerfel"></span>Ziehen</button>
-          <button class="btn btn-sec btn-icon" id="ziehen-reset" title="Zurücksetzen" aria-label="Zurücksetzen"><span data-ic="zurueck"></span></button>
-          <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="ziehen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
-          <span class="zaehler" id="ziehen-rest"></span>
-        </div>
-        <div class="gezogen leer" id="gezogen">Noch niemand gezogen.</div>
-        <div class="hint">Jede Person einmal, bis zum Zurücksetzen.</div>
-      </div>
+    <div class="glass beamer-teil" id="los-box" data-teil="gruppen">
+      <div class="karten-titel">Gruppen</div>
       <div class="unterteil" id="teil-gruppen">
-        <label>Gruppen</label>
-        <div class="umschalter gp-nur-editor" role="group" aria-label="Art der Gruppen" style="margin-bottom:.8rem">
+        <div class="umschalter zeit-wahl gp-nur-editor" role="group" aria-label="Art der Gruppen">
           <button data-art="zufall" class="aktiv">Zufallsgruppen</button>
           <button data-art="puzzle">Gruppenpuzzle</button>
           <button data-art="eigen">Eigene Gruppen</button>
         </div>
-        <div class="gp-nur-editor" id="gp-eingabe" hidden>
-          <label for="themen">Teilthemen · eines pro Zeile</label>
-          <textarea id="themen" class="klein" placeholder="Verdunstung&#10;Wolken&#10;Niederschlag&#10;Abfluss" style="margin-bottom:.8rem;min-height:8rem"></textarea>
-        </div>
-        <div class="gr-raster gp-nur-editor" id="gruppen-zeile">
-          <span class="einheit nur-zufall">Wer mit wem</span>
-          <div class="nur-zufall">
-            <div class="umschalter" id="wer-wahl" role="group" aria-label="Wer mit wem">
-              <button type="button" data-wer="frei">Beliebig</button>
-              <button type="button" data-wer="neu">Neue Partner</button>
-              <button type="button" data-wer="sn">Sitznachbarn</button>
+        <div class="gp-nur-editor" id="gruppen-zeile">
+          <div class="gr-einst">
+            <div id="gp-eingabe" hidden>
+              <label class="gr-name" for="themen">Teilthemen, eines pro Zeile</label>
+              <textarea id="themen" class="klein" placeholder="Verdunstung&#10;Wolken&#10;Niederschlag&#10;Abfluss"></textarea>
             </div>
-            <div class="hint" id="sn-hint" hidden>Niemand wechselt den Platz. Die Gruppen erscheinen im Sitzplan.</div>
-            <div class="gm-kopf" id="gm-kopf">
-              <div class="hint"><span id="gm-stand"></span> <button type="button" class="gm-weg" id="gm-weg" hidden>Vergessen</button></div>
-              <div class="hint gm-fazit" id="gm-fazit" hidden></div>
+            <div class="gr-raster nur-zufall">
+              <span class="gr-name">Wer mit wem</span>
+              <div>
+                <div class="umschalter" id="wer-wahl" role="group" aria-label="Wer mit wem">
+                  <button type="button" data-wer="frei">Beliebig</button>
+                  <button type="button" data-wer="neu">Neue Partner</button>
+                  <button type="button" data-wer="sn">Sitznachbarn</button>
+                </div>
+                <div class="hint" id="sn-hint" hidden>Niemand wechselt den Platz. Die Gruppen erscheinen im Sitzplan.</div>
+                <div class="gm-kopf" id="gm-kopf">
+                  <div class="hint"><span id="gm-stand"></span> <button type="button" class="gm-weg" id="gm-weg" hidden>Vergessen</button></div>
+                  <div class="hint gm-fazit" id="gm-fazit" hidden></div>
+                </div>
+              </div>
+              <label class="gr-name" for="gruppengroesse">Pro Gruppe</label>
+              <div><input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld" value="3"></div>
             </div>
           </div>
-          <label class="einheit nur-zufall" for="gruppengroesse">Pro Gruppe</label>
-          <div class="gr-los">
-            <input type="text" inputmode="numeric" id="gruppengroesse" class="zahl-feld nur-zufall" value="3">
-            <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
-          </div>
+          <button class="btn btn-voll" id="gruppen-btn"><span data-ic="gruppe"></span>Gruppen bilden</button>
         </div>
         <div id="gp-ansicht" hidden>
           <div class="gp-karte" data-gp="experten">
@@ -253,6 +233,28 @@
           </span>
         </div>
         <div class="hint" id="gruppen-hint">Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.</div>
+      </div>
+    </div>
+
+    <div class="glass beamer-teil" id="zieh-box" data-teil="ziehen">
+      <div class="karten-titel">Auslosen</div>
+      <div class="unterteil" id="teil-ziehen">
+        <div class="umschalter zeit-wahl zieh-wahl" role="group" aria-label="Aus wem ziehen?">
+          <button data-zieh="alle" class="aktiv">Aus allen</button>
+          <button data-zieh="auswahl">Aus Auswahl</button>
+        </div>
+        <div class="zieh-wahl" id="zieh-auswahl-box" hidden>
+          <div class="chips" id="zieh-auswahl"></div>
+          <div class="hint" style="margin-bottom:.9rem">Antippen, wer in die Auswahl kommt.</div>
+        </div>
+        <div class="zeile">
+          <button class="btn btn-voll" id="ziehen-btn"><span data-ic="wuerfel"></span>Ziehen</button>
+          <button class="btn btn-sec btn-icon" id="ziehen-reset" title="Zurücksetzen" aria-label="Zurücksetzen"><span data-ic="zurueck"></span></button>
+          <button class="btn btn-sec btn-icon auf-beamer" data-ansicht="ziehen" title="Auf dem Beamer zeigen" aria-label="Beamer"><span data-ic="beamer"></span></button>
+          <span class="zaehler" id="ziehen-rest"></span>
+        </div>
+        <div class="gezogen leer" id="gezogen">Noch niemand gezogen.</div>
+        <div class="hint">Jede Person einmal, bis zum Zurücksetzen.</div>
       </div>
     </div>
 
