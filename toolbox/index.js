@@ -1512,7 +1512,21 @@ function zeigeGruppenArt() {
   zeigeGedaechtnis();
   zeigePuzzle();
 }
+// Zurücksetzen gibt es, sobald etwas eingegeben oder gebildet ist
+function zeigePuzzleLeeren() {
+  const k = kl();
+  $('puzzle-leeren').hidden = k.gruppenArt !== 'puzzle' || !(k.themen.trim() || k.puzzle);
+}
+function leerePuzzle() {
+  if (!confirm('Teilthemen und Puzzle-Gruppen löschen?')) return;
+  const k = kl(), std = neueKlasse('');
+  if (gpPhase) setzeTimer(tDauer);
+  Object.assign(k, { themen: '', puzzle: null, zeitExperten: std.zeitExperten, zeitStamm: std.zeitStamm });
+  speichere(); zeigeGruppenArt();
+}
+$('puzzle-leeren').addEventListener('click', leerePuzzle);
 function zeigePuzzle() {
+  zeigePuzzleLeeren();
   const box = $('gruppen'), p = kl().gruppenArt === 'puzzle' ? kl().puzzle : null;
   $('gp-ansicht').hidden = !p;
   box.className = 'gruppen';
@@ -1713,7 +1727,7 @@ document.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click',
   kl().gruppenArt = b.dataset.art;
   speichere(); zeigeGruppenArt();
 }));
-$('themen').addEventListener('input', () => { kl().themen = $('themen').value; speichere(); });
+$('themen').addEventListener('input', () => { kl().themen = $('themen').value; speichere(); zeigePuzzleLeeren(); });
 // Zeiten je Phase: je eine Karte, die als Ganzes die Ansicht wählt und den Timer startet
 let gpPhase = null;          // für welche Phase der Timer gerade läuft
 const gpSekunden = phase => (phase === 'stamm' ? kl().zeitStamm : kl().zeitExperten) * 60;
