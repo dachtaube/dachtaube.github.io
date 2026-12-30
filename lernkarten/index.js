@@ -227,8 +227,8 @@ function ladeDuell(id) {
     beiAenderung: baum => {
       if (duellId !== id) return;
       stand = { meta: baum.meta || null, spieler: baum.spieler || {}, lauf: baum.lauf || null, antw: baum.antw || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Dieses Duell gibt es nicht mehr.'); vergissDuell(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Dieses Duell gibt es nicht mehr.'); vergissDuell(id); location.hash = '';
         return;
       }
       if (erstes) {

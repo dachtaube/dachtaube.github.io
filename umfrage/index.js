@@ -156,8 +156,8 @@ function ladeUmfrage(id) {
     beiAenderung: baum => {
       if (umfrageId !== id) return;
       stand = { meta: baum.meta || null, antworten: baum.antworten || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Diese Umfrage gibt es nicht mehr.'); vergissUmfrage(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Diese Umfrage gibt es nicht mehr.'); vergissUmfrage(id); location.hash = '';
         return;
       }
       if (erstes) {

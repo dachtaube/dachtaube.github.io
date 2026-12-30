@@ -121,8 +121,8 @@ function ladeTicket(id) {
     beiAenderung: baum => {
       if (ticketId !== id) return;
       stand = { meta: baum.meta || null, antworten: baum.antworten || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Dieses Exit-Ticket gibt es nicht mehr.'); vergissTicket(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Dieses Exit-Ticket gibt es nicht mehr.'); vergissTicket(id); location.hash = '';
         return;
       }
       if (erstes) {
@@ -287,6 +287,7 @@ function frageWeg(key) {
   const hat = ticketId && Object.values(stand.antworten).some(o => o && o[key] !== undefined);
   if (hat && !confirm('Zu dieser Frage gibt es schon Antworten. Frage trotzdem entfernen?')) return;
   if (!ticketId) { entwurf.fragen.splice(key, 1); speichereEntwurf(); return zeichneFragen(); }
+  clearTimeout(textTimer[key]);   // nicht nach dem Entfernen noch speichern
   if (live) live.schreibe('meta/fragen/' + key, null);
 }
 

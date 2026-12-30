@@ -108,8 +108,8 @@ function ladeWolke(id) {
     beiAenderung: baum => {
       if (wolkeId !== id) return;
       stand = { meta: baum.meta || null, beitraege: baum.beitraege || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Diese Wortwolke gibt es nicht mehr.'); vergissWolke(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Diese Wortwolke gibt es nicht mehr.'); vergissWolke(id); location.hash = '';
         return;
       }
       if (erstes) {

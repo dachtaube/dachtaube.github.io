@@ -195,8 +195,8 @@ function ladeBingo(id) {
     beiAenderung: baum => {
       if (bingoId !== id) return;
       stand = { meta: baum.meta || null, spieler: baum.spieler || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Dieses Bingo gibt es nicht mehr.'); vergissBingo(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Dieses Bingo gibt es nicht mehr.'); vergissBingo(id); location.hash = '';
         return;
       }
       if (erstes) {

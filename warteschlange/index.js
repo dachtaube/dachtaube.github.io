@@ -249,8 +249,8 @@ function ladeSchlange(id) {
     beiAenderung: baum => {
       if (schlangeId !== id) return;
       stand = { meta: baum.meta || null, meldungen: baum.meldungen || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Diese Warteschlange gibt es nicht mehr.'); vergissSchlange(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Diese Warteschlange gibt es nicht mehr.'); vergissSchlange(id); location.hash = '';
         return;
       }
       if (erstes) {

@@ -129,8 +129,8 @@ function ladeWand(id) {
     beiAenderung: baum => {
       if (wandId !== id) return;
       stand = { meta: baum.meta || null, fragen: baum.fragen || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Diese Fragenwand gibt es nicht mehr.'); vergissWand(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Diese Fragenwand gibt es nicht mehr.'); vergissWand(id); location.hash = '';
         return;
       }
       if (erstes) {

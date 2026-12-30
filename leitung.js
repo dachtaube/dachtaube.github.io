@@ -33,7 +33,7 @@ function leitung(cfg) {
   function zeigeTeilen() {
     $('vor-erstellen').hidden = !!L.id;
     $('nach-erstellen').hidden = !L.id;
-    $('steuerung').hidden = !L.id;
+    $('steuerung').hidden = true;   // erscheint mit dem ersten Stand der Sitzung
     $('gespeichert').textContent = '';
     $('keine-leitung').hidden = true;
     if (!L.id) return;
@@ -57,8 +57,11 @@ function leitung(cfg) {
       if (L.id !== id) return;
       L.baum = baum;
       L.meta = baum.meta || null;
-      if (!L.meta) {
-        if (erstes) { toast('Diese Sitzung gibt es nicht mehr.'); cfg.art.vergiss(id); location.hash = ''; }
+      $('steuerung').hidden = !L.meta;
+      if (!L.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Diese Sitzung gibt es nicht mehr.');
+        cfg.art.vergiss(id);
+        location.hash = '';
         return;
       }
       if (erstes) {

@@ -43,7 +43,7 @@ const BLATT = (() => {
   return `<svg class="blatt" viewBox="-100 -100 200 200" role="img"><circle r="98"/>${striche}${zahlen}<line class="z-h" y2="-45"/><line class="z-m" y2="-72"/><line class="z-s" y2="-80"/></svg>`;
 })();
 function stelleBlatt(wurzel, d) {
-  if (!wurzel.firstElementChild) wurzel.innerHTML = BLATT;
+  if (!wurzel.querySelector('.blatt')) { wurzel.innerHTML = BLATT; delete wurzel.dataset.stand; }   // davor standen Ziffern
   const s = d.getSeconds(), m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60;
   const drehe = (k, g) => wurzel.querySelector(k).setAttribute('transform', `rotate(${g.toFixed(2)})`);
   drehe('.z-h', h * 30); drehe('.z-m', m * 6); drehe('.z-s', s * 6);

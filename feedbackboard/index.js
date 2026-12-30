@@ -158,8 +158,8 @@ function ladeBoard(id) {
     beiAenderung: (baum) => {
       if (boardId !== id) return;
       stand = { meta: baum.meta || null, notes: baum.notes || {} };
-      if (!stand.meta) {
-        if (erstes) { toast('Dieses Board gibt es nicht mehr.'); vergissBoard(id); location.hash = ''; }
+      if (!stand.meta) {   // abgelaufen, oder anderswo gelöscht
+        toast('Dieses Board gibt es nicht mehr.'); vergissBoard(id); location.hash = '';
         return;
       }
       if (erstes) {
