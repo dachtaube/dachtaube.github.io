@@ -1395,7 +1395,8 @@ function bildeGruppen(namen, g, konflikt, zusammen) {
   }
   return { gruppen: beste.map(gr => mische(gr)), fehler: besteN };
 }
-$('gruppen-btn').addEventListener('click', () => {
+// ersetzen: «Nochmals mischen», die verworfene Runde zählt dann nicht
+function bildeUndZeige(ersetzen) {
   if (kl().gruppenArt === 'zufall' && kl().sitznachbarn) return tgSitznachbarn();
   const namen = anwesend();
   if (!namenListe().length) return toast('Trag zuerst Namen ein.');
@@ -1407,7 +1408,7 @@ $('gruppen-btn').addEventListener('click', () => {
   const g = puzzle ? themen.length : zahl($('gruppengroesse').value, 2, 20, 3);
   if (!puzzle) $('gruppengroesse').value = g;
   const r = regeln();
-  const { gruppen, fehler } = (puzzle ? bildeGruppen : mischeMitGedaechtnis)(namen, g, r.konflikt, r.zusammen);
+  const { gruppen, fehler } = puzzle ? bildeGruppen(namen, g, r.konflikt, r.zusammen) : mischeMitGedaechtnis(namen, g, r.konflikt, r.zusammen, ersetzen);
   const teileM = [];
   if (fehler.trennen) teileM.push('«Nicht nebeneinander»: ' + fehler.trennen + ' Paar' + (fehler.trennen === 1 ? '' : 'e') + ' in derselben Gruppe');
   if (fehler.zusammen) teileM.push('«Am selben Tisch»: ' + fehler.zusammen + ' Wunsch' + (fehler.zusammen === 1 ? '' : 'e') + ' nicht erfüllt');
@@ -1430,8 +1431,10 @@ $('gruppen-btn').addEventListener('click', () => {
     gr.forEach(n => { const s = document.createElement('span'); s.textContent = n; d.appendChild(s); });
     $('gruppen').appendChild(d);
   });
-  nachMischen(gruppen);
-});
+  nachMischen(gruppen, ersetzen);
+}
+$('gruppen-btn').addEventListener('click', () => bildeUndZeige(false));
+$('gm-neu').addEventListener('click', () => bildeUndZeige(true));
 /* Drucken: was gerade an Gruppen da ist, über ../drucken/ */
 function druckGruppen() {
   const k = kl(), block = (kopf, namen) => ({ kopf, namen });

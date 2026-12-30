@@ -1,7 +1,7 @@
 /* ── Gruppen-Gedächtnis ──────────────────────────────────────
    Merkt sich pro Liste, wer bei den Zufallsgruppen schon zusammen war,
-   und mischt dann möglichst neue Paare. Jedes «Gruppen bilden» zählt als
-   Runde. Nur im eigenen Browser gespeichert. */
+   und mischt dann möglichst neue Paare. «Gruppen bilden» zählt als neue
+   Runde, «Nochmals mischen» ersetzt sie. Nur im eigenen Browser gespeichert. */
 const GM_MAX = 30;             // so viele Runden bleiben gemerkt
 let gmRunde = null;            // die gezeigten Zufallsgruppen { liste, gruppen }
 
@@ -33,8 +33,9 @@ function gmRegelFehler(gruppen, konflikt, zusammen) {
 }
 // Wie bildeGruppen; mit Gedächtnis werden danach Personen getauscht, solange
 // weniger bekannte Paare entstehen. Die Regeln gehen immer vor.
-function mischeMitGedaechtnis(namen, g, konflikt, zusammen) {
-  const frueher = kl().gedaechtnis.neu ? kl().gedaechtnis.runden : [];
+function mischeMitGedaechtnis(namen, g, konflikt, zusammen, ersetzen) {
+  const runden = kl().gedaechtnis.runden;
+  const frueher = !kl().gedaechtnis.neu ? [] : ersetzen ? runden.slice(0, -1) : runden;
   if (!frueher.length) return bildeGruppen(namen, g, konflikt, zusammen);
   const gewicht = gmGewichte(frueher);
   const note = gruppen => {
@@ -63,9 +64,10 @@ function mischeMitGedaechtnis(namen, g, konflikt, zusammen) {
   }
   return { gruppen: beste.map(x => mische(x)), fehler: gmRegelFehler(beste, konflikt, zusammen) };
 }
-function nachMischen(gruppen) {
+function nachMischen(gruppen, ersetzen) {
   gmRunde = { liste: daten.aktiv, gruppen };
   const runden = kl().gedaechtnis.runden;
+  if (ersetzen) runden.pop();
   runden.push({ t: Date.now(), gruppen: gruppen.map(x => x.slice()) });
   runden.splice(0, runden.length - GM_MAX);
   speichere(); zeigeGedaechtnis();
@@ -82,6 +84,7 @@ function zeigeGedaechtnis() {
   const n = m.runden.length;
   $('gm-stand').textContent = n ? n + (n === 1 ? ' Runde' : ' Runden') + ' gemerkt' : 'Jedes «Gruppen bilden» wird gemerkt.';
   $('gm-weg').hidden = !n;
+  $('gm-neu').hidden = !(gmRunde && zufall && !k.sitznachbarn);
   const frueher = gmRunde && zufall && m.neu ? m.runden.slice(0, -1) : [];   // ohne die aktuelle
   $('gm-fazit').hidden = !frueher.length;
   if (!frueher.length) return;
