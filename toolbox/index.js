@@ -26,6 +26,7 @@ const SYMBOLE = {
   einzel: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
   glocke: '<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
+  stopp: '<rect class="voll" x="6" y="6" width="12" height="12" rx="1.5"/>',
   pause: '<path d="M8 4v16M16 4v16"/>',
   haus: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>',
   pult: '<path d="M2 8h20M4 8v12M20 8v12M14 8v12M14 13h6"/>'
@@ -396,7 +397,7 @@ function mischeJetzt() {
     const offenP = mische(k.plaetze.filter(p => !fest.has(p)));
     mische(namen.filter(n => !festNamen.has(n))).forEach((n, i) => { if (offenP[i]) vorschau[offenP[i]] = n; });
     zeichne(vorschau);
-    if (kanal && beamerFenster && !beamerFenster.closed) kanal.postMessage({ typ: 'vorschau', plan: vorschau });
+    if (kanal && steuert && beamerOffen()) kanal.postMessage({ typ: 'vorschau', plan: vorschau });
     if (++schritt >= 7) {
       clearInterval(t); $('raster').classList.remove('mischt');
       if (kanal) kanal.postMessage({ typ: 'vorschau-ende' });
@@ -853,12 +854,23 @@ function zeigeBeamer(ansicht) {
 const BEAMER_FENSTER = new URLSearchParams(location.search).get('beamer');
 const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('toolbox-beamer') : null;
 let beamerFenster = null;
+/* Ein offenes Beamer-Fenster bleibt erreichbar, auch nach Neuladen oder aus einem neuen Tab.
+   Es steuert immer nur ein Tab: der, in dem zuletzt «Beamer» gedrückt wurde. */
+const TAB = (() => {
+  let id = Math.random().toString(36).slice(2);
+  try { id = sessionStorage.getItem('toolbox-tab') || id; sessionStorage.setItem('toolbox-tab', id); } catch (e) {}
+  return id;
+})();
+let beamerDa = false, steuert = false, chef = '';
+if (BEAMER_FENSTER) try { chef = sessionStorage.getItem('toolbox-chef') || ''; } catch (e) {}
+const beamerOffen = () => beamerDa || (!!beamerFenster && !beamerFenster.closed);
+function uebernimm() { steuert = true; if (kanal) kanal.postMessage({ typ: 'chef', id: TAB }); }
 /* Grösse auf dem Beamer: Das Beamer-Fenster rechnet, das Kontrollfenster bedient */
 function meldeStand() {
-  if (BEAMER_FENSTER && kanal) kanal.postMessage({ typ: 'stand', ansicht: document.body.dataset.beamer, breite: aktuelleBreite() });
+  if (BEAMER_FENSTER && kanal) kanal.postMessage({ typ: 'stand', ansicht: document.body.dataset.beamer, breite: aktuelleBreite(), chef });
 }
 function zeigeFernGroesse(stand) {
-  const offen = !!beamerFenster && !beamerFenster.closed;
+  const offen = steuert && beamerOffen();
   if (stand) { $('fern-wert').textContent = stand.breite + ' %'; fernAnsicht = stand.ansicht; }
   document.querySelectorAll('.fern').forEach(e => { e.hidden = !offen || fernAnsicht !== 'plan'; });
 }
@@ -879,9 +891,9 @@ function beamerZustand() {
 let beamerGeplant = false;
 function sendeZustand() {
   beamerGeplant = false;
-  if (kanal && !BEAMER_FENSTER) kanal.postMessage(beamerZustand());
+  if (kanal && !BEAMER_FENSTER && steuert) kanal.postMessage(Object.assign(beamerZustand(), { von: TAB }));
 }
-function planeZustand() { if (!beamerGeplant && !BEAMER_FENSTER && beamerFenster && !beamerFenster.closed) { beamerGeplant = true; setTimeout(sendeZustand, 0); } }
+function planeZustand() { if (!beamerGeplant && !BEAMER_FENSTER && steuert && beamerOffen()) { beamerGeplant = true; setTimeout(sendeZustand, 0); } }
 let letzterZustand = null;
 function wendeZustandAn(z) {
   if (!z) return;
@@ -893,8 +905,9 @@ function wendeZustandAn(z) {
   passeKoepfe(); zeigeGpUhr();
 }
 function oeffneBeamerFenster(ansicht) {
-  if (beamerFenster && !beamerFenster.closed) {
-    kanal && kanal.postMessage({ typ: 'ansicht', ansicht });
+  if (kanal && beamerOffen()) {
+    uebernimm();
+    kanal.postMessage({ typ: 'ansicht', ansicht });
     sendeZustand();
     try { beamerFenster.focus(); } catch (e) {}
     return toast('Das Beamer-Fenster zeigt jetzt: ' + { plan: 'Sitzplan', ziehen: 'Ziehen', gruppen: 'Gruppen', timer: 'Zeit' }[ansicht] + '.');
@@ -902,12 +915,15 @@ function oeffneBeamerFenster(ansicht) {
   const w = kanal && window.open(location.pathname + '?beamer=' + ansicht, 'toolbox-beamer', 'popup,width=1280,height=800');
   if (!w) return oeffneBeamer(ansicht);    // Pop-up blockiert: Vollbild in diesem Fenster
   beamerFenster = w;
+  uebernimm();
   toast('Beamer-Fenster geöffnet. Zieh es auf den Beamer und klick dort auf «Vollbild».');
 }
 if (kanal) kanal.onmessage = ev => {
   const m = ev.data || {};
   if (BEAMER_FENSTER) {
-    if (m.typ === 'zustand') wendeZustandAn(m);
+    if (m.typ === 'zustand' && (!chef || m.von === chef)) wendeZustandAn(m);
+    if (m.typ === 'chef') { chef = m.id; try { sessionStorage.setItem('toolbox-chef', chef); } catch (e) {} meldeStand(); }
+    if (m.typ === 'ping') meldeStand();
     if (m.typ === 'ansicht') zeigeBeamer(m.ansicht);
     if (m.typ === 'vorschau') { $('raster').classList.add('mischt'); zeichne(m.plan); }
     if (m.typ === 'vorschau-ende') { $('raster').classList.remove('mischt'); zeichne(); }
@@ -915,12 +931,23 @@ if (kanal) kanal.onmessage = ev => {
       if (m.delta === 'fit') $('zoom-fit').click(); else zoome(m.delta);
     }
   } else {
-    if (m.typ === 'stand') zeigeFernGroesse(m);
-    if (m.typ === 'hallo') sendeZustand();
-    if (m.typ === 'befehl' && m.was === 'timer') leertaste();
-    if (m.typ === 'befehl' && m.was === 'klingeln') glocke();
+    if (m.typ === 'stand') {
+      beamerDa = true;
+      const vorher = steuert;
+      if (m.chef) steuert = m.chef === TAB;
+      if (steuert && !vorher) sendeZustand();
+      zeigeFernGroesse(m);
+    }
+    if (m.typ === 'weg') { beamerDa = false; zeigeFernGroesse(); }
+    if (m.typ === 'hallo') { beamerDa = true; if (steuert) { uebernimm(); sendeZustand(); } }
+    if (m.typ === 'befehl' && (!m.an || m.an === TAB)) {
+      if (m.was === 'timer') leertaste();
+      if (m.was === 'klingeln') glocke();
+    }
   }
 };
+if (BEAMER_FENSTER) window.addEventListener('pagehide', () => kanal && kanal.postMessage({ typ: 'weg' }));
+else if (kanal) kanal.postMessage({ typ: 'ping' });
 // Gespeicherte Daten aus dem jeweils anderen Fenster übernehmen
 window.addEventListener('storage', e => {
   if (e.key !== SPEICHER || !e.newValue) return;
@@ -1010,7 +1037,7 @@ document.addEventListener('keydown', e => {
   if (!e.target.closest?.('input,textarea,select') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     if (e.key === ' ' && imBeamer() && document.body.dataset.beamer === 'timer') {
       e.preventDefault();
-      if (BEAMER_FENSTER) return kanal.postMessage({ typ: 'befehl', was: 'timer' });
+      if (BEAMER_FENSTER) return kanal.postMessage({ typ: 'befehl', was: 'timer', an: chef });
       return leertaste();
     }
     if (BEAMER_FENSTER && (e.key === 'f' || e.key === 'F')) return $('beamer-vollbild').click();
@@ -1696,6 +1723,7 @@ function zeigeGpStart() {
     const phase = karte.dataset.gp, knopf = karte.querySelector('.gp-start');
     const html = !gpEigene(phase) ? ic('play') + 'Start' : tTakt ? ic('pause') + 'Pause' : ic('play') + 'Weiter';
     if (knopf.dataset.stand !== html) { knopf.dataset.stand = html; knopf.innerHTML = html; }
+    karte.querySelector('.gp-stopp').hidden = !gpEigene(phase);
     const voll = phase === p.ansicht;
     knopf.classList.toggle('btn-voll', voll);
     knopf.classList.toggle('btn-sec', !voll);
@@ -1714,6 +1742,7 @@ document.querySelectorAll('[data-gp]').forEach(karte => karte.addEventListener('
   if (!kl().puzzle) return;
   const phase = karte.dataset.gp;
   waehlePhase(phase);
+  if (e.target.closest('.gp-stopp')) return setzeTimer(gpSekunden(phase));
   if (!e.target.closest('.gp-start')) return;
   if (!gpEigene(phase)) { setzeTimer(gpSekunden(phase)); gpPhase = phase; }
   timerStartPause();
@@ -1721,7 +1750,10 @@ document.querySelectorAll('[data-gp]').forEach(karte => karte.addEventListener('
 [['zeit-experten', 'zeitExperten', 15], ['zeit-stamm', 'zeitStamm', 20]].forEach(([id, feld, std]) => $(id).addEventListener('change', () => {
   kl()[feld] = zahl($(id).value, 1, 99, std);
   $(id).value = kl()[feld];
-  speichere(); zeigeGpStart();
+  speichere();
+  // Neue Zeit für die angehaltene oder laufende Phase: Timer stoppen, «Start» nimmt die neue Zeit
+  if (gpPhase === (feld === 'zeitStamm' ? 'stamm' : 'experten')) setzeTimer(kl()[feld] * 60);
+  zeigeGpStart();
 }));
 
 /* ── Klänge (Web Audio, ohne Dateien) ─────────────────── */
@@ -2078,7 +2110,7 @@ document.querySelectorAll('.flyover-btn').forEach(b => {
   b.addEventListener('click', () => oeffneFlyover(b.dataset.fly));
   ['pointerenter', 'focus'].forEach(t => b.addEventListener(t, vpVorbereiten));
 });
-const klingeln = () => (BEAMER_FENSTER ? kanal.postMessage({ typ: 'befehl', was: 'klingeln' }) : glocke());
+const klingeln = () => (BEAMER_FENSTER ? kanal.postMessage({ typ: 'befehl', was: 'klingeln', an: chef }) : glocke());
 try { setzeTimer(parseInt(localStorage.getItem(SPEICHER + '-timer'), 10) || 300); } catch (e) { setzeTimer(300); }
 
 /* ── Start ───────────────────────────────────────────────── */

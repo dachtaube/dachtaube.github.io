@@ -80,7 +80,7 @@ select option{color:#000}
   background:transparent;color:var(--fg);cursor:pointer;transition:transform .12s ease,background .2s,color .2s;
 }
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em}
-.ic{width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ic .voll{fill:currentColor;stroke:none}
 .umschalter button{display:inline-flex;align-items:center;gap:.45em}
 .hint .ic{width:1em;height:1em}
@@ -211,7 +211,7 @@ body.beamer .zieh-wahl{display:none!important}
 .gp-plakette{font:700 var(--fs-klein) var(--sans);text-transform:uppercase;letter-spacing:.1em;border:.14em solid var(--fg);border-radius:99px;padding:.3em .8em;background:transparent;color:var(--fg);cursor:pointer}
 .gp-karte.aktiv .gp-plakette{background:var(--fg);color:var(--bg)}
 .gp-karte-zeile{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
-.gp-karte-zeile .gp-start{margin-left:auto}
+.gp-knoepfe{display:flex;gap:.4rem;margin-left:auto}
 /* Gruppenpuzzle: Überschriften über den Kästen, Themen als Band darunter */
 .gruppen.puzzle{display:block}
 .gp-titel{display:none}

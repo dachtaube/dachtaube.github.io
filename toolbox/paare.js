@@ -1,8 +1,7 @@
 /* ── Gruppen-Gedächtnis ──────────────────────────────────────
    Merkt sich pro Liste, wer bei den Zufallsgruppen schon zusammen war,
-   und mischt dann möglichst neue Paare. Eine Runde zählt erst, wenn die
-   Gruppen am Beamer gezeigt werden. Nur im eigenen Browser gespeichert. */
-const GM_FRISCH = 3 * 60000;   // Neu gemischt in dieser Zeit: ersetzt die letzte Runde
+   und mischt dann möglichst neue Paare. Jedes «Gruppen bilden» zählt als
+   Runde. Nur im eigenen Browser gespeichert. */
 const GM_MAX = 30;             // so viele Runden bleiben gemerkt
 let gmRunde = null;            // die gezeigten Zufallsgruppen { liste, gruppen }
 
@@ -12,12 +11,6 @@ function normiereGedaechtnis(x) {
     .map(r => ({ t: +r.t || 0, gruppen: r.gruppen.filter(Array.isArray).map(g => g.map(String)) }))
     .slice(-GM_MAX) : [];
   return { neu: !(x && x.neu === false), runden };
-}
-const gmFrisch = r => !!r && Date.now() - r.t < GM_FRISCH;
-// Frühere Runden ohne die, die beim nächsten Merken ersetzt wird
-function gmFrueher() {
-  const r = kl().gedaechtnis.runden;
-  return gmFrisch(r[r.length - 1]) ? r.slice(0, -1) : r;
 }
 const gmPaar = (a, b) => (a < b ? a + '\n' + b : b + '\n' + a);
 // Jede Begegnung zählt, jüngere etwas mehr
@@ -41,7 +34,7 @@ function gmRegelFehler(gruppen, konflikt, zusammen) {
 // Wie bildeGruppen; mit Gedächtnis werden danach Personen getauscht, solange
 // weniger bekannte Paare entstehen. Die Regeln gehen immer vor.
 function mischeMitGedaechtnis(namen, g, konflikt, zusammen) {
-  const frueher = kl().gedaechtnis.neu ? gmFrueher() : [];
+  const frueher = kl().gedaechtnis.neu ? kl().gedaechtnis.runden : [];
   if (!frueher.length) return bildeGruppen(namen, g, konflikt, zusammen);
   const gewicht = gmGewichte(frueher);
   const note = gruppen => {
@@ -72,15 +65,8 @@ function mischeMitGedaechtnis(namen, g, konflikt, zusammen) {
 }
 function nachMischen(gruppen) {
   gmRunde = { liste: daten.aktiv, gruppen };
-  // Steht der Beamer schon auf den Gruppen, sind die neuen sofort zu sehen
-  if (beamerFenster && !beamerFenster.closed && fernAnsicht === 'gruppen') merkeRunde();
-  else zeigeGedaechtnis();
-}
-function merkeRunde() {
-  if (!gmRunde || gmRunde.liste !== daten.aktiv || kl().gruppenArt !== 'zufall') return;
   const runden = kl().gedaechtnis.runden;
-  if (gmFrisch(runden[runden.length - 1])) runden.pop();
-  runden.push({ t: Date.now(), gruppen: gmRunde.gruppen.map(x => x.slice()) });
+  runden.push({ t: Date.now(), gruppen: gruppen.map(x => x.slice()) });
   runden.splice(0, runden.length - GM_MAX);
   speichere(); zeigeGedaechtnis();
 }
@@ -94,9 +80,9 @@ function zeigeGedaechtnis() {
     b.setAttribute('aria-pressed', an);
   });
   const n = m.runden.length;
-  $('gm-stand').textContent = n ? n + (n === 1 ? ' Runde' : ' Runden') + ' gemerkt' : 'Gemerkt wird, was am Beamer erscheint.';
+  $('gm-stand').textContent = n ? n + (n === 1 ? ' Runde' : ' Runden') + ' gemerkt' : 'Jedes «Gruppen bilden» wird gemerkt.';
   $('gm-weg').hidden = !n;
-  const frueher = gmRunde && zufall && m.neu ? gmFrueher() : [];
+  const frueher = gmRunde && zufall && m.neu ? m.runden.slice(0, -1) : [];   // ohne die aktuelle
   $('gm-fazit').hidden = !frueher.length;
   if (!frueher.length) return;
   const alt = gmGewichte(frueher);
@@ -111,5 +97,4 @@ document.addEventListener('DOMContentLoaded', () => {
     kl().gedaechtnis.runden = [];
     speichere(); zeigeGedaechtnis();
   });
-  document.querySelectorAll('.auf-beamer[data-ansicht="gruppen"]').forEach(b => b.addEventListener('click', merkeRunde));
 });
