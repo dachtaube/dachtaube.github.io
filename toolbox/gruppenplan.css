@@ -29,5 +29,7 @@ body.tg #mischen-btn,body.tg #leeren-btn,body.tg #plan-box > .hint{display:none}
 .tg-chip .tg-nr{display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--dunkel);color:#fff}
 .tg-chip.aktiv{background:var(--hell);box-shadow:0 0 0 .2em var(--fg)}
 .tg-namen{font-weight:700;margin-bottom:.8rem}
+#tg-phase{display:inline-flex;margin-bottom:.7rem}
+#tg-phase[hidden]{display:none}
 /* Drucken und Beamer nebeneinander, wenn Mischen und Leeren wegfallen */
 body.tg #plan-box > .aktionen{display:inline-flex;margin:1.2rem .6rem 0 0;vertical-align:top}

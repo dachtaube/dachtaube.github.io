@@ -45,7 +45,10 @@ const gpAktiv = k => !!(k.tischgruppen && k.tischgruppen.an);
 function normiereTisch(t) {
   if (!t || !Array.isArray(t.gruppen) || !t.sitz || typeof t.sitz !== 'object') return null;
   const gruppen = t.gruppen.filter(Array.isArray).map(g => g.map(String));
-  return gruppen.length ? { gruppen, sitz: t.sitz, an: !!t.an } : null;
+  if (!gruppen.length) return null;
+  const tisch = { gruppen, sitz: t.sitz, an: !!t.an };
+  if (t.phase === 'experten' || t.phase === 'stamm') Object.assign(tisch, { phase: t.phase, andere: Object.assign({}, t.andere) });
+  return tisch;
 }
 
 /* ── Speicher ────────────────────────────────────────────── */
@@ -149,7 +152,7 @@ function raumGeaendert(k) {
 // Angemalte Gruppenplätze gibt es nur auf Tischen
 function ohneVerwaisteGruppenplaetze(k) {
   const t = k.tischgruppen;
-  if (t) Object.keys(t.sitz).forEach(p => { if (!k.plaetze.includes(p)) delete t.sitz[p]; });
+  if (t) [t.sitz, t.andere || {}].forEach(sitz => Object.keys(sitz).forEach(p => { if (!k.plaetze.includes(p)) delete sitz[p]; }));
 }
 
 /* ── Nachbarschaft und vordere Reihen ────────────────────── */
@@ -1185,7 +1188,10 @@ function wendeRaumAn(r) {
   zeichneTafel();
   raumGeaendert(k);
   // In einem anderen Zimmer ergeben die angemalten Gruppen keinen Sinn mehr
-  if (k.tischgruppen && tische() !== vorher) k.tischgruppen.sitz = {};
+  if (k.tischgruppen && tische() !== vorher) {
+    k.tischgruppen.sitz = {};
+    if (k.tischgruppen.phase) k.tischgruppen.andere = {};
+  }
   $('reihen').value = k.reihen;
   $('spalten').value = k.spalten;
   speichere(); zeichne();
@@ -1440,8 +1446,10 @@ function bildeUndZeige(ersetzen) {
   if (teileM.length) toast('Nicht alle Regeln liessen sich einhalten. ' + teileM.join(', ') + '.');
   if (puzzle) {
     kl().themen = $('themen').value;
+    const alt = kl().puzzle;
     kl().puzzle = { themen, gruppen: verteilt.gruppen, ansicht: 'experten' };
-    speichere();
+    tgPuzzleNeu(kl(), alt);
+    speichere(); zeichne();
     return zeigePuzzle();
   }
   $('gruppen').innerHTML = '';
@@ -1529,7 +1537,7 @@ function zeigeGruppenArt() {
   $('gruppen-hint').textContent = eigen ? 'Gruppe antippen, dann Namen antippen. Ziehen geht auch.' : puzzle ? '«Nicht nebeneinander» gilt für Stamm- und Expertengruppen, «Am selben Tisch» für die Stammgruppen.' : 'Wer übrig bleibt, kommt in eine bestehende Gruppe. Die Regeln gelten auch hier.';
   const sn = k.gruppenArt === 'zufall' && k.sitznachbarn;
   $('sn-hint').hidden = !sn;
-  $('tg-verteilen').hidden = puzzle || sn;
+  $('tg-verteilen').hidden = sn;
   if (sn) $('gruppen-hint').textContent = 'Wer nah beieinander sitzt, kommt zusammen. Niemand muss den Platz wechseln.';
   gmRunde = null;
   zeigeGedaechtnis();
@@ -1545,7 +1553,8 @@ function leerePuzzle() {
   const k = kl(), std = neueKlasse('');
   if (gpPhase) setzeTimer(tDauer);
   Object.assign(k, { themen: '', puzzle: null, zeitExperten: std.zeitExperten, zeitStamm: std.zeitStamm });
-  speichere(); zeigeGruppenArt();
+  if (k.tischgruppen && k.tischgruppen.phase) k.tischgruppen = null;
+  speichere(); zeigeGruppenArt(); zeichne();
 }
 $('puzzle-leeren').addEventListener('click', leerePuzzle);
 function zeigePuzzle() {
@@ -1773,10 +1782,13 @@ function waehlePhase(phase) {
   const p = kl().puzzle;
   if (!p || p.ansicht === phase) return;
   p.ansicht = phase;
+  tgPhaseAngleichen(kl());
   speichere();
   // Ist die Zeit der anderen Phase abgelaufen, soll sie nicht als 00:00 stehen bleiben
   if (gpPhase && gpPhase !== phase && !tTakt && tRest <= 0) setzeTimer(gpSekunden(phase));
-  zeigePuzzle();
+  // Umschalten geht auch beim Sitzplan, wenn oben gerade andere Gruppen stehen
+  if (kl().gruppenArt === 'puzzle') zeigePuzzle();
+  zeichne();
 }
 document.querySelectorAll('[data-gp]').forEach(karte => karte.addEventListener('click', e => {
   if (!kl().puzzle) return;

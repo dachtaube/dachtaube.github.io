@@ -7,7 +7,37 @@ let tgMalen = false, tgGruppe = 0, tgStrich = null;
 
 /* Gruppen, wie sie gerade unter «Gruppen bilden» stehen */
 function tgAusAnzeige() {
-  return kl().gruppenArt === 'puzzle' ? [] : (druckGruppen()[0] || { gruppen: [] }).gruppen.map(g => g.namen);
+  return (druckGruppen()[0] || { gruppen: [] }).gruppen.map(g => g.namen);
+}
+
+/* Gruppenpuzzle: jede Phase hat eigene Plätze. «sitz» gehört zur gezeigten Phase, «andere» zur anderen. */
+function tgPuzzleGruppen(p, phase) {
+  return phase === 'stamm' ? p.gruppen.map(g => g.map(x => x.n))
+    : p.themen.map((thema, t) => p.gruppen.flatMap(g => g.filter(x => x.t === t).map(x => x.n)));
+}
+// Expertengruppen heissen wie ihr Thema A, B, C, alle anderen 1, 2, 3
+const tgName = (t, i) => t.phase === 'experten' ? BUCHSTABEN[i] : String(i + 1);
+function tgPhaseAngleichen(k) {
+  const t = k.tischgruppen, p = k.puzzle;
+  if (!t || !t.phase || !p || t.phase === p.ansicht) return;
+  [t.sitz, t.andere] = [t.andere, t.sitz];
+  t.phase = p.ansicht;
+  t.gruppen = tgPuzzleGruppen(p, t.phase);
+  tgGruppe = tgNaechste(t, 0);
+}
+// Neu gemischt: Die angemalten Flächen bleiben, die neuen Namen setzen sich hinein
+function tgPuzzleNeu(k, alt) {
+  const t = k.tischgruppen;
+  if (!t || !t.phase || !alt) return;
+  const besetze = (sitz, phase) => {
+    const frueher = tgPuzzleGruppen(alt, phase), rest = tgPuzzleGruppen(k.puzzle, phase).map(g => g.slice());
+    return Object.fromEntries(Object.keys(sitz)
+      .map(p => [p, (rest[frueher.findIndex(g => g.includes(sitz[p]))] || []).shift()]).filter(x => x[1]));
+  };
+  t.sitz = besetze(t.sitz, t.phase);
+  t.andere = besetze(t.andere, t.phase === 'stamm' ? 'experten' : 'stamm');
+  t.gruppen = tgPuzzleGruppen(k.puzzle, t.phase);
+  tgPhaseAngleichen(k);
 }
 const tgGesetzt = (t, i) => Object.values(t.sitz).filter(n => t.gruppen[i].includes(n)).length;
 const tgIndex = (t, name) => t.gruppen.findIndex(g => g.includes(name));
@@ -21,8 +51,16 @@ function tgStarte() {
   const k = kl(), gruppen = tgAusAnzeige();
   if (!gruppen.length) return toast('Zuerst Gruppen bilden.');
   if (!k.plaetze.length) return toast('Setz zuerst Tische im Raum.');
-  const gleich = k.tischgruppen && JSON.stringify(k.tischgruppen.gruppen) === JSON.stringify(gruppen);
-  k.tischgruppen = { gruppen, sitz: gleich ? k.tischgruppen.sitz : {}, an: true };
+  if (k.gruppenArt === 'puzzle') {
+    const p = k.puzzle, t = k.tischgruppen;
+    const passt = t && t.phase && JSON.stringify(t.gruppen) === JSON.stringify(tgPuzzleGruppen(p, t.phase));
+    if (passt) t.an = true;
+    else k.tischgruppen = { gruppen: tgPuzzleGruppen(p, p.ansicht), sitz: {}, an: true, phase: p.ansicht, andere: {} };
+    tgPhaseAngleichen(k);
+  } else {
+    const t = k.tischgruppen, gleich = t && !t.phase && JSON.stringify(t.gruppen) === JSON.stringify(gruppen);
+    k.tischgruppen = { gruppen, sitz: gleich ? t.sitz : {}, an: true };
+  }
   if (bearbeiten) schalteBearbeiten(false);
   tgMalen = true;
   tgGruppe = tgNaechste(k.tischgruppen, 0);
@@ -41,7 +79,7 @@ function tgMale(p) {
     if (eigene) return;
     const sitzt = new Set(Object.values(t.sitz));
     const name = t.gruppen[tgGruppe].find(n => !sitzt.has(n));
-    if (!name) { if (!tgStrich.voll) toast('Gruppe ' + (tgGruppe + 1) + ' sitzt schon vollständig.'); tgStrich.voll = true; return; }
+    if (!name) { if (!tgStrich.voll) toast('Gruppe ' + tgName(t, tgGruppe) + ' sitzt schon vollständig.'); tgStrich.voll = true; return; }
     t.sitz[p] = name;
   }
   speichere(); zeichne();
@@ -167,7 +205,7 @@ function tgRahmen() {
   const radius = Math.max(8, Math.min(20, h * .17));
   marken.forEach(m => {
     neu('circle', { cx: m.x + radius * .55, cy: m.y + radius * .55, r: radius, fill: tgFarbe(m.i)[0] });
-    neu('text', { x: m.x + radius * .55, y: m.y + radius * .55, fill: '#fff', 'font-size': radius * 1.15, 'font-weight': 700, 'text-anchor': 'middle', 'dominant-baseline': 'central' }).textContent = m.i + 1;
+    neu('text', { x: m.x + radius * .55, y: m.y + radius * .55, fill: '#fff', 'font-size': radius * 1.15, 'font-weight': 700, 'text-anchor': 'middle', 'dominant-baseline': 'central' }).textContent = tgName(t, m.i);
   });
 }
 
@@ -180,7 +218,9 @@ function tgBedienung() {
   $('tg-wahl').querySelectorAll('[data-tg]').forEach(b => b.classList.toggle('aktiv', (b.dataset.tg === '1') === an));
   $('tg-box').hidden = !an || bearbeiten;
   if (!an) return;
-  $('plan-datum').textContent = 'Gruppen';
+  $('plan-datum').textContent = t.phase ? (t.phase === 'stamm' ? 'Stammgruppen' : 'Expertengruppen') : 'Gruppen';
+  $('tg-phase').hidden = !t.phase || !k.puzzle;
+  $('tg-phase').querySelectorAll('[data-tgphase]').forEach(b => b.classList.toggle('aktiv', b.dataset.tgphase === t.phase));
   $('tg-chips').hidden = $('tg-leeren').hidden = $('tg-fertig').hidden = !tgMalen;
   $('tg-aendern').hidden = tgMalen;
   $('tg-hinweis').textContent = tgMalen
@@ -193,13 +233,13 @@ function tgBedienung() {
     c.title = gr.join(', ');
     c.style.setProperty('--hell', tgFarbe(i)[1]);
     c.style.setProperty('--dunkel', tgFarbe(i)[0]);
-    c.append(element('span', 'tg-nr', String(i + 1)), element('span', '', n === gr.length ? '✓' : n + '/' + gr.length));
+    c.append(element('span', 'tg-nr', tgName(t, i)), element('span', '', n === gr.length ? '✓' : n + '/' + gr.length));
     c.addEventListener('click', () => { tgGruppe = i; zeichne(); });
     return c;
   }));
   const offen = t.gruppen[tgGruppe];
   $('tg-namen').hidden = !tgMalen;
-  $('tg-namen').textContent = offen ? 'Gruppe ' + (tgGruppe + 1) + ': ' + offen.join(', ') : '';
+  $('tg-namen').textContent = offen ? 'Gruppe ' + tgName(t, tgGruppe) + ': ' + offen.join(', ') : '';
 }
 
 $('tg-wahl').addEventListener('click', e => {
@@ -212,6 +252,7 @@ $('tg-wahl').addEventListener('click', e => {
 });
 $('tg-fertig').addEventListener('click', () => { tgMalen = false; zeichne(); });
 $('tg-aendern').addEventListener('click', () => { tgMalen = true; tgGruppe = tgNaechste(kl().tischgruppen, 0); zeichne(); });
+$('tg-phase').querySelectorAll('[data-tgphase]').forEach(b => b.addEventListener('click', () => waehlePhase(b.dataset.tgphase)));
 $('tg-leeren').addEventListener('click', () => { kl().tischgruppen.sitz = {}; tgGruppe = 0; speichere(); zeichne(); });
 $('tg-verteilen').addEventListener('click', tgStarte);
 $('wer-wahl').addEventListener('click', e => {
