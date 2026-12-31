@@ -69,6 +69,7 @@ function normiereKlasse(x) {
   k.gedaechtnis = normiereGedaechtnis(k.gedaechtnis);
   k.zeitExperten = zahl(k.zeitExperten, 1, 99, 15); k.zeitStamm = zahl(k.zeitStamm, 1, 99, 20);
   k.reihen = zahl(k.reihen, 1, 15, 7); k.spalten = zahl(k.spalten, 1, 15, 9);
+  ohneVerwaisteGruppenplaetze(k);
   return k;
 }
 function lade() {
@@ -143,6 +144,12 @@ function raumGeaendert(k) {
   const set = new Set(k.plaetze);
   Object.keys(k.plan).forEach(p => { if (!set.has(p)) delete k.plan[p]; });
   k.fix = k.fix.filter(f => set.has(f));
+  ohneVerwaisteGruppenplaetze(k);
+}
+// Angemalte Gruppenplätze gibt es nur auf Tischen
+function ohneVerwaisteGruppenplaetze(k) {
+  const t = k.tischgruppen;
+  if (t) Object.keys(t.sitz).forEach(p => { if (!k.plaetze.includes(p)) delete t.sitz[p]; });
 }
 
 /* ── Nachbarschaft und vordere Reihen ────────────────────── */
@@ -855,19 +862,22 @@ const BEAMER_FENSTER = new URLSearchParams(location.search).get('beamer');
 const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('toolbox-beamer') : null;
 let beamerFenster = null;
 /* Ein offenes Beamer-Fenster bleibt erreichbar, auch nach Neuladen oder aus einem neuen Tab.
-   Es steuert immer nur ein Tab: der, in dem zuletzt «Beamer» gedrückt wurde. */
+   Es meldet sich jede Sekunde; ist es nicht zu sehen, öffnet «Beamer» ein neues. Es steuert immer nur ein Tab: der, in dem zuletzt «Beamer» gedrückt wurde. */
 const TAB = (() => {
   let id = Math.random().toString(36).slice(2);
   try { id = sessionStorage.getItem('toolbox-tab') || id; sessionStorage.setItem('toolbox-tab', id); } catch (e) {}
   return id;
 })();
-let beamerDa = false, steuert = false, chef = '';
+let steuert = false, chef = '';
+let beamerGesehen = 0, beamerSichtbar = false, beamerKlickZuvor = { ansicht: '', t: 0 };
 if (BEAMER_FENSTER) try { chef = sessionStorage.getItem('toolbox-chef') || ''; } catch (e) {}
-const beamerOffen = () => beamerDa || (!!beamerFenster && !beamerFenster.closed);
+// Verdeckte Fenster bremst der Browser, bis auf eine Meldung pro Minute
+const beamerOffen = () => (!!beamerFenster && !beamerFenster.closed) || Date.now() - beamerGesehen < 70000;
+const beamerZuSehen = () => beamerSichtbar && Date.now() - beamerGesehen < 2500;
 function uebernimm() { steuert = true; if (kanal) kanal.postMessage({ typ: 'chef', id: TAB }); }
 /* Grösse auf dem Beamer: Das Beamer-Fenster rechnet, das Kontrollfenster bedient */
 function meldeStand() {
-  if (BEAMER_FENSTER && kanal) kanal.postMessage({ typ: 'stand', ansicht: document.body.dataset.beamer, breite: aktuelleBreite(), chef });
+  if (BEAMER_FENSTER && kanal) kanal.postMessage({ typ: 'stand', ansicht: document.body.dataset.beamer, breite: aktuelleBreite(), chef, sichtbar: !document.hidden });
 }
 function zeigeFernGroesse(stand) {
   const offen = steuert && beamerOffen();
@@ -905,14 +915,21 @@ function wendeZustandAn(z) {
   passeKoepfe(); zeigeGpUhr();
 }
 function oeffneBeamerFenster(ansicht) {
-  if (kanal && beamerOffen()) {
+  // Zweimal derselbe Knopf heisst: Ich sehe das Fenster nicht
+  const nochmals = beamerKlickZuvor.ansicht === ansicht && Date.now() - beamerKlickZuvor.t < 5000;
+  beamerKlickZuvor = { ansicht, t: Date.now() };
+  if (beamerZuSehen() && !nochmals) {
     uebernimm();
     kanal.postMessage({ typ: 'ansicht', ansicht });
     sendeZustand();
-    try { beamerFenster.focus(); } catch (e) {}
-    return toast('Das Beamer-Fenster zeigt jetzt: ' + { plan: 'Sitzplan', ziehen: 'Ziehen', gruppen: 'Gruppen', timer: 'Zeit' }[ansicht] + '.');
+    return toast('Das Beamer-Fenster zeigt jetzt: ' + { plan: 'Sitzplan', ziehen: 'Ziehen', gruppen: 'Gruppen', timer: 'Zeit' }[ansicht] + '. Nicht zu sehen? Nochmals klicken.');
   }
-  const w = kanal && window.open(location.pathname + '?beamer=' + ansicht, 'toolbox-beamer', 'popup,width=1280,height=800');
+  // Verdecktes lässt sich nicht zuverlässig nach vorne holen: schliessen und neu öffnen
+  if (kanal) kanal.postMessage({ typ: 'zu' });
+  if (beamerFenster) beamerFenster.close();
+  beamerGesehen = 0;
+  // Eigener Name je Fenster, damit nicht das eben geschlossene wiederverwendet wird
+  const w = kanal && window.open(location.pathname + '?beamer=' + ansicht, 'toolbox-beamer-' + Date.now(), 'popup,width=1280,height=800');
   if (!w) return oeffneBeamer(ansicht);    // Pop-up blockiert: Vollbild in diesem Fenster
   beamerFenster = w;
   uebernimm();
@@ -924,6 +941,7 @@ if (kanal) kanal.onmessage = ev => {
     if (m.typ === 'zustand' && (!chef || m.von === chef)) wendeZustandAn(m);
     if (m.typ === 'chef') { chef = m.id; try { sessionStorage.setItem('toolbox-chef', chef); } catch (e) {} meldeStand(); }
     if (m.typ === 'ping') meldeStand();
+    if (m.typ === 'zu') window.close();
     if (m.typ === 'ansicht') zeigeBeamer(m.ansicht);
     if (m.typ === 'vorschau') { $('raster').classList.add('mischt'); zeichne(m.plan); }
     if (m.typ === 'vorschau-ende') { $('raster').classList.remove('mischt'); zeichne(); }
@@ -932,22 +950,24 @@ if (kanal) kanal.onmessage = ev => {
     }
   } else {
     if (m.typ === 'stand') {
-      beamerDa = true;
+      beamerGesehen = Date.now();
+      beamerSichtbar = m.sichtbar;
       const vorher = steuert;
       if (m.chef) steuert = m.chef === TAB;
       if (steuert && !vorher) sendeZustand();
       zeigeFernGroesse(m);
     }
-    if (m.typ === 'weg') { beamerDa = false; zeigeFernGroesse(); }
-    if (m.typ === 'hallo') { beamerDa = true; if (steuert) { uebernimm(); sendeZustand(); } }
+    if (m.typ === 'hallo') { if (steuert) { uebernimm(); sendeZustand(); } }
     if (m.typ === 'befehl' && (!m.an || m.an === TAB)) {
       if (m.was === 'timer') leertaste();
       if (m.was === 'klingeln') glocke();
     }
   }
 };
-if (BEAMER_FENSTER) window.addEventListener('pagehide', () => kanal && kanal.postMessage({ typ: 'weg' }));
-else if (kanal) kanal.postMessage({ typ: 'ping' });
+if (BEAMER_FENSTER) {
+  setInterval(meldeStand, 1000);
+  document.addEventListener('visibilitychange', meldeStand);
+} else if (kanal) kanal.postMessage({ typ: 'ping' });
 // Gespeicherte Daten aus dem jeweils anderen Fenster übernehmen
 window.addEventListener('storage', e => {
   if (e.key !== SPEICHER || !e.newValue) return;
@@ -1156,6 +1176,7 @@ function fuelleRaeume() {
 }
 function wendeRaumAn(r) {
   const k = kl();
+  const tische = () => JSON.stringify([k.reihen, k.spalten, [...k.plaetze].sort()]), vorher = tische();
   k.reihen = zahl(r.reihen, 1, 15, 7);
   k.spalten = zahl(r.spalten, 1, 15, 9);
   k.plaetze = r.plaetze.slice();
@@ -1163,6 +1184,8 @@ function wendeRaumAn(r) {
   if (r.pult) k.pult = r.pult;
   zeichneTafel();
   raumGeaendert(k);
+  // In einem anderen Zimmer ergeben die angemalten Gruppen keinen Sinn mehr
+  if (k.tischgruppen && tische() !== vorher) k.tischgruppen.sitz = {};
   $('reihen').value = k.reihen;
   $('spalten').value = k.spalten;
   speichere(); zeichne();

@@ -185,7 +185,7 @@ function tgBedienung() {
   $('tg-aendern').hidden = tgMalen;
   $('tg-hinweis').textContent = tgMalen
     ? 'Gruppe wählen, dann Plätze antippen oder darüberstreichen. Die Namen füllen sich selbst, nochmals antippen nimmt sie weg.'
-    : 'Die Sitzordnung bleibt gespeichert.';
+    : Object.keys(t.sitz).length ? 'Die Sitzordnung bleibt gespeichert.' : 'Noch sind keine Plätze angemalt: «Plätze ändern» antippen.';
   $('tg-chips').replaceChildren(...t.gruppen.map((gr, i) => {
     const n = tgGesetzt(t, i), c = element('button', 'tg-chip' + (i === tgGruppe ? ' aktiv' : ''));
     c.type = 'button';
