@@ -37,6 +37,9 @@
 /* Flyover */
 .fly-zeit{font-weight:700;font-variant-numeric:tabular-nums;font-size:min(20vw,40vh);line-height:1;text-align:center;cursor:pointer}
 body.flyover .fly-zeit .blatt{width:88vh;height:88vh;max-width:88vw}
+.fly-datum,.fly-banner{font-size:min(5vw,9vh);line-height:1.6}
+.fly-datum:empty,.fly-banner:empty{display:none}
+body.flyover .fly-datum:not(:empty) ~ .fly-uhr .blatt,body.flyover .fly-uhr:has(~ .fly-banner:not(:empty)) .blatt{width:64vh;height:64vh}
 
 /* Beamer: nur zwei Schriftgrössen, die Zeit und alles andere */
 body.beamer #timer-box{--zt:clamp(1.3rem,3.4vw,4rem);border-top:0;counter-increment:none}

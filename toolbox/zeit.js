@@ -42,6 +42,7 @@ const BLATT = (() => {
   const zahlen = Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${(68 * Math.sin(a)).toFixed(1)}" y="${(6 - 68 * Math.cos(a)).toFixed(1)}">${i + 1}</text>`; }).join('');
   return `<svg class="blatt" viewBox="-100 -100 200 200" role="img"><circle r="98"/>${striche}${zahlen}<line class="z-h" y2="-45"/><line class="z-m" y2="-72"/><line class="z-s" y2="-80"/></svg>`;
 })();
+const datumText = d => zeit.datum ? d.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
 function stelleBlatt(wurzel, d) {
   if (!wurzel.querySelector('.blatt')) { wurzel.innerHTML = BLATT; delete wurzel.dataset.stand; }   // davor standen Ziffern
   const s = d.getSeconds(), m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60;
@@ -85,7 +86,7 @@ function zeitZeichne() {
   const runden = zeit.sw.runden.map((t, i) => `<li><b>${i + 1}</b><span>${i ? '+ ' : ''}${dauerText(t - (zeit.sw.runden[i - 1] || 0))}</span><span>${dauerText(t)}</span></li>`).join('');
   if (liste.dataset.stand !== runden) { setze(liste, runden); liste.scrollTop = liste.scrollHeight; }
 
-  setze($('u-datum'), zeit.datum ? jetzt.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
+  setze($('u-datum'), datumText(jetzt));
   $('u-anzeige').hidden = zeit.blatt;
   $('u-blatt').hidden = !zeit.blatt;
   if (zeit.blatt) stelleBlatt($('u-blatt'), jetzt); else setze($('u-anzeige'), uhrzeit(jetzt, zeit.sekunden));
@@ -113,9 +114,44 @@ function flyZeit(d) {
   }
   if (!ziel.querySelector('.fly-zeit')) { ziel.innerHTML = '<div class="fly-zeit"></div>'; }
   const el = ziel.firstElementChild;
-  if (zeit.modus === 'uhr' && zeit.blatt) stelleBlatt(el, new Date());
-  else setze(el, zeit.modus === 'stoppuhr' ? zehntel(zeitKurz()) : zeitKurz());
+  if (el.dataset.art !== zeit.modus) {
+    el.dataset.art = zeit.modus;
+    delete el.dataset.stand;
+    el.innerHTML = zeit.modus === 'uhr' ? '<div class="fly-datum"></div><div class="fly-uhr"></div><div class="fly-banner"></div>' : '';
+  }
+  if (zeit.modus === 'stoppuhr') { setze(el, zehntel(zeitKurz())); return true; }
+  const jetzt = new Date(), b = bannerStand(), [datum, uhr, banner] = el.children;
+  setze(datum, datumText(jetzt));
+  if (zeit.blatt) stelleBlatt(uhr, jetzt); else setze(uhr, zeitKurz());
+  // textContent: Der Bannertext ist frei eingegeben
+  const text = b ? b.links + ' · ' + b.rechts : '';
+  if (banner.textContent !== text) banner.textContent = text;
   return true;
+}
+
+/* Safari zeigt das Flyover als Video: dieselbe Uhr auf die Zeichenfläche */
+function vpUhr(g, W, H, schrift) {
+  const jetzt = new Date(), datum = datumText(jetzt), b = bannerStand();
+  const oben = datum ? H * .18 : 0, unten = b ? H * .18 : 0, mitte = oben + (H - oben - unten) / 2;
+  const zeile = (text, y, anteil) => { g.font = '700 ' + Math.round(H * anteil) + 'px ' + schrift; g.fillText(text, W / 2, y, W * .94); };
+  if (datum) zeile(datum, H * .11, .08);
+  if (b) zeile(b.links + ' · ' + b.rechts, H * .9, .08);
+  if (!zeit.blatt) return zeile(zeitKurz(), mitte, Math.min(W * .2, H * .38) / H);
+  const r = (H - oben - unten) * .46;
+  g.save();
+  g.translate(W / 2, mitte); g.scale(r / 100, r / 100); g.strokeStyle = g.fillStyle; g.lineCap = 'round';
+  const strich = (grad, von, bis, breite) => {
+    const a = grad * Math.PI / 180;
+    g.lineWidth = breite; g.beginPath(); g.moveTo(von * Math.sin(a), -von * Math.cos(a)); g.lineTo(bis * Math.sin(a), -bis * Math.cos(a)); g.stroke();
+  };
+  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 98, 0, 2 * Math.PI); g.stroke();
+  for (let i = 0; i < 60; i++) strich(i * 6, i % 5 ? 91 : 84, 95, i % 5 ? 1 : 3);
+  g.font = '700 16px ' + schrift;
+  for (let i = 1; i <= 12; i++) g.fillText(i, 68 * Math.sin(i * Math.PI / 6), -68 * Math.cos(i * Math.PI / 6));
+  const s = jetzt.getSeconds(), m = jetzt.getMinutes() + s / 60;
+  strich((jetzt.getHours() % 12 + m / 60) * 30, 0, 45, 6); strich(m * 6, 0, 72, 4);
+  if (zeit.sekunden) strich(s * 6, 0, 80, 1.5);
+  g.restore();
 }
 
 /* Bedienung */

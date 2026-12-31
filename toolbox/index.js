@@ -2032,7 +2032,9 @@ function vpZeichne() {
     return;
   }
   g.fillStyle = BG; g.fillRect(0, 0, W, H);
-  if (flyAnsicht === 'timer' && zeitModus() !== 'timer') {
+  if (flyAnsicht === 'timer' && zeitModus() === 'uhr') {
+    g.fillStyle = FG; vpUhr(g, W, H, schrift);
+  } else if (flyAnsicht === 'timer' && zeitModus() === 'stoppuhr') {
     g.fillStyle = FG; g.font = '800 ' + Math.round(Math.min(W * .2, H * .38)) + 'px ' + schrift;
     g.fillText(zeitKurz(), W / 2, H / 2);
   } else if (flyAnsicht === 'timer') {
